@@ -20,3 +20,33 @@ caretaker_backend/firebase-service-account.json
 
 # Logs
 *.log
+
+
+
+
+
+# Python virtual environments
+venv/
+venv_old/
+.venv/
+caretaker_backend/venv/
+caretaker_backend/venv_old/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Environment variables
+.env
+.env.*
+
+# Firebase credentials
+firebase-service-account.json
+caretaker_backend/firebase-service-account.json
+
+# Database
+*.sqlite3
+
+# IDE
+.idea/
+.vscode/
