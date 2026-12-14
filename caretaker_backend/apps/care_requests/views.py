@@ -1,0 +1,424 @@
+
+from django.db.models import Q
+from django.utils.dateparse import parse_date
+
+from rest_framework.views import APIView
+from rest_framework.permissions import IsAuthenticated
+from rest_framework.response import Response
+from rest_framework import status
+
+from .models import CareRequest
+from .serializers import CareRequestSerializer
+
+
+ADMIN_ROLES = ["SUPER_ADMIN", "CARETAKER_ADMIN"]
+
+
+class CareRequestBaseAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def is_admin(self, request):
+        return request.user.role in ADMIN_ROLES
+
+    def denied(self):
+        return Response({
+            "success": False,
+            "message": "You do not have permission to perform this action."
+        }, status=status.HTTP_403_FORBIDDEN)
+
+    def not_found(self):
+        return Response({
+            "success": False,
+            "message": "Care request not found."
+        }, status=status.HTTP_404_NOT_FOUND)
+
+
+class CreateCareRequestAPIView(CareRequestBaseAPIView):
+    # Customer Mobile App
+    def post(self, request):
+        if request.user.role != "CUSTOMER":
+            return self.denied()
+
+        serializer = CareRequestSerializer(
+            data=request.data,
+            context={"request": request}
+        )
+
+        if serializer.is_valid():
+            care_request = serializer.save(customer=request.user)
+
+            return Response({
+                "success": True,
+                "message": "Care request created successfully.",
+                "data": CareRequestSerializer(care_request).data
+            }, status=status.HTTP_201_CREATED)
+
+        return Response({
+            "success": False,
+            "errors": serializer.errors
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+
+class MyCareRequestsAPIView(CareRequestBaseAPIView):
+    # Customer Mobile App
+    def post(self, request):
+        if request.user.role != "CUSTOMER":
+            return self.denied()
+
+        queryset = CareRequest.objects.filter(
+            customer=request.user
+        ).select_related("patient", "service", "address", "customer")
+
+        return Response({
+            "success": True,
+            "count": queryset.count(),
+            "data": CareRequestSerializer(queryset, many=True).data
+        })
+
+
+class CareRequestDetailAPIView(CareRequestBaseAPIView):
+    # Customer App / Admin Panel / Super Admin Panel
+    def post(self, request):
+        if request.user.role == "CUSTOMER":
+            queryset = CareRequest.objects.filter(customer=request.user)
+        elif self.is_admin(request):
+            queryset = CareRequest.objects.all()
+        else:
+            return self.denied()
+
+        obj = queryset.filter(
+            id=request.data.get("request_id")
+        ).select_related("patient", "service", "address", "customer").first()
+
+        if not obj:
+            return self.not_found()
+
+        return Response({
+            "success": True,
+            "data": CareRequestSerializer(obj).data
+        })
+
+
+class AllCareRequestsAPIView(CareRequestBaseAPIView):
+    # Caretaker Admin Panel / Super Admin Panel
+    def post(self, request):
+        if not self.is_admin(request):
+            return self.denied()
+
+        queryset = CareRequest.objects.all().select_related(
+            "patient", "service", "address", "customer", "handled_by"
+        )
+
+        return Response({
+            "success": True,
+            "count": queryset.count(),
+            "data": CareRequestSerializer(
+                queryset, many=True, context={"request": request}
+            ).data
+        })
+
+
+class UpdateCareRequestAPIView(CareRequestBaseAPIView):
+    # Customer Mobile App - own Pending request only
+    def post(self, request):
+        if request.user.role != "CUSTOMER":
+            return self.denied()
+
+        obj = CareRequest.objects.filter(
+            id=request.data.get("request_id"),
+            customer=request.user
+        ).first()
+
+        if not obj:
+            return self.not_found()
+
+        if obj.status != "PENDING":
+            return Response({
+                "success": False,
+                "message": "Only Pending requests can be updated."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        data = request.data.copy()
+        data.pop("request_id", None)
+
+        serializer = CareRequestSerializer(
+            obj,
+            data=data,
+            partial=True,
+            context={"request": request}
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+            return Response({
+                "success": True,
+                "message": "Care request updated successfully.",
+                "data": serializer.data
+            })
+
+        return Response({
+            "success": False,
+            "errors": serializer.errors
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+
+class CancelCareRequestAPIView(CareRequestBaseAPIView):
+    # Customer Mobile App - own Pending request only
+    def post(self, request):
+        if request.user.role != "CUSTOMER":
+            return self.denied()
+
+        obj = CareRequest.objects.filter(
+            id=request.data.get("request_id"),
+            customer=request.user
+        ).first()
+
+        if not obj:
+            return self.not_found()
+
+        if obj.status not in ["PENDING", "REVIEWING"]:
+            return Response({
+                "success": False,
+                "message": "This request cannot be cancelled."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        obj.status = "CANCELLED"
+        obj.save()
+
+        return Response({
+            "success": True,
+            "message": "Care request cancelled successfully."
+        })
+
+
+class UpdateCareRequestStatusAPIView(CareRequestBaseAPIView):
+    # Caretaker Admin Panel / Super Admin Panel
+    def post(self, request):
+        if not self.is_admin(request):
+            return self.denied()
+
+        obj = CareRequest.objects.filter(
+            id=request.data.get("request_id")
+        ).first()
+
+        if not obj:
+            return self.not_found()
+
+        if (
+            request.user.role == "CARETAKER_ADMIN"
+            and obj.handled_by_id
+            and obj.handled_by_id != request.user.id
+        ):
+            return Response({
+                "success": False,
+                "message": "This request was accepted by another caretaker admin."
+            }, status=status.HTTP_403_FORBIDDEN)
+
+        new_status = request.data.get("status")
+
+        valid_statuses = [
+            choice[0] for choice in CareRequest.STATUS_CHOICES
+        ]
+
+        if new_status not in valid_statuses:
+            return Response({
+                "success": False,
+                "message": "Invalid care request status.",
+                "allowed_statuses": valid_statuses
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        obj.status = new_status
+
+        if "admin_notes" in request.data:
+            obj.admin_notes = request.data.get("admin_notes", "")
+
+        if "rejection_reason" in request.data:
+            obj.rejection_reason = request.data.get(
+                "rejection_reason", ""
+            )
+
+        obj.save()
+
+        return Response({
+            "success": True,
+            "message": "Care request status updated successfully.",
+            "data": CareRequestSerializer(obj).data
+        })
+
+
+class FilterCareRequestsByStatusAPIView(CareRequestBaseAPIView):
+    # Caretaker Admin Panel / Super Admin Panel
+    def post(self, request):
+        if not self.is_admin(request):
+            return self.denied()
+
+        request_status = request.data.get("status")
+
+        valid_statuses = [
+            choice[0] for choice in CareRequest.STATUS_CHOICES
+        ]
+
+        if request_status not in valid_statuses:
+            return Response({
+                "success": False,
+                "message": "Invalid status.",
+                "allowed_statuses": valid_statuses
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        queryset = CareRequest.objects.filter(
+            status=request_status
+        ).select_related("patient", "service", "address", "customer")
+
+        return Response({
+            "success": True,
+            "count": queryset.count(),
+            "data": CareRequestSerializer(queryset, many=True).data
+        })
+
+
+class FilterCareRequestsByDateAPIView(CareRequestBaseAPIView):
+    # Caretaker Admin Panel / Super Admin Panel
+    def post(self, request):
+        if not self.is_admin(request):
+            return self.denied()
+
+        start_date = request.data.get("start_date")
+        end_date = request.data.get("end_date")
+
+        if not start_date or not end_date:
+            return Response({
+                "success": False,
+                "message": "Both start_date and end_date are required."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        start = parse_date(start_date)
+        end = parse_date(end_date)
+
+        if not start or not end:
+            return Response({
+                "success": False,
+                "message": "Dates must be in YYYY-MM-DD format."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        if start > end:
+            return Response({
+                "success": False,
+                "message": "start_date cannot be after end_date."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        queryset = CareRequest.objects.filter(
+            created_at__date__range=(start, end)
+        ).select_related("patient", "service", "address", "customer")
+
+        return Response({
+            "success": True,
+            "count": queryset.count(),
+            "data": CareRequestSerializer(queryset, many=True).data
+        })
+
+
+class SearchCareRequestsAPIView(CareRequestBaseAPIView):
+    # Caretaker Admin Panel / Super Admin Panel
+    def post(self, request):
+        if not self.is_admin(request):
+            return self.denied()
+
+        search = request.data.get("search", "").strip()
+
+        if not search:
+            return Response({
+                "success": False,
+                "message": "Search value is required."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        queryset = CareRequest.objects.filter(
+            Q(customer__email__icontains=search)
+            | Q(customer__first_name__icontains=search)
+            | Q(customer__last_name__icontains=search)
+            | Q(patient__patient_name__icontains=search)
+            | Q(service__name__icontains=search)
+            | Q(address__phone__icontains=search)
+        ).select_related("patient", "service", "address", "customer")
+
+        return Response({
+            "success": True,
+            "count": queryset.count(),
+            "data": CareRequestSerializer(queryset, many=True).data
+        })
+
+
+
+# ---------- Caretaker admin: accept / reject a customer request ----------
+from django.db import transaction  # noqa: E402
+from django.utils import timezone  # noqa: E402
+
+
+class AdminAcceptCareRequestAPIView(CareRequestBaseAPIView):
+    """First caretaker admin to accept gets the request (status APPROVED).
+    Everyone else then sees it as accepted, without buttons."""
+
+    def post(self, request):
+        if not self.is_admin(request):
+            return self.denied()
+        with transaction.atomic():
+            obj = CareRequest.objects.select_for_update().filter(
+                id=request.data.get("request_id")).first()
+            if not obj:
+                return self.not_found()
+            if obj.handled_by_id and obj.handled_by_id != request.user.id:
+                return Response({
+                    "success": False,
+                    "message": "Another caretaker admin has already accepted this request.",
+                    "data": CareRequestSerializer(obj, context={"request": request}).data,
+                }, status=status.HTTP_409_CONFLICT)
+            if obj.status not in ["PENDING", "REVIEWING"]:
+                return Response({
+                    "success": False,
+                    "message": f"Only new requests can be accepted (now {obj.get_status_display()})."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            obj.handled_by = request.user
+            obj.handled_at = timezone.now()
+            obj.status = "APPROVED"
+            if request.data.get("admin_notes"):
+                obj.admin_notes = request.data.get("admin_notes")
+            obj.save()
+        return Response({
+            "success": True,
+            "message": "Request accepted. Now assign a caretaker from your team.",
+            "data": CareRequestSerializer(obj, context={"request": request}).data,
+        })
+
+
+class AdminRejectCareRequestAPIView(CareRequestBaseAPIView):
+    def post(self, request):
+        if not self.is_admin(request):
+            return self.denied()
+        reason = (request.data.get("rejection_reason") or "").strip()
+        if not reason:
+            return Response({"success": False, "message": "rejection_reason is required."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        with transaction.atomic():
+            obj = CareRequest.objects.select_for_update().filter(
+                id=request.data.get("request_id")).first()
+            if not obj:
+                return self.not_found()
+            if obj.handled_by_id and obj.handled_by_id != request.user.id:
+                return Response({
+                    "success": False,
+                    "message": "Another caretaker admin has already accepted this request."
+                }, status=status.HTTP_409_CONFLICT)
+            if obj.status not in ["PENDING", "REVIEWING", "APPROVED"]:
+                return Response({
+                    "success": False,
+                    "message": "This request can no longer be rejected."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            obj.status = "REJECTED"
+            obj.rejection_reason = reason
+            obj.handled_by = request.user
+            obj.handled_at = timezone.now()
+            obj.save()
+        return Response({
+            "success": True,
+            "message": "Request rejected.",
+            "data": CareRequestSerializer(obj, context={"request": request}).data,
+        })

@@ -1,0 +1,157 @@
+
+from rest_framework import serializers
+from apps.accounts.models import User
+from .models import CaretakerProfile
+
+
+class CaretakerProfileSerializer(serializers.ModelSerializer):
+    user_email = serializers.EmailField(source="user.email", read_only=True)
+    user_name = serializers.CharField(source="user.get_full_name", read_only=True)
+    created_by_email = serializers.EmailField(
+        source="created_by.email", read_only=True, default=None)
+    first_name = serializers.CharField(source="user.first_name", read_only=True)
+    last_name = serializers.CharField(source="user.last_name", read_only=True)
+    phone = serializers.CharField(source="user.phone", read_only=True)
+
+    class Meta:
+        model = CaretakerProfile
+        fields = [
+            "id",
+            "user",
+            "user_email",
+            "user_name",
+            "first_name",
+            "last_name",
+            "phone",
+            "employee_code",
+            "date_of_birth",
+            "gender",
+            "profile_photo",
+            "address",
+            "state",
+            "district",
+            "taluka",
+            "village",
+            "pincode",
+            "qualification",
+            "experience_years",
+            "skills",
+            "languages",
+            "emergency_contact_name",
+            "emergency_contact_number",
+            "joining_date",
+            "bank_account_holder",
+            "bank_name",
+            "bank_account_number",
+            "bank_ifsc",
+            "upi_id",
+            "verification_status",
+            "created_by",
+            "created_by_email",
+            "is_active",
+            "created_at",
+            "updated_at",
+        ]
+        read_only_fields = [
+            "id",
+            "verification_status",
+            "created_by",
+            "created_at",
+            "updated_at",
+        ]
+
+    def validate_user(self, value):
+        if value.role != "CARETAKER":
+            raise serializers.ValidationError(
+                "Selected user must have CARETAKER role."
+            )
+
+        if CaretakerProfile.objects.filter(user=value).exists():
+            raise serializers.ValidationError(
+                "Caretaker profile already exists for this user."
+            )
+
+        return value
+
+    def validate_bank_ifsc(self, value):
+        import re
+        value = (value or "").strip().upper()
+        if value and not re.fullmatch(r"[A-Z]{4}0[A-Z0-9]{6}", value):
+            raise serializers.ValidationError("Enter a valid IFSC code (e.g. SBIN0001234).")
+        return value
+
+    def validate_bank_account_number(self, value):
+        value = (value or "").replace(" ", "")
+        if value and not (value.isdigit() and 9 <= len(value) <= 18):
+            raise serializers.ValidationError("Account number must be 9 to 18 digits.")
+        return value
+
+    def validate_pincode(self, value):
+        if value and (len(value) != 6 or not value.isdigit()):
+            raise serializers.ValidationError(
+                "Pincode must contain exactly 6 digits."
+            )
+        return value
+
+    def validate(self, attrs):
+        state = attrs.get("state", getattr(self.instance, "state", None))
+        district = attrs.get("district", getattr(self.instance, "district", None))
+        taluka = attrs.get("taluka", getattr(self.instance, "taluka", None))
+        village = attrs.get("village", getattr(self.instance, "village", None))
+
+        if district and state and district.state_id != state.id:
+            raise serializers.ValidationError(
+                {"district": "District does not belong to selected state."}
+            )
+
+        if taluka and district and taluka.district_id != district.id:
+            raise serializers.ValidationError(
+                {"taluka": "Taluka does not belong to selected district."}
+            )
+
+        if village and taluka and village.taluka_id != taluka.id:
+            raise serializers.ValidationError(
+                {"village": "Village does not belong to selected taluka."}
+            )
+
+        return attrs
+
+
+# ==========================================================
+# SERIALIZER: Create Caretaker Account (login + profile)
+# USED BY: Caretaker Admin (mobile app) / Super Admin Panel
+# PURPOSE: Validate the login details of a new caretaker.
+#          Profile fields are validated by CaretakerProfileSerializer.
+# ==========================================================
+class CreateCaretakerAccountSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, min_length=8)
+    first_name = serializers.CharField(max_length=150)
+    last_name = serializers.CharField(
+        max_length=150, required=False, allow_blank=True
+    )
+    phone = serializers.CharField(
+        max_length=15, required=False, allow_blank=True
+    )
+    employee_code = serializers.CharField(max_length=50)
+
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError(
+                "This email is already registered."
+            )
+        return value.lower()
+
+    def validate_phone(self, value):
+        if value and User.objects.filter(phone=value).exists():
+            raise serializers.ValidationError(
+                "This phone number is already registered."
+            )
+        return value
+
+    def validate_employee_code(self, value):
+        if CaretakerProfile.objects.filter(employee_code=value).exists():
+            raise serializers.ValidationError(
+                "Employee code already exists."
+            )
+        return value

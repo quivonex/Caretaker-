@@ -1,0 +1,22 @@
+# Environment
+.env
+.env.*
+
+# Python
+venv/
+__pycache__/
+*.pyc
+
+# Firebase Credentials
+firebase-service-account.json
+caretaker_backend/firebase-service-account.json
+
+# Database
+*.sqlite3
+
+# IDE
+.idea/
+.vscode/
+
+# Logs
+*.log
