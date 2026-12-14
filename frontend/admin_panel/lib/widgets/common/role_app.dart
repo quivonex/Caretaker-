@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+
+import '../../providers/session_provider.dart';
+import '../../routes/route_guard.dart';
+import '../../screens/auth/login_screen.dart';
+import '../../services/app_services.dart';
+import '../../services/push_service.dart';
+import '../../utils/app_theme.dart';
+import '../loaders/state_views.dart';
+import '../navigation/app_shell.dart';
+import '../navigation/nav_item.dart';
+import 'app_scope.dart';
+
+/// MaterialApp with authentication and role based routing.
+class RoleApp extends StatefulWidget {
+  const RoleApp({
+    super.key,
+    required this.title,
+    required this.navigation,
+    this.allowRegistration = false,
+  });
+
+  final String title;
+
+  /// Sections per role. A role that is not listed cannot sign in.
+  final Map<String, List<NavItem>> navigation;
+  final bool allowRegistration;
+
+  @override
+  State<RoleApp> createState() => _RoleAppState();
+}
+
+class _RoleAppState extends State<RoleApp> {
+  final GlobalKey<NavigatorState> _navigator = GlobalKey<NavigatorState>();
+  late final AppServices _services = AppServices.create();
+  late final SessionController _session =
+      SessionController(_services, widget.navigation.keys.toSet());
+  SessionStatus _last = SessionStatus.loading;
+
+  @override
+  void initState() {
+    super.initState();
+    PushService.navigator = _navigator;
+    _session.addListener(_onSession);
+    _session.restore();
+  }
+
+  void _onSession() {
+    final signedOut = _last == SessionStatus.signedIn &&
+        _session.status == SessionStatus.signedOut;
+    _last = _session.status;
+    // Close every open screen of the previous user.
+    if (signedOut) {
+      _navigator.currentState?.pushNamedAndRemoveUntil('/', (_) => false);
+    }
+  }
+
+  @override
+  void dispose() {
+    _session.removeListener(_onSession);
+    _session.dispose();
+    super.dispose();
+  }
+
+  Route<dynamic> _route(RouteSettings settings) {
+    final path = settings.name ?? '/';
+    // Sections swap instantly, like pages of a web panel.
+    return PageRouteBuilder<dynamic>(
+      settings: settings,
+      transitionDuration: Duration.zero,
+      reverseTransitionDuration: Duration.zero,
+      pageBuilder: (_, __, ___) => RouteGuard(
+        login: (_) =>
+            LoginScreen(allowRegistration: widget.allowRegistration),
+        builder: (context, role) {
+          final items = widget.navigation[role] ?? const <NavItem>[];
+          for (final item in items) {
+            if (item.path == path) {
+              return AppShell(items: items, selected: item);
+            }
+          }
+          return Scaffold(
+            body: MessageView(
+              icon: Icons.lock_outline,
+              message: 'This page is not available for your account.',
+              actionLabel: 'Go to dashboard',
+              onAction: () => Navigator.of(context)
+                  .pushNamedAndRemoveUntil('/', (_) => false),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AppScope(
+      services: _services,
+      session: _session,
+      child: MaterialApp(
+        title: widget.title,
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.light(),
+        navigatorKey: _navigator,
+        scaffoldMessengerKey: PushService.messengerKey,
+        onGenerateRoute: _route,
+        onGenerateInitialRoutes: (name) =>
+            <Route<dynamic>>[_route(RouteSettings(name: name))],
+      ),
+    );
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "212756799885",
+    "project_id": "caretaker-465cb",
+    "storage_bucket": "caretaker-465cb.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:212756799885:android:ce0511203355595d1eddc4",
+        "android_client_info": {
+          "package_name": "com.example.caretaker_mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC52rBEl-1W4IvjrxeNsyvOQOx2gKZRyaY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

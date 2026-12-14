@@ -1,0 +1,115 @@
+// Request bodies. Keys match the backend serializers exactly.
+import '../../utils/json.dart';
+import 'api_request.dart';
+
+class PatientCreateRequest extends ApiRequest {
+  const PatientCreateRequest({
+    required this.patientName,
+    required this.dateOfBirth,
+    required this.gender,
+    this.relationship,
+    this.phone,
+    this.bloodGroup,
+    this.medicalCondition,
+    this.allergies,
+    this.specialInstructions,
+    this.isPrimary,
+  });
+
+  final String patientName;
+  final String dateOfBirth;
+  final String gender;
+  final String? relationship;
+  final String? phone;
+  final String? bloodGroup;
+  final String? medicalCondition;
+  final String? allergies;
+  final String? specialInstructions;
+  final bool? isPrimary;
+
+  /// Builds the request from form values keyed by backend field name.
+  factory PatientCreateRequest.fromForm(Json v) => PatientCreateRequest(
+        patientName: asString(v['patient_name']),
+        dateOfBirth: asString(v['date_of_birth']),
+        gender: asString(v['gender']),
+        relationship: v['relationship']?.toString(),
+        phone: v['phone']?.toString(),
+        bloodGroup: v['blood_group']?.toString(),
+        medicalCondition: v['medical_condition']?.toString(),
+        allergies: v['allergies']?.toString(),
+        specialInstructions: v['special_instructions']?.toString(),
+        isPrimary: v['is_primary'] as bool?,
+      );
+
+  @override
+  Json toJson() => ApiRequest.compact(<String, dynamic>{
+        'patient_name': patientName,
+        'date_of_birth': dateOfBirth,
+        'gender': gender,
+        'relationship': relationship,
+        'phone': phone,
+        'blood_group': bloodGroup,
+        'medical_condition': medicalCondition,
+        'allergies': allergies,
+        'special_instructions': specialInstructions,
+        'is_primary': isPrimary,
+      });
+}
+
+class PatientUpdateRequest extends ApiRequest {
+  const PatientUpdateRequest({
+    required this.patientId,
+    this.patientName,
+    this.dateOfBirth,
+    this.gender,
+    this.relationship,
+    this.phone,
+    this.bloodGroup,
+    this.medicalCondition,
+    this.allergies,
+    this.specialInstructions,
+    this.isPrimary,
+  });
+
+  final int patientId;
+  final String? patientName;
+  final String? dateOfBirth;
+  final String? gender;
+  final String? relationship;
+  final String? phone;
+  final String? bloodGroup;
+  final String? medicalCondition;
+  final String? allergies;
+  final String? specialInstructions;
+  final bool? isPrimary;
+
+  /// Builds the request from form values keyed by backend field name.
+  factory PatientUpdateRequest.fromForm(Json v) => PatientUpdateRequest(
+        patientId: asInt(v['patient_id']),
+        patientName: v['patient_name']?.toString(),
+        dateOfBirth: v['date_of_birth']?.toString(),
+        gender: v['gender']?.toString(),
+        relationship: v['relationship']?.toString(),
+        phone: v['phone']?.toString(),
+        bloodGroup: v['blood_group']?.toString(),
+        medicalCondition: v['medical_condition']?.toString(),
+        allergies: v['allergies']?.toString(),
+        specialInstructions: v['special_instructions']?.toString(),
+        isPrimary: v['is_primary'] as bool?,
+      );
+
+  @override
+  Json toJson() => ApiRequest.compact(<String, dynamic>{
+        'patient_id': patientId,
+        'patient_name': patientName,
+        'date_of_birth': dateOfBirth,
+        'gender': gender,
+        'relationship': relationship,
+        'phone': phone,
+        'blood_group': bloodGroup,
+        'medical_condition': medicalCondition,
+        'allergies': allergies,
+        'special_instructions': specialInstructions,
+        'is_primary': isPrimary,
+      });
+}

@@ -1,0 +1,123 @@
+import 'package:flutter/material.dart';
+
+import '../../models/patients/patient_model.dart';
+import '../../models/request/patient_requests.dart';
+import '../../utils/constants.dart';
+import '../../utils/helpers.dart';
+import '../../utils/validators.dart';
+import '../../widgets/dialogs/app_form.dart';
+import '../../widgets/dialogs/dialogs.dart';
+import '../../widgets/tables/resource_config.dart';
+import '../../widgets/tables/resource_page.dart';
+import '../../widgets/text_fields/form_field_spec.dart';
+import '../shared/context_ext.dart';
+import '../shared/options.dart';
+
+class CustomerPatientsScreen extends StatelessWidget {
+  const CustomerPatientsScreen({super.key});
+
+  List<FormFieldSpec> _fields(PatientModel? p) => [
+        FormFieldSpec('patient_name', 'Patient name',
+            required: true, initial: p?.patientName),
+        FormFieldSpec('date_of_birth', 'Date of birth',
+            type: FieldType.date, required: true, initial: p?.dateOfBirth),
+        FormFieldSpec('gender', 'Gender',
+            type: FieldType.dropdown,
+            required: true,
+            initial: p?.gender,
+            options: choiceOptions(Choices.gender)),
+        FormFieldSpec('relationship', 'Relationship',
+            type: FieldType.dropdown,
+            initial: p?.relationship,
+            options: choiceOptions(Choices.relationship)),
+        FormFieldSpec('phone', 'Phone',
+            type: FieldType.phone,
+            initial: p?.phone,
+            validator: Validators.phone),
+        FormFieldSpec('blood_group', 'Blood group',
+            type: FieldType.dropdown,
+            initial: p?.bloodGroup,
+            options: [for (final g in Choices.bloodGroup) Option(g, g)]),
+        FormFieldSpec('medical_condition', 'Medical condition',
+            type: FieldType.multiline, initial: p?.medicalCondition),
+        FormFieldSpec('allergies', 'Allergies',
+            type: FieldType.multiline, initial: p?.allergies),
+        FormFieldSpec('special_instructions', 'Special instructions',
+            type: FieldType.multiline, initial: p?.specialInstructions),
+        if (p == null)
+          const FormFieldSpec('is_primary', 'Primary patient',
+              type: FieldType.toggle),
+      ];
+
+  @override
+  Widget build(BuildContext context) {
+    final api = context.services.patients;
+    return ResourcePage<PatientModel>(
+      config: ResourceConfig<PatientModel>(
+        title: 'Patients',
+        icon: Icons.personal_injury_outlined,
+        load: api.patients,
+        emptyMessage: 'Add a patient to request care.',
+        titleOf: (p) => '${p.patientName}${p.isPrimary ? ' (primary)' : ''}',
+        subtitleOf: (p) =>
+            '${Fmt.label(p.gender)} - born ${Fmt.date(p.dateOfBirth)}',
+        fields: [
+          InfoField('Gender', (p) => Fmt.label(p.gender), column: true),
+          InfoField('Date of birth', (p) => Fmt.date(p.dateOfBirth),
+              column: true),
+          InfoField('Relationship', (p) => Fmt.label(p.relationship),
+              column: true),
+          InfoField('Phone', (p) => p.phone),
+          InfoField('Blood group', (p) => p.bloodGroup),
+          InfoField('Medical condition', (p) => p.medicalCondition),
+          InfoField('Allergies', (p) => p.allergies),
+          InfoField('Instructions', (p) => p.specialInstructions),
+        ],
+        actions: [
+          ItemAction(
+            label: 'Edit',
+            icon: Icons.edit_outlined,
+            run: (context, p) => showAppForm(
+              context,
+              title: 'Edit patient',
+              fields: _fields(p),
+              onSubmit: (values, _) => api.update(
+                  PatientUpdateRequest.fromForm(
+                      <String, dynamic>{...values, 'patient_id': p.id})),
+            ),
+          ),
+          ItemAction(
+            label: 'Set as primary',
+            icon: Icons.star_outline,
+            visible: (p) => !p.isPrimary,
+            run: (context, p) =>
+                runAction(context, () => api.setPrimary(p.id)),
+          ),
+          ItemAction(
+            label: 'Delete',
+            icon: Icons.delete_outline,
+            danger: true,
+            run: (context, p) => confirmAndRun(context,
+                title: 'Delete',
+                message: 'Remove ${p.patientName}?',
+                danger: true,
+                action: () => api.delete(p.id)),
+          ),
+        ],
+        listActions: [
+          ListAction(
+            'Add patient',
+            Icons.person_add_alt,
+            (context) => showAppForm(
+              context,
+              title: 'New patient',
+              fields: _fields(null),
+              onSubmit: (values, _) =>
+                  api.add(PatientCreateRequest.fromForm(values)),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
