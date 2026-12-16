@@ -21,13 +21,13 @@ import '../shared/caretaker_resources.dart';
 import '../shared/context_ext.dart';
 import '../../widgets/common/filter_pill.dart';
 
-const _purple = Color(0xFF326370);
-const _dark = Color(0xFF22414B);
-const _lavender = Color(0xFFC9D9DD);
+const _purple = Color(0xFF00807A);
+const _dark = Color(0xFF0B4F4B);
+const _lavender = Color(0xFFC4E8E5);
 const _gradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF396C77), _purple, _dark],
+  colors: [Color(0xFF009C95), _purple, _dark],
 );
 
 class AdminCaretakersScreen extends StatefulWidget {
@@ -424,9 +424,9 @@ class _CaretakerHero extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(21),
               boxShadow: const [
-                BoxShadow(color: Color(0xFF22414B), blurRadius: 0, offset: Offset(0, 4)),
-                BoxShadow(color: Color(0x4522414B), blurRadius: 14, spreadRadius: 1, offset: Offset(0, 8)),
-                BoxShadow(color: Color(0x33326370), blurRadius: 24, spreadRadius: 2, offset: Offset(0, 10)),
+                BoxShadow(color: Color(0xFF0B4F4B), blurRadius: 0, offset: Offset(0, 4)),
+                BoxShadow(color: Color(0x450B4F4B), blurRadius: 14, spreadRadius: 1, offset: Offset(0, 8)),
+                BoxShadow(color: Color(0x3300807A), blurRadius: 24, spreadRadius: 2, offset: Offset(0, 10)),
                 BoxShadow(color: Color(0xCCFFFFFF), blurRadius: 5, offset: Offset(0, -2)),
               ],
             ),
@@ -446,7 +446,7 @@ class _CaretakerHero extends StatelessWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(21),
-                          border: Border.all(color: const Color(0xFFC9D9DD), width: 1.4),
+                          border: Border.all(color: const Color(0xFFC4E8E5), width: 1.4),
                         ),
                         child: Padding(
                           padding: const EdgeInsets.all(2),
@@ -495,7 +495,7 @@ class _CaretakerWaves extends CustomPainter {
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
-    canvas.drawPath(lower, Paint()..color = const Color(0x66326370));
+    canvas.drawPath(lower, Paint()..color = const Color(0x6600807A));
   }
 
   @override
@@ -562,9 +562,9 @@ class _CaretakerArtPainter extends CustomPainter {
     canvas.drawCircle(
       const Offset(51, 42),
       11,
-      paint..color = const Color(0xFF477782),
+      paint..color = const Color(0xFF009C95),
     );
-    rounded(36, 55, 30, 14, 7, const Color(0xFF477782));
+    rounded(36, 55, 30, 14, 7, const Color(0xFF009C95));
     for (var i = 0; i < 3; i++) {
       rounded(74, 35 + i * 10.0, 21, 4, 2, const Color(0xFF658E97));
     }
@@ -627,12 +627,12 @@ class _CaretakerSection extends StatelessWidget {
       padding: const EdgeInsets.all(1.5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
-        gradient: const LinearGradient(colors: [_purple, Color(0xFFC3D4D8)]),
+        gradient: const LinearGradient(colors: [_purple, Color(0xFFC4E8E5)]),
       ),
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFFF7FAFB),
+          color: const Color(0xFFF0FAF8),
           borderRadius: BorderRadius.circular(11.5),
         ),
         child: Row(
@@ -701,7 +701,7 @@ class _CaretakerRecord extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = isActive
-        ? const Color(0xFF3C6E6C)
+        ? const Color(0xFF00807A)
         : const Color(0xFFA68568);
     final value = subtitle;
     final statusValue = status;
@@ -954,7 +954,7 @@ class _ServerSearchDialogState extends State<_ServerSearchDialog> {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Colors.white, Color(0xFFE7EDEF), Color(0xFFBCCFD3)],
+                  colors: [Colors.white, Color(0xFFDDF3F1), Color(0xFFC4E8E5)],
                 ),
                 borderRadius: radius,
                 border: Border.all(color: Colors.white, width: 2),
@@ -1016,7 +1016,7 @@ class _ServerSearchDialogState extends State<_ServerSearchDialog> {
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Color(0xFF81A3AB)),
+                            borderSide: const BorderSide(color: Color(0xFF7FCFCA)),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -1034,7 +1034,7 @@ class _ServerSearchDialogState extends State<_ServerSearchDialog> {
                                 foregroundColor: _dark,
                                 backgroundColor: Colors.white,
                                 minimumSize: const Size(0, 44),
-                                side: const BorderSide(color: Color(0xFF81A3AB)),
+                                side: const BorderSide(color: Color(0xFF7FCFCA)),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                               ),
                               child: const Text('Cancel'),
@@ -1192,7 +1192,7 @@ class _LocationFilterDialogState extends State<_LocationFilterDialog> {
             border: OutlineInputBorder(borderRadius: radius),
             enabledBorder: OutlineInputBorder(
               borderRadius: radius,
-              borderSide: const BorderSide(color: Color(0xFF81A3AB)),
+              borderSide: const BorderSide(color: Color(0xFF7FCFCA)),
             ),
             disabledBorder: OutlineInputBorder(
               borderRadius: radius,
@@ -1237,7 +1237,7 @@ class _LocationFilterDialogState extends State<_LocationFilterDialog> {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Colors.white, Color(0xFFE7EDEF), Color(0xFFBCCFD3)],
+                  colors: [Colors.white, Color(0xFFDDF3F1), Color(0xFFC4E8E5)],
                 ),
                 borderRadius: radius,
                 border: Border.all(color: Colors.white, width: 2),
@@ -1313,7 +1313,7 @@ class _LocationFilterDialogState extends State<_LocationFilterDialog> {
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF81A3AB)),
+                              side: const BorderSide(color: Color(0xFF7FCFCA)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),
@@ -1882,7 +1882,7 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
                     color: _dark, fontSize: 15, fontWeight: FontWeight.w700,
                   )),
                 ),
-                Text(number, style: const TextStyle(color: Color(0xFF396C77))),
+                Text(number, style: const TextStyle(color: Color(0xFF009C95))),
               ],
             ),
             const Divider(height: 24, color: Color(0xFFCCDBDE)),
@@ -1910,7 +1910,7 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
         color: _dark,
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [BoxShadow(
-          color: Color(0x40326370), blurRadius: 12, offset: Offset(0, 5),
+          color: Color(0x4000807A), blurRadius: 12, offset: Offset(0, 5),
         )],
       ),
       child: Container(
@@ -2131,7 +2131,7 @@ class _ProfileActionButton extends StatelessWidget {
         color: _dark,
         borderRadius: BorderRadius.circular(13),
         boxShadow: const [BoxShadow(
-          color: Color(0x33326370), blurRadius: 9, offset: Offset(0, 4),
+          color: Color(0x3300807A), blurRadius: 9, offset: Offset(0, 4),
         )],
       ),
       child: Container(
@@ -2206,12 +2206,12 @@ class _ProfileDateDialog extends StatefulWidget {
 
 class _ProfileDateDialogState
     extends State<_ProfileDateDialog> {
-  static const _purple = Color(0xFF326370);
-  static const _dark = Color(0xFF22414B);
+  static const _purple = Color(0xFF00807A);
+  static const _dark = Color(0xFF0B4F4B);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF477782), _purple, _dark],
+    colors: [Color(0xFF009C95), _purple, _dark],
   );
 
   late DateTime _selected;
@@ -2288,7 +2288,7 @@ class _ProfileDateDialogState
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF96B3BA)),
+          border: Border.all(color: const Color(0xFF7FCFCA)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2381,7 +2381,7 @@ class _ProfileDateDialogState
                     child: Text(
                       labels.narrowWeekdays[(firstWeekday + i) % 7],
                       style: const TextStyle(
-                        color: Color(0xFF396C77),
+                        color: Color(0xFF009C95),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -2478,7 +2478,7 @@ class _ProfileDateDialogState
             borderRadius: BorderRadius.circular(23),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x55326370),
+                color: Color(0x5500807A),
                 blurRadius: 20,
                 offset: Offset(0, 7),
               ),
@@ -2490,7 +2490,7 @@ class _ProfileDateDialogState
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFC3D4D8)],
+                colors: [Colors.white, Color(0xFFC4E8E5)],
               ),
               borderRadius: BorderRadius.circular(23),
               border: Border.all(color: Colors.white, width: 2),
@@ -2569,7 +2569,7 @@ class _ProfileDateDialogState
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF81A3AB)),
+                              side: const BorderSide(color: Color(0xFF7FCFCA)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),

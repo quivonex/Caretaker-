@@ -13,13 +13,13 @@ import '../../widgets/tables/resource_detail.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/common/filter_pill.dart';
 
-const _purple = Color(0xFF326370);
-const _dark = Color(0xFF22414B);
-const _lavender = Color(0xFFC9D9DD);
+const _purple = Color(0xFF00807A);
+const _dark = Color(0xFF0B4F4B);
+const _lavender = Color(0xFFC4E8E5);
 const _gradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF396C77), _purple, _dark],
+  colors: [Color(0xFF009C95), _purple, _dark],
 );
 
 class AdminServiceTrackingScreen extends StatefulWidget {
@@ -349,7 +349,7 @@ class _TrackingSection extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [
-                          Color(0xFFEBF0F1),
+                          Color(0xFFDDF3F1),
                           Color(0xFFB7CBD0),
                         ],
                       ),
@@ -432,7 +432,7 @@ class _TrackingHero extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: _gradient,
         borderRadius: BorderRadius.circular(21),
-        boxShadow: const [BoxShadow(color: Color(0x5022414B), blurRadius: 13, offset: Offset(0, 6))],
+        boxShadow: const [BoxShadow(color: Color(0x500B4F4B), blurRadius: 13, offset: Offset(0, 6))],
       ),
       child: Container(
         padding: const EdgeInsets.all(12),
@@ -493,18 +493,18 @@ class _TrackingTimelinePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final x = size.width * .24;
     final ys = [size.height * .20, size.height * .50, size.height * .80];
-    final paint = Paint()..color = const Color(0xFFADC4CA)..strokeWidth = 2..strokeCap = StrokeCap.round;
+    final paint = Paint()..color = const Color(0xFFC4E8E5)..strokeWidth = 2..strokeCap = StrokeCap.round;
     for (double y = ys.first; y < ys.last; y += 7) {
       canvas.drawLine(Offset(x, y), Offset(x, y + 3), paint);
     }
     for (var i = 0; i < ys.length; i++) {
       final y = ys[i];
       canvas.drawCircle(Offset(x, y), 10, Paint()..color = Colors.white);
-      canvas.drawCircle(Offset(x, y), 8, Paint()..color = i == 1 ? const Color(0xFFE7EEEA) : const Color(0xFFC9D9DD));
+      canvas.drawCircle(Offset(x, y), 8, Paint()..color = i == 1 ? const Color(0xFFE7EEEA) : const Color(0xFFC4E8E5));
       final tick = Path()..moveTo(x - 4, y)..lineTo(x - 1, y + 3)..lineTo(x + 5, y - 4);
       canvas.drawPath(tick, Paint()..color = (i == 1 ? const Color(0xFF3B6661) : _purple)..style = PaintingStyle.stroke..strokeWidth = 1.8..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round);
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x + 17, y - 5, size.width * .40, 5), const Radius.circular(3)), Paint()..color = const Color(0xCCFFFFFF));
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x + 17, y + 5, size.width * .28, 3), const Radius.circular(2)), Paint()..color = const Color(0xFFADC4CA));
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x + 17, y + 5, size.width * .28, 3), const Radius.circular(2)), Paint()..color = const Color(0xFFC4E8E5));
     }
   }
   @override
@@ -551,7 +551,7 @@ class _TrackingRecord extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: accent.withValues(alpha: .25))),
       elevation: 2,
-      shadowColor: const Color(0x3022414B),
+      shadowColor: const Color(0x300B4F4B),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -622,12 +622,12 @@ class _TrackingDateDialog extends StatefulWidget {
 
 class _TrackingDateDialogState
     extends State<_TrackingDateDialog> {
-  static const _purple = Color(0xFF326370);
-  static const _dark = Color(0xFF22414B);
+  static const _purple = Color(0xFF00807A);
+  static const _dark = Color(0xFF0B4F4B);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF477782), _purple, _dark],
+    colors: [Color(0xFF009C95), _purple, _dark],
   );
 
   late DateTime _selected;
@@ -680,7 +680,7 @@ class _TrackingDateDialogState
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF96B3BA)),
+          border: Border.all(color: const Color(0xFF7FCFCA)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -770,7 +770,7 @@ class _TrackingDateDialogState
                     child: Text(
                       labels.narrowWeekdays[(firstWeekday + i) % 7],
                       style: const TextStyle(
-                        color: Color(0xFF396C77),
+                        color: Color(0xFF009C95),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -867,7 +867,7 @@ class _TrackingDateDialogState
             borderRadius: BorderRadius.circular(23),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x55326370),
+                color: Color(0x5500807A),
                 blurRadius: 20,
                 offset: Offset(0, 7),
               ),
@@ -879,7 +879,7 @@ class _TrackingDateDialogState
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFC3D4D8)],
+                colors: [Colors.white, Color(0xFFC4E8E5)],
               ),
               borderRadius: BorderRadius.circular(23),
               border: Border.all(color: Colors.white, width: 2),
@@ -958,7 +958,7 @@ class _TrackingDateDialogState
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF81A3AB)),
+                              side: const BorderSide(color: Color(0xFF7FCFCA)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),
@@ -1044,7 +1044,7 @@ class _TrackingStatusDialog extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Material(
                     color: selected == status ? _lavender : Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: selected == status ? _purple : const Color(0xFFADC4CA))),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: selected == status ? _purple : const Color(0xFFC4E8E5))),
                     child: ListTile(
                       onTap: () => Navigator.pop(context, status),
                       leading: Icon(status == 'COMPLETED' ? Icons.task_alt_rounded : status == 'CANCELLED' ? Icons.cancel_outlined : Icons.timelapse_rounded, color: AppColors.status(status)),

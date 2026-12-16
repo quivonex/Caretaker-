@@ -7,14 +7,13 @@ import '../../models/invoices/invoice_model.dart';
 import '../../models/payments/payment_model.dart';
 import '../../models/subscriptions/subscription_models.dart';
 import '../../services/app_services.dart';
-import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/cards/dashboard_view.dart';
 import '../../widgets/cards/stat_card.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/navigation/nav_item.dart';
 import '../../widgets/simple/simple_design.dart'
-    show SimpleCard, SimpleSectionTitle;
+    show QuickAction, QuickActionGrid, SimpleCard, SimpleSectionTitle;
 import '../shared/care_request_resources.dart';
 import '../shared/context_ext.dart';
 import '../shared/equipment_resources.dart';
@@ -133,8 +132,9 @@ class CustomerDashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final services = context.services;
     return DashboardView(
-      chip: 'My care',
-      title: 'How can we help today?',
+      chip: 'Customer',
+      title: 'Find the best caretaker for your loved ones',
+      banner: 'Compassionate\nCare Always',
       load: () => _load(services),
     );
   }
@@ -165,42 +165,10 @@ class _QuickActions extends StatelessWidget {
         'Buy a plan',
         () => goTo(context, '/subscriptions')
       ),
-      (Icons.payments_outlined, 'Pay & invoices', () => goTo(context, '/payments')),
+      (Icons.payments_outlined, 'Payments', () => goTo(context, '/payments')),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SimpleSectionTitle('Quick actions'),
-        LayoutBuilder(builder: (context, c) {
-          const gap = 10.0;
-          final width = (c.maxWidth - gap) / 2;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (final a in actions)
-                SizedBox(
-                  width: width,
-                  child: SimpleCard(
-                    onTap: a.$3,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 16),
-                    child: Row(
-                      children: [
-                        Icon(a.$1, color: AppColors.primary, size: 22),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(a.$2,
-                              style: Theme.of(context).textTheme.labelLarge),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          );
-        }),
-      ],
-    );
+    return QuickActionGrid([
+      for (final a in actions) QuickAction(a.$1, a.$2, () => a.$3()),
+    ]);
   }
 }

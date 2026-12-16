@@ -20,8 +20,8 @@ class AdminComplaintsScreen extends StatefulWidget {
 }
 
 class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF587F87);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF2BB3AC);
   static const _gold = Color(0xFFB7AA8E);
   late final ResourceConfig<ComplaintModel> _config;
   late Loader<ComplaintModel> _loader;
@@ -103,8 +103,8 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
             Flexible(child: SingleChildScrollView(padding: const EdgeInsets.all(14), child: Column(children: [
               for (final v in values)
                 Padding(padding: const EdgeInsets.only(bottom: 8), child: Material(
-                  color: _filter == filter && _value == v ? const Color(0xFFE0EAEC) : const Color(0xFFF6F9FA),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFC9D5D9))),
+                  color: _filter == filter && _value == v ? const Color(0xFFDDF3F1) : const Color(0xFFF0FAF8),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFC4E8E5))),
                   child: ListTile(
                     leading: Icon(_filter == filter && _value == v ? Icons.check_circle_rounded : Icons.radio_button_unchecked, color: _blue),
                     title: Text(Fmt.label(v), style: const TextStyle(color: _navy, fontWeight: FontWeight.w600)),
@@ -133,7 +133,7 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
   }
 
   Widget _banner() => Container(
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: _blue, width: 1.5), boxShadow: const [BoxShadow(color: Color(0x3322414B), blurRadius: 18, offset: Offset(0, 8)), BoxShadow(color: Color(0x18326370), blurRadius: 5, offset: Offset(0, 2))]),
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: _blue, width: 1.5), boxShadow: const [BoxShadow(color: Color(0x330B4F4B), blurRadius: 18, offset: Offset(0, 8)), BoxShadow(color: Color(0x1800807A), blurRadius: 5, offset: Offset(0, 2))]),
     child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Stack(children: [
       Positioned.fill(child: CustomPaint(painter: _ComplaintBannerPainter())),
       Padding(padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), child: Row(children: [
@@ -146,7 +146,7 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
           const SizedBox(height: 5),
           const Text('Manage concerns and\nimprove service quality.', style: TextStyle(color: Color(0xFF556569), fontSize: 12, height: 1.3)),
           const SizedBox(height: 8),
-          Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Color(0x2222414B), blurRadius: 6, offset: Offset(0, 3))]), child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Color(0x220B4F4B), blurRadius: 6, offset: Offset(0, 3))]), child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.assignment_outlined, size: 17, color: _navy), const SizedBox(width: 5),
             const Text('Total Complaints', style: TextStyle(color: _navy, fontSize: 11, fontWeight: FontWeight.w700)), const SizedBox(width: 7),
             Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), gradient: const LinearGradient(colors: [Color(0xFFE3DBC2), _gold])), child: Text(_total?.toString() ?? '—', style: const TextStyle(color: _navy, fontSize: 16, fontWeight: FontWeight.w800))),
@@ -184,7 +184,7 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
 
   Widget _card(ComplaintModel item) => Container(
     margin: const EdgeInsets.only(bottom: 12),
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFC9D5D9)), boxShadow: const [BoxShadow(color: Color(0x1822414B), blurRadius: 10, offset: Offset(0, 5))]),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(17), border: Border.all(color: const Color(0xFFC4E8E5)), boxShadow: const [BoxShadow(color: Color(0x180B4F4B), blurRadius: 10, offset: Offset(0, 5))]),
     child: ClipRRect(borderRadius: BorderRadius.circular(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(height: 4, color: _priorityColor(item.priority)),
       Padding(padding: const EdgeInsets.all(13), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -201,7 +201,7 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
         const Divider(height: 22),
         Wrap(alignment: WrapAlignment.spaceBetween, crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 8, children: [
           _badge('${Fmt.label(item.priority)} Priority', _priorityColor(item.priority)),
-          Container(padding: const EdgeInsets.all(2), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF3C717D), _navy]), borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue), boxShadow: const [BoxShadow(color: Color(0x3322414B), blurRadius: 6, offset: Offset(0, 3))]), child: Material(color: Colors.transparent, child: InkWell(borderRadius: BorderRadius.circular(9), onTap: () => _open(item), child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white)), child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('View details', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)), SizedBox(width: 4), Icon(Icons.chevron_right, color: Colors.white, size: 18)]))))),
+          Container(padding: const EdgeInsets.all(2), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF3C717D), _navy]), borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue), boxShadow: const [BoxShadow(color: Color(0x330B4F4B), blurRadius: 6, offset: Offset(0, 3))]), child: Material(color: Colors.transparent, child: InkWell(borderRadius: BorderRadius.circular(9), onTap: () => _open(item), child: Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8), decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white)), child: const Row(mainAxisSize: MainAxisSize.min, children: [Text('View details', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700)), SizedBox(width: 4), Icon(Icons.chevron_right, color: Colors.white, size: 18)]))))),
         ]),
       ])),
     ])),
@@ -233,7 +233,7 @@ class _ComplaintBannerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFD1DEE1)]).createShader(rect));
+    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFC4E8E5)]).createShader(rect));
     final w = size.width, h = size.height;
     final edge = Path()..moveTo(w * .69, 0)..quadraticBezierTo(w * .54, h * .55, w * .60, h);
     final right = Path.from(edge)..lineTo(w, h)..lineTo(w, 0)..close();
@@ -260,15 +260,15 @@ class _ComplaintArtPainter extends CustomPainter {
     canvas.drawRRect(paper, Paint()..color = const Color(0xFF9CB7BE)..style = PaintingStyle.stroke..strokeWidth = 2);
     canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(37, 5, 36, 16), const Radius.circular(5)), Paint()..color = const Color(0xFFB7AA8E));
     for (final y in [33.0, 49.0, 65.0, 81.0]) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(29, y, 9, 9), const Radius.circular(2)), Paint()..color = const Color(0xFF326370));
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(29, y, 9, 9), const Radius.circular(2)), Paint()..color = const Color(0xFF00807A));
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(45, y + 2, 34, 5), const Radius.circular(2)), Paint()..color = const Color(0xFFA6BBC0));
     }
-    canvas.drawCircle(const Offset(88, 103), 21, Paint()..color = const Color(0xFF326370));
+    canvas.drawCircle(const Offset(88, 103), 21, Paint()..color = const Color(0xFF00807A));
     canvas.drawCircle(const Offset(88, 103), 21, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
     final triangle = Path()..moveTo(88, 89)..lineTo(101, 113)..lineTo(75, 113)..close();
     canvas.drawPath(triangle, Paint()..color = const Color(0xFFD3C7AB));
-    canvas.drawLine(const Offset(88, 96), const Offset(88, 104), Paint()..color = const Color(0xFF22414B)..strokeWidth = 3..strokeCap = StrokeCap.round);
-    canvas.drawCircle(const Offset(88, 109), 1.7, Paint()..color = const Color(0xFF22414B));
+    canvas.drawLine(const Offset(88, 96), const Offset(88, 104), Paint()..color = const Color(0xFF0B4F4B)..strokeWidth = 3..strokeCap = StrokeCap.round);
+    canvas.drawCircle(const Offset(88, 109), 1.7, Paint()..color = const Color(0xFF0B4F4B));
     canvas.restore();
   }
   @override

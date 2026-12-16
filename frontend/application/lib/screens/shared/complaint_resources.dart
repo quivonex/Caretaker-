@@ -234,8 +234,8 @@ class _ComplaintStatusDialog extends StatefulWidget {
 }
 
 class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF326370);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF00807A);
   static const _border = Color(0xFFC2D0D4);
   static const _gold = Color(0xFFB7AA8E);
   final _formKey = GlobalKey<FormState>();
@@ -403,7 +403,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
           style: OutlinedButton.styleFrom(
             foregroundColor: _navy,
-            backgroundColor: const Color(0xFFF4F7F8),
+            backgroundColor: const Color(0xFFF0FAF8),
             side: const BorderSide(color: _border),
             minimumSize: const Size(0, 48),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -418,9 +418,9 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [_blue, _navy]),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF587F87), width: 2),
+            border: Border.all(color: const Color(0xFF2BB3AC), width: 2),
             boxShadow: const [
-              BoxShadow(color: Color(0x4022414B), blurRadius: 8, offset: Offset(0, 4)),
+              BoxShadow(color: Color(0x400B4F4B), blurRadius: 8, offset: Offset(0, 4)),
             ],
           ),
           child: Padding(

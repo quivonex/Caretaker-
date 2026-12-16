@@ -421,7 +421,7 @@ class _SmoothBannerPainter extends CustomPainter {
           Color(0xFF1C353D),
           Color(0xFF274B56),
           Color(0xFF336571),
-          Color(0xFF477782),
+          Color(0xFF009C95),
         ],
         stops: [0.0, 0.48, 0.76, 1.0],
       ).createShader(rect);

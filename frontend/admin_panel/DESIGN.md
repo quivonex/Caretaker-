@@ -1,19 +1,23 @@
 # CareTaker design (Material 3)
 
-The app theme follows the CareTaker logo (`assets/images/logo_full.png`).
+The theme is "Fresh Teal Healthcare" (design 2 of the theme showcase),
+shared with the mobile app in `frontend/application`.
 
 ## Colours
 
-| Role | Colour | Hex | Used for |
-| --- | --- | --- | --- |
-| Primary | Roof blue | `#0A5C9E` | Buttons, links, focus, selected states |
-| Primary dark | "Care" navy | `#0D3B70` | Headings on tint, gradients, snackbars |
-| Secondary | "Taker" teal | `#0A9EA5` / `#00767C` | Navigation indicator, chips, switches, info status |
-| Tertiary / accent | Hand orange | `#F28C1A` / `#B35A00` | Badges, highlights, warning status |
-| Background | | `#F3F7FB` | Page background |
-| Text | | `#0F2440` / `#4D5F75` | Body / secondary text |
+| Role | Hex | Used for |
+| --- | --- | --- |
+| Primary (fresh teal) | `#009C95` | Buttons, links, focus, selected states, hero banner |
+| Primary dark / light | `#00736E` / `#2BBFB7` | Gradients, pressed states |
+| Deep teal | `#0B4F4B` | Headings on tint, sidebar (`#073B38`) |
+| Tonal | `#DDF3F1` / `#C4E8E5` | Chips, action tiles, selected rows |
+| Accent (orange) | `#F28C1A` | Badges, highlights, warning status |
+| Background | `#F0FAF8` | Page background |
+| Text | `#1B2B2A` / `#52625F` | Body / secondary text |
 
-Gradients go navy → blue → teal, like the sweep of the logo.
+To switch to another showcase theme (for example "Sky Blue Material 3",
+primary `#1976D2`, background `#F1F7FF`), change the brand values at the
+top of `lib/utils/app_colors.dart` in both apps.
 
 ## Where to change things
 
@@ -25,8 +29,8 @@ Gradients go navy → blue → teal, like the sweep of the logo.
 
 ## Typography
 
-Poppins for headings (rounded, like the logo wordmark), Inter for body text,
-both through `google_fonts`.
+The platform's standard app font: Roboto on Android and web, San Francisco
+on iOS and macOS, Segoe UI on Windows. No custom font is bundled.
 
 ## App icons
 

@@ -5,13 +5,12 @@ import '../../models/attendance/attendance_model.dart';
 import '../../models/payouts/payout_model.dart';
 import '../../models/ratings/rating_model.dart';
 import '../../services/app_services.dart';
-import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/cards/dashboard_view.dart';
 import '../../widgets/cards/stat_card.dart';
 import '../../widgets/navigation/nav_item.dart';
 import '../../widgets/simple/simple_design.dart'
-    show SimpleCard, SimpleSectionTitle;
+    show QuickAction, QuickActionGrid, SimpleSectionTitle;
 import '../shared/context_ext.dart';
 import 'jobs_screen.dart';
 
@@ -109,6 +108,7 @@ class CaretakerDashboardScreen extends StatelessWidget {
     return DashboardView(
       chip: 'Caretaker',
       title: 'Your work today',
+      banner: 'Caring Hands,\nHappy Homes',
       load: () => _load(services),
     );
   }
@@ -128,40 +128,9 @@ class _QuickActions extends StatelessWidget {
       (Icons.account_balance_wallet_outlined, 'My payments', '/payouts'),
       (Icons.report_problem_outlined, 'Raise complaint', '/complaints'),
     ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SimpleSectionTitle('Quick actions'),
-        LayoutBuilder(builder: (context, c) {
-          const gap = 10.0;
-          final width = (c.maxWidth - gap) / 2;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (final a in actions)
-                SizedBox(
-                  width: width,
-                  child: SimpleCard(
-                    onTap: () => goTo(context, a.$3),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 16),
-                    child: Row(
-                      children: [
-                        Icon(a.$1, color: AppColors.primary, size: 22),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(a.$2,
-                              style: Theme.of(context).textTheme.labelLarge),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          );
-        }),
-      ],
-    );
+    return QuickActionGrid([
+      for (final a in actions)
+        QuickAction(a.$1, a.$2, () => goTo(context, a.$3)),
+    ]);
   }
 }

@@ -9,13 +9,13 @@ import '../../widgets/tables/resource_config.dart';
 import '../../widgets/tables/resource_detail.dart';
 import '../shared/customer_resources.dart';
 
-const _purple = Color(0xFF326370);
-const _dark = Color(0xFF22414B);
-const _lavender = Color(0xFFC9D9DD);
+const _purple = Color(0xFF00807A);
+const _dark = Color(0xFF0B4F4B);
+const _lavender = Color(0xFFC4E8E5);
 const _gradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF396C77), _purple, _dark],
+  colors: [Color(0xFF009C95), _purple, _dark],
 );
 
 class AdminCustomersScreen extends StatefulWidget {
@@ -513,7 +513,7 @@ class _CustomerWaves extends CustomPainter {
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
-    canvas.drawPath(lower, Paint()..color = const Color(0x66326370));
+    canvas.drawPath(lower, Paint()..color = const Color(0x6600807A));
   }
 
   @override
@@ -594,9 +594,9 @@ class _CustomerArtPainter extends CustomPainter {
     canvas.drawCircle(
       const Offset(74, 42),
       14,
-      paint..color = const Color(0xFF477782),
+      paint..color = const Color(0xFF009C95),
     );
-    rounded(52, 59, 44, 22, 11, const Color(0xFF477782));
+    rounded(52, 59, 44, 22, 11, const Color(0xFF009C95));
     rounded(51, 91, 47, 5, 2.5, const Color(0xFF658E97));
     rounded(57, 101, 35, 4, 2, const Color(0xFF87A7AF));
     canvas.restore();
@@ -635,12 +635,12 @@ class _CustomerSection extends StatelessWidget {
       padding: const EdgeInsets.all(1.5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
-        gradient: const LinearGradient(colors: [_purple, Color(0xFFC3D4D8)]),
+        gradient: const LinearGradient(colors: [_purple, Color(0xFFC4E8E5)]),
       ),
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFFF7FAFB),
+          color: const Color(0xFFF0FAF8),
           borderRadius: BorderRadius.circular(11.5),
         ),
         child: Row(
@@ -760,12 +760,12 @@ class _CustomerRecord extends StatelessWidget {
                   _ActivityMetric(
                     label: 'Subscriptions',
                     value: item.subscriptions,
-                    color: const Color(0xFF6E9FB1),
+                    color: const Color(0xFF5CC4BE),
                   ),
                   _ActivityMetric(
                     label: 'Payments',
                     value: item.payments,
-                    color: const Color(0xFF3C6E6C),
+                    color: const Color(0xFF00807A),
                   ),
                 ];
                 if (compact) {

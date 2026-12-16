@@ -521,7 +521,7 @@ class _CareDetailCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF2F6F7)]),
+        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF0FAF8)]),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2EAEC)),
         boxShadow: const [
@@ -758,13 +758,13 @@ class _CareRequestsHeader extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(13),
             gradient: const LinearGradient(
-              colors: [Color(0xFF326370), Color(0xFFC3D4D8)],
+              colors: [Color(0xFF00807A), Color(0xFFC4E8E5)],
             ),
           ),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
             decoration: BoxDecoration(
-              color: const Color(0xFFF7FAFB),
+              color: const Color(0xFFF0FAF8),
               borderRadius: BorderRadius.circular(11.5),
             ),
             child: Row(
@@ -804,7 +804,7 @@ class _CareRequestsHeader extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFEBF0F1), Color(0xFFC2D4D8)],
+                        colors: [Color(0xFFDDF3F1), Color(0xFFC2D4D8)],
                       ),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: Colors.white),
@@ -1365,11 +1365,11 @@ class _CareRequestsEmptyCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         gradient: const LinearGradient(
-          colors: [Color(0xFF22414B), Color(0xFF5D8891)],
+          colors: [Color(0xFF0B4F4B), Color(0xFF5D8891)],
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x40326370),
+            color: Color(0x4000807A),
             blurRadius: 18,
             offset: Offset(0, 6),
           ),
@@ -1687,11 +1687,11 @@ class _CompactCareRequestStatusSheet extends StatelessWidget {
                     final selected = selectedStatus == status;
                     final (color, icon) = switch (status) {
                       'PENDING' => (const Color(0xFF957C56), Icons.schedule_rounded),
-                      'REVIEWING' => (const Color(0xFF6E9FB1), Icons.fact_check_outlined),
-                      'APPROVED' => (const Color(0xFF3C6E6C), Icons.verified_outlined),
+                      'REVIEWING' => (const Color(0xFF5CC4BE), Icons.fact_check_outlined),
+                      'APPROVED' => (const Color(0xFF00807A), Icons.verified_outlined),
                       'ASSIGNED' => (AppColors.primary, Icons.assignment_ind_outlined),
-                      'IN_PROGRESS' => (const Color(0xFF6E9FB1), Icons.play_circle_outline),
-                      'COMPLETED' => (const Color(0xFF3C6E6C), Icons.check_circle_outline),
+                      'IN_PROGRESS' => (const Color(0xFF5CC4BE), Icons.play_circle_outline),
+                      'COMPLETED' => (const Color(0xFF00807A), Icons.check_circle_outline),
                       'CANCELLED' => (const Color(0xFF9C815C), Icons.cancel_outlined),
                       'REJECTED' => (const Color(0xFFBA8686), Icons.block),
                       _ => (AppColors.primary, Icons.info_outline),
@@ -1779,12 +1779,12 @@ class _PremiumDateRangeDialog extends StatefulWidget {
 
 class _PremiumDateRangeDialogState
     extends State<_PremiumDateRangeDialog> {
-  static const _purple = Color(0xFF326370);
-  static const _dark = Color(0xFF22414B);
+  static const _purple = Color(0xFF00807A);
+  static const _dark = Color(0xFF0B4F4B);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF477782), _purple, _dark],
+    colors: [Color(0xFF009C95), _purple, _dark],
   );
 
   DateTime? _start;
@@ -1852,7 +1852,7 @@ class _PremiumDateRangeDialogState
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF96B3BA)),
+          border: Border.all(color: const Color(0xFF7FCFCA)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1942,7 +1942,7 @@ class _PremiumDateRangeDialogState
                     child: Text(
                       labels.narrowWeekdays[(firstWeekday + i) % 7],
                       style: const TextStyle(
-                        color: Color(0xFF396C77),
+                        color: Color(0xFF009C95),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -2059,7 +2059,7 @@ class _PremiumDateRangeDialogState
             borderRadius: BorderRadius.circular(23),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x55326370),
+                color: Color(0x5500807A),
                 blurRadius: 20,
                 offset: Offset(0, 7),
               ),
@@ -2071,7 +2071,7 @@ class _PremiumDateRangeDialogState
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFC3D4D8)],
+                colors: [Colors.white, Color(0xFFC4E8E5)],
               ),
               borderRadius: BorderRadius.circular(23),
               border: Border.all(color: Colors.white, width: 2),
@@ -2152,7 +2152,7 @@ class _PremiumDateRangeDialogState
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF81A3AB)),
+                              side: const BorderSide(color: Color(0xFF7FCFCA)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),
@@ -2216,12 +2216,12 @@ class _CareRequestSearchDialog extends StatefulWidget {
 }
 
 class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
-  static const _purple = Color(0xFF326370);
-  static const _dark = Color(0xFF22414B);
+  static const _purple = Color(0xFF00807A);
+  static const _dark = Color(0xFF0B4F4B);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF477782), _purple, _dark],
+    colors: [Color(0xFF009C95), _purple, _dark],
   );
 
   final _formKey = GlobalKey<FormState>();
@@ -2267,7 +2267,7 @@ class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Colors.white, Color(0xFFE7EDEF), Color(0xFFBCCFD3)],
+                  colors: [Colors.white, Color(0xFFDDF3F1), Color(0xFFC4E8E5)],
                 ),
                 borderRadius: radius,
                 border: Border.all(color: Colors.white, width: 2),
@@ -2329,7 +2329,7 @@ class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Color(0xFF81A3AB)),
+                            borderSide: const BorderSide(color: Color(0xFF7FCFCA)),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -2347,7 +2347,7 @@ class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
                                 foregroundColor: _dark,
                                 backgroundColor: Colors.white,
                                 minimumSize: const Size(0, 44),
-                                side: const BorderSide(color: Color(0xFF81A3AB)),
+                                side: const BorderSide(color: Color(0xFF7FCFCA)),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                               ),
                               child: const Text('Cancel'),

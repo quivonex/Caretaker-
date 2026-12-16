@@ -239,8 +239,8 @@ class _FloatingProfileDialog extends StatefulWidget {
 }
 
 class _FloatingProfileDialogState extends State<_FloatingProfileDialog> {
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF326370);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF00807A);
   static const _border = Color(0xFFAFC0C4);
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _first;
@@ -352,7 +352,7 @@ class _FloatingProfileDialogState extends State<_FloatingProfileDialog> {
               child: DecoratedBox(
                 decoration: const BoxDecoration(
                   gradient: LinearGradient(begin: Alignment.bottomLeft, end: Alignment.topRight,
-                      colors: [_navy, Color(0xFF326370), Color(0xFF4B7F89)]),
+                      colors: [_navy, Color(0xFF00807A), Color(0xFF4B7F89)]),
                 ),
                 child: Stack(children: [
                   const Positioned.fill(child: CustomPaint(painter: _ProfileHeaderShine())),
@@ -382,7 +382,7 @@ class _FloatingProfileDialogState extends State<_FloatingProfileDialog> {
                     boxShadow: [BoxShadow(color: _navy.withValues(alpha: .25), blurRadius: 12, offset: const Offset(0, 5))]),
                 child: Container(alignment: Alignment.center,
                   decoration: BoxDecoration(shape: BoxShape.circle,
-                      gradient: const LinearGradient(colors: [Colors.white, Color(0xFFC9D9DD)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+                      gradient: const LinearGradient(colors: [Colors.white, Color(0xFFC4E8E5)], begin: Alignment.topLeft, end: Alignment.bottomRight),
                       border: Border.all(color: _blue, width: 1.8)),
                   child: Text(_initials, style: const TextStyle(color: _navy, fontSize: 26, fontWeight: FontWeight.w800)),
                 ),
@@ -403,7 +403,7 @@ class _FloatingProfileDialogState extends State<_FloatingProfileDialog> {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF587F87), width: 2),
+        border: Border.all(color: const Color(0xFF2BB3AC), width: 2),
         boxShadow: [BoxShadow(color: _navy.withValues(alpha: .24), blurRadius: 10, offset: const Offset(0, 4))],
       ),
       child: Material(
@@ -412,7 +412,7 @@ class _FloatingProfileDialogState extends State<_FloatingProfileDialog> {
         clipBehavior: Clip.antiAlias,
         child: Ink(
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Color(0xFF55828C), _blue, _navy]),
+            gradient: const LinearGradient(colors: [Color(0xFF2BB3AC), _blue, _navy]),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: Colors.white, width: 1.2),
           ),
@@ -518,8 +518,8 @@ class _FloatingPasswordDialog extends StatefulWidget {
 }
 
 class _FloatingPasswordDialogState extends State<_FloatingPasswordDialog> {
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF326370);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF00807A);
   static const _border = Color(0xFFAFC0C4);
   final _formKey = GlobalKey<FormState>();
   final _old = TextEditingController();
@@ -653,7 +653,7 @@ class _FloatingPasswordDialogState extends State<_FloatingPasswordDialog> {
                 shape: BoxShape.circle,
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x3522414B),
+                    color: Color(0x350B4F4B),
                     blurRadius: 13,
                     offset: Offset(0, 5),
                   ),
@@ -667,7 +667,7 @@ class _FloatingPasswordDialogState extends State<_FloatingPasswordDialog> {
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
                       gradient: const LinearGradient(
-                        colors: [Colors.white, Color(0xFFC9D9DD)],
+                        colors: [Colors.white, Color(0xFFC4E8E5)],
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                       ),
@@ -776,7 +776,7 @@ class _FloatingPasswordDialogState extends State<_FloatingPasswordDialog> {
     const labels = ['Not entered', 'Weak', 'Fair', 'Good', 'Strong'];
     const colors = [
       Color(0xFFE2E8E9), Color(0xFF875057), Color(0xFF938265),
-      Color(0xFF326370), Color(0xFF416764),
+      Color(0xFF00807A), Color(0xFF416764),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -817,9 +817,9 @@ class _FloatingPasswordDialogState extends State<_FloatingPasswordDialog> {
       decoration: BoxDecoration(
         color: _navy,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: const Color(0xFF587F87), width: 1.5),
+        border: Border.all(color: const Color(0xFF2BB3AC), width: 1.5),
         boxShadow: const [
-          BoxShadow(color: Color(0x3522414B), blurRadius: 8, offset: Offset(0, 4)),
+          BoxShadow(color: Color(0x350B4F4B), blurRadius: 8, offset: Offset(0, 4)),
         ],
       ),
       child: Material(
@@ -829,7 +829,7 @@ class _FloatingPasswordDialogState extends State<_FloatingPasswordDialog> {
         child: Ink(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFF55828C), _blue, _navy],
+              colors: [Color(0xFF2BB3AC), _blue, _navy],
             ),
             borderRadius: BorderRadius.circular(11),
             border: Border.all(color: Colors.white, width: 1.2),
@@ -935,8 +935,8 @@ class _ExecutiveProfileBanner extends StatelessWidget {
   final String? photo;
   final String initials;
 
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF326370);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF00807A);
   static const _gold = Color(0xFFB7AA8E);
 
   @override
@@ -946,10 +946,10 @@ class _ExecutiveProfileBanner extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 6),
       decoration: BoxDecoration(
         borderRadius: radius,
-        border: Border.all(color: const Color(0xFF587F87), width: 1.8),
+        border: Border.all(color: const Color(0xFF2BB3AC), width: 1.8),
         boxShadow: const [
-          BoxShadow(color: Color(0x3322414B), blurRadius: 14, offset: Offset(0, 7)),
-          BoxShadow(color: Color(0x18326370), blurRadius: 5, offset: Offset(0, 2)),
+          BoxShadow(color: Color(0x330B4F4B), blurRadius: 14, offset: Offset(0, 7)),
+          BoxShadow(color: Color(0x1800807A), blurRadius: 5, offset: Offset(0, 2)),
         ],
       ),
       child: ClipRRect(
@@ -992,7 +992,7 @@ class _ExecutiveProfileBanner extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 border: Border.all(color: Colors.white, width: 1.8),
                                 gradient: const LinearGradient(
-                                  colors: [Colors.white, Color(0xFFC9D9DD)],
+                                  colors: [Colors.white, Color(0xFFC4E8E5)],
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                 ),
@@ -1055,7 +1055,7 @@ class _ExecutiveProfileBanner extends StatelessWidget {
                               decoration: BoxDecoration(
                                 color: _navy,
                                 borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: const Color(0xFF587F87)),
+                                border: Border.all(color: const Color(0xFF2BB3AC)),
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
@@ -1109,7 +1109,7 @@ class _ExecutiveBannerPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..shader = const LinearGradient(
-      colors: [Colors.white, Color(0xFFC9D9DD)],
+      colors: [Colors.white, Color(0xFFC4E8E5)],
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
     ).createShader(rect));

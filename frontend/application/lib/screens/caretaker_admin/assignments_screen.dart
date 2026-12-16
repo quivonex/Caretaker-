@@ -16,13 +16,13 @@ import '../../widgets/tables/resource_detail.dart';
 import '../shared/assignment_resources.dart';
 import '../shared/context_ext.dart';
 
-const _purple = Color(0xFF326370);
-const _dark = Color(0xFF22414B);
-const _lavender = Color(0xFFC9D9DD);
+const _purple = Color(0xFF00807A);
+const _dark = Color(0xFF0B4F4B);
+const _lavender = Color(0xFFC4E8E5);
 const _gradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF396C77), _purple, _dark],
+  colors: [Color(0xFF009C95), _purple, _dark],
 );
 
 class AdminAssignmentsScreen extends StatefulWidget {
@@ -450,7 +450,7 @@ class _AssignmentHero extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.topRight,
-            colors: [Colors.white, Color(0xFFF7FAFB), Color(0xFFE4ECEF)],
+            colors: [Colors.white, Color(0xFFF0FAF8), Color(0xFFE4ECEF)],
           ),
         ),
         child: Stack(
@@ -717,7 +717,7 @@ class _AssignmentWaves extends CustomPainter {
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
-    canvas.drawPath(lower, Paint()..color = const Color(0x66326370));
+    canvas.drawPath(lower, Paint()..color = const Color(0x6600807A));
   }
 
   @override
@@ -782,8 +782,8 @@ class _AssignmentArtPainter extends CustomPainter {
     if (premium) {
       canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(44, 9, 32, 16), const Radius.circular(5)), Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFE9E4CF), Color(0xFF998869), Color(0xFFDDD1B3)]).createShader(const Rect.fromLTWH(44, 9, 32, 16)));
     }
-    canvas.drawCircle(const Offset(47, 48), 10, paint..color = const Color(0xFF477782));
-    rounded(32, 59, 30, 15, 8, const Color(0xFF477782));
+    canvas.drawCircle(const Offset(47, 48), 10, paint..color = const Color(0xFF009C95));
+    rounded(32, 59, 30, 15, 8, const Color(0xFF009C95));
     rounded(68, 42, 17, 4, 2, const Color(0xFF658E97));
     rounded(68, 51, 14, 4, 2, const Color(0xFF99B5BB));
     for (var i = 0; i < 3; i++) {
@@ -837,12 +837,12 @@ class _AssignmentSection extends StatelessWidget {
       padding: const EdgeInsets.all(1.5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
-        gradient: const LinearGradient(colors: [_purple, Color(0xFFC3D4D8)]),
+        gradient: const LinearGradient(colors: [_purple, Color(0xFFC4E8E5)]),
       ),
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFFF7FAFB),
+          color: const Color(0xFFF0FAF8),
           borderRadius: BorderRadius.circular(11.5),
         ),
         child: Row(
@@ -892,9 +892,9 @@ class _AssignmentSection extends StatelessWidget {
 Color _statusColor(String? status) {
   switch (status?.trim().toUpperCase()) {
     case 'COMPLETED':
-      return const Color(0xFF3C6E6C);
+      return const Color(0xFF00807A);
     case 'ACCEPTED':
-      return const Color(0xFF6E9FB1);
+      return const Color(0xFF5CC4BE);
     case 'IN_PROGRESS':
       return const Color(0xFF957C56);
     case 'REJECTED':
@@ -1147,7 +1147,7 @@ const _assignmentStatusOptions = <_AssignmentStatusOption>[
     label: 'Assigned',
     description: 'Assigned to a caretaker',
     icon: Icons.badge_outlined,
-    color: Color(0xFF326370),
+    color: Color(0xFF00807A),
     background: Color(0xFFD5E1E4),
   ),
   _AssignmentStatusOption(
@@ -1155,7 +1155,7 @@ const _assignmentStatusOptions = <_AssignmentStatusOption>[
     label: 'Accepted',
     description: 'Accepted by the caretaker',
     icon: Icons.check_circle_outline_rounded,
-    color: Color(0xFF6E9FB1),
+    color: Color(0xFF5CC4BE),
     background: Color(0xFFECF4F6),
   ),
   _AssignmentStatusOption(
@@ -1171,7 +1171,7 @@ const _assignmentStatusOptions = <_AssignmentStatusOption>[
     label: 'Completed',
     description: 'Assignment completed',
     icon: Icons.task_alt_rounded,
-    color: Color(0xFF3C6E6C),
+    color: Color(0xFF00807A),
     background: Color(0xFFE4EEED),
   ),
   _AssignmentStatusOption(
@@ -1310,7 +1310,7 @@ class _AssignmentStatusTile extends StatelessWidget {
         shape: RoundedRectangleBorder(
           borderRadius: radius,
           side: BorderSide(
-            color: selected ? const Color(0xFF477782) : const Color(0xFFCDDBDF),
+            color: selected ? const Color(0xFF009C95) : const Color(0xFFCDDBDF),
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -1415,7 +1415,7 @@ class _CaretakerFilterDialogState extends State<_CaretakerFilterDialog> {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFE7EDEF), Color(0xFFBCCFD3)],
+                colors: [Colors.white, Color(0xFFDDF3F1), Color(0xFFC4E8E5)],
               ),
               borderRadius: radius,
               border: Border.all(color: Colors.white, width: 2),
@@ -1602,7 +1602,7 @@ class _CaretakerFilterDialogState extends State<_CaretakerFilterDialog> {
                               backgroundColor: Colors.transparent,
                               foregroundColor: Colors.white,
                               disabledBackgroundColor: Colors.transparent,
-                              disabledForegroundColor: const Color(0xFFE7EDEF),
+                              disabledForegroundColor: const Color(0xFFDDF3F1),
                               elevation: 0,
                               minimumSize: const Size(0, 44),
                               shape: RoundedRectangleBorder(
@@ -1797,7 +1797,7 @@ class _NewAssignmentDialogState extends State<_NewAssignmentDialog> {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
         border: Border.all(color: _lavender),
-        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFE0EAEC)]),
+        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFDDF3F1)]),
       ),
       child: Stack(
         children: [
@@ -1843,9 +1843,9 @@ class _NewAssignmentDialogState extends State<_NewAssignmentDialog> {
   Widget _action({required bool primary, required VoidCallback? onTap, required Widget child}) {
     return Container(
       decoration: BoxDecoration(
-        gradient: primary ? _gradient : const LinearGradient(colors: [Colors.white, Color(0xFFC9D9DD)]),
+        gradient: primary ? _gradient : const LinearGradient(colors: [Colors.white, Color(0xFFC4E8E5)]),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF587F87), width: 1.5),
+        border: Border.all(color: const Color(0xFF2BB3AC), width: 1.5),
         boxShadow: [BoxShadow(color: _dark.withValues(alpha: .14), blurRadius: 5, offset: const Offset(0, 3))],
       ),
       padding: const EdgeInsets.all(2),
@@ -1898,7 +1898,7 @@ class _NewAssignmentDialogState extends State<_NewAssignmentDialog> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(22),
-              border: Border.all(color: const Color(0xFFADC4CA), width: 2),
+              border: Border.all(color: const Color(0xFFC4E8E5), width: 2),
               boxShadow: [BoxShadow(color: _dark.withValues(alpha: .24), blurRadius: 20, offset: const Offset(0, 8))],
             ),
             child: Column(

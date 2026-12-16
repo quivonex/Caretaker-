@@ -134,8 +134,8 @@ class _RecentRequestsEmpty extends StatelessWidget {
         gradient: const LinearGradient(
           colors: [
             Color(0xFF5D8891),
-            Color(0xFF326370),
-            Color(0xFF22414B),
+            Color(0xFF00807A),
+            Color(0xFF0B4F4B),
           ],
         ),
         boxShadow: [
@@ -157,12 +157,12 @@ class _RecentRequestsEmpty extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [
               Colors.white,
-              Color(0xFFEBF0F1),
-              Color(0xFFC9D9DD),
+              Color(0xFFDDF3F1),
+              Color(0xFFC4E8E5),
             ],
           ),
           border: Border.all(
-            color: const Color(0xFF96B3BA),
+            color: const Color(0xFF7FCFCA),
             width: 1.5,
           ),
         ),
@@ -207,7 +207,7 @@ class _RecentRequestsEmpty extends StatelessWidget {
                             borderRadius: BorderRadius.circular(30),
                             gradient: const LinearGradient(
                               colors: [
-                                Color(0xFFEBF0F1),
+                                Color(0xFFDDF3F1),
                                 Color(0xFFB8CCD1),
                               ],
                             ),
@@ -502,7 +502,7 @@ class _RequestSurface extends StatelessWidget {
               stops: [0.0, 0.48, 1.0],
               colors: [
                 Color(0xFFFFFFFF),
-                Color(0xFFF2F6F7),
+                Color(0xFFF0FAF8),
                 Color(0xFFCEDDDE),
               ],
             ),
@@ -570,7 +570,7 @@ class _ClipboardPainter extends CustomPainter {
     rect(17, 18, 43, 62, 7, const Color(0xFF29565A));
     rect(19, 20, 39, 58, 6, Colors.white);
     rect(29, 13, 19, 11, 4, AppColors.primary);
-    final line = Paint()..color=const Color(0xFF81A3AB)..strokeWidth=3..strokeCap=StrokeCap.round;
+    final line = Paint()..color=const Color(0xFF7FCFCA)..strokeWidth=3..strokeCap=StrokeCap.round;
     for (final y in [36.0, 46.0, 56.0]) {
       canvas.drawLine(Offset(26,y), Offset(y == 56 ? 43 : 51,y), line);
     }
@@ -602,9 +602,9 @@ class _PremiumRequestWavePainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFFBCCFD3),
+          Color(0xFFC4E8E5),
           Color(0xFF5D8891),
-          Color(0xFF326370),
+          Color(0xFF00807A),
         ],
       ).createShader(rect);
 
@@ -635,7 +635,7 @@ class _PremiumRequestWavePainter extends CustomPainter {
       ..shader = LinearGradient(
         colors: [
           const Color(0xFFC7D7DB).withValues(alpha: 0.70),
-          const Color(0xFF477782).withValues(alpha: 0.38),
+          const Color(0xFF009C95).withValues(alpha: 0.38),
         ],
       ).createShader(rect);
 

@@ -120,8 +120,8 @@ class _SendNotificationDialog extends StatefulWidget {
 }
 
 class _SendNotificationDialogState extends State<_SendNotificationDialog> {
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF326370);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF00807A);
   static const _gold = Color(0xFFB7AA8E);
   static const _border = Color(0xFFBDCCD0);
   final _form = GlobalKey<FormState>();
@@ -395,8 +395,8 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(colors: [_blue, _navy]),
                               borderRadius: BorderRadius.circular(13),
-                              border: Border.all(color: const Color(0xFF587F87), width: 2),
-                              boxShadow: const [BoxShadow(color: Color(0x3322414B),
+                              border: Border.all(color: const Color(0xFF2BB3AC), width: 2),
+                              boxShadow: const [BoxShadow(color: Color(0x330B4F4B),
                                   blurRadius: 6, offset: Offset(0, 3))],
                             ),
                             child: Material(
@@ -480,7 +480,7 @@ class _SendHeaderPainter extends CustomPainter {
       ..lineTo(size.width, 0)
       ..close();
     canvas.drawPath(panel, Paint()..shader = const LinearGradient(
-      colors: [Color(0xFF3E7581), Color(0xFF22414B)],
+      colors: [Color(0xFF009C95), Color(0xFF0B4F4B)],
       begin: Alignment.topLeft, end: Alignment.bottomRight,
     ).createShader(rect));
     canvas.drawPath(curve, Paint()..color = const Color(0xFFB7AA8E)

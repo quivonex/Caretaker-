@@ -1,29 +1,46 @@
 import 'package:flutter/material.dart';
 
-/// Simple, sober palette: one muted teal accent, neutral greys,
-/// flat white surfaces.
+/// "Fresh Teal Healthcare" palette (design 2 of the theme showcase).
+///
+/// Every colour of the app comes from here, so the whole app can be
+/// re-coloured by changing the brand values below. For example, the
+/// "Sky Blue Material 3" look is: primary 0xFF1976D2, primaryDark
+/// 0xFF0D47A1, primaryLight 0xFF42A5F5, tonal 0xFFE3F0FC,
+/// tonalBorder 0xFFC5DDF6, background 0xFFF1F7FF.
 class AppColors {
   AppColors._();
 
-  static const Color primary = Color(0xFF2F5D62);
-  static const Color primaryDark = Color(0xFF1F3F43);
-  static const Color tealDark = Color(0xFF3E7A73);
-  static const Color tealAccent = Color(0xFF5C948C);
-  static const Color orangeAccent = Color(0xFFC08A3E);
-  static const Color primaryLight = tealDark;
-  static const Color tonal = Color(0xFFEDF3F2);
-  static const Color tonalBorder = Color(0xFFD3E0DE);
+  // Brand ---------------------------------------------------------------
 
-  static const Color background = Color(0xFFF6F7F9);
+  /// Fresh teal: buttons, links, selected states, hero banner.
+  static const Color primary = Color(0xFF009C95);
+  static const Color primaryDark = Color(0xFF00736E);
+  static const Color primaryLight = Color(0xFF2BBFB7);
+
+  /// Deep teal for headings on tinted surfaces.
+  static const Color primaryDeep = Color(0xFF0B4F4B);
+  static const Color tealDark = primaryDark;
+  static const Color tealAccent = primaryLight;
+  static const Color orangeAccent = Color(0xFFF2A33A);
+
+  /// Light tint of the primary colour (chips, tiles, selected rows).
+  static const Color tonal = Color(0xFFDDF3F1);
+  static const Color tonalBorder = Color(0xFFC4E8E5);
+
+  // Surfaces and text -----------------------------------------------------
+
+  static const Color background = Color(0xFFF0FAF8);
   static const Color surface = Colors.white;
-  static const Color fieldFill = Color(0xFFF3F5F7);
-  static const Color border = Color(0xFFE4E7EB);
+  static const Color fieldFill = Color(0xFFF3F8F7);
+  static const Color border = Color(0xFFE0ECEA);
 
-  static const Color text = Color(0xFF1F2933);
-  static const Color textMuted = Color(0xFF52606D);
-  static const Color textSubtle = Color(0xFF7B8794);
+  static const Color text = Color(0xFF1B2B2A);
+  static const Color textMuted = Color(0xFF52625F);
+  static const Color textSubtle = Color(0xFF7D8D8A);
 
-  static const Color success = Color(0xFF2F855A);
+  // Status ----------------------------------------------------------------
+
+  static const Color success = Color(0xFF2E8B57);
   static const Color warning = Color(0xFFB7791F);
   static const Color danger = Color(0xFFC53030);
   static const Color dangerBg = Color(0xFFFDECEC);
@@ -41,9 +58,9 @@ class AppColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
-      Color(0xFFF6F7F9),
-      Color(0xFFF6F7F9),
-      Color(0xFFF6F7F9),
+      background,
+      background,
+      background,
     ],
     stops: [0.0, 0.5, 1.0],
   );
@@ -57,8 +74,9 @@ class AppColors {
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     colors: [
+      primaryLight,
       primary,
-      primary,
+      primaryDark,
     ],
   );
 
@@ -85,11 +103,12 @@ class AppColors {
     ),
   ];
 
-  /// Brand-colored glow below hero surfaces.
+  /// Soft teal glow below hero surfaces.
   static const List<BoxShadow> heroShadow = [
     BoxShadow(
-      color: Color(0x00000000),
-      blurRadius: 0,
+      color: Color(0x33009C95),
+      blurRadius: 18,
+      offset: Offset(0, 8),
     ),
   ];
 

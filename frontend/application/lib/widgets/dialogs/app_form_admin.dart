@@ -576,8 +576,8 @@ class _AppFormState extends State<AppForm> {
   }
 
   Widget _editAssignmentSheet(BuildContext context) {
-    const navy = Color(0xFF22414B);
-    const blue = Color(0xFF326370);
+    const navy = Color(0xFF0B4F4B);
+    const blue = Color(0xFF00807A);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return PopScope(
       canPop: !_busy,
@@ -627,7 +627,7 @@ class _AppFormState extends State<AppForm> {
                     Expanded(flex: 2, child: OutlinedButton(
                         style: OutlinedButton.styleFrom(foregroundColor: navy,
                             minimumSize: const Size(0, 48),
-                            side: const BorderSide(color: Color(0xFFADC4CA)),
+                            side: const BorderSide(color: Color(0xFFC4E8E5)),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                         onPressed: _busy ? null : () => Navigator.pop(context),
                         child: const Text('Cancel'))),
@@ -659,8 +659,8 @@ class _AppFormState extends State<AppForm> {
     );
   }
 
-  static const _careNavy = Color(0xFF22414B);
-  static const _careBlue = Color(0xFF326370);
+  static const _careNavy = Color(0xFF0B4F4B);
+  static const _careBlue = Color(0xFF00807A);
   static const _careIce = Color(0xFFF0F5F6);
   static const _careGold = Color(0xFFB7AA8E);
 
@@ -699,8 +699,8 @@ class _AppFormState extends State<AppForm> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFC9D9DD)),
-        boxShadow: const [BoxShadow(color: Color(0x2022414B), blurRadius: 12, offset: Offset(0, 5))],
+        border: Border.all(color: const Color(0xFFC4E8E5)),
+        boxShadow: const [BoxShadow(color: Color(0x200B4F4B), blurRadius: 12, offset: Offset(0, 5))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(17),
@@ -763,8 +763,8 @@ class _AppFormState extends State<AppForm> {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(colors: [Colors.white, Color(0xFFE1EBED)]),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFADC4CA)),
-                      boxShadow: const [BoxShadow(color: Color(0x2622414B), blurRadius: 14, offset: Offset(0, 6))],
+                      border: Border.all(color: const Color(0xFFC4E8E5)),
+                      boxShadow: const [BoxShadow(color: Color(0x260B4F4B), blurRadius: 14, offset: Offset(0, 6))],
                     ),
                     child: Row(children: [
                       _caretakerIcon(Icons.medical_services_outlined, size: 64),
@@ -787,7 +787,7 @@ class _AppFormState extends State<AppForm> {
               )),
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: const BoxDecoration(color: _careIce, boxShadow: [BoxShadow(color: Color(0x1422414B), blurRadius: 10, offset: Offset(0, -3))]),
+                decoration: const BoxDecoration(color: _careIce, boxShadow: [BoxShadow(color: Color(0x140B4F4B), blurRadius: 10, offset: Offset(0, -3))]),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (_error != null) ...[
                     ConstrainedBox(constraints: const BoxConstraints(maxHeight: 90), child: SingleChildScrollView(child: Text(_error!, style: const TextStyle(color: AppColors.danger)))),
@@ -795,7 +795,7 @@ class _AppFormState extends State<AppForm> {
                   ],
                   Container(
                     padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(color: _careBlue, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x3322414B), blurRadius: 10, offset: Offset(0, 4))]),
+                    decoration: BoxDecoration(color: _careBlue, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x330B4F4B), blurRadius: 10, offset: Offset(0, 4))]),
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26)),
@@ -877,7 +877,7 @@ class _AppFormState extends State<AppForm> {
                             gradient: const LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Color(0xFF326370), Color(0xFF22414B)],
+                              colors: [Color(0xFF00807A), Color(0xFF0B4F4B)],
                             ),
                             boxShadow: const [
                               BoxShadow(color: Color(0x338B71B6), blurRadius: 12, offset: Offset(0, 5)),

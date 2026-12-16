@@ -213,7 +213,7 @@ class _LoginScreenState extends State<LoginScreen> {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
             decoration: BoxDecoration(
-              color: const Color(0xFFD1DEE1).withValues(alpha: 0.55),
+              color: const Color(0xFFC4E8E5).withValues(alpha: 0.55),
               borderRadius: BorderRadius.circular(13),
               border: Border.all(color: const Color(0xFFCADADE)),
             ),

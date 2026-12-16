@@ -417,8 +417,8 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
     );
   }
 
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF587F87);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF2BB3AC);
   IconData? _performanceIcon(String label) {
     switch (label) {
       case 'Status': return Icons.keyboard_arrow_down_rounded;
@@ -433,8 +433,8 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: _blue, width: 1.5),
       boxShadow: const [
-        BoxShadow(color: Color(0x5522414B), blurRadius: 20, offset: Offset(0, 9)),
-        BoxShadow(color: Color(0x18326370), blurRadius: 5, offset: Offset(0, 2)),
+        BoxShadow(color: Color(0x550B4F4B), blurRadius: 20, offset: Offset(0, 9)),
+        BoxShadow(color: Color(0x1800807A), blurRadius: 5, offset: Offset(0, 2)),
       ],
     ),
     child: ClipRRect(
@@ -460,7 +460,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
     decoration: BoxDecoration(
       gradient: const LinearGradient(colors: [Color(0xFF346A75), _navy]),
       borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue, width: 2),
-      boxShadow: const [BoxShadow(color: Color(0x4022414B), blurRadius: 8, offset: Offset(0, 4))],
+      boxShadow: const [BoxShadow(color: Color(0x400B4F4B), blurRadius: 8, offset: Offset(0, 4))],
     ),
     padding: const EdgeInsets.all(2),
     child: Material(color: Colors.transparent, child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(9), child: Container(
@@ -535,15 +535,15 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
             data: Theme.of(context).copyWith(
               colorScheme: Theme.of(context).colorScheme.copyWith(
                 primary: _navy, onPrimary: Colors.white,
-                surface: const Color(0xFFF6F9FA), onSurface: _navy,
-                secondaryContainer: const Color(0xFFC9D9DD),
+                surface: const Color(0xFFF0FAF8), onSurface: _navy,
+                secondaryContainer: const Color(0xFFC4E8E5),
                 onSecondaryContainer: _navy,
               ),
               datePickerTheme: const DatePickerThemeData(
-                backgroundColor: Color(0xFFF6F9FA),
-                headerBackgroundColor: Color(0xFF22414B),
+                backgroundColor: Color(0xFFF0FAF8),
+                headerBackgroundColor: Color(0xFF0B4F4B),
                 headerForegroundColor: Colors.white,
-                rangeSelectionBackgroundColor: Color(0xFFC9D9DD),
+                rangeSelectionBackgroundColor: Color(0xFFC4E8E5),
                 rangePickerShape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(22))),
               ),
             ), child: child!,
@@ -592,7 +592,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF396C77), _navy])),
+          decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF009C95), _navy])),
           child: Row(children: [
             Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: Colors.white)),
             const SizedBox(width: 12),
@@ -611,7 +611,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
   Widget _filterOption(String label, bool selected, VoidCallback onTap) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Material(
-      color: selected ? const Color(0xFFE0EAEC) : const Color(0xFFF6F9FA),
+      color: selected ? const Color(0xFFDDF3F1) : const Color(0xFFF0FAF8),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13), side: BorderSide(color: selected ? _blue : const Color(0xFFDCE4E7))),
       child: ListTile(
         onTap: onTap,
@@ -633,7 +633,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFF6F9FA), Color(0xFFE0E8EA)],
+                colors: [Color(0xFFF0FAF8), Color(0xFFE0E8EA)],
               ),
               boxShadow: const [
                 BoxShadow(color: Color(0x1A1D3740), blurRadius: 9, offset: Offset(0, 4)),
@@ -691,7 +691,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
             border: Border.all(color: Colors.white, width: 1.5),
             boxShadow: const [
               BoxShadow(color: AppColors.primaryDark, offset: Offset(0, 3)),
-              BoxShadow(color: Color(0x33326370), blurRadius: 8, offset: Offset(0, 5)),
+              BoxShadow(color: Color(0x3300807A), blurRadius: 8, offset: Offset(0, 5)),
             ],
           ),
           child: Material(
@@ -716,7 +716,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
   );
 
   Widget _performanceError(String error) => Container(
-    padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFDBE4E6)), boxShadow: const [BoxShadow(color: Color(0x1822414B), blurRadius: 10, offset: Offset(0, 4))]),
+    padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFDBE4E6)), boxShadow: const [BoxShadow(color: Color(0x180B4F4B), blurRadius: 10, offset: Offset(0, 4))]),
     child: Column(children: [const Icon(Icons.cloud_off_rounded, size: 44, color: _blue), const SizedBox(height: 12), const Text('Performance could not load', textAlign: TextAlign.center, style: TextStyle(color: _navy, fontWeight: FontWeight.w700, fontSize: 16)), const SizedBox(height: 8), Text(error, textAlign: TextAlign.center), const SizedBox(height: 14), _performanceButton('Try again', Icons.refresh_rounded, _reload)]),
   );
 
@@ -932,10 +932,10 @@ class _PerformanceCaretakerPickerState extends State<_PerformanceCaretakerPicker
           itemBuilder: (context, index) {
             final option = options[index];
             final selected = option.value == widget.selected;
-            return Material(color: selected ? const Color(0xFFE0EAEC) : const Color(0xFFF4F7F8), borderRadius: BorderRadius.circular(12), child: ListTile(
-              leading: const CircleAvatar(backgroundColor: Color(0xFFC9D9DD), child: Icon(Icons.person_outline_rounded, color: Color(0xFF22414B))),
-              title: Text(option.label, style: const TextStyle(color: Color(0xFF22414B), fontWeight: FontWeight.w600)),
-              trailing: Icon(selected ? Icons.check_circle_rounded : Icons.chevron_right_rounded, color: const Color(0xFF326370)),
+            return Material(color: selected ? const Color(0xFFDDF3F1) : const Color(0xFFF0FAF8), borderRadius: BorderRadius.circular(12), child: ListTile(
+              leading: const CircleAvatar(backgroundColor: Color(0xFFC4E8E5), child: Icon(Icons.person_outline_rounded, color: Color(0xFF0B4F4B))),
+              title: Text(option.label, style: const TextStyle(color: Color(0xFF0B4F4B), fontWeight: FontWeight.w600)),
+              trailing: Icon(selected ? Icons.check_circle_rounded : Icons.chevron_right_rounded, color: const Color(0xFF00807A)),
               onTap: () => Navigator.pop(context, option),
             ));
           },

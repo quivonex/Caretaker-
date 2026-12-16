@@ -19,8 +19,8 @@ class FilterPill extends StatelessWidget {
   final bool iconOnly;
   final EdgeInsetsGeometry margin;
 
-  static const _dark = Color(0xFF22414B);
-  static const _border = Color(0xFF587F87);
+  static const _dark = Color(0xFF0B4F4B);
+  static const _border = Color(0xFF2BB3AC);
 
   @override
   Widget build(BuildContext context) {
@@ -46,8 +46,8 @@ class FilterPill extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: selected
-                  ? const [Color(0xFF55828C), Color(0xFF2E5A65), Color(0xFF1E3942)]
-                  : const [Colors.white, Color(0xFFEFF3F4), Color(0xFFADC4CA)],
+                  ? const [Color(0xFF2BB3AC), Color(0xFF2E5A65), Color(0xFF1E3942)]
+                  : const [Colors.white, Color(0xFFEFF3F4), Color(0xFFC4E8E5)],
             ),
             border: Border.all(color: _border, width: 2),
             boxShadow: [
@@ -145,8 +145,8 @@ class SearchFilterBar extends StatelessWidget {
   final List<SearchFilterOption> options;
   final String? activeLabel;
 
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF326370);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF00807A);
   static const _edge = Color(0xFFA6BBC1);
   static const _muted = Color(0xFF78878B);
 
@@ -167,9 +167,9 @@ class SearchFilterBar extends StatelessWidget {
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
       gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: [Color(0xFF55828C), _navy]),
+        colors: [Color(0xFF2BB3AC), _navy]),
       borderRadius: BorderRadius.circular(9),
-      border: Border.all(color: const Color(0xFF587F87)),
+      border: Border.all(color: const Color(0xFF2BB3AC)),
     ),
     child: Container(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(6),
@@ -200,7 +200,7 @@ class SearchFilterBar extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(13),
         border: Border.all(color: _edge),
-        boxShadow: const [BoxShadow(color: Color(0x2222414B), blurRadius: 8, offset: Offset(0, 3))],
+        boxShadow: const [BoxShadow(color: Color(0x220B4F4B), blurRadius: 8, offset: Offset(0, 3))],
       ),
       child: Row(children: [
         if (options.isNotEmpty) ...[

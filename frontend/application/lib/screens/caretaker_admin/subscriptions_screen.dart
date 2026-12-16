@@ -23,13 +23,13 @@ import '../../widgets/tables/resource_detail.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/common/filter_pill.dart';
 
-const _purple = Color(0xFF326370);
-const _dark = Color(0xFF22414B);
-const _lavender = Color(0xFFC9D9DD);
+const _purple = Color(0xFF00807A);
+const _dark = Color(0xFF0B4F4B);
+const _lavender = Color(0xFFC4E8E5);
 const _gradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF396C77), _purple, _dark],
+  colors: [Color(0xFF009C95), _purple, _dark],
 );
 
 /// Admin-only subscription tabs; the existing Plans resource configuration is retained.
@@ -73,7 +73,7 @@ class _ConnectedTabs extends StatelessWidget {
           color: _dark,
           boxShadow: const [
             BoxShadow(
-                color: Color(0x4022414B),
+                color: Color(0x400B4F4B),
                 blurRadius: 9,
                 offset: Offset(0, 4)
             ),
@@ -489,7 +489,7 @@ class _SubscriptionSection extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [
-                          Color(0xFFEBF0F1),
+                          Color(0xFFDDF3F1),
                           Color(0xFFB7CBD0),
                         ],
                       ),
@@ -585,7 +585,7 @@ class _SubscriptionHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(21),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x5022414B),
+              color: Color(0x500B4F4B),
               blurRadius: 13,
               offset: Offset(0, 6)
           )
@@ -733,7 +733,7 @@ class _WalletPainter extends CustomPainter {
     );
     canvas.drawRRect(
         rounded(-25,1,31,4,2),
-        paint..color=const Color(0xFFC9D9DD)
+        paint..color=const Color(0xFFC4E8E5)
     );
     canvas.restore();
     canvas.drawRRect(rounded(5, 49, 89, 63, 13),paint..color=_dark);
@@ -747,7 +747,7 @@ class _WalletPainter extends CustomPainter {
         Paint()..color=const Color(0xFFB8CDD2)..style=PaintingStyle.stroke
           ..strokeWidth=1.5
     );
-    final stitch=Paint()..color=const Color(0xFFADC4CA)..strokeWidth=1.5
+    final stitch=Paint()..color=const Color(0xFFC4E8E5)..strokeWidth=1.5
       ..strokeCap=StrokeCap.round;
     for(double y=55;y<96;y+=6){canvas.drawLine(Offset(13,y),Offset(13,y+3),stitch);}
     for(double x=17;x<67;x+=6){canvas.drawLine(Offset(x,98),Offset(x+3,98),stitch);}
@@ -848,7 +848,7 @@ class _SubscriptionRecord extends StatelessWidget {
           side: BorderSide(color: accent.withValues(alpha: .25))
       ),
       elevation: 2,
-      shadowColor: const Color(0x3022414B),
+      shadowColor: const Color(0x300B4F4B),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -1052,7 +1052,7 @@ class _SubscriptionStatusDialog extends StatelessWidget {
                         color: selected == status ? _lavender : Colors.white,
                         shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
-                            side: BorderSide(color: selected == status ? _purple : const Color(0xFFADC4CA))
+                            side: BorderSide(color: selected == status ? _purple : const Color(0xFFC4E8E5))
                         ),
                         child: ListTile(
                           onTap: () => Navigator.pop(context, status),
@@ -1233,7 +1233,7 @@ class _AdminPlanListState extends State<_AdminPlanList> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: const [
                       BoxShadow(
-                          color: Color(0x5022414B),
+                          color: Color(0x500B4F4B),
                           blurRadius: 10,
                           offset: Offset(0, 4)
                       )
@@ -1296,7 +1296,7 @@ class _PlanHero extends StatelessWidget {
         borderRadius: BorderRadius.circular(21),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x5022414B),
+              color: Color(0x500B4F4B),
               blurRadius: 13,
               offset: Offset(0, 6)
           )
@@ -1409,7 +1409,7 @@ class _PlanArt extends CustomPainter {
       );
       canvas.drawRRect(
           card,
-          Paint()..shader = i == 2 ? _gradient.createShader(rect) : const LinearGradient(colors: [Color(0xFFC9D9DD), Color(0xFF668E97)]).createShader(rect)
+          Paint()..shader = i == 2 ? _gradient.createShader(rect) : const LinearGradient(colors: [Color(0xFFC4E8E5), Color(0xFF668E97)]).createShader(rect)
       );
       canvas.drawRRect(
           card,
@@ -1420,7 +1420,7 @@ class _PlanArt extends CustomPainter {
           ..lineTo(-16, -8)..lineTo(-14, 1)..lineTo(-22, -3)..lineTo(-30, 1)
           ..lineTo(-28, -8)..lineTo(-35, -14)..lineTo(-26, -15)..close();
         canvas.drawPath(star, Paint()..color = Colors.white);
-        final line = Paint()..color = const Color(0xFFC9D9DD)..strokeWidth = 3
+        final line = Paint()..color = const Color(0xFFC4E8E5)..strokeWidth = 3
           ..strokeCap = StrokeCap.round;
         canvas.drawLine(
             const Offset(-29, 12),
@@ -2060,7 +2060,7 @@ class _NewPlanFormState extends State<_NewPlanForm> {
         border: Border.all(color: const Color(0xFFA4BDC3)),
         boxShadow: const [
           BoxShadow(color: Color(0xFFA2BCC2), offset: Offset(0, 3)),
-          BoxShadow(color: Color(0x1822414B), blurRadius: 8, offset: Offset(0, 4)),
+          BoxShadow(color: Color(0x180B4F4B), blurRadius: 8, offset: Offset(0, 4)),
         ],
       ),
       child: Column(
@@ -2115,7 +2115,7 @@ class _NewPlanFormState extends State<_NewPlanForm> {
                             borderRadius: BorderRadius.circular(15),
                             border: Border.all(color: Colors.white, width: 2),
                             boxShadow: const [
-                              BoxShadow(color: Color(0x5022414B), blurRadius: 10, offset: Offset(0, 4)),
+                              BoxShadow(color: Color(0x500B4F4B), blurRadius: 10, offset: Offset(0, 4)),
                             ],
                           ),
                           child: const Row(

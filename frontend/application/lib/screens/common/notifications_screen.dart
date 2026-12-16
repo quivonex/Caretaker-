@@ -9,8 +9,8 @@ import '../../widgets/tables/resource_page.dart';
 import '../shared/context_ext.dart';
 import '../shared/notification_resources.dart';
 
-const _navy = Color(0xFF22414B);
-const _blue = Color(0xFF326370);
+const _navy = Color(0xFF0B4F4B);
+const _blue = Color(0xFF00807A);
 const _ice = Color(0xFFEFF4F5);
 const _edge = Color(0xFFB1C4C8);
 const _gold = Color(0xFFB7AA8E);
@@ -201,7 +201,7 @@ class _AdminInboxState extends State<_AdminInbox> {
       color: color,
       borderRadius: BorderRadius.circular(radius),
       border: Border.all(color: _edge),
-      boxShadow: const [BoxShadow(color: Color(0x1822414B), blurRadius: 10, offset: Offset(0, 4))],
+      boxShadow: const [BoxShadow(color: Color(0x180B4F4B), blurRadius: 10, offset: Offset(0, 4))],
     );
   }
 
@@ -214,10 +214,10 @@ class _AdminInboxState extends State<_AdminInbox> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF587F87), width: 2.2),
+        border: Border.all(color: const Color(0xFF2BB3AC), width: 2.2),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x4022414B),
+            color: Color(0x400B4F4B),
             blurRadius: 14,
             offset: Offset(0, 7),
           ),
@@ -314,7 +314,7 @@ class _AdminInboxState extends State<_AdminInbox> {
                   height: 38,
                   padding: const EdgeInsets.all(3),
                   decoration: BoxDecoration(
-                    gradient: enabled && primary ? const LinearGradient(colors: [Color(0xFF55828C), _navy], begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
+                    gradient: enabled && primary ? const LinearGradient(colors: [Color(0xFF2BB3AC), _navy], begin: Alignment.topLeft, end: Alignment.bottomRight) : null,
                     color: enabled && primary ? null : danger ? const Color(0xFFF6EFF1) : _ice,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: danger ? const Color(0xFFD0BBBF) : _edge, width: 1.5),
@@ -469,14 +469,14 @@ class _NotificationBannerPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
     final bounds = Offset.zero & size;
-    canvas.drawRect(bounds, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFC9D9DD)]).createShader(bounds));
+    canvas.drawRect(bounds, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFC4E8E5)]).createShader(bounds));
     final side = Path()..moveTo(w * .72, 0)..quadraticBezierTo(w * .54, h * .50, w * .64, h)..lineTo(w, h)..lineTo(w, 0)..close();
     canvas.drawPath(side, Paint()..shader = const LinearGradient(colors: [Color(0xFF497C86), _navy], begin: Alignment.topLeft, end: Alignment.bottomRight).createShader(bounds));
     final curve = Path()..moveTo(w * .72, 0)..quadraticBezierTo(w * .54, h * .50, w * .64, h);
     canvas.drawPath(curve, Paint()..color = _gold..style = PaintingStyle.stroke..strokeWidth = 3);
     canvas.drawCircle(Offset(w * .84, h * .50), h * .34, Paint()..color = Colors.white.withOpacity(.10));
     final wave = Path()..moveTo(w * .64, h)..quadraticBezierTo(w * .83, h * .69, w, h * .86)..lineTo(w, h)..close();
-    canvas.drawPath(wave, Paint()..color = const Color(0xFF587F87));
+    canvas.drawPath(wave, Paint()..color = const Color(0xFF2BB3AC));
 
     // Soft diagonal glass highlight, behind the text and illustration.
     canvas.drawRect(
@@ -532,7 +532,7 @@ class _EnvelopeArt extends StatelessWidget {
             left: 18, top: 12, width: 65, height: 63,
             child: Container(
               padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: _edge), boxShadow: const [BoxShadow(color: Color(0x3022414B), blurRadius: 5, offset: Offset(0, 3))]),
+              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(8), border: Border.all(color: _edge), boxShadow: const [BoxShadow(color: Color(0x300B4F4B), blurRadius: 5, offset: Offset(0, 3))]),
               child: Column(children: [for (var i = 0; i < 3; i++) ...[Container(height: 4, color: _edge), const SizedBox(height: 5)]]),
             ),
           ),
@@ -541,7 +541,7 @@ class _EnvelopeArt extends StatelessWidget {
             right: 0, top: banner ? 0 : 62,
             child: Container(
               width: 35, height: 35,
-              decoration: BoxDecoration(color: _navy, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2), boxShadow: const [BoxShadow(color: Color(0x4022414B), blurRadius: 5, offset: Offset(0, 3))]),
+              decoration: BoxDecoration(color: _navy, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2), boxShadow: const [BoxShadow(color: Color(0x400B4F4B), blurRadius: 5, offset: Offset(0, 3))]),
               child: Icon(banner ? Icons.notifications_rounded : Icons.check_rounded, color: banner ? _gold : Colors.white, size: 21),
             ),
           ),
@@ -560,8 +560,8 @@ class _EnvelopePainter extends CustomPainter {
     canvas.drawRRect(rect, Paint()..color = const Color(0xFF9BB6BC));
     canvas.save();
     canvas.clipRRect(rect);
-    canvas.drawPath(Path()..moveTo(0, 0)..lineTo(w / 2, h * .55)..lineTo(w, 0)..close(), Paint()..color = const Color(0xFF587F87));
-    canvas.drawPath(Path()..moveTo(0, h)..lineTo(w / 2, h * .43)..lineTo(w, h)..close(), Paint()..color = const Color(0xFFC9D9DD));
+    canvas.drawPath(Path()..moveTo(0, 0)..lineTo(w / 2, h * .55)..lineTo(w, 0)..close(), Paint()..color = const Color(0xFF2BB3AC));
+    canvas.drawPath(Path()..moveTo(0, h)..lineTo(w / 2, h * .43)..lineTo(w, h)..close(), Paint()..color = const Color(0xFFC4E8E5));
     canvas.restore();
   }
 

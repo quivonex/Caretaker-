@@ -68,7 +68,7 @@ class CalendarBanner extends StatelessWidget {
               end: Alignment.centerRight,
               colors: [
                 Colors.white,
-                Color(0xFFF7FAFB),
+                Color(0xFFF0FAF8),
                 Color(0xFFE2E9EB),
               ],
             ),
@@ -123,8 +123,8 @@ class CalendarBanner extends StatelessWidget {
                           end: Alignment.bottomRight,
                           colors: [
                             Color(0xFF477781),
-                            Color(0xFF326370),
-                            Color(0xFF22414B),
+                            Color(0xFF00807A),
+                            Color(0xFF0B4F4B),
                           ],
                         ),
 
@@ -217,8 +217,8 @@ class CalendarBanner extends StatelessWidget {
                               end: Alignment.bottomRight,
                               colors: [
                                 Color(0xFF376A75),
-                                Color(0xFF326370),
-                                Color(0xFF22414B),
+                                Color(0xFF00807A),
+                                Color(0xFF0B4F4B),
                               ],
                             ),
 
@@ -393,7 +393,7 @@ class _LiveCalendarPainter extends CustomPainter {
       60,
       15,
       5,
-      const Color(0xFFADC4CA),
+      const Color(0xFFC4E8E5),
     );
 
     // Calendar inner surface
@@ -433,7 +433,7 @@ class _LiveCalendarPainter extends CustomPainter {
           11,
           11,
           2.5,
-          const Color(0xFF396C77),
+          const Color(0xFF009C95),
         );
       }
     }

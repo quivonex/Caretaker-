@@ -88,7 +88,7 @@ class CareStatusTimeline extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF2F6F7)]),
+        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF0FAF8)]),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFDEE7E9)),
       ),

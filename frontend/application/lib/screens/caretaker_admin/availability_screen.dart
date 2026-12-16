@@ -14,13 +14,13 @@ import '../shared/availability_resources.dart';
 import '../shared/context_ext.dart';
 import '../../widgets/common/filter_pill.dart';
 
-const _purple = Color(0xFF326370);
-const _dark = Color(0xFF22414B);
-const _lavender = Color(0xFFC9D9DD);
+const _purple = Color(0xFF00807A);
+const _dark = Color(0xFF0B4F4B);
+const _lavender = Color(0xFFC4E8E5);
 const _gradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF396C77), _purple, _dark],
+  colors: [Color(0xFF009C95), _purple, _dark],
 );
 
 class AdminAvailabilityScreen extends StatefulWidget {
@@ -577,7 +577,7 @@ class _AvailabilityWaves extends CustomPainter {
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
-    canvas.drawPath(lower, Paint()..color = const Color(0x66326370));
+    canvas.drawPath(lower, Paint()..color = const Color(0x6600807A));
   }
 
   @override
@@ -623,7 +623,7 @@ class _AvailabilityArtPainter extends CustomPainter {
     canvas.translate(-55, -65);
     rounded(13, 27, 90, 94, 12, const Color(0xFF376975));
     rounded(8, 21, 90, 94, 12, const Color(0xFFEFF3F4));
-    rounded(8, 21, 90, 26, 10, const Color(0xFF477782));
+    rounded(8, 21, 90, 26, 10, const Color(0xFF009C95));
     rounded(27, 12, 7, 19, 3.5, _dark);
     rounded(72, 12, 7, 19, 3.5, _dark);
     for (var i = 0; i < 12; i++) {
@@ -634,7 +634,7 @@ class _AvailabilityArtPainter extends CustomPainter {
     const center = Offset(99, 110);
     canvas.drawCircle(center.translate(4, 4), 26, paint..color = const Color(0xFF376975));
     canvas.drawCircle(center, 26, paint..color = _dark);
-    canvas.drawCircle(center, 21, paint..color = const Color(0xFFE7EDEF));
+    canvas.drawCircle(center, 21, paint..color = const Color(0xFFDDF3F1));
     final hands = Paint()..color = _purple..strokeWidth = 3.5..strokeCap = StrokeCap.round;
     canvas.drawLine(center, center.translate(0, -13), hands);
     canvas.drawLine(center, center.translate(10, 6), hands);
@@ -711,7 +711,7 @@ class _AvailabilitySection extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [
-                          Color(0xFFEBF0F1),
+                          Color(0xFFDDF3F1),
                           Color(0xFFB7CBD0),
                         ],
                       ),
@@ -746,7 +746,7 @@ class _AvailabilityRecord extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final color = item.isAvailable
-        ? const Color(0xFF3C6E6C)
+        ? const Color(0xFF00807A)
         : const Color(0xFFB07F84);
     return _RaisedSurface(
       color: color,
@@ -1071,7 +1071,7 @@ class _WeeklyDayDialog extends StatelessWidget {
             color: active ? null : Colors.white,
             gradient: active ? _gradient : null,
             borderRadius: BorderRadius.circular(11),
-            border: Border.all(color: const Color(0xFF81A3AB)),
+            border: Border.all(color: const Color(0xFF7FCFCA)),
           ),
           child: InkWell(
             onTap: () => Navigator.of(context).pop(day),
@@ -1147,7 +1147,7 @@ class _CaretakerFilterDialogState extends State<_CaretakerFilterDialog> {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFE7EDEF), Color(0xFFBCCFD3)],
+                colors: [Colors.white, Color(0xFFDDF3F1), Color(0xFFC4E8E5)],
               ),
               borderRadius: radius,
               border: Border.all(color: Colors.white, width: 2),
@@ -1334,7 +1334,7 @@ class _CaretakerFilterDialogState extends State<_CaretakerFilterDialog> {
                               backgroundColor: Colors.transparent,
                               foregroundColor: Colors.white,
                               disabledBackgroundColor: Colors.transparent,
-                              disabledForegroundColor: const Color(0xFFE7EDEF),
+                              disabledForegroundColor: const Color(0xFFDDF3F1),
                               elevation: 0,
                               minimumSize: const Size(0, 44),
                               shape: RoundedRectangleBorder(
@@ -1387,7 +1387,7 @@ class _AvailabilityDetailScreen extends StatelessWidget {
                 ),
                 border: Border.all(color: const Color(0xFF8CABB2), width: 1.5),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x4422414B), blurRadius: 12,
+                  BoxShadow(color: Color(0x440B4F4B), blurRadius: 12,
                       offset: Offset(0, 5)),
                 ],
               ),

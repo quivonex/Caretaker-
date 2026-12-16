@@ -76,7 +76,7 @@ class AuthLayout extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFD1DEE1), Color(0xFFF0F4F6), Colors.white],
+            colors: [Color(0xFFC4E8E5), Color(0xFFF0F4F6), Colors.white],
             stops: [0, 0.55, 1],
           ),
         ),

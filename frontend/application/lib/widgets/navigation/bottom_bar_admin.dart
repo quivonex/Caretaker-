@@ -54,9 +54,9 @@ class BottomBar extends StatelessWidget {
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
               colors: [
-                Color(0xFF22414B),
+                Color(0xFF0B4F4B),
                 Color(0xFF376975),
-                Color(0xFF326370),
+                Color(0xFF00807A),
               ],
             ),
 
@@ -99,7 +99,7 @@ class BottomBar extends StatelessWidget {
                 colors: [
                   Colors.white,
                   Color(0xFFDDE6E9),
-                  Color(0xFFADC4CA),
+                  Color(0xFFC4E8E5),
                 ],
                 stops: [
                   0.0,
@@ -332,7 +332,7 @@ class _NavTile extends StatelessWidget {
                       gradient: selected
                           ? const LinearGradient(
                         colors: [
-                          Color(0xFF22414B),
+                          Color(0xFF0B4F4B),
                           Color(0xFF477781),
                         ],
                       )

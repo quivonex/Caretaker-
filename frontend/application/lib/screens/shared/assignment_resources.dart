@@ -428,7 +428,7 @@ class _AssignmentDetailBody extends StatelessWidget {
                 child: VerticalDivider(
                   width: 14,
                   thickness: 1,
-                  color: const Color(0xFFD1DEE1),
+                  color: const Color(0xFFC4E8E5),
                 ),
               ),
               Expanded(

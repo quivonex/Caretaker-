@@ -1,15 +1,14 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Light theme: simple and sober. Inter font, white surfaces, thin
-/// borders, no tints or glows.
+/// Light "Fresh Teal" theme. Text uses the platform's standard app font
+/// (Roboto on Android, San Francisco on iOS); colours come from [AppColors].
 class AppTheme {
   AppTheme._();
 
   static ThemeData light() {
-    final font = GoogleFonts.inter();
+    const font = TextStyle();
     TextStyle s(double size, FontWeight weight, double height,
             {double tracking = 0, Color color = AppColors.text}) =>
         font.copyWith(
@@ -166,7 +165,7 @@ class AppTheme {
         shadowColor: const Color(0x22000000),
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        titleTextStyle: GoogleFonts.inter(
+        titleTextStyle: const TextStyle(
           fontSize: 20,
           fontWeight: FontWeight.w700,
           color: AppColors.text,
@@ -178,11 +177,19 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.tonal,
-        indicatorShape: const StadiumBorder(),
+        indicatorColor: Colors.transparent,
         elevation: 0,
-        height: 64,
-        labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
+        height: 66,
+        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+              color: states.contains(WidgetState.selected)
+                  ? AppColors.primary
+                  : AppColors.textMuted,
+            )),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? textTheme.labelMedium?.copyWith(
+                    color: AppColors.primary, fontWeight: FontWeight.w700)
+                : textTheme.labelMedium),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,

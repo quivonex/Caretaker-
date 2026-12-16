@@ -1,7 +1,9 @@
-// Simple, sober design used by every role.
+// "Fresh Teal" design used by every role.
 //
-// Plain white app bar, standard bottom navigation, flat cards with a thin
-// border. No gradients, glows or illustrations. The older "admin" and
+// Home: wave header with the logo, greeting card with a role chip, teal
+// hero banner, 2x2 grid of action tiles and a bottom navigation bar.
+// Other pages: plain white app bar and flat cards with a thin border.
+// All colours come from AppColors. The older "admin" and
 // "caretaker" designs are kept in the project but are no longer shown
 // (see the dispatchers in widgets/cards and widgets/navigation).
 import 'package:flutter/material.dart';
@@ -13,6 +15,7 @@ import '../cards/dashboard_view.dart' show DashboardData;
 import '../cards/stat_card.dart' show Stat;
 import '../common/app_scope.dart';
 import '../common/async_view.dart';
+import '../common/brand_mark.dart' show kAppLogo;
 import '../dialogs/logout.dart';
 import '../navigation/nav_item.dart';
 
@@ -42,7 +45,7 @@ class SimpleCard extends StatelessWidget {
     return Material(
       color: color,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         side: const BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
@@ -161,7 +164,14 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: AppBar(
+        appBar: isHome
+            ? WaveHeader(
+                onMenu: _menu,
+                onNotifications: has.contains('/notifications')
+                    ? () => goTo(context, '/notifications')
+                    : null,
+              )
+            : AppBar(
           backgroundColor: AppColors.surface,
           leading: isHome
               ? IconButton(
@@ -255,7 +265,7 @@ class BottomBar extends StatelessWidget {
       ),
       child: NavigationBar(
         selectedIndex: noneSelected ? 0 : selectedIndex,
-        indicatorColor: noneSelected ? Colors.transparent : AppColors.tonal,
+        backgroundColor: AppColors.surface,
         labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         onDestinationSelected: onSelected,
         destinations: [
@@ -337,7 +347,7 @@ Future<String?> showQuickAccess(
 // Dashboard
 // ---------------------------------------------------------------------------
 
-/// Greeting line at the top of a dashboard.
+/// White greeting card: "Hello, name", a role chip and a short line.
 class HeroCard extends StatelessWidget {
   const HeroCard({
     super.key,
@@ -346,23 +356,309 @@ class HeroCard extends StatelessWidget {
     required this.message,
   });
 
+  /// Role shown in the chip, e.g. "Customer".
   final String chip;
+
+  /// Short line under the greeting.
   final String title;
+
+  /// The greeting, e.g. "Hello, Rahul".
   final String message;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(message, style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
-        const SizedBox(height: 4),
-        Text(title.replaceAll('\n', ' '),
-            style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-      ],
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text('$message \u{1F44B}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppColors.tonal,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: AppColors.tonalBorder),
+                ),
+                child: Text(chip,
+                    style: t.labelSmall?.copyWith(color: AppColors.primaryDark)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Text(title.replaceAll('\n', ' '),
+              style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
+        ],
+      ),
     );
   }
+}
+
+/// Teal banner below the greeting, with a white outline heart.
+class HeroBanner extends StatelessWidget {
+  const HeroBanner(this.text, {super.key});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Container(
+      height: 112,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primaryLight, AppColors.primary],
+        ),
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: AppColors.heroShadow,
+      ),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -30,
+            top: -40,
+            child: Container(
+              width: 150,
+              height: 150,
+              decoration: const BoxDecoration(
+                shape: BoxShape.circle,
+                color: Color(0x1AFFFFFF),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(text,
+                      style: t.titleLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                          height: 1.3)),
+                ),
+                const Icon(Icons.favorite_border_rounded,
+                    color: Colors.white, size: 60),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One tile of [QuickActionGrid].
+class QuickAction {
+  const QuickAction(this.icon, this.label, this.onTap);
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+}
+
+/// The 2x2 grid of light teal action tiles on the home pages.
+class QuickActionGrid extends StatelessWidget {
+  const QuickActionGrid(this.actions, {super.key});
+
+  final List<QuickAction> actions;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: LayoutBuilder(builder: (context, c) {
+        const gap = 12.0;
+        final width = (c.maxWidth - gap) / 2;
+        return Wrap(
+          spacing: gap,
+          runSpacing: gap,
+          children: [
+            for (final a in actions)
+              SizedBox(
+                width: width,
+                child: Material(
+                  color: AppColors.tonal,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: AppColors.tonalBorder),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: a.onTap,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 16),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(
+                              color: AppColors.surface,
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Icon(a.icon,
+                                color: AppColors.primary, size: 24),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(a.label,
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: t.labelLarge
+                                  ?.copyWith(color: AppColors.primaryDeep)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          ],
+        );
+      }),
+    );
+  }
+}
+
+/// Home page header: teal wave on top, the logo and app name below.
+class WaveHeader extends StatelessWidget implements PreferredSizeWidget {
+  const WaveHeader({super.key, required this.onMenu, this.onNotifications});
+
+  final VoidCallback onMenu;
+  final VoidCallback? onNotifications;
+
+  static const double _height = 132;
+
+  @override
+  Size get preferredSize => const Size.fromHeight(_height);
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final top = MediaQuery.paddingOf(context).top;
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: SizedBox(
+        height: top + _height,
+        child: Stack(
+          children: [
+            const Positioned.fill(
+              child: CustomPaint(painter: _WavePainter()),
+            ),
+            Positioned(
+              top: top + 2,
+              left: 4,
+              right: 4,
+              child: Row(
+                children: [
+                  IconButton(
+                    tooltip: 'Menu',
+                    color: Colors.white,
+                    icon: const Icon(Icons.menu_rounded),
+                    onPressed: onMenu,
+                  ),
+                  const Spacer(),
+                  if (onNotifications != null)
+                    IconButton(
+                      tooltip: 'Notifications',
+                      color: Colors.white,
+                      icon: const Icon(Icons.notifications_none_rounded),
+                      onPressed: onNotifications,
+                    ),
+                ],
+              ),
+            ),
+            Positioned(
+              left: 18,
+              right: 18,
+              bottom: 8,
+              child: Row(
+                children: [
+                  Image.asset(kAppLogo, width: 52, height: 52),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text('CareTaker',
+                            style: t.headlineSmall?.copyWith(
+                                color: AppColors.primaryDeep,
+                                fontWeight: FontWeight.w700)),
+                        Text('Care Today... Better Tomorrow',
+                            style: t.bodySmall
+                                ?.copyWith(color: AppColors.textMuted)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _WavePainter extends CustomPainter {
+  const _WavePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    final rect = Offset.zero & size;
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [AppColors.primary, AppColors.primaryLight],
+        ).createShader(rect),
+    );
+    // Soft second wave for depth.
+    final back = Path()
+      ..moveTo(0, h * 0.50)
+      ..cubicTo(w * 0.30, h * 0.30, w * 0.60, h * 0.62, w, h * 0.30)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(back, Paint()..color = const Color(0x55FFFFFF));
+    // Light page colour under the logo.
+    final front = Path()
+      ..moveTo(0, h * 0.58)
+      ..cubicTo(w * 0.35, h * 0.40, w * 0.62, h * 0.74, w, h * 0.42)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(front, Paint()..color = AppColors.background);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
 class StatCard extends StatelessWidget {
@@ -460,11 +756,15 @@ class DashboardView extends StatelessWidget {
     required this.load,
     required this.chip,
     required this.title,
+    this.banner = 'Compassionate\nCare Always',
   });
 
   final Future<DashboardData> Function() load;
   final String chip;
   final String title;
+
+  /// Text of the teal banner under the greeting.
+  final String banner;
 
   @override
   Widget build(BuildContext context) {
@@ -478,12 +778,14 @@ class DashboardView extends StatelessWidget {
           onRefresh: reload,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
             children: [
               HeroCard(
                   chip: chip,
                   title: title,
                   message: name.isEmpty ? 'Welcome' : 'Hello, $name'),
+              const SizedBox(height: 14),
+              HeroBanner(banner),
               ...data.top,
               if (highlight != null) ...[
                 const SizedBox(height: 16),
