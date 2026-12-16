@@ -185,7 +185,7 @@ class _SideMenuState extends State<SideMenu> {
   List<Widget> _entries() {
     final entries = <Widget>[];
     String? group;
-    for (final item in widget.items) {
+    for (final item in widget.items.where((i) => i.inMenu)) {
       if (item.group != group) {
         group = item.group;
         if (group != SideMenu.mainGroup) {

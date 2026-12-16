@@ -398,6 +398,51 @@ class DashboardScreen extends StatelessWidget {
         ],
       ),
       gap,
+      const BlockTitle('Caretaker admin teams'),
+      Panel(
+        title: 'Teams and accepted requests',
+        trailing: _link(context, '/caretaker-admins'),
+        padding: EdgeInsets.zero,
+        child: data.admins.isEmpty
+            ? empty
+            : SimpleTable(
+                headings: const [
+                  'Caretaker admin',
+                  'Team',
+                  'Accepted',
+                  'Open now',
+                ],
+                rows: [
+                  for (final a in data.admins)
+                    () {
+                      final email = a.email.toLowerCase();
+                      final team = data.caretakers
+                          .where((c) =>
+                              (c.createdByEmail ?? '').toLowerCase() == email)
+                          .length;
+                      final mine = data.requests
+                          .where((r) =>
+                              (r.handledByEmail ?? '').toLowerCase() == email)
+                          .toList();
+                      final openNow = mine
+                          .where((r) => !const [
+                                'COMPLETED',
+                                'CANCELLED',
+                                'REJECTED'
+                              ].contains(r.status))
+                          .length;
+                      final name = '${a.firstName} ${a.lastName}'.trim();
+                      return [
+                        two(name.isEmpty ? a.email : name, a.email),
+                        plain('$team caretakers'),
+                        plain('${mine.length} requests'),
+                        plain('$openNow'),
+                      ];
+                    }(),
+                ],
+              ),
+      ),
+      gap,
       const BlockTitle('Latest activity'),
       SplitRow(
         main: Panel(
