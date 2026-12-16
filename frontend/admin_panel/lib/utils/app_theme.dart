@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Material 3 light theme in the CareTaker brand colours:
-/// navy/blue primary, teal secondary, orange tertiary.
-/// Headings use Poppins (rounded like the logo wordmark), body text uses Inter.
+/// Material 3 light theme in the "Fresh Teal" colours: teal primary and
+/// secondary, orange tertiary. Text uses the platform's standard font
+/// (Roboto on Android and web, San Francisco on Apple, Segoe UI on Windows).
 class AppTheme {
   AppTheme._();
 
@@ -23,7 +22,7 @@ class AppTheme {
     secondary: AppColors.secondaryDark,
     onSecondary: Colors.white,
     secondaryContainer: AppColors.secondaryContainer,
-    onSecondaryContainer: Color(0xFF00474B),
+    onSecondaryContainer: Color(0xFF0B4F4B),
     tertiary: AppColors.accentDark,
     onTertiary: Colors.white,
     tertiaryContainer: AppColors.accentContainer,
@@ -35,26 +34,26 @@ class AppTheme {
     surface: AppColors.surface,
     onSurface: AppColors.text,
     onSurfaceVariant: AppColors.textMuted,
-    surfaceDim: Color(0xFFD9E2EC),
+    surfaceDim: Color(0xFFD5E6E3),
     surfaceBright: Colors.white,
     surfaceContainerLowest: Colors.white,
-    surfaceContainerLow: Color(0xFFF7FAFD),
-    surfaceContainer: Color(0xFFF1F6FB),
-    surfaceContainerHigh: Color(0xFFEBF1F8),
-    surfaceContainerHighest: Color(0xFFE4ECF5),
-    outline: Color(0xFF8798AC),
+    surfaceContainerLow: Color(0xFFF6FBFA),
+    surfaceContainer: Color(0xFFEEF7F5),
+    surfaceContainerHigh: Color(0xFFE7F2F0),
+    surfaceContainerHighest: Color(0xFFE0EDEA),
+    outline: Color(0xFF7D8D8A),
     outlineVariant: AppColors.border,
-    shadow: Color(0xFF0D2B4F),
-    scrim: Color(0xFF0B1A2C),
-    inverseSurface: Color(0xFF1B2E45),
-    onInverseSurface: Color(0xFFEDF3FA),
-    inversePrimary: Color(0xFF9CC8F0),
+    shadow: Color(0xFF0B3B38),
+    scrim: Color(0xFF082220),
+    inverseSurface: Color(0xFF1B3331),
+    onInverseSurface: Color(0xFFEAF6F4),
+    inversePrimary: Color(0xFF7FDAD3),
     surfaceTint: AppColors.primary,
   );
 
   static ThemeData light() {
-    final heading = GoogleFonts.poppins();
-    final body = GoogleFonts.inter();
+    const heading = TextStyle();
+    const body = TextStyle();
     TextStyle s(TextStyle font, double size, FontWeight weight, double height,
             {double tracking = 0, Color color = AppColors.text}) =>
         font.copyWith(
@@ -110,7 +109,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0.5,
-        shadowColor: const Color(0x1A0A5C9E),
+        shadowColor: const Color(0x1A009C95),
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge,
         iconTheme: const IconThemeData(color: AppColors.primary),
@@ -166,7 +165,7 @@ class AppTheme {
           backgroundColor: AppColors.surface,
           foregroundColor: AppColors.primary,
           elevation: 1,
-          shadowColor: const Color(0x330D2B4F),
+          shadowColor: const Color(0x330B3B38),
           minimumSize: buttonSize,
           shape: shape,
           textStyle: textTheme.labelLarge,
@@ -208,7 +207,7 @@ class AppTheme {
         side: const BorderSide(color: AppColors.border),
         labelStyle: textTheme.labelLarge?.copyWith(color: AppColors.text),
         secondaryLabelStyle:
-            textTheme.labelLarge?.copyWith(color: const Color(0xFF00474B)),
+            textTheme.labelLarge?.copyWith(color: const Color(0xFF0B4F4B)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       ),
@@ -220,7 +219,7 @@ class AppTheme {
                   : AppColors.surface),
           foregroundColor: WidgetStateProperty.resolveWith((states) =>
               states.contains(WidgetState.selected)
-                  ? const Color(0xFF00474B)
+                  ? const Color(0xFF0B4F4B)
                   : AppColors.textMuted),
           side: const WidgetStatePropertyAll(
               BorderSide(color: AppColors.tonalBorder)),
@@ -323,7 +322,7 @@ class AppTheme {
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 12,
-        shadowColor: const Color(0x330A5C9E),
+        shadowColor: const Color(0x33009C95),
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16)),
         titleTextStyle: heading.copyWith(
@@ -352,7 +351,7 @@ class AppTheme {
         color: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 6,
-        shadowColor: const Color(0x330D2B4F),
+        shadowColor: const Color(0x330B3B38),
         textStyle: textTheme.bodyMedium,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),

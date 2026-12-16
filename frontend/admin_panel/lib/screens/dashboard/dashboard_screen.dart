@@ -281,24 +281,61 @@ class DashboardScreen extends StatelessWidget {
     const gap = SizedBox(height: 16);
 
     return [
-      Padding(
-        padding: const EdgeInsets.only(bottom: 18),
+      Container(
+        margin: const EdgeInsets.only(bottom: 18),
+        padding: const EdgeInsets.fromLTRB(24, 20, 20, 20),
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.primaryLight, AppColors.primary],
+          ),
+          borderRadius: BorderRadius.circular(18),
+          boxShadow: AppColors.heroShadow,
+        ),
         child: Row(
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Dashboard',
-                      style: TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w700)),
-                  Text('Welcome back, $name',
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text('Super Admin',
+                        style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600)),
+                  ),
+                  const SizedBox(height: 10),
+                  Text('Hello, $name \u{1F44B}',
                       style: const TextStyle(
-                          color: AppColors.textMuted, fontSize: 13)),
+                          color: Colors.white,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  const Text('Compassionate care, managed with ease',
+                      style: TextStyle(color: Color(0xE6FFFFFF), fontSize: 13)),
                 ],
               ),
             ),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16),
+              child: Icon(Icons.favorite_border_rounded,
+                  color: Colors.white, size: 52),
+            ),
             OutlinedButton.icon(
+              style: OutlinedButton.styleFrom(
+                backgroundColor: Colors.white,
+                foregroundColor: AppColors.primaryDark,
+                side: BorderSide.none,
+              ),
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Refresh'),
               onPressed: reload,
