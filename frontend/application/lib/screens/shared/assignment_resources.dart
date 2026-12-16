@@ -457,7 +457,7 @@ class _AssignmentDetailBody extends StatelessWidget {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFFFCFBFD), Color(0xFFF2EEF6)],
+                      colors: [Color(0xFFF7FCFB), Color(0xFFF2EEF6)],
                     ),
                     borderRadius: const BorderRadius.all(Radius.circular(12)),
                     border: Border.all(color: const Color(0xFFC5B5D6)),

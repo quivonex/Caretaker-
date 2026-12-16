@@ -1187,12 +1187,12 @@ class _CaretakerToolbarRefreshState extends State<_CaretakerToolbarRefresh>
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Color(0xFFDED5EA),
+              color: Color(0xFFC4E8E5),
               offset: Offset(0, 3),
               spreadRadius: 0.5,
             ),
             BoxShadow(
-              color: Color(0x248B71B6),
+              color: Color(0x242BB3AC),
               offset: Offset(0, 4),
               blurRadius: 7,
             ),

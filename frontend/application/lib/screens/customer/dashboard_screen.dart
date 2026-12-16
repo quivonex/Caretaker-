@@ -13,10 +13,9 @@ import '../../widgets/cards/stat_card.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/navigation/nav_item.dart';
 import '../../widgets/simple/simple_design.dart'
-    show QuickAction, QuickActionGrid, SimpleCard, SimpleSectionTitle;
+    show ActivityTile, QuickAction, QuickActionGrid, SeeAllTitle, SimpleCard;
 import '../shared/care_request_resources.dart';
 import '../shared/context_ext.dart';
-import '../shared/equipment_resources.dart';
 
 /// Customer home: the four things a customer does most, a short
 /// overview and the latest requests.
@@ -82,46 +81,28 @@ class CustomerDashboardScreen extends StatelessWidget {
       ],
       top: const [_QuickActions()],
       extra: [
-        SimpleSectionTitle('Latest caretaker requests',
-            trailing: requests.isEmpty
-                ? null
-                : Builder(
-                    builder: (context) => TextButton(
-                      onPressed: () => goTo(context, '/care-requests'),
-                      child: const Text('See all'),
-                    ),
-                  )),
+        Builder(
+          builder: (context) => SeeAllTitle('Recent Activity',
+              onSeeAll: requests.isEmpty
+                  ? null
+                  : () => goTo(context, '/care-requests')),
+        ),
         if (requests.isEmpty)
           const SimpleCard(
-            child: Text('No requests yet. Tap "Request caretaker" above to '
+            child: Text('No requests yet. Tap "New Request" above to '
                 'send your first request.'),
           ),
         for (final r in requests.take(3))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Builder(
-              builder: (context) => SimpleCard(
-                onTap: () => goTo(context, '/care-requests'),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(r.serviceName,
-                              style: Theme.of(context).textTheme.titleSmall),
-                          const SizedBox(height: 2),
-                          Text(
-                              '${r.patientName} - ${Fmt.date(r.preferredDate) ?? '-'}'
-                              ' - ${r.durationDays} day(s)',
-                              style: Theme.of(context).textTheme.bodySmall),
-                        ],
-                      ),
-                    ),
-                    StatusChip(r.status),
-                  ],
-                ),
-              ),
+          Builder(
+            builder: (context) => ActivityTile(
+              icon: r.status == 'COMPLETED'
+                  ? Icons.check_rounded
+                  : Icons.assignment_outlined,
+              title: r.serviceName,
+              subtitle: 'For ${r.patientName} - '
+                  '${Fmt.date(r.preferredDate) ?? '-'}',
+              trailing: StatusChip(r.status),
+              onTap: () => goTo(context, '/care-requests'),
             ),
           ),
       ],
@@ -133,8 +114,10 @@ class CustomerDashboardScreen extends StatelessWidget {
     final services = context.services;
     return DashboardView(
       chip: 'Customer',
-      title: 'Find the best caretaker for your loved ones',
-      banner: 'Compassionate\nCare Always',
+      title: 'Care Today... Better Tomorrow',
+      banner: 'Professional Care\nFor Your Loved Ones',
+      bannerAction: 'Get Care Now',
+      onBannerAction: (context) => careRequestForm(context),
       load: () => _load(services),
     );
   }
@@ -147,25 +130,29 @@ class _QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final actions = <(IconData, String, Future<void> Function())>[
       (
-        Icons.person_add_alt_1_outlined,
-        'Request caretaker',
+        Icons.add_box_outlined,
+        'New Request',
         () async {
           await careRequestForm(context);
         }
       ),
       (
+        Icons.assignment_outlined,
+        'My Requests',
+        () => goTo(context, '/care-requests')
+      ),
+      (Icons.payments_outlined, 'Payments', () => goTo(context, '/payments')),
+      (
         Icons.medical_services_outlined,
-        'Request instrument',
-        () async {
-          await equipmentRequestForm(context);
-        }
+        'Instruments',
+        () => goTo(context, '/equipment')
       ),
       (
         Icons.workspace_premium_outlined,
-        'Buy a plan',
+        'Plans',
         () => goTo(context, '/subscriptions')
       ),
-      (Icons.payments_outlined, 'Payments', () => goTo(context, '/payments')),
+      (Icons.person_outline_rounded, 'Profile', () => goTo(context, '/profile')),
     ];
     return QuickActionGrid([
       for (final a in actions) QuickAction(a.$1, a.$2, () => a.$3()),

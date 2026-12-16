@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import '../../models/request/service_tracking_requests.dart';
@@ -7,7 +9,6 @@ import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/app_bars/section_header.dart';
 import '../../widgets/cards/premium_card.dart';
-import '../../widgets/common/status_chip.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/app_form_caretaker.dart' as caretaker;
 import '../../widgets/dialogs/dialogs.dart';
@@ -196,11 +197,7 @@ class _ServiceDetails extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _ServiceSummary(
-          record: record,
-          date: date,
-          duration: duration,
-        ),
+        _LiveServiceCard(record: record, date: date),
         const SizedBox(height: 8),
         const SectionHeader('Service Timeline', icon: Icons.timeline_rounded),
         PremiumCard(
@@ -233,7 +230,7 @@ class _ServiceDetails extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [Color(0xFFF2ECF6), Color(0xFFFBF9FD), Colors.white],
+            colors: [Color(0xFFF2ECF6), Color(0xFFF7FCFB), Colors.white],
           ),
           child: Column(
             children: [
@@ -507,117 +504,123 @@ class _ServiceInfoRow extends StatelessWidget {
   }
 }
 
-class _ServiceSummary extends StatelessWidget {
-  const _ServiceSummary({
-    required this.record,
-    required this.date,
-    required this.duration,
-  });
+/// Top of the service details: status chip, assignment and date, and a
+/// big timer that keeps running while the service is in progress.
+class _LiveServiceCard extends StatefulWidget {
+  const _LiveServiceCard({required this.record, required this.date});
 
   final ServiceTrackingModel record;
   final String date;
-  final String duration;
 
   @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    final statusColor = AppColors.status(record.status);
-
-    return PremiumCard(
-      radius: 16,
-      padding: EdgeInsets.zero,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(15),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            DecoratedBox(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.bottomLeft,
-                  end: Alignment.topRight,
-                  colors: [AppColors.primaryDark, AppColors.primary],
-                ),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(13, 11, 13, 11),
-                child: Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  spacing: 10,
-                  runSpacing: 6,
-                  children: [
-                    Text(
-                      Fmt.assignmentLabel(record.assignmentId),
-                      style: theme.titleMedium?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                    TonalPill(
-                      Fmt.label(record.status),
-                      dot: true,
-                      background: Color.alphaBlend(
-                        statusColor.withValues(alpha: .16),
-                        Colors.white,
-                      ),
-                      foreground: Color.alphaBlend(
-                        Colors.black.withValues(alpha: .22),
-                        statusColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            ColoredBox(
-              color: const Color(0xFFF5F1F9),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(13, 8, 13, 9),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(child: _SummaryMetric(label: 'Date', value: date)),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _SummaryMetric(label: 'Duration', value: duration),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  State<_LiveServiceCard> createState() => _LiveServiceCardState();
 }
 
-class _SummaryMetric extends StatelessWidget {
-  const _SummaryMetric({required this.label, required this.value});
+class _LiveServiceCardState extends State<_LiveServiceCard> {
+  Timer? _ticker;
 
-  final String label;
-  final String value;
+  bool get _running => widget.record.status == 'IN_PROGRESS';
+
+  @override
+  void initState() {
+    super.initState();
+    if (_running) {
+      _ticker = Timer.periodic(
+          const Duration(seconds: 1), (_) => setState(() {}));
+    }
+  }
+
+  @override
+  void dispose() {
+    _ticker?.cancel();
+    super.dispose();
+  }
+
+  Duration get _elapsed {
+    final r = widget.record;
+    final start = DateTime.tryParse(r.startedAt ?? '');
+    if (_running && start != null) {
+      final d = DateTime.now().difference(start.toLocal());
+      return d.isNegative ? Duration.zero : d;
+    }
+    return Duration(minutes: r.durationMinutes);
+  }
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: theme.labelSmall?.copyWith(color: AppColors.textMuted),
-        ),
-        const SizedBox(height: 2),
-        Text(
-          value,
-          style: theme.bodyMedium?.copyWith(
-            color: AppColors.text,
-            fontWeight: FontWeight.w700,
+    final t = Theme.of(context).textTheme;
+    final r = widget.record;
+    final e = _elapsed;
+    String two(int v) => v.toString().padLeft(2, '0');
+    final clock =
+        '${two(e.inHours)}:${two(e.inMinutes % 60)}:${two(e.inSeconds % 60)}';
+    final color = AppColors.status(r.status);
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.circle, size: 10, color: color),
+                const SizedBox(width: 6),
+                Text(Fmt.label(r.status),
+                    style: t.labelLarge?.copyWith(color: color)),
+              ],
+            ),
           ),
-        ),
-      ],
+          const SizedBox(height: 12),
+          Text('Assignment: ${Fmt.assignmentLabel(r.assignmentId)}',
+              textAlign: TextAlign.center, style: t.titleMedium),
+          const SizedBox(height: 2),
+          Text('Service Date: ${widget.date}',
+              textAlign: TextAlign.center,
+              style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+            decoration: BoxDecoration(
+              color: AppColors.tonal,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.tonalBorder),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                const Icon(Icons.timer_outlined,
+                    color: AppColors.primary, size: 44),
+                const SizedBox(width: 14),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(clock,
+                        style: const TextStyle(
+                            fontSize: 32,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.primaryDeep,
+                            fontFeatures: [FontFeature.tabularFigures()])),
+                    Text('Service Time',
+                        style:
+                            t.bodyMedium?.copyWith(color: AppColors.textMuted)),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

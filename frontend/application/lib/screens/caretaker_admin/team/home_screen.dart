@@ -101,6 +101,8 @@ class TeamHomeScreen extends StatelessWidget {
       chip: 'Caretaker admin',
       title: 'Your team today',
       banner: 'Great Teams,\nBetter Care',
+      bannerAction: 'View Requests',
+      onBannerAction: (context) => goTo(context, '/care-requests'),
       load: () => _load(services),
     );
   }
@@ -112,10 +114,12 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const actions = <(IconData, String, String)>[
-      (Icons.assignment_outlined, 'Customer requests', '/care-requests'),
-      (Icons.groups_outlined, 'My team', '/caretakers'),
+      (Icons.assignment_outlined, 'Requests', '/care-requests'),
+      (Icons.groups_outlined, 'My Team', '/caretakers'),
       (Icons.event_available_outlined, 'Attendance', '/attendance'),
       (Icons.payments_outlined, 'Payments', '/payments'),
+      (Icons.timeline_rounded, 'Work Status', '/assignments'),
+      (Icons.person_outline_rounded, 'Profile', '/profile'),
     ];
     return QuickActionGrid([
       for (final a in actions)

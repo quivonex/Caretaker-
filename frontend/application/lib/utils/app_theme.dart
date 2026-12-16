@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
 
 import 'app_colors.dart';
@@ -8,7 +9,13 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData light() {
-    const font = TextStyle();
+    // The platform's standard font (Roboto, San Francisco, Segoe UI...).
+    final base = Typography.material2021(platform: defaultTargetPlatform)
+        .black
+        .bodyMedium!;
+    final font = TextStyle(
+        fontFamily: base.fontFamily,
+        fontFamilyFallback: base.fontFamilyFallback);
     TextStyle s(double size, FontWeight weight, double height,
             {double tracking = 0, Color color = AppColors.text}) =>
         font.copyWith(

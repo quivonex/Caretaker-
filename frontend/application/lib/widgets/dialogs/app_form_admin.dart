@@ -361,17 +361,93 @@ class _AppFormState extends State<AppForm> {
 
   InputDecoration _decoration(FormFieldSpec field, {Widget? suffix}) =>
       InputDecoration(
-        labelText: _notification ? null : (field.required ? '${field.label} *' : field.label),
-        hintText: _notification ? (field.name == 'message' ? 'Type your message here...' : field.label) : null,
+        hintText: _notification
+            ? (field.name == 'message' ? 'Type your message here...' : field.label)
+            : _hint(field),
         filled: _notification ? true : null,
         fillColor: _notification ? Colors.white : null,
-        border: _notification ? OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDFD9E9))) : null,
+        border: _notification ? OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFD3E8E5))) : null,
         helperText: field.helper,
         helperMaxLines: 3,
         errorText: _serverErrors[field.name],
         errorMaxLines: 4,
         suffixIcon: suffix,
       );
+
+  String _hint(FormFieldSpec field) {
+    final label = field.label.toLowerCase();
+    return switch (field.type) {
+      FieldType.dropdown => 'Select $label',
+      FieldType.date => 'Select date',
+      FieldType.time => 'Select time',
+      FieldType.dateTime => 'Select date and time',
+      _ => 'Enter $label',
+    };
+  }
+
+  /// Teal icon for a field, picked from its name and type.
+  IconData _iconFor(FormFieldSpec field) {
+    final n = field.name.toLowerCase();
+    bool has(String part) => n.contains(part);
+    if (has('patient')) return Icons.person_rounded;
+    if (has('condition') || has('medical') || has('health')) {
+      return Icons.monitor_heart_outlined;
+    }
+    if (has('service') || has('category') || has('plan')) {
+      return Icons.medical_services_rounded;
+    }
+    if (has('address') || has('location') || has('city')) {
+      return Icons.home_rounded;
+    }
+    if (has('email')) return Icons.mail_outline_rounded;
+    if (has('phone') || has('mobile')) return Icons.call_outlined;
+    if (has('amount') || has('price') || has('fee')) {
+      return Icons.currency_rupee_rounded;
+    }
+    if (has('name')) return Icons.person_outline_rounded;
+    return switch (field.type) {
+      FieldType.date || FieldType.dateTime => Icons.calendar_month_rounded,
+      FieldType.time => Icons.schedule_rounded,
+      FieldType.file || FieldType.image => Icons.upload_file_rounded,
+      FieldType.multiline || FieldType.tags => Icons.notes_rounded,
+      FieldType.dropdown => Icons.list_alt_rounded,
+      FieldType.password => Icons.lock_outline_rounded,
+      _ => Icons.edit_note_rounded,
+    };
+  }
+
+  /// A field with a teal icon on the left and its label above it.
+  Widget _labelled(FormFieldSpec field) {
+    if (field.type == FieldType.toggle) return _build(field);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 30, right: 12),
+          child: Icon(_iconFor(field), color: AppColors.primary, size: 24),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: field.label),
+                  if (field.required)
+                    const TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: AppColors.danger)),
+                ]),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 6),
+              _build(field),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _build(FormFieldSpec field) {
     switch (field.type) {
@@ -536,12 +612,12 @@ class _AppFormState extends State<AppForm> {
       'Sent On': Fmt.dateTime(_sentAt!.toIso8601String()) ?? '-',
     };
     return PopScope<String>(canPop: false, onPopInvokedWithResult: (didPop, result) { if (!didPop) Navigator.pop(context, _successMessage); }, child: Scaffold(
-      backgroundColor: const Color(0xFFF5F3F8),
+      backgroundColor: const Color(0xFFF0FAF8),
       appBar: PageAppBar('Notification Sent'),
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
         const SizedBox(height: 24),
         Center(child: Stack(clipBehavior: Clip.none, children: [
-          Container(width: 132, height: 132, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFEBE6F2)), child: const Icon(Icons.send_rounded, size: 76, color: AppColors.primary)),
+          Container(width: 132, height: 132, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFDDF3F1)), child: const Icon(Icons.send_rounded, size: 76, color: AppColors.primary)),
           const Positioned(right: 0, bottom: 0, child: CircleAvatar(backgroundColor: Color(0xFF55926B), child: Icon(Icons.check, color: Colors.white))),
         ])),
         const SizedBox(height: 24),
@@ -829,7 +905,7 @@ class _AppFormState extends State<AppForm> {
       canPop: !_busy,
       child: Scaffold(
         // Going back is ignored while the form is being sent.
-        backgroundColor: _notification ? const Color(0xFFF5F3F8) : null,
+        backgroundColor: _notification ? const Color(0xFFF0FAF8) : null,
         appBar: PageAppBar(widget.title),
         body: SafeArea(
           child: Form(
@@ -841,13 +917,13 @@ class _AppFormState extends State<AppForm> {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                     child: _notification ? Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFE6E2EE))),
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFE0ECEA))),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final field in widget.fields) _notificationField(field)]),
                     ) : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final field in widget.fields) ...[
-                          _build(field),
+                          _labelled(field),
                           const SizedBox(height: 16),
                         ],
                       ],
@@ -880,7 +956,7 @@ class _AppFormState extends State<AppForm> {
                               colors: [Color(0xFF00807A), Color(0xFF0B4F4B)],
                             ),
                             boxShadow: const [
-                              BoxShadow(color: Color(0x338B71B6), blurRadius: 12, offset: Offset(0, 5)),
+                              BoxShadow(color: Color(0x332BB3AC), blurRadius: 12, offset: Offset(0, 5)),
                             ],
                             borderRadius: BorderRadius.circular(16),
                           ),

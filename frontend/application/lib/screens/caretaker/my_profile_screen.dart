@@ -12,8 +12,14 @@ import '../../widgets/common/async_view.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/logout.dart';
+import '../../widgets/navigation/nav_item.dart';
 import '../../widgets/simple/simple_design.dart'
-    show SimpleCard, SimpleSectionTitle;
+    show
+        ProfileHeaderCard,
+        ProfileMenu,
+        ProfileMenuItem,
+        SimpleCard,
+        SimpleSectionTitle;
 import '../../widgets/text_fields/form_field_spec.dart';
 import '../shared/context_ext.dart';
 import '../shared/options.dart';
@@ -179,36 +185,13 @@ class CaretakerMyProfileScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              SimpleCard(
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: AppColors.tonal,
-                      foregroundColor: AppColors.primary,
-                      backgroundImage: c.profilePhoto == null
-                          ? null
-                          : NetworkImage(AppConfig.mediaUrl(c.profilePhoto!)),
-                      child: c.profilePhoto == null
-                          ? Text(name.isEmpty ? '?' : name[0].toUpperCase(),
-                              style: t.titleLarge)
-                          : null,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name.isEmpty ? c.userEmail : name,
-                              style: t.titleMedium),
-                          Text('${c.employeeCode} - ${c.userEmail}',
-                              style: t.bodySmall),
-                        ],
-                      ),
-                    ),
-                    StatusChip(c.verificationStatus),
-                  ],
-                ),
+              ProfileHeaderCard(
+                name: name.isEmpty ? c.userEmail : name,
+                role: 'Caretaker - ${c.employeeCode}',
+                photo: c.profilePhoto == null
+                    ? null
+                    : NetworkImage(AppConfig.mediaUrl(c.profilePhoto!)),
+                chip: StatusChip(c.verificationStatus),
               ),
               if (missingBank) ...[
                 const SizedBox(height: 12),
@@ -220,11 +203,19 @@ class CaretakerMyProfileScreen extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () => _edit(context, c, reload),
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('Edit profile'),
-              ),
+              ProfileMenu([
+                ProfileMenuItem(Icons.person_rounded, 'My Profile',
+                    () => _edit(context, c, reload)),
+                ProfileMenuItem(Icons.event_available_rounded, 'My Attendance',
+                    () => switchTab(context, '/attendance')),
+                ProfileMenuItem(Icons.bar_chart_rounded, 'My Performance',
+                    () => goTo(context, '/performance')),
+                ProfileMenuItem(Icons.lock_rounded, 'Change Password',
+                    () => _password(context)),
+                ProfileMenuItem(Icons.logout_rounded, 'Logout',
+                    () => confirmLogout(context),
+                    danger: true),
+              ]),
               section('Personal', [
                 ('Mobile', c.phone),
                 ('Date of birth', Fmt.date(c.dateOfBirth)),
@@ -253,20 +244,6 @@ class CaretakerMyProfileScreen extends StatelessWidget {
                 ('Name', c.emergencyContactName),
                 ('Number', c.emergencyContactNumber),
               ]),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => _password(context),
-                icon: const Icon(Icons.lock_outline),
-                label: const Text('Change password'),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.danger),
-                onPressed: () => confirmLogout(context),
-                icon: const Icon(Icons.logout_rounded),
-                label: const Text('Log out'),
-              ),
             ],
           ),
         );

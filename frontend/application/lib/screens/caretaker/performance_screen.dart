@@ -50,7 +50,7 @@ BoxDecoration _surface({Color color = Colors.white, Color border = AppColors.ton
   borderRadius: BorderRadius.circular(radius),
   border: Border.all(color: border),
   boxShadow: [BoxShadow(color: shadow, offset: const Offset(0, 4)),
-    const BoxShadow(color: Color(0x148B71B6), blurRadius: 12, offset: Offset(0, 6))],
+    const BoxShadow(color: Color(0x142BB3AC), blurRadius: 12, offset: Offset(0, 6))],
 );
 
 class _PerformanceHeader extends StatefulWidget {
@@ -100,7 +100,7 @@ class _PerformanceHeaderState extends State<_PerformanceHeader> {
         Container(width: 48, height: 48, decoration: const BoxDecoration(
             shape: BoxShape.circle, color: Color(0xFFF4F0F8),
             border: Border.fromBorderSide(BorderSide(color: Color(0xFFBBA9D0))),
-            boxShadow: [BoxShadow(color: Color(0xFFDED5EA), offset: Offset(0, 4))]),
+            boxShadow: [BoxShadow(color: Color(0xFFC4E8E5), offset: Offset(0, 4))]),
             child: IconButton(tooltip: 'Refresh', onPressed: _refreshing ? null : _refresh,
                 icon: _refreshing ? const SizedBox(width: 21, height: 21, child: CircularProgressIndicator(strokeWidth: 2)) :
                 const Icon(Icons.refresh_rounded, color: _violet, size: 25))),
@@ -262,7 +262,7 @@ class _PerformanceRecord extends StatelessWidget {
           ]);
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            decoration: BoxDecoration(color: const Color(0xFFFCFBFD),
+            decoration: BoxDecoration(color: const Color(0xFFF7FCFB),
                 borderRadius: BorderRadius.circular(compact ? 18 : 34),
                 border: Border.all(color: const Color(0xFFC7BAD5), width: 1.2)),
             child: compact
@@ -280,7 +280,7 @@ class _PerformanceRecord extends StatelessWidget {
         OutlinedButton(
           onPressed: open,
           style: OutlinedButton.styleFrom(
-              backgroundColor: const Color(0xFFF6F3F9), foregroundColor: _purple,
+              backgroundColor: const Color(0xFFF0FAF8), foregroundColor: _purple,
               side: const BorderSide(color: Color(0xFFC7BAD4), width: 1.2),
               minimumSize: const Size(0, 40),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),

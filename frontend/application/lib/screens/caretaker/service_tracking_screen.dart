@@ -118,7 +118,7 @@ class _ServiceRecordCard extends StatelessWidget {
       _ => null,
     };
     final date = Fmt.date(record.serviceDate);
-    const violet = Color(0xFF8B71B6);
+    const violet = Color(0xFF2BB3AC);
     final radius = BorderRadius.circular(18);
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -131,7 +131,7 @@ class _ServiceRecordCard extends StatelessWidget {
           colors: [Color(0xFFB296CA), Color(0xFF72599D)],
         ),
         boxShadow: const [
-          BoxShadow(color: Color(0x308B71B6), blurRadius: 12,
+          BoxShadow(color: Color(0x302BB3AC), blurRadius: 12,
               offset: Offset(0, 5)),
         ],
       ),
@@ -159,7 +159,7 @@ class _ServiceRecordCard extends StatelessWidget {
                     child: Container(
                       width: 100, height: 58,
                       decoration: BoxDecoration(
-                        color: const Color(0x228B71B6),
+                        color: const Color(0x222BB3AC),
                         borderRadius: BorderRadius.circular(50),
                       ),
                     ),
@@ -248,7 +248,7 @@ class _ServiceRecordCard extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: const Color(0xFF8B71B6)),
+        Icon(icon, size: 14, color: const Color(0xFF2BB3AC)),
         const SizedBox(width: 4),
         Flexible(child: Text(value, style: theme.bodySmall?.copyWith(
             color: AppColors.textMuted, fontWeight: FontWeight.w500))),
@@ -361,12 +361,12 @@ class _TrackingRefreshButtonState extends State<_TrackingRefreshButton>
               border: Border.all(color: const Color(0xFFBBA9D0), width: 1.2),
               boxShadow: [
                 const BoxShadow(
-                  color: Color(0xFFDED5EA),
+                  color: Color(0xFFC4E8E5),
                   offset: Offset(0, 3),
                   spreadRadius: 0.5,
                 ),
                 BoxShadow(
-                  color: _hovered ? const Color(0x338B71B6) : const Color(0x148B71B6),
+                  color: _hovered ? const Color(0x332BB3AC) : const Color(0x142BB3AC),
                   blurRadius: _hovered ? 8 : 4,
                   offset: const Offset(0, 3),
                 ),
@@ -385,7 +385,7 @@ class _TrackingRefreshButtonState extends State<_TrackingRefreshButton>
                 onHighlightChanged: (value) {
                   if (_pressed != value) setState(() => _pressed = value);
                 },
-                overlayColor: const WidgetStatePropertyAll(Color(0x1A8B71B6)),
+                overlayColor: const WidgetStatePropertyAll(Color(0x1A2BB3AC)),
                 child: Center(
                   child: RotationTransition(
                     turns: _spin,

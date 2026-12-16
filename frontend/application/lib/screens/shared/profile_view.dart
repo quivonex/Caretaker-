@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../api/api_exception.dart';
+import '../../config/app_config.dart';
 import '../../models/caretakers/caretaker_model.dart';
 import '../../models/request/auth_requests.dart';
 import '../../models/request/caretaker_requests.dart';
@@ -10,14 +11,12 @@ import '../../utils/helpers.dart';
 import '../../utils/validators.dart';
 import '../../widgets/app_bars/section_header.dart';
 import '../../widgets/cards/info_card.dart';
-import '../../widgets/cards/premium_card.dart';
-import '../../widgets/cards/profile_photo.dart';
 import '../../widgets/common/async_view.dart';
-import '../../widgets/common/icon_badge.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/logout.dart';
-import '../../widgets/text_fields/form_field_spec.dart';
+import '../../widgets/simple/simple_design.dart'
+    show ProfileHeaderCard, ProfileMenu, ProfileMenuItem;
 import 'caretaker_resources.dart';
 import 'context_ext.dart';
 
@@ -111,11 +110,28 @@ class ProfileView extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
             children: [
-              _ExecutiveProfileBanner(
-                user: user,
-                photo: caretaker?.profilePhoto,
-                initials: _initials(user.displayName),
+              ProfileHeaderCard(
+                name: user.displayName,
+                role: Fmt.label(user.role),
+                photo: caretaker?.profilePhoto == null
+                    ? null
+                    : NetworkImage(AppConfig.mediaUrl(caretaker!.profilePhoto!)),
+                chip: StatusChip(user.isVerified ? 'ACTIVE' : 'PENDING'),
               ),
+              const SizedBox(height: 14),
+              ProfileMenu([
+                ProfileMenuItem(Icons.person_rounded, 'Edit Profile',
+                    () => _edit(context, user, reload)),
+                if (caretaker != null)
+                  ProfileMenuItem(Icons.medical_information_outlined,
+                      'Edit Caretaker Profile',
+                      () => _editCaretaker(context, caretaker, reload)),
+                ProfileMenuItem(Icons.lock_rounded, 'Change Password',
+                    () => _password(context)),
+                ProfileMenuItem(Icons.logout_rounded, 'Logout',
+                    () => confirmLogout(context),
+                    danger: true),
+              ]),
               const SectionHeader('Account details'),
               InfoCard(rows: [
                 MapEntry('Email address', user.email),
@@ -123,23 +139,6 @@ class ProfileView extends StatelessWidget {
                 MapEntry('Account role', Fmt.label(user.role)),
                 MapEntry('Email verified', Fmt.yesNo(user.isVerified)),
               ]),
-              const SectionHeader('Settings'),
-              _gradientButton(Icons.edit_outlined, 'Edit profile',
-                      () => _edit(context, user, reload),
-                  const [Color(0xFF1F3B43), Color(0xFF32636F)]),
-              const SizedBox(height: 10),
-              _gradientButton(Icons.lock_outline_rounded, 'Change password',
-                      () => _password(context),
-                  const [Color(0xFF2A535E), Color(0xFF467680)], outline: true),
-              if (caretaker != null) ...[
-                const SizedBox(height: 10),
-                PremiumCard(
-                  padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: _tile(Icons.medical_information_outlined,
-                      'Edit caretaker profile',
-                          () => _editCaretaker(context, caretaker, reload)),
-                ),
-              ],
               if (data.caretakerError != null) ...[
                 const SizedBox(height: 16),
                 Text(data.caretakerError!),
@@ -160,10 +159,6 @@ class ProfileView extends StatelessWidget {
                   MapEntry('Emergency number', Fmt.text(caretaker.emergencyContactNumber)),
                 ]),
               ],
-              SizedBox(height: caretaker == null && data.caretakerError == null ? 10 : 18),
-              _gradientButton(Icons.logout_rounded, 'Log out',
-                      () => confirmLogout(context),
-                  const [Color(0xFF975C66), Color(0xFFC8959A)], danger: true),
               const SizedBox(height: 14),
               Center(
                 child: Text('Pull down to refresh your profile',
@@ -175,56 +170,6 @@ class ProfileView extends StatelessWidget {
       },
     );
   }
-
-  static String _initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
-    if (parts.isEmpty) return '?';
-    if (parts.length == 1) return parts.first[0].toUpperCase();
-    return (parts[0][0] + parts[1][0]).toUpperCase();
-  }
-
-  Widget _gradientButton(IconData icon, String label, VoidCallback onTap,
-      List<Color> colors, {bool outline = false, bool danger = false}) {
-    final foreground = danger ? const Color(0xFF884D55) : outline ? AppColors.primaryDark : Colors.white;
-    final radius = BorderRadius.circular(13);
-    return Container(
-      width: double.infinity,
-      constraints: const BoxConstraints(minHeight: 48),
-      decoration: BoxDecoration(
-        gradient: outline || danger ? null : LinearGradient(colors: colors, begin: Alignment.bottomLeft, end: Alignment.topRight),
-        color: danger ? const Color(0xFFF5EBED) : outline ? const Color(0xFFF3F7F8) : null,
-        border: outline ? Border.all(color: AppColors.primary, width: 1.2) : null,
-        borderRadius: radius,
-        boxShadow: outline || danger ? null : [BoxShadow(color: colors.first.withValues(alpha: 0.20), blurRadius: 10, offset: const Offset(0, 4))],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: radius,
-        clipBehavior: Clip.antiAlias,
-        child: TextButton.icon(
-          onPressed: onTap,
-          icon: Icon(icon, size: 21),
-          label: Text(label, textAlign: TextAlign.center),
-          style: TextButton.styleFrom(
-            foregroundColor: foreground,
-            minimumSize: const Size(0, 48),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            shape: RoundedRectangleBorder(borderRadius: radius),
-            textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
-          ),
-        ),
-
-      ),
-    );
-  }
-
-  Widget _tile(IconData icon, String label, VoidCallback onTap,
-      {Color color = AppColors.primary}) => ListTile(
-    leading: IconBadge(icon, color: color, size: 40),
-    title: Text(label, style: const TextStyle(fontWeight: FontWeight.w600)),
-    trailing: const Icon(Icons.chevron_right),
-    onTap: onTap,
-  );
 }
 
 /// Compact account editor. Only the Edit profile action uses this dialog.
@@ -922,226 +867,4 @@ class _FloatingPasswordDialogState extends State<_FloatingPasswordDialog> {
       ),
     );
   }
-}
-
-class _ExecutiveProfileBanner extends StatelessWidget {
-  const _ExecutiveProfileBanner({
-    required this.user,
-    required this.photo,
-    required this.initials,
-  });
-
-  final UserModel user;
-  final String? photo;
-  final String initials;
-
-  static const _navy = Color(0xFF0B4F4B);
-  static const _blue = Color(0xFF00807A);
-  static const _gold = Color(0xFFB7AA8E);
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(20);
-    return Container(
-      margin: const EdgeInsets.only(bottom: 6),
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        border: Border.all(color: const Color(0xFF2BB3AC), width: 1.8),
-        boxShadow: const [
-          BoxShadow(color: Color(0x330B4F4B), blurRadius: 14, offset: Offset(0, 7)),
-          BoxShadow(color: Color(0x1800807A), blurRadius: 5, offset: Offset(0, 2)),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: CustomPaint(painter: _ExecutiveBannerPainter()),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(12, 16, 12, 16),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final avatarArea = constraints.maxWidth * .40;
-                  final avatarSize = (avatarArea - 14).clamp(54.0, 94.0).toDouble();
-                  return Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: avatarArea,
-                        child: Center(
-                          child: Container(
-                            width: avatarSize,
-                            height: avatarSize,
-                            padding: const EdgeInsets.all(4),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              gradient: const LinearGradient(
-                                colors: [Color(0xFFE7DFC9), _gold, Color(0xFF887658)],
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                              ),
-                              boxShadow: const [
-                                BoxShadow(color: Color(0x66192E35), blurRadius: 10, offset: Offset(0, 5)),
-                              ],
-                            ),
-                            child: Container(
-                              padding: const EdgeInsets.all(2),
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.white, width: 1.8),
-                                gradient: const LinearGradient(
-                                  colors: [Colors.white, Color(0xFFC4E8E5)],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                              ),
-                              child: ClipOval(
-                                child: photo != null && photo!.isNotEmpty
-                                    ? ProfilePhoto(path: photo, radius: avatarSize / 2)
-                                    : Center(
-                                  child: FittedBox(
-                                    fit: BoxFit.scaleDown,
-                                    child: Text(initials, style: const TextStyle(
-                                      color: _navy, fontSize: 35, fontWeight: FontWeight.w800,
-                                    )),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: const Color(0xFFAFC2C7)),
-                              ),
-                              child: const Text('ACCOUNT PROFILE', style: TextStyle(
-                                color: _blue, fontSize: 9, fontWeight: FontWeight.w700, letterSpacing: .3,
-                              )),
-                            ),
-                            const SizedBox(height: 8),
-                            Text(user.displayName, style: const TextStyle(
-                              color: _navy, fontSize: 23, fontWeight: FontWeight.w800, height: 1.12,
-                            )),
-                            const SizedBox(height: 6),
-                            Container(width: 36, height: 3, decoration: BoxDecoration(
-                              color: _gold, borderRadius: BorderRadius.circular(3),
-                            )),
-                            const SizedBox(height: 8),
-                            Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Icon(Icons.mail_outline_rounded, color: _blue, size: 14),
-                                const SizedBox(width: 4),
-                                Expanded(child: Text(user.email, style: const TextStyle(
-                                  color: Color(0xFF556569), fontSize: 11, height: 1.3,
-                                ))),
-                              ],
-                            ),
-                            const SizedBox(height: 9),
-                            Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                              decoration: BoxDecoration(
-                                color: _navy,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(color: const Color(0xFF2BB3AC)),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  const Icon(Icons.shield_outlined, color: _gold, size: 15),
-                                  const SizedBox(width: 5),
-                                  Flexible(child: Text(Fmt.label(user.role), style: const TextStyle(
-                                    color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600,
-                                  ))),
-                                ],
-                              ),
-                            ),
-                            if (user.isVerified) ...[
-                              const SizedBox(height: 5),
-                              const Row(children: [
-                                Icon(Icons.verified, color: _blue, size: 13),
-                                SizedBox(width: 4),
-                                Flexible(child: Text('Email verified', style: TextStyle(color: _navy, fontSize: 10))),
-                              ]),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ],
-                  );
-                },
-              ),
-            ),
-            Positioned.fill(
-              child: IgnorePointer(
-                child: Container(
-                  margin: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(15),
-                    border: Border.all(color: Colors.white, width: 1.3),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ExecutiveBannerPainter extends CustomPainter {
-  const _ExecutiveBannerPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..shader = const LinearGradient(
-      colors: [Colors.white, Color(0xFFC4E8E5)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ).createShader(rect));
-    final w = size.width;
-    final h = size.height;
-    final curve = Path()
-      ..moveTo(w * .36, 0)
-      ..quadraticBezierTo(w * .46, h * .50, w * .34, h);
-    final panel = Path.from(curve)..lineTo(0, h)..lineTo(0, 0)..close();
-    canvas.drawPath(panel, Paint()..shader = const LinearGradient(
-      colors: [Color(0xFF487B86), Color(0xFF192E35)],
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-    ).createShader(rect));
-    canvas.save();
-    canvas.clipPath(panel);
-    canvas.drawCircle(Offset(w * .20, h * .53), h * .43, Paint()
-      ..color = const Color(0x33FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 1);
-    final wave = Path()..moveTo(0, h * .90)
-      ..quadraticBezierTo(w * .20, h * .60, w * .45, h * .85)
-      ..lineTo(w * .45, h)..lineTo(0, h)..close();
-    canvas.drawPath(wave, Paint()..color = const Color(0x3395B2B8));
-    final shine = Path()..moveTo(w * .08, 0)..lineTo(w * .17, 0)
-      ..lineTo(0, h * .78)..lineTo(0, h * .40)..close();
-    canvas.drawPath(shine, Paint()..color = const Color(0x22FFFFFF));
-    canvas.restore();
-    canvas.drawPath(curve, Paint()
-      ..shader = const LinearGradient(colors: [Color(0xFFE7DFC9), Color(0xFFB7AA8E), Color(0xFF887658)],
-          begin: Alignment.topCenter, end: Alignment.bottomCenter).createShader(rect)
-      ..style = PaintingStyle.stroke..strokeWidth = 3.5);
-  }
-
-  @override
-  bool shouldRepaint(covariant _ExecutiveBannerPainter oldDelegate) => false;
 }

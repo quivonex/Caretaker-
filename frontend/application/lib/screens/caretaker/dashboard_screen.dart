@@ -10,7 +10,7 @@ import '../../widgets/cards/dashboard_view.dart';
 import '../../widgets/cards/stat_card.dart';
 import '../../widgets/navigation/nav_item.dart';
 import '../../widgets/simple/simple_design.dart'
-    show QuickAction, QuickActionGrid, SimpleSectionTitle;
+    show QuickAction, QuickActionGrid, SeeAllTitle;
 import '../shared/context_ext.dart';
 import 'jobs_screen.dart';
 
@@ -86,7 +86,10 @@ class CaretakerDashboardScreen extends StatelessWidget {
       ],
       extra: [
         if (newJobs.isNotEmpty) ...[
-          const SimpleSectionTitle('New requests'),
+          Builder(
+            builder: (context) => SeeAllTitle('Recent Activity',
+                onSeeAll: () => switchTab(context, '/assignments')),
+          ),
           for (final j in newJobs.take(3))
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
@@ -109,6 +112,8 @@ class CaretakerDashboardScreen extends StatelessWidget {
       chip: 'Caretaker',
       title: 'Your work today',
       banner: 'Caring Hands,\nHappy Homes',
+      bannerAction: 'Check In',
+      onBannerAction: (context) => goTo(context, '/attendance'),
       load: () => _load(services),
     );
   }
@@ -122,11 +127,13 @@ class _QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = <(IconData, String, String)>[
-      (Icons.badge_outlined, newJobs > 0 ? 'Jobs ($newJobs new)' : 'My jobs',
+      (Icons.badge_outlined, newJobs > 0 ? 'Jobs ($newJobs)' : 'My Jobs',
           '/assignments'),
-      (Icons.how_to_reg_outlined, 'Mark attendance', '/attendance'),
-      (Icons.account_balance_wallet_outlined, 'My payments', '/payouts'),
-      (Icons.report_problem_outlined, 'Raise complaint', '/complaints'),
+      (Icons.how_to_reg_outlined, 'Attendance', '/attendance'),
+      (Icons.timeline_rounded, 'Tracking', '/service-tracking'),
+      (Icons.account_balance_wallet_outlined, 'Payments', '/payouts'),
+      (Icons.star_outline_rounded, 'Ratings', '/ratings'),
+      (Icons.person_outline_rounded, 'Profile', '/profile'),
     ];
     return QuickActionGrid([
       for (final a in actions)

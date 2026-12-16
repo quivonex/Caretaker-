@@ -15,7 +15,7 @@ import '../cards/dashboard_view.dart' show DashboardData;
 import '../cards/stat_card.dart' show Stat;
 import '../common/app_scope.dart';
 import '../common/async_view.dart';
-import '../common/brand_mark.dart' show kAppLogo;
+import '../common/teal_wave.dart';
 import '../dialogs/logout.dart';
 import '../navigation/nav_item.dart';
 
@@ -164,15 +164,14 @@ class _AppShellState extends State<AppShell> {
       },
       child: Scaffold(
         backgroundColor: AppColors.background,
-        appBar: isHome
-            ? WaveHeader(
-                onMenu: _menu,
-                onNotifications: has.contains('/notifications')
-                    ? () => goTo(context, '/notifications')
-                    : null,
-              )
-            : AppBar(
-          backgroundColor: AppColors.surface,
+        appBar: AppBar(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          systemOverlayStyle: SystemUiOverlayStyle.light,
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
+          ),
+          centerTitle: !isHome,
           leading: isHome
               ? IconButton(
                   tooltip: 'Menu',
@@ -184,21 +183,20 @@ class _AppShellState extends State<AppShell> {
                   icon: const Icon(Icons.arrow_back_rounded),
                   onPressed: _back,
                 ),
-          titleSpacing: 4,
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(isHome ? widget.title : selected.label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: textTheme.titleMedium),
-              if (isHome)
-                Text('Dashboard',
-                    style: textTheme.bodySmall
-                        ?.copyWith(color: AppColors.textMuted)),
-            ],
-          ),
+          titleSpacing: isHome ? 0 : null,
+          titleTextStyle: textTheme.titleLarge
+              ?.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+          title: isHome
+              ? const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    LogoCircle(size: 32),
+                    SizedBox(width: 8),
+                    Text('CareTaker'),
+                  ],
+                )
+              : Text(selected.label,
+                  maxLines: 1, overflow: TextOverflow.ellipsis),
           actions: [
             if (!isHome)
               IconButton(
@@ -206,22 +204,14 @@ class _AppShellState extends State<AppShell> {
                 icon: const Icon(Icons.menu_rounded),
                 onPressed: _menu,
               ),
-            if (has.contains('/notifications'))
+            if (has.contains('/notifications') && isHome)
               IconButton(
                 tooltip: 'Notifications',
-                icon: Icon(selected.path == '/notifications'
-                    ? Icons.notifications_rounded
-                    : Icons.notifications_none_rounded),
-                onPressed: selected.path == '/notifications'
-                    ? null
-                    : () => goTo(context, '/notifications'),
+                icon: const Icon(Icons.notifications_none_rounded),
+                onPressed: () => goTo(context, '/notifications'),
               ),
             const SizedBox(width: 4),
           ],
-          bottom: const PreferredSize(
-            preferredSize: Size.fromHeight(1),
-            child: Divider(height: 1),
-          ),
         ),
         body: KeyedSubtree(
           key: ValueKey<String>(selected.path),
@@ -284,7 +274,8 @@ class BottomBar extends StatelessWidget {
   }
 }
 
-/// Menu with every section of the role, plus log out.
+/// Side menu with every section of the role, plus log out.
+/// Returns the chosen path, [_logout], or null.
 Future<String?> showQuickAccess(
   BuildContext context,
   String title,
@@ -292,62 +283,188 @@ Future<String?> showQuickAccess(
   String? selectedPath,
 }) {
   final user = AppScope.of(context).session.user;
-  return showModalBottomSheet<String>(
+  return showGeneralDialog<String>(
     context: context,
-    useSafeArea: true,
-    isScrollControlled: true,
-    showDragHandle: true,
-    builder: (sheet) => DraggableScrollableSheet(
-      expand: false,
-      initialChildSize: 0.7,
-      maxChildSize: 0.92,
-      builder: (context, controller) => ListView(
-        controller: controller,
-        padding: const EdgeInsets.only(bottom: 16),
-        children: [
-          ListTile(
-            leading: CircleAvatar(
-              backgroundColor: AppColors.tonal,
-              foregroundColor: AppColors.primary,
-              child: Text(
-                (user?.displayName.isNotEmpty ?? false)
-                    ? user!.displayName[0].toUpperCase()
-                    : '?',
-              ),
-            ),
-            title: Text(user?.displayName ?? title),
-            subtitle: Text(user?.email ?? Fmt.label(user?.role)),
-          ),
-          const Divider(),
-          for (final item in items)
-            ListTile(
-              leading: Icon(item.icon,
-                  color: item.path == selectedPath
-                      ? AppColors.primary
-                      : AppColors.textMuted),
-              title: Text(item.label),
-              selected: item.path == selectedPath,
-              selectedColor: AppColors.primary,
-              onTap: () => Navigator.pop(sheet, item.path),
-            ),
-          const Divider(),
-          ListTile(
-            leading: const Icon(Icons.logout_rounded, color: AppColors.danger),
-            title: const Text('Log out',
-                style: TextStyle(color: AppColors.danger)),
-            onTap: () => Navigator.pop(sheet, _logout),
-          ),
-        ],
+    barrierDismissible: true,
+    barrierLabel: 'Close menu',
+    barrierColor: const Color(0x66000000),
+    transitionDuration: const Duration(milliseconds: 240),
+    pageBuilder: (sheet, _, __) => Align(
+      alignment: Alignment.centerLeft,
+      child: _SideMenu(
+        title: title,
+        items: items,
+        selectedPath: selectedPath,
+        name: user?.displayName ?? title,
+        role: Fmt.label(user?.role),
+        onPick: (path) => Navigator.pop(sheet, path),
       ),
     ),
+    transitionBuilder: (_, animation, __, child) => SlideTransition(
+      position: Tween(begin: const Offset(-1, 0), end: Offset.zero).animate(
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
+      child: child,
+    ),
   );
+}
+
+class _SideMenu extends StatelessWidget {
+  const _SideMenu({
+    required this.title,
+    required this.items,
+    required this.selectedPath,
+    required this.name,
+    required this.role,
+    required this.onPick,
+  });
+
+  final String title;
+  final List<NavItem> items;
+  final String? selectedPath;
+  final String name;
+  final String role;
+  final ValueChanged<String> onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final width = MediaQuery.sizeOf(context).width * 0.8;
+    final top = MediaQuery.paddingOf(context).top;
+    Widget tile(IconData icon, String label, String path,
+        {Color? color, bool selected = false}) {
+      return Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 1),
+        child: Material(
+          color: selected ? AppColors.tonal : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => onPick(path),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(icon,
+                      size: 22,
+                      color: color ??
+                          (selected ? AppColors.primary : AppColors.primaryDeep)),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Text(label,
+                        style: t.bodyLarge?.copyWith(
+                            color: color ?? AppColors.text,
+                            fontWeight:
+                                selected ? FontWeight.w700 : FontWeight.w500)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Material(
+      color: Colors.white,
+      elevation: 8,
+      child: SizedBox(
+        width: width > 320 ? 320 : width,
+        height: double.infinity,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TealWave(
+              height: top + 120,
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, top + 16, 20, 0),
+                child: const Align(
+                  alignment: Alignment.topLeft,
+                  child: Row(
+                    children: [
+                      LogoCircle(size: 48),
+                      SizedBox(width: 12),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text('CareTaker',
+                              style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700)),
+                          Text('Care Today... Better Tomorrow',
+                              style: TextStyle(
+                                  color: Color(0xE6FFFFFF), fontSize: 11)),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 24,
+                    backgroundColor: AppColors.tonal,
+                    foregroundColor: AppColors.primary,
+                    child: Text(
+                        name.isNotEmpty ? name[0].toUpperCase() : '?',
+                        style: const TextStyle(
+                            fontSize: 20, fontWeight: FontWeight.w700)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: t.titleMedium),
+                        Text(role, style: t.bodySmall),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const Divider(),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                children: [
+                  for (final item in items)
+                    tile(
+                      item.path == selectedPath
+                          ? (item.selectedIcon ?? item.icon)
+                          : item.icon,
+                      item.path == '/' ? 'Dashboard' : item.label,
+                      item.path,
+                      selected: item.path == selectedPath,
+                    ),
+                ],
+              ),
+            ),
+            const Divider(),
+            tile(Icons.logout_rounded, 'Logout', _logout,
+                color: AppColors.danger),
+            SizedBox(height: MediaQuery.paddingOf(context).bottom + 8),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 // ---------------------------------------------------------------------------
 // Dashboard
 // ---------------------------------------------------------------------------
 
-/// White greeting card: "Hello, name", a role chip and a short line.
+/// Greeting at the top of a home page: "Hello, name", a short line and
+/// a role chip.
 class HeroCard extends StatelessWidget {
   const HeroCard({
     super.key,
@@ -368,59 +485,55 @@ class HeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.border),
-        boxShadow: AppColors.cardShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Text('$message \u{1F44B}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.tonal,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: AppColors.tonalBorder),
-                ),
-                child: Text(chip,
-                    style: t.labelSmall?.copyWith(color: AppColors.primaryDark)),
-              ),
+              Text('$message \u{1F44B}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 2),
+              Text(title.replaceAll('\n', ' '),
+                  style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
             ],
           ),
-          const SizedBox(height: 6),
-          Text(title.replaceAll('\n', ' '),
-              style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
-        ],
-      ),
+        ),
+        const SizedBox(width: 8),
+        Container(
+          margin: const EdgeInsets.only(top: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: AppColors.tonal,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: AppColors.tonalBorder),
+          ),
+          child: Text(chip,
+              style: t.labelSmall?.copyWith(color: AppColors.primaryDark)),
+        ),
+      ],
     );
   }
 }
 
-/// Teal banner below the greeting, with a white outline heart.
+/// Teal banner below the greeting, with an optional white action button
+/// and a care illustration on the right.
 class HeroBanner extends StatelessWidget {
-  const HeroBanner(this.text, {super.key});
+  const HeroBanner(this.text, {super.key, this.action, this.onAction});
 
   final String text;
+
+  /// Label of the white button, e.g. "Get Care Now".
+  final String? action;
+  final VoidCallback? onAction;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     return Container(
-      height: 112,
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
@@ -434,30 +547,70 @@ class HeroBanner extends StatelessWidget {
       child: Stack(
         children: [
           Positioned(
-            right: -30,
-            top: -40,
+            right: -24,
+            bottom: -36,
             child: Container(
               width: 150,
               height: 150,
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
-                color: Color(0x1AFFFFFF),
+                color: Color(0x22FFFFFF),
               ),
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
+            padding: const EdgeInsets.fromLTRB(18, 18, 14, 18),
             child: Row(
               children: [
                 Expanded(
-                  child: Text(text,
-                      style: t.titleLarge?.copyWith(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(text,
+                          style: t.titleMedium?.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w600,
+                              height: 1.35)),
+                      if (action != null) ...[
+                        const SizedBox(height: 14),
+                        Material(
                           color: Colors.white,
-                          fontWeight: FontWeight.w600,
-                          height: 1.3)),
+                          shape: const StadiumBorder(),
+                          child: InkWell(
+                            customBorder: const StadiumBorder(),
+                            onTap: onAction,
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 14, vertical: 8),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(action!,
+                                      style: t.labelLarge?.copyWith(
+                                          color: AppColors.primaryDeep)),
+                                  const SizedBox(width: 6),
+                                  const Icon(Icons.arrow_forward_rounded,
+                                      size: 16, color: AppColors.primaryDeep),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
-                const Icon(Icons.favorite_border_rounded,
-                    color: Colors.white, size: 60),
+                const SizedBox(width: 10),
+                Container(
+                  width: 92,
+                  height: 92,
+                  decoration: const BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: Color(0x33FFFFFF),
+                  ),
+                  child: const Icon(Icons.elderly_rounded,
+                      color: Colors.white, size: 58),
+                ),
               ],
             ),
           ),
@@ -476,7 +629,7 @@ class QuickAction {
   final VoidCallback onTap;
 }
 
-/// The 2x2 grid of light teal action tiles on the home pages.
+/// Grid of white action tiles (three per row) on the home pages.
 class QuickActionGrid extends StatelessWidget {
   const QuickActionGrid(this.actions, {super.key});
 
@@ -488,8 +641,9 @@ class QuickActionGrid extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.only(top: 16),
       child: LayoutBuilder(builder: (context, c) {
-        const gap = 12.0;
-        final width = (c.maxWidth - gap) / 2;
+        const gap = 10.0;
+        final columns = c.maxWidth > 600 ? 6 : 3;
+        final width = (c.maxWidth - gap * (columns - 1)) / columns;
         return Wrap(
           spacing: gap,
           runSpacing: gap,
@@ -498,36 +652,37 @@ class QuickActionGrid extends StatelessWidget {
               SizedBox(
                 width: width,
                 child: Material(
-                  color: AppColors.tonal,
+                  color: AppColors.surface,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: const BorderSide(color: AppColors.tonalBorder),
+                    borderRadius: BorderRadius.circular(14),
+                    side: const BorderSide(color: AppColors.border),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: InkWell(
                     onTap: a.onTap,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 16),
+                          horizontal: 6, vertical: 14),
                       child: Column(
                         children: [
                           Container(
-                            width: 44,
-                            height: 44,
+                            width: 42,
+                            height: 42,
                             decoration: BoxDecoration(
-                              color: AppColors.surface,
+                              color: AppColors.tonal,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Icon(a.icon,
                                 color: AppColors.primary, size: 24),
                           ),
-                          const SizedBox(height: 10),
+                          const SizedBox(height: 8),
                           Text(a.label,
                               textAlign: TextAlign.center,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: t.labelLarge
-                                  ?.copyWith(color: AppColors.primaryDeep)),
+                              style: t.labelMedium?.copyWith(
+                                  color: AppColors.text,
+                                  fontWeight: FontWeight.w600)),
                         ],
                       ),
                     ),
@@ -541,80 +696,60 @@ class QuickActionGrid extends StatelessWidget {
   }
 }
 
-/// Home page header: teal wave on top, the logo and app name below.
-class WaveHeader extends StatelessWidget implements PreferredSizeWidget {
-  const WaveHeader({super.key, required this.onMenu, this.onNotifications});
+/// One row of "Recent Activity" on the home pages.
+class ActivityTile extends StatelessWidget {
+  const ActivityTile({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    this.icon = Icons.check_rounded,
+    this.trailing,
+    this.onTap,
+  });
 
-  final VoidCallback onMenu;
-  final VoidCallback? onNotifications;
-
-  static const double _height = 132;
-
-  @override
-  Size get preferredSize => const Size.fromHeight(_height);
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Widget? trailing;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    final top = MediaQuery.paddingOf(context).top;
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: SizedBox(
-        height: top + _height,
-        child: Stack(
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: SimpleCard(
+        onTap: onTap,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        child: Row(
           children: [
-            const Positioned.fill(
-              child: CustomPaint(painter: _WavePainter()),
+            Container(
+              width: 36,
+              height: 36,
+              decoration: const BoxDecoration(
+                color: AppColors.primary,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(icon, color: Colors.white, size: 20),
             ),
-            Positioned(
-              top: top + 2,
-              left: 4,
-              right: 4,
-              child: Row(
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  IconButton(
-                    tooltip: 'Menu',
-                    color: Colors.white,
-                    icon: const Icon(Icons.menu_rounded),
-                    onPressed: onMenu,
-                  ),
-                  const Spacer(),
-                  if (onNotifications != null)
-                    IconButton(
-                      tooltip: 'Notifications',
-                      color: Colors.white,
-                      icon: const Icon(Icons.notifications_none_rounded),
-                      onPressed: onNotifications,
-                    ),
+                  Text(title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall),
                 ],
               ),
             ),
-            Positioned(
-              left: 18,
-              right: 18,
-              bottom: 8,
-              child: Row(
-                children: [
-                  Image.asset(kAppLogo, width: 52, height: 52),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text('CareTaker',
-                            style: t.headlineSmall?.copyWith(
-                                color: AppColors.primaryDeep,
-                                fontWeight: FontWeight.w700)),
-                        Text('Care Today... Better Tomorrow',
-                            style: t.bodySmall
-                                ?.copyWith(color: AppColors.textMuted)),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            if (trailing != null) ...[const SizedBox(width: 8), trailing!],
           ],
         ),
       ),
@@ -622,43 +757,32 @@ class WaveHeader extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-class _WavePainter extends CustomPainter {
-  const _WavePainter();
+/// "Recent Activity" heading with a "See All" link.
+class SeeAllTitle extends StatelessWidget {
+  const SeeAllTitle(this.text, {super.key, this.onSeeAll});
+
+  final String text;
+  final VoidCallback? onSeeAll;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [AppColors.primary, AppColors.primaryLight],
-        ).createShader(rect),
-    );
-    // Soft second wave for depth.
-    final back = Path()
-      ..moveTo(0, h * 0.50)
-      ..cubicTo(w * 0.30, h * 0.30, w * 0.60, h * 0.62, w, h * 0.30)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(back, Paint()..color = const Color(0x55FFFFFF));
-    // Light page colour under the logo.
-    final front = Path()
-      ..moveTo(0, h * 0.58)
-      ..cubicTo(w * 0.35, h * 0.40, w * 0.62, h * 0.74, w, h * 0.42)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(front, Paint()..color = AppColors.background);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  Widget build(BuildContext context) => SimpleSectionTitle(
+        text,
+        trailing: onSeeAll == null
+            ? null
+            : TextButton(
+                onPressed: onSeeAll,
+                style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('See All'),
+                    SizedBox(width: 4),
+                    Icon(Icons.arrow_forward_rounded, size: 16),
+                  ],
+                ),
+              ),
+      );
 }
 
 class StatCard extends StatelessWidget {
@@ -757,6 +881,8 @@ class DashboardView extends StatelessWidget {
     required this.chip,
     required this.title,
     this.banner = 'Compassionate\nCare Always',
+    this.bannerAction,
+    this.onBannerAction,
   });
 
   final Future<DashboardData> Function() load;
@@ -765,6 +891,10 @@ class DashboardView extends StatelessWidget {
 
   /// Text of the teal banner under the greeting.
   final String banner;
+
+  /// Label and action of the white button on the banner.
+  final String? bannerAction;
+  final void Function(BuildContext context)? onBannerAction;
 
   @override
   Widget build(BuildContext context) {
@@ -778,14 +908,20 @@ class DashboardView extends StatelessWidget {
           onRefresh: reload,
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 28),
             children: [
               HeroCard(
                   chip: chip,
                   title: title,
                   message: name.isEmpty ? 'Welcome' : 'Hello, $name'),
               const SizedBox(height: 14),
-              HeroBanner(banner),
+              HeroBanner(
+                banner,
+                action: bannerAction,
+                onAction: onBannerAction == null
+                    ? null
+                    : () => onBannerAction!(context),
+              ),
               ...data.top,
               if (highlight != null) ...[
                 const SizedBox(height: 16),
@@ -816,6 +952,8 @@ class DashboardView extends StatelessWidget {
                   ),
                 ),
               ],
+              if (data.extra.isNotEmpty) const SizedBox(height: 8),
+              ...data.extra,
               if (data.stats.isNotEmpty) ...[
                 const SimpleSectionTitle('Overview'),
                 LayoutBuilder(builder: (context, c) {
@@ -844,12 +982,156 @@ class DashboardView extends StatelessWidget {
                 const SizedBox(height: 16),
                 b,
               ],
-              if (data.extra.isNotEmpty) const SizedBox(height: 8),
-              ...data.extra,
             ],
           ),
         );
       },
+    );
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Profile
+// ---------------------------------------------------------------------------
+
+/// White card with the photo (or initials), name, role and a status chip.
+class ProfileHeaderCard extends StatelessWidget {
+  const ProfileHeaderCard({
+    super.key,
+    required this.name,
+    required this.role,
+    this.photo,
+    this.chip,
+  });
+
+  final String name;
+  final String role;
+
+  /// Network image of the profile photo, when there is one.
+  final ImageProvider? photo;
+  final Widget? chip;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);
+    final initials =
+        parts.take(2).map((p) => p[0].toUpperCase()).join().padRight(1, '?');
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.border),
+        boxShadow: AppColors.cardShadow,
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: const BoxDecoration(
+              color: AppColors.tonal,
+              shape: BoxShape.circle,
+            ),
+            child: CircleAvatar(
+              radius: 34,
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              backgroundImage: photo,
+              child: photo == null
+                  ? Text(initials,
+                      style: const TextStyle(
+                          fontSize: 24, fontWeight: FontWeight.w700))
+                  : null,
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        t.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                Text(role,
+                    style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
+                if (chip != null) ...[const SizedBox(height: 8), chip!],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One row of [ProfileMenu].
+class ProfileMenuItem {
+  const ProfileMenuItem(this.icon, this.label, this.onTap,
+      {this.danger = false});
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  /// Red row without a chevron, for Logout.
+  final bool danger;
+}
+
+/// White card with menu rows: icon, label and a chevron.
+class ProfileMenu extends StatelessWidget {
+  const ProfileMenu(this.items, {super.key});
+
+  final List<ProfileMenuItem> items;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return Material(
+      color: AppColors.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        children: [
+          for (var i = 0; i < items.length; i++) ...[
+            if (i > 0) const Divider(indent: 56, height: 1),
+            InkWell(
+              onTap: items[i].onTap,
+              child: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                child: Row(
+                  children: [
+                    Icon(items[i].icon,
+                        size: 24,
+                        color: items[i].danger
+                            ? AppColors.danger
+                            : AppColors.primaryDeep),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Text(items[i].label,
+                          style: t.bodyLarge?.copyWith(
+                              fontWeight: FontWeight.w600,
+                              color: items[i].danger
+                                  ? AppColors.danger
+                                  : AppColors.text)),
+                    ),
+                    if (!items[i].danger)
+                      const Icon(Icons.chevron_right_rounded,
+                          color: AppColors.textMuted),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ],
+      ),
     );
   }
 }

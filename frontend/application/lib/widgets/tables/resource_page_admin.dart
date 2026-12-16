@@ -291,24 +291,40 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
         ),
         ] else ...[
         if (_config.filters.isNotEmpty) ...[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            child: Row(
-              children: [
-                FilterPill(
-                    label: 'All',
-                    selected: _filter == null,
-                    onTap: _clearFilter),
-                for (final filter in _config.filters)
-                  FilterPill(
-                      label: filter.label,
-                      icon: widget.performanceDesign ? _performanceIcon(filter.label) : null,
-                      selected: _filter == filter.label,
-                      onTap: () => _applyFilter(filter)),
-              ],
-            ),
-          ),
+          widget.performanceDesign
+              ? SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      FilterPill(
+                          label: 'All',
+                          selected: _filter == null,
+                          onTap: _clearFilter),
+                      for (final filter in _config.filters)
+                        FilterPill(
+                            label: filter.label,
+                            icon: _performanceIcon(filter.label),
+                            selected: _filter == filter.label,
+                            onTap: () => _applyFilter(filter)),
+                    ],
+                  ),
+                )
+              : UnderlineTabs(
+                  labels: [
+                    'All',
+                    for (final filter in _config.filters) filter.label,
+                  ],
+                  selected: _filter ?? 'All',
+                  onSelected: (label) {
+                    if (label == 'All') {
+                      _clearFilter();
+                    } else {
+                      _applyFilter(_config.filters
+                          .firstWhere((f) => f.label == label));
+                    }
+                  },
+                ),
           const SizedBox(height: 14),
         ],
         if (widget.performanceDesign) _performanceSearch() else TextField(

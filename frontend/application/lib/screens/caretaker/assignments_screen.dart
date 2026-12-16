@@ -173,7 +173,7 @@ class _AssignmentRecordsBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFE2DBEA)),
         boxShadow: const [
-          BoxShadow(color: Color(0x188B71B6), blurRadius: 5, offset: Offset(0, 2)),
+          BoxShadow(color: Color(0x182BB3AC), blurRadius: 5, offset: Offset(0, 2)),
         ],
       ),
       child: Row(
@@ -558,7 +558,7 @@ class _AssignmentListCard extends StatelessWidget {
           boxShadow: const [
             BoxShadow(color: Color(0xFF937AB6), offset: Offset(0, 2)),
             BoxShadow(
-              color: Color(0x388B71B6),
+              color: Color(0x382BB3AC),
               blurRadius: 12,
               offset: Offset(0, 5),
             ),

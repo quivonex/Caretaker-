@@ -33,6 +33,8 @@ class DashboardView extends StatelessWidget {
     required this.chip,
     required this.title,
     this.banner,
+    this.bannerAction,
+    this.onBannerAction,
   });
 
   final Future<DashboardData> Function() load;
@@ -42,13 +44,21 @@ class DashboardView extends StatelessWidget {
   /// Text of the teal home banner (simple design only).
   final String? banner;
 
+  /// White button on the home banner (simple design only).
+  final String? bannerAction;
+  final void Function(BuildContext context)? onBannerAction;
+
   @override
   Widget build(BuildContext context) => useSimpleDesign
-      ? (banner == null
-          ? simple.DashboardView(load: load, chip: chip, title: title)
-          : simple.DashboardView(
-              load: load, chip: chip, title: title, banner: banner!))
+      ? simple.DashboardView(
+          load: load,
+          chip: chip,
+          title: title,
+          banner: banner ?? 'Compassionate\nCare Always',
+          bannerAction: bannerAction,
+          onBannerAction: onBannerAction,
+        )
       : useCaretakerDesign(context)
-      ? caretaker.DashboardView(load: load, chip: chip, title: title)
-      : admin.DashboardView(load: load, chip: chip, title: title);
+          ? caretaker.DashboardView(load: load, chip: chip, title: title)
+          : admin.DashboardView(load: load, chip: chip, title: title);
 }

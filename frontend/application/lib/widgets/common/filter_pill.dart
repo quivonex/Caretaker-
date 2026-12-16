@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../utils/app_colors.dart';
+
 /// Common premium blue and white filter button.
 class FilterPill extends StatelessWidget {
   const FilterPill({
@@ -309,6 +311,64 @@ class SearchFilterBar extends StatelessWidget {
             padding: EdgeInsets.zero,
           ),
       ]),
+    );
+  }
+}
+
+/// Row of text tabs with a teal underline under the selected one
+/// (All / Pending / Approved ...).
+class UnderlineTabs extends StatelessWidget {
+  const UnderlineTabs({
+    super.key,
+    required this.labels,
+    required this.selected,
+    required this.onSelected,
+  });
+
+  final List<String> labels;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(bottom: BorderSide(color: AppColors.border)),
+      ),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            for (final label in labels)
+              InkWell(
+                onTap: () => onSelected(label),
+                child: Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(
+                    border: Border(
+                      bottom: BorderSide(
+                        color: label == selected
+                            ? AppColors.primary
+                            : Colors.transparent,
+                        width: 2.5,
+                      ),
+                    ),
+                  ),
+                  child: Text(label,
+                      style: t.labelLarge?.copyWith(
+                          color: label == selected
+                              ? AppColors.primaryDeep
+                              : AppColors.textMuted,
+                          fontWeight: label == selected
+                              ? FontWeight.w700
+                              : FontWeight.w500)),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }
