@@ -10,11 +10,13 @@ import '../../widgets/cards/dashboard_view.dart';
 import '../../widgets/cards/stat_card.dart';
 import '../../widgets/navigation/nav_item.dart';
 import '../../widgets/simple/simple_design.dart'
-    show QuickAction, QuickActionGrid, SeeAllTitle;
+    show HeroBanner, QuickAction, QuickActionGrid, SeeAllTitle, SimpleSectionTitle;
+import '../../widgets/simple/dashboard_blocks.dart';
 import '../shared/context_ext.dart';
 import 'jobs_screen.dart';
 
-/// Caretaker home: new requests to answer, today's work, money and rating.
+/// Caretaker home, built around the working day: today's shift, new job
+/// requests, work counts, earnings, rating and quick actions.
 class CaretakerDashboardScreen extends StatelessWidget {
   const CaretakerDashboardScreen({super.key});
 
@@ -50,44 +52,85 @@ class CaretakerDashboardScreen extends StatelessWidget {
         ? null
         : ratings.map((r) => r.rating).reduce((a, b) => a + b) / ratings.length;
 
+    // Today's shift and this month's attendance.
+    final now = DateTime.now();
+    final today = Fmt.apiDate(now);
+    final todayRecord = attendance
+        .where((a) => a.attendanceDate.startsWith(today))
+        .firstOrNull;
+    final checkedIn = (todayRecord?.checkIn ?? '').isNotEmpty;
+    final checkedOut = (todayRecord?.checkOut ?? '').isNotEmpty;
+    final thisMonth = attendance.where((a) {
+      final d = DateTime.tryParse(a.attendanceDate);
+      return d != null && d.year == now.year && d.month == now.month;
+    }).toList();
+    final presentDays = thisMonth.where((a) => a.status == 'PRESENT').length;
+    final hours = thisMonth.fold<double>(
+        0, (sum, a) => sum + (double.tryParse(a.workingHours) ?? 0));
+    final accepted = jobs.where((j) => j.status == 'ACCEPTED').length;
+    final completed = jobs.where((j) => j.status == 'COMPLETED').length;
+    String clock(String? raw) {
+      final d = DateTime.tryParse(raw ?? '');
+      if (d != null) {
+        final l = d.toLocal();
+        return '${Fmt.two(l.hour)}:${Fmt.two(l.minute)}';
+      }
+      return Fmt.time(raw) ?? '-';
+    }
+
     return DashboardData(
-      highlight: newJobs.isNotEmpty
-          ? Stat('${newJobs.length} new request(s)',
-              'Open Jobs to accept or reject.', Icons.notification_important_outlined,
-              path: '/assignments')
-          : null,
-      top: [_QuickActions(newJobs: newJobs.length)],
-      stats: [
-        Stat('New requests', '${newJobs.length}', Icons.fiber_new_outlined,
-            path: '/assignments'),
-        Stat('Accepted', '${jobs.where((j) => j.status == 'ACCEPTED').length}',
-            Icons.assignment_turned_in_outlined,
-            path: '/assignments'),
-        Stat('Completed',
-            '${jobs.where((j) => j.status == 'COMPLETED').length}',
-            Icons.task_alt_outlined,
-            path: '/assignments'),
-        Stat('Days present',
-            '${attendance.where((a) => a.status == 'PRESENT').length}',
-            Icons.event_available_outlined,
-            path: '/attendance'),
-        Stat('Payment pending', Fmt.money(pay.pendingAmount) ?? '-',
-            Icons.hourglass_bottom_outlined,
-            path: '/payouts'),
-        Stat('Paid to you', Fmt.money(pay.paidAmount) ?? '-',
-            Icons.account_balance_wallet_outlined,
-            path: '/payouts'),
-        Stat('My rating',
-            avg == null ? '-' : '${avg.toStringAsFixed(1)} / 5',
-            Icons.star_outline,
-            path: '/ratings'),
-        Stat('Reviews', '${ratings.length}', Icons.reviews_outlined,
-            path: '/ratings'),
-      ],
-      extra: [
+      stats: const [],
+      layout: [
+        ProgressCard(
+          icon: checkedIn ? Icons.how_to_reg_rounded : Icons.fingerprint_rounded,
+          title: "Today's shift",
+          value: checkedOut
+              ? 'Done for today (${clock(todayRecord?.checkIn)} - ${clock(todayRecord?.checkOut)})'
+              : checkedIn
+                  ? 'Checked in at ${clock(todayRecord?.checkIn)}'
+                  : 'Not checked in yet',
+          progress: now.day == 0 ? 0 : presentDays / now.day,
+          caption: '$presentDays day${presentDays == 1 ? '' : 's'} present this month - '
+              '${hours.toStringAsFixed(1)} h worked',
+          action: checkedOut ? null : (checkedIn ? 'Check Out' : 'Check In'),
+          path: '/attendance',
+        ),
+        if (newJobs.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          Builder(
+            builder: (context) => HeroBanner(
+              newJobs.length == 1
+                  ? 'You have 1 new\njob request'
+                  : 'You have ${newJobs.length} new\njob requests',
+              action: 'View Jobs',
+              onAction: () => switchTab(context, '/assignments'),
+            ),
+          ),
+        ],
+        const SimpleSectionTitle('My work'),
+        StatStrip([
+          Stat('New', '${newJobs.length}', Icons.fiber_new_outlined,
+              path: '/assignments'),
+          Stat('Accepted', '$accepted', Icons.assignment_turned_in_outlined,
+              path: '/assignments'),
+          Stat('Completed', '$completed', Icons.task_alt_outlined,
+              path: '/assignments'),
+        ]),
+        const SimpleSectionTitle('My earnings'),
+        MoneyCard(
+          title: '${pay.paidCount} paid - ${pay.pendingCount} pending',
+          leftLabel: 'Paid to you',
+          left: pay.paidAmount,
+          rightLabel: 'Pending',
+          right: pay.pendingAmount,
+          path: '/payouts',
+        ),
+        const SimpleSectionTitle('My rating'),
+        RatingCard(average: avg, count: ratings.length, path: '/ratings'),
+        _QuickActions(newJobs: newJobs.length),
         if (newJobs.isNotEmpty) ...[
           Builder(
-            builder: (context) => SeeAllTitle('Recent Activity',
+            builder: (context) => SeeAllTitle('New job requests',
                 onSeeAll: () => switchTab(context, '/assignments')),
           ),
           for (final j in newJobs.take(3))
@@ -111,9 +154,6 @@ class CaretakerDashboardScreen extends StatelessWidget {
     return DashboardView(
       chip: 'Caretaker',
       title: 'Your work today',
-      banner: 'Caring Hands,\nHappy Homes',
-      bannerAction: 'Check In',
-      onBannerAction: (context) => goTo(context, '/attendance'),
       load: () => _load(services),
     );
   }

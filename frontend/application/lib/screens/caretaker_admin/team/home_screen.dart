@@ -7,15 +7,16 @@ import '../../../models/payouts/payout_model.dart';
 import '../../../models/team/team_models.dart';
 import '../../../services/app_services.dart';
 import '../../../utils/app_colors.dart';
-import '../../../utils/helpers.dart';
 import '../../../widgets/cards/dashboard_view.dart';
 import '../../../widgets/cards/stat_card.dart';
 import '../../../widgets/navigation/nav_item.dart';
 import '../../../widgets/simple/simple_design.dart'
     show QuickAction, QuickActionGrid, SimpleCard, SimpleSectionTitle;
+import '../../../widgets/simple/dashboard_blocks.dart';
 import '../../shared/context_ext.dart';
 
-/// Caretaker admin home: new customer requests, team today, money.
+/// Caretaker admin home, built around running the team: who is working
+/// today, what needs attention, requests by stage, money and actions.
 class TeamHomeScreen extends StatelessWidget {
   const TeamHomeScreen({super.key});
 
@@ -47,48 +48,104 @@ class TeamHomeScreen extends StatelessWidget {
     final mine = requests.where((x) => x.acceptedByMe &&
         !const {'COMPLETED', 'CANCELLED', 'REJECTED'}.contains(x.status)).length;
 
+    final present = team.where((m) => m.checkedInToday).length;
+    final working = team.where((m) => m.activeJobs > 0).length;
+    final openComplaints = complaints
+        .where((c) => !const {'RESOLVED', 'CLOSED', 'REJECTED'}.contains(c.status))
+        .length;
+    final newInstruments =
+        instruments.where((e) => e.status == 'PENDING').length;
+    final atWork = team.where((m) => m.currentWork != null).take(5).toList();
+    final pipeline = <String, int>{
+      'New': requests.where((x) => x.status == 'PENDING' || x.status == 'REVIEWING').length,
+      'Approved': requests.where((x) => x.status == 'APPROVED').length,
+      'Assigned': requests.where((x) => x.status == 'ASSIGNED').length,
+      'In care': requests.where((x) => x.status == 'IN_PROGRESS').length,
+      'Done': requests.where((x) => x.status == 'COMPLETED').length,
+    };
+
     return DashboardData(
-      highlight: fresh > 0
-          ? Stat('$fresh new customer request(s)', 'Accept before another admin does.',
-              Icons.notification_important_outlined, path: '/care-requests')
-          : null,
-      top: const [_QuickActions()],
-      stats: [
-        Stat('New requests', '$fresh', Icons.fiber_new_outlined, path: '/care-requests'),
-        Stat('My requests', '$mine', Icons.assignment_ind_outlined, path: '/care-requests'),
-        Stat('Team', '${team.length}', Icons.groups_outlined, path: '/caretakers'),
-        Stat('Present today', '${team.where((m) => m.checkedInToday).length}',
-            Icons.event_available_outlined, path: '/attendance'),
-        Stat('Working now', '${team.where((m) => m.activeJobs > 0).length}',
-            Icons.timeline, path: '/assignments'),
-        Stat('Customer paid', Fmt.money(money?.paidAmount) ?? '-',
-            Icons.payments_outlined, path: '/payments'),
-        Stat('Customer due', Fmt.money(money?.dueAmount) ?? '-',
-            Icons.pending_actions_outlined, path: '/payments'),
-        Stat('Caretaker payout pending', Fmt.money(payouts?.pendingAmount) ?? '-',
-            Icons.account_balance_wallet_outlined, path: '/payments'),
-        Stat('Open complaints',
-            '${complaints.where((c) => !const {'RESOLVED', 'CLOSED', 'REJECTED'}.contains(c.status)).length}',
-            Icons.report_problem_outlined, path: '/complaints'),
-        Stat('Instrument requests',
-            '${instruments.where((e) => e.status == 'PENDING').length} new',
-            Icons.medical_services_outlined, path: '/equipment'),
-      ],
-      extra: [
-        if (team.any((m) => m.currentWork != null)) ...[
+      stats: const [],
+      layout: [
+        ProgressCard(
+          icon: Icons.groups_rounded,
+          title: 'Team today',
+          value: team.isEmpty
+              ? 'No caretakers in your team yet'
+              : '$present of ${team.length} caretakers checked in',
+          progress: team.isEmpty ? 0 : present / team.length,
+          caption: '$working working on a job right now',
+          action: 'Attendance',
+          path: '/attendance',
+        ),
+        AttentionList('Needs your attention', [
+          AttentionItem(Icons.assignment_outlined, 'New customer requests',
+              fresh, '/care-requests',
+              hint: 'Accept before another admin does'),
+          AttentionItem(Icons.report_problem_outlined, 'Open complaints',
+              openComplaints, '/complaints'),
+          AttentionItem(Icons.medical_services_outlined, 'Instrument requests',
+              newInstruments, '/equipment'),
+          AttentionItem(Icons.assignment_ind_outlined, 'My running requests',
+              mine, '/care-requests'),
+        ]),
+        const SimpleSectionTitle('Requests by stage'),
+        StatStrip([
+          for (final e in pipeline.entries)
+            Stat(e.key, '${e.value}', switch (e.key) {
+              'New' => Icons.fiber_new_outlined,
+              'Approved' => Icons.thumb_up_alt_outlined,
+              'Assigned' => Icons.badge_outlined,
+              'In care' => Icons.favorite_border_rounded,
+              _ => Icons.task_alt_outlined,
+            }, path: '/care-requests'),
+        ]),
+        const SimpleSectionTitle('Money'),
+        MoneyCard(
+          title: 'Customer payments',
+          leftLabel: 'Collected',
+          left: money?.paidAmount,
+          rightLabel: 'Due',
+          right: money?.dueAmount,
+          path: '/payments',
+        ),
+        const SizedBox(height: 10),
+        MoneyCard(
+          title: 'Caretaker payouts',
+          leftLabel: 'Paid',
+          left: payouts?.paidAmount,
+          rightLabel: 'Pending',
+          right: payouts?.pendingAmount,
+          path: '/payouts',
+        ),
+        const _QuickActions(),
+        if (atWork.isNotEmpty) ...[
           const SimpleSectionTitle('Team at work'),
-          for (final m in team.where((m) => m.currentWork != null).take(5))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: SimpleCard(
-                child: Row(children: [
-                  const Icon(Icons.person_outline, color: AppColors.primary),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text('${m.name} - ${m.currentPatient ?? ''}')),
-                  Text(m.currentWork ?? ''),
-                ]),
-              ),
+          SimpleCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (var i = 0; i < atWork.length; i++) ...[
+                  if (i > 0) const Divider(height: 1, indent: 64),
+                  ListTile(
+                    leading: CircleAvatar(
+                      backgroundColor: AppColors.tonal,
+                      foregroundColor: AppColors.primary,
+                      child: Text(atWork[i].name.isEmpty
+                          ? '?'
+                          : atWork[i].name[0].toUpperCase()),
+                    ),
+                    title: Text(atWork[i].name),
+                    subtitle: Text(atWork[i].currentPatient ?? ''),
+                    trailing: Text(atWork[i].currentWork ?? '',
+                        style: const TextStyle(
+                            color: AppColors.primaryDark,
+                            fontWeight: FontWeight.w600)),
+                  ),
+                ],
+              ],
             ),
+          ),
         ],
       ],
     );
@@ -100,9 +157,6 @@ class TeamHomeScreen extends StatelessWidget {
     return DashboardView(
       chip: 'Caretaker admin',
       title: 'Your team today',
-      banner: 'Great Teams,\nBetter Care',
-      bannerAction: 'View Requests',
-      onBannerAction: (context) => goTo(context, '/care-requests'),
       load: () => _load(services),
     );
   }

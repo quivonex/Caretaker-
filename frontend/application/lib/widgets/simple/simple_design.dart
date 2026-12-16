@@ -1027,81 +1027,87 @@ class DashboardView extends StatelessWidget {
                 title: title,
                 message: name.isEmpty ? 'Welcome' : 'Hello, $name',
               ),
-              const SizedBox(height: 16),
-              HeroBanner(
-                banner,
-                action: bannerAction,
-                onAction: onBannerAction == null
-                    ? null
-                    : () => onBannerAction!(context),
-              ),
-              ...data.top,
-              if (highlight != null) ...[
+              if (data.layout != null) ...[
                 const SizedBox(height: 16),
-                SimpleCard(
-                  color: AppColors.tonal,
-                  onTap: highlight.path == null
+                ...data.layout!,
+              ] else ...[
+                const SizedBox(height: 16),
+                HeroBanner(
+                  banner,
+                  action: bannerAction,
+                  onAction: onBannerAction == null
                       ? null
-                      : () => goTo(context, highlight.path!),
-                  child: Row(
-                    children: [
-                      Icon(highlight.icon, color: AppColors.primary),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              highlight.label,
-                              style: Theme.of(context).textTheme.titleSmall,
-                            ),
-                            Text(
-                              highlight.value,
-                              style: Theme.of(context).textTheme.bodySmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                      if (highlight.path != null)
-                        const Icon(
-                          Icons.chevron_right_rounded,
-                          color: AppColors.textMuted,
-                        ),
-                    ],
-                  ),
+                      : () => onBannerAction!(context),
                 ),
-              ],
-              if (data.extra.isNotEmpty) const SizedBox(height: 8),
-              ...data.extra,
-              if (data.stats.isNotEmpty) ...[
-                const SimpleSectionTitle('Overview'),
-                LayoutBuilder(
-                  builder: (context, c) {
-                    final columns = c.maxWidth > 600 ? 4 : 2;
-                    const gap = 10.0;
-                    final width = (c.maxWidth - gap * (columns - 1)) / columns;
-                    return Wrap(
-                      spacing: gap,
-                      runSpacing: gap,
+                ...data.top,
+                if (highlight != null) ...[
+                  const SizedBox(height: 16),
+                  SimpleCard(
+                    color: AppColors.tonal,
+                    onTap: highlight.path == null
+                        ? null
+                        : () => goTo(context, highlight.path!),
+                    child: Row(
                       children: [
-                        for (final s in data.stats)
-                          SizedBox(
-                            width: width,
-                            child: StatCard(
-                              s,
-                              onTap: s.path == null
-                                  ? null
-                                  : () => goTo(context, s.path!),
-                            ),
+                        Icon(highlight.icon, color: AppColors.primary),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                highlight.label,
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              Text(
+                                highlight.value,
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (highlight.path != null)
+                          const Icon(
+                            Icons.chevron_right_rounded,
+                            color: AppColors.textMuted,
                           ),
                       ],
-                    );
-                  },
-                ),
-              ],
-              for (final b in data.breakdowns) ...[
-                const SizedBox(height: 16),
-                b,
+                    ),
+                  ),
+                ],
+                if (data.extra.isNotEmpty) const SizedBox(height: 8),
+                ...data.extra,
+                if (data.stats.isNotEmpty) ...[
+                  const SimpleSectionTitle('Overview'),
+                  LayoutBuilder(
+                    builder: (context, c) {
+                      final columns = c.maxWidth > 600 ? 4 : 2;
+                      const gap = 10.0;
+                      final width =
+                          (c.maxWidth - gap * (columns - 1)) / columns;
+                      return Wrap(
+                        spacing: gap,
+                        runSpacing: gap,
+                        children: [
+                          for (final s in data.stats)
+                            SizedBox(
+                              width: width,
+                              child: StatCard(
+                                s,
+                                onTap: s.path == null
+                                    ? null
+                                    : () => goTo(context, s.path!),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
+                for (final b in data.breakdowns) ...[
+                  const SizedBox(height: 16),
+                  b,
+                ],
               ],
             ],
           ),
