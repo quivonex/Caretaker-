@@ -89,10 +89,7 @@ class _SideMenuState extends State<SideMenu> {
         child: Ink(
           decoration: BoxDecoration(
             borderRadius: radius,
-            gradient: active
-                ? const LinearGradient(
-                    colors: [AppColors.primary, AppColors.secondaryDark])
-                : null,
+            color: active ? AppColors.primary : null,
           ),
           child: InkWell(
           borderRadius: radius,

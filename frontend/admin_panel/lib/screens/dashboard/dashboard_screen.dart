@@ -16,6 +16,7 @@ import '../../utils/helpers.dart';
 import '../../widgets/app_bars/page_header.dart';
 import '../../widgets/cards/admin_card.dart';
 import '../../widgets/cards/bar_chart_card.dart';
+import '../../widgets/cards/dashboard_blocks.dart';
 import '../../widgets/cards/simple_table.dart';
 import '../../widgets/cards/stat_card.dart';
 import '../../widgets/common/async_view.dart';
@@ -144,109 +145,54 @@ class DashboardScreen extends StatelessWidget {
         child: const Text('View all'),
       );
 
+  static String _today() {
+    const days = [
+      'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+      'Sunday',
+    ];
+    final now = DateTime.now();
+    return '${days[now.weekday - 1]}, ${now.day} ${_monthNames[now.month - 1]} ${now.year}';
+  }
+
   List<Widget> _content(
       BuildContext context, _Overview data, String name, VoidCallback reload) {
+    final t = Theme.of(context).textTheme;
+    int countOf<T>(List<T> list, bool Function(T) test) =>
+        list.where(test).length;
+
     final successful =
         data.payments.where((p) => p.status == 'SUCCESS').toList();
     final paid = successful.fold<double>(0, (sum, p) => sum + _amount(p));
-    final awaiting = data.requests
-        .where((r) => r.status == 'PENDING' || r.status == 'REVIEWING')
-        .length;
+    final pendingList =
+        data.payments.where((p) => p.status == 'PENDING').toList();
+    final pendingAmount =
+        pendingList.fold<double>(0, (sum, p) => sum + _amount(p));
+    final awaiting = countOf(data.requests,
+        (r) => r.status == 'PENDING' || r.status == 'REVIEWING');
     final pendingDocuments =
-        data.documents.where((d) => d.status == 'PENDING').length;
-    final pendingPayments =
-        data.payments.where((p) => p.status == 'PENDING').length;
-    final openComplaints = data.complaints
-        .where((c) =>
+        countOf(data.documents, (d) => d.status == 'PENDING');
+    final openComplaints = countOf(
+        data.complaints,
+        (c) =>
             c.status != 'RESOLVED' &&
             c.status != 'CLOSED' &&
-            c.status != 'REJECTED')
-        .length;
+            c.status != 'REJECTED');
+    final activeCaretakers = countOf(data.caretakers, (c) => c.isActive);
+    final activeAdmins = countOf(data.admins, (a) => a.isActive);
+    final activePlans =
+        countOf(data.subscriptions, (s) => s.status == 'ACTIVE');
+    int stage(String status) =>
+        countOf(data.requests, (r) => r.status == status);
+    final completed = stage('COMPLETED');
+    final closed = completed + stage('CANCELLED') + stage('REJECTED');
+    final open = data.requests.length - closed;
+    final assignedJobs =
+        countOf(data.assignments, (a) => a.status == 'ACCEPTED');
     // ISO timestamps sort correctly as text.
     final requests = [...data.requests]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final payments = [...data.payments]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-
-    final kpis = <Stat>[
-      Stat('Care requests', '${data.requests.length}',
-          Icons.assignment_outlined,
-          path: '/care-requests', caption: '$awaiting awaiting review'),
-      Stat('Caretakers', '${data.caretakers.length}',
-          Icons.medical_services_outlined,
-          color: AppColors.info,
-          path: '/caretakers',
-          caption:
-              '${data.caretakers.where((c) => c.isActive).length} active'),
-      Stat('Verified payments', '₹ ${paid.toStringAsFixed(2)}',
-          Icons.payments_outlined,
-          color: AppColors.success,
-          path: '/payments',
-          caption: '${successful.length} successful payments'),
-      Stat(
-          'Active subscriptions',
-          '${data.subscriptions.where((s) => s.status == 'ACTIVE').length}',
-          Icons.card_membership_outlined,
-          color: AppColors.warning,
-          path: '/subscriptions',
-          caption: '${data.subscriptions.length} in total'),
-    ];
-
-    final more = <Stat>[
-      Stat('Caretaker admins', '${data.admins.length}',
-          Icons.admin_panel_settings_outlined,
-          path: '/caretaker-admins',
-          caption: '${data.admins.where((a) => a.isActive).length} active'),
-      Stat('Active services', '${data.services.length}',
-          Icons.volunteer_activism_outlined,
-          color: AppColors.success, path: '/services'),
-      Stat('Average performance', data.performance.averageScore ?? '-',
-          Icons.insights_outlined,
-          color: AppColors.info,
-          path: '/performance',
-          caption: '${data.performance.totalReports} reports'),
-      Stat('Unread notifications', '${data.notifications.unread}',
-          Icons.mark_email_unread_outlined,
-          color: AppColors.warning,
-          path: '/notifications',
-          caption: 'Across all users'),
-    ];
-
-    Widget grid(List<Stat> stats) => ResponsiveGrid(
-          minWidth: 220,
-          children: [
-            for (final stat in stats)
-              StatCard(stat, onTap: () => goTo(context, stat.path!)),
-          ],
-        );
-
-    Widget task(String label, int count, IconData icon, Color color,
-            String path) =>
-        InkWell(
-          onTap: () => goTo(context, path),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            child: Row(
-              children: [
-                AdminIconTile(icon, size: 36, color: color),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(label,
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
-                ),
-                Text('$count',
-                    style: TextStyle(
-                        color: color,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700)),
-                const SizedBox(width: 6),
-                const Icon(Icons.chevron_right_rounded,
-                    size: 19, color: AppColors.textSubtle),
-              ],
-            ),
-          ),
-        );
 
     Widget two(String title, String subtitle) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,64 +224,37 @@ class DashboardScreen extends StatelessWidget {
       ),
     );
 
-    const gap = SizedBox(height: 16);
+    const gap = SizedBox(height: 22);
 
     return [
-      Container(
-        margin: const EdgeInsets.only(bottom: 18),
-        padding: const EdgeInsets.fromLTRB(24, 20, 20, 20),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppColors.primaryLight, AppColors.primary],
-          ),
-          borderRadius: BorderRadius.circular(18),
-          boxShadow: AppColors.heroShadow,
-        ),
+      // Greeting: plain text on the page, no banner.
+      Padding(
+        padding: const EdgeInsets.fromLTRB(2, 0, 2, 18),
         child: Row(
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.18),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Text('Super Admin',
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600)),
-                  ),
-                  const SizedBox(height: 10),
-                  Text('Hello, $name \u{1F44B}',
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 22,
-                          fontWeight: FontWeight.w700)),
+                  Text(_today(), style: t.bodySmall),
                   const SizedBox(height: 2),
-                  const Text('Compassionate care, managed with ease',
-                      style: TextStyle(color: Color(0xE6FFFFFF), fontSize: 13)),
+                  Text(name.isEmpty ? 'Hello' : 'Hello, $name',
+                      style: t.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text(
+                      awaiting + pendingDocuments + pendingList.length +
+                                  openComplaints ==
+                              0
+                          ? 'Everything is up to date.'
+                          : 'Here is what needs you today.',
+                      style: t.bodyMedium
+                          ?.copyWith(color: AppColors.textMuted)),
                 ],
               ),
             ),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16),
-              child: Icon(Icons.favorite_border_rounded,
-                  color: Colors.white, size: 52),
-            ),
+            const SizedBox(width: 12),
             OutlinedButton.icon(
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.primaryDark,
-                side: BorderSide.none,
-              ),
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Refresh'),
               onPressed: reload,
@@ -343,55 +262,143 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
       ),
-      grid(kpis),
+      KpiStrip([
+        Stat('Open care requests', '$open', Icons.assignment_outlined,
+            path: '/care-requests',
+            caption: '${data.requests.length} in total'),
+        Stat('Active caretakers', '$activeCaretakers',
+            Icons.medical_services_outlined,
+            path: '/caretakers',
+            caption: '${data.caretakers.length} registered'),
+        Stat('Collected', '₹ ${_short(paid)}', Icons.payments_outlined,
+            color: AppColors.success,
+            path: '/payments',
+            caption: '${successful.length} payments'),
+        Stat('Active plans', '$activePlans', Icons.card_membership_outlined,
+            color: AppColors.accentDark,
+            path: '/subscriptions',
+            caption: '${data.subscriptions.length} subscriptions'),
+      ]),
       gap,
+      SplitRow(
+        main: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const BlockTitle('Care requests by stage'),
+            PipelineCard(
+              title: 'From request to completed care',
+              path: '/care-requests',
+              stages: [
+                Stage('New', stage('PENDING') + stage('REVIEWING'),
+                    Icons.fiber_new_outlined),
+                Stage('Approved', stage('APPROVED'),
+                    Icons.thumb_up_alt_outlined),
+                Stage('Assigned', stage('ASSIGNED'), Icons.badge_outlined),
+                Stage('In care', stage('IN_PROGRESS'),
+                    Icons.favorite_border_rounded),
+                Stage('Done', completed, Icons.task_alt_rounded),
+              ],
+              progress: data.requests.isEmpty
+                  ? 0
+                  : completed / data.requests.length,
+              footer: data.requests.isEmpty
+                  ? 'No care requests yet'
+                  : '$completed of ${data.requests.length} requests completed'
+                      ' - ${stage('CANCELLED') + stage('REJECTED')} cancelled'
+                      ' or rejected',
+            ),
+          ],
+        ),
+        side: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const BlockTitle('Needs your attention'),
+            AttentionPanel(
+              title: 'Waiting for you',
+              items: [
+                Attention('Care requests to review', 'New or being reviewed',
+                    awaiting, Icons.pending_actions_rounded, '/care-requests'),
+                Attention('Documents to verify', 'Uploaded by caretakers',
+                    pendingDocuments, Icons.description_outlined,
+                    '/documents'),
+                Attention('Payments to verify', 'Marked as pending',
+                    pendingList.length, Icons.payments_outlined, '/payments'),
+                Attention('Open complaints', 'Not yet resolved',
+                    openComplaints, Icons.report_problem_outlined,
+                    '/complaints',
+                    color: AppColors.danger),
+              ],
+            ),
+          ],
+        ),
+      ),
+      gap,
+      const BlockTitle('Money'),
       SplitRow(
         main: BarChartCard(
           title: 'Verified payments - last 6 months',
           bars: _monthlyPayments(data.payments),
         ),
-        side: Panel(
-          title: 'Pending actions',
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: SizedBox(
-            height: 260,
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  task('Care requests to review', awaiting,
-                      Icons.pending_actions_rounded, AppColors.warning,
-                      '/care-requests'),
-                  task('Documents to verify', pendingDocuments,
-                      Icons.description_outlined, AppColors.info,
-                      '/documents'),
-                  task('Payments to verify', pendingPayments,
-                      Icons.payments_outlined, AppColors.success, '/payments'),
-                  task('Open complaints', openComplaints,
-                      Icons.report_problem_outlined, AppColors.danger,
-                      '/complaints'),
-                ],
-              ),
-            ),
-          ),
+        side: MoneyPanel(
+          title: 'Payments',
+          path: '/payments',
+          doneLabel: 'Collected',
+          done: '₹ ${paid.toStringAsFixed(0)}',
+          waitingLabel: 'Pending',
+          waiting: '₹ ${pendingAmount.toStringAsFixed(0)}',
+          share: paid + pendingAmount == 0
+              ? 0
+              : paid / (paid + pendingAmount),
+          caption:
+              '${successful.length} verified - ${pendingList.length} waiting to verify',
         ),
       ),
       gap,
+      const BlockTitle('Team and services'),
       ResponsiveGrid(
-        minWidth: 320,
-        maxColumns: 3,
+        minWidth: 240,
         children: [
-          BreakdownCard(
-              title: 'Care requests',
-              counts: Fmt.countBy(data.requests, (r) => r.status)),
-          BreakdownCard(
-              title: 'Assignments',
-              counts: Fmt.countBy(data.assignments, (a) => a.status)),
-          BreakdownCard(
-              title: 'Complaints',
-              counts: Fmt.countBy(data.complaints, (c) => c.status)),
+          MeterCard(
+            icon: Icons.medical_services_outlined,
+            title: 'Caretakers',
+            value: '$activeCaretakers of ${data.caretakers.length} active',
+            caption: '$assignedJobs on an accepted job',
+            share: data.caretakers.isEmpty
+                ? 0
+                : activeCaretakers / data.caretakers.length,
+            path: '/caretakers',
+          ),
+          MeterCard(
+            icon: Icons.admin_panel_settings_outlined,
+            title: 'Caretaker admins',
+            value: '$activeAdmins of ${data.admins.length} active',
+            caption: 'Manage teams and requests',
+            share: data.admins.isEmpty ? 0 : activeAdmins / data.admins.length,
+            path: '/caretaker-admins',
+          ),
+          MeterCard(
+            icon: Icons.insights_outlined,
+            title: 'Average performance',
+            value: data.performance.averageScore ?? '-',
+            caption: '${data.performance.totalReports} reports'
+                ' - ${data.services.length} services offered',
+            share: (double.tryParse(data.performance.averageScore ?? '') ??
+                    0) /
+                100,
+            path: '/performance',
+          ),
+          MeterCard(
+            icon: Icons.mark_email_unread_outlined,
+            title: 'Notifications',
+            value: '${data.notifications.unread} unread',
+            caption: 'Across all users',
+            share: 0,
+            path: '/notifications',
+          ),
         ],
       ),
       gap,
+      const BlockTitle('Latest activity'),
       SplitRow(
         main: Panel(
           title: 'Recent care requests',
@@ -429,8 +436,6 @@ class DashboardScreen extends StatelessWidget {
                 ),
         ),
       ),
-      gap,
-      grid(more),
     ];
   }
 }
