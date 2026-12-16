@@ -8,7 +8,6 @@ import '../../../utils/helpers.dart';
 import '../../../widgets/common/async_view.dart';
 import '../../../widgets/common/status_chip.dart';
 import '../../../widgets/dialogs/app_form.dart';
-import '../../../widgets/dialogs/dialogs.dart';
 import '../../../widgets/simple/simple_design.dart'
     show SimpleCard, SimpleSectionTitle;
 import '../../../widgets/text_fields/form_field_spec.dart';

@@ -379,7 +379,9 @@ class DashboardScreen extends StatelessWidget {
           MeterCard(
             icon: Icons.insights_outlined,
             title: 'Average performance',
-            value: data.performance.averageScore ?? '-',
+            value: double.tryParse(data.performance.averageScore ?? '')
+                    ?.toStringAsFixed(1) ??
+                '-',
             caption: '${data.performance.totalReports} reports'
                 ' - ${data.services.length} services offered',
             share: (double.tryParse(data.performance.averageScore ?? '') ??

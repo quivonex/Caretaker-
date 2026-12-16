@@ -1317,34 +1317,6 @@ class _RequestsHeroTrim extends CustomPainter {
   bool shouldRepaint(covariant _RequestsHeroTrim oldDelegate) => false;
 }
 
-class _FilterButton extends StatelessWidget {
-  const _FilterButton({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onPressed,
-    this.iconOnly = false,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onPressed;
-  final bool iconOnly;
-
-  @override
-  Widget build(BuildContext context) {
-    return FilterPill(
-      label: label,
-      icon: icon,
-      selected: selected,
-      onTap: onPressed,
-      iconOnly: iconOnly,
-      margin: EdgeInsets.zero,
-    );
-  }
-}
-
 class _CareRequestsEmptyCard extends StatelessWidget {
   const _CareRequestsEmptyCard({
     required this.title,

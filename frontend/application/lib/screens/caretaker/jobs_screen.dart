@@ -39,7 +39,9 @@ class CaretakerJobsScreen extends StatelessWidget {
             Material(
               color: AppColors.surface,
               child: TabBar(
-                isScrollable: false,
+                // Scrolls so long labels like "Completed (12)" are not cut.
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 tabs: [
                   for (final t in _tabs)
                     Tab(

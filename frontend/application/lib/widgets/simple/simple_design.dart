@@ -249,7 +249,6 @@ class _AppShellState extends State<AppShell> {
     final tabIndex = tabs.indexWhere((i) => i.path == selected.path);
     final isHome = selected.path == '/';
     final has = widget.items.map((i) => i.path).toSet();
-    final textTheme = Theme.of(context).textTheme;
 
     return PopScope(
       canPop: !isHome,

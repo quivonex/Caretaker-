@@ -72,8 +72,16 @@ class CustomerDashboardScreen extends StatelessWidget {
 
     final open = requests.where((r) => !_closed.contains(r.status)).toList()
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final paidInstruments = {
+      for (final p in payments)
+        if (p.equipmentRequestId != null &&
+            (p.status == 'PENDING' || p.status == 'SUCCESS'))
+          p.equipmentRequestId,
+    };
     final toPay = payments.where((p) => p.status == 'PENDING').length +
-        instruments.where((e) => e.canPay).length;
+        instruments
+            .where((e) => e.canPay && !paidInstruments.contains(e.id))
+            .length;
     final openComplaints = complaints
         .where((c) => !const {'RESOLVED', 'CLOSED', 'REJECTED'}.contains(c.status))
         .length;

@@ -52,9 +52,14 @@ class TeamRequestsScreen extends StatelessWidget {
             children: [
               Material(
                 color: AppColors.surface,
-                child: TabBar(tabs: [
-                  for (final t in tabs) Tab(text: '${t.$1} (${t.$2.length})'),
-                ]),
+                child: TabBar(
+                  // Scrolls so "Others (3)" and "Closed (5)" are not cut.
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  tabs: [
+                    for (final t in tabs) Tab(text: '${t.$1} (${t.$2.length})'),
+                  ],
+                ),
               ),
               Expanded(
                 child: TabBarView(

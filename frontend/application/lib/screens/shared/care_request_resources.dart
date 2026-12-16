@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_exception.dart';
 import '../../models/care_requests/care_request_model.dart';
+import '../../models/payments/payment_model.dart';
 import '../../models/request/assignment_requests.dart';
 import '../../models/request/care_request_requests.dart';
 import '../../utils/app_colors.dart';
@@ -15,7 +16,6 @@ import '../../widgets/tables/resource_config.dart';
 import '../../widgets/text_fields/form_field_spec.dart';
 import 'context_ext.dart';
 import 'notification_resources.dart';
-import 'options.dart';
 import 'payment_resources.dart';
 import 'prompts.dart';
 
@@ -78,6 +78,27 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
   final api = services.careRequests;
   final lookup = context.lookup;
   final isAdmin = context.isAdmin;
+
+  // Requests that already have a pending or successful payment.
+  final paid = <int>{};
+  Future<List<CareRequestModel>> loadMine() async {
+    final items = await api.mine();
+    var payments = const <PaymentModel>[];
+    try {
+      payments = await services.payments.mine();
+    } catch (_) {
+      // Pay stays visible; the backend still blocks a second payment.
+    }
+    paid
+      ..clear()
+      ..addAll([
+        for (final p in payments)
+          if ((p.careRequestId ?? p.careRequest) != null &&
+              (p.status == 'PENDING' || p.status == 'SUCCESS'))
+            (p.careRequestId ?? p.careRequest)!,
+      ]);
+    return items;
+  }
   final isCustomer = context.isCustomer;
 
   Future<bool> changeStatus(
@@ -99,7 +120,7 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
   return ResourceConfig<CareRequestModel>(
     title: isCustomer ? 'My Care Requests' : 'Care Requests',
     icon: Icons.assignment_outlined,
-    load: isAdmin ? api.all : api.mine,
+    load: isAdmin ? api.all : (isCustomer ? loadMine : api.mine),
     emptyMessage: 'No care requests yet.',
     titleOf: (r) => '${r.serviceName} - ${r.patientName}',
     subtitleOf: (r) =>
@@ -135,7 +156,10 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
         ItemAction(
           label: 'Pay',
           icon: Icons.payments_outlined,
-          visible: (r) => r.status != 'CANCELLED' && r.status != 'REJECTED',
+          visible: (r) =>
+              r.status != 'CANCELLED' &&
+              r.status != 'REJECTED' &&
+              !paid.contains(r.id),
           run: (context, r) => createPaymentForm(context, careRequestId: r.id),
         ),
         ItemAction(

@@ -917,23 +917,3 @@ class _GradientButton extends StatelessWidget {
     );
   }
 }
-
-class _GradientIconButton extends StatelessWidget {
-  const _GradientIconButton({required this.icon, required this.tooltip, required this.onTap});
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(gradient: _gradient, borderRadius: BorderRadius.circular(11)),
-      child: IconButton(
-        tooltip: tooltip,
-        onPressed: onTap,
-        icon: Icon(icon, color: Colors.white, size: 21),
-      ),
-    );
-  }
-}

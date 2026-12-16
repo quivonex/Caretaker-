@@ -460,41 +460,6 @@ class _InvoiceBanner extends StatelessWidget {
   }
 }
 
-class _InvoiceFilterButton extends StatelessWidget {
-  const _InvoiceFilterButton({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-    this.iconOnly = false,
-    this.value,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool iconOnly;
-  final String? value;
-
-  @override
-  Widget build(BuildContext context) {
-    final button = FilterPill(
-      label: label,
-      icon: icon,
-      selected: selected,
-      onTap: onTap,
-      margin: EdgeInsets.zero,
-      iconOnly: iconOnly,
-    );
-    final content = value == null ? button : Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [button, Text(value!, textAlign: TextAlign.center)],
-    );
-    return iconOnly ? Tooltip(message: label, child: content) : content;
-  }
-}
-
 class _InvoiceIcon extends StatelessWidget {
   const _InvoiceIcon(this.icon, {required this.size});
 

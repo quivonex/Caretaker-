@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_exception.dart';
 import '../../models/equipment/equipment_request_model.dart';
+import '../../models/payments/payment_model.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/dialogs.dart';
@@ -91,7 +92,29 @@ Future<bool> equipmentRequestForm(BuildContext context) {
 
 ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
   final api = context.services.equipment;
+  final paymentsApi = context.services.payments;
   final isAdmin = context.isAdmin;
+
+  // Requests that already have a pending or successful payment.
+  final paid = <int>{};
+  Future<List<EquipmentRequestModel>> loadMine() async {
+    final items = await api.mine();
+    var payments = const <PaymentModel>[];
+    try {
+      payments = await paymentsApi.mine();
+    } catch (_) {
+      // Pay stays visible; the backend still blocks a second payment.
+    }
+    paid
+      ..clear()
+      ..addAll([
+        for (final p in payments)
+          if (p.equipmentRequestId != null &&
+              (p.status == 'PENDING' || p.status == 'SUCCESS'))
+            p.equipmentRequestId!,
+      ]);
+    return items;
+  }
 
   Future<bool> setStatus(BuildContext context, EquipmentRequestModel e,
           String status,
@@ -118,7 +141,7 @@ ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
   return ResourceConfig<EquipmentRequestModel>(
     title: isAdmin ? 'Instrument Requests' : 'My Instrument Requests',
     icon: Icons.medical_services_outlined,
-    load: isAdmin ? api.all : api.mine,
+    load: isAdmin ? api.all : loadMine,
     emptyMessage: isAdmin
         ? 'No instrument requests.'
         : 'No instrument requests yet. Tap "Request instrument" to ask for one.',
@@ -151,7 +174,7 @@ ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
         ItemAction(
           label: 'Pay',
           icon: Icons.payments_outlined,
-          visible: (e) => e.canPay,
+          visible: (e) => e.canPay && !paid.contains(e.id),
           run: (context, e) =>
               createPaymentForm(context, equipmentRequestId: e.id),
         ),

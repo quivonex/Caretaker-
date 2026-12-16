@@ -535,28 +535,6 @@ class _RequestSurface extends StatelessWidget {
   }
 }
 
-class _RequestWavePainter extends CustomPainter {
-  const _RequestWavePainter(this.compact);
-  final bool compact;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    void wave(double start, double depth, Color color) {
-      final x = w * start;
-      final path = Path()..moveTo(x, 0)
-        ..cubicTo(x-depth, h*.32, x+depth, h*.60, x-depth*.4, h)
-        ..lineTo(w, h)..lineTo(w, 0)..close();
-      canvas.drawPath(path, Paint()..color = color);
-    }
-    wave(compact ? .91 : .70, compact ? 12 : 25,
-        compact ? const Color(0xFFDAE4E7) : const Color(0xFFA1BBC1));
-    wave(compact ? .97 : .81, compact ? 8 : 22,
-        compact ? const Color(0xFFB8CCD1) : const Color(0xFF7B9FA7));
-  }
-  @override
-  bool shouldRepaint(covariant _RequestWavePainter oldDelegate) => oldDelegate.compact != compact;
-}
-
 class _ClipboardPainter extends CustomPainter {
   const _ClipboardPainter();
   @override

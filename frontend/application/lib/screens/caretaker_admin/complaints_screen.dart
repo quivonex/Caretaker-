@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../api/api_exception.dart';
 import '../../models/complaints/complaint_model.dart';
-import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/filter_pill.dart';
