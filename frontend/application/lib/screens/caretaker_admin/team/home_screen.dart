@@ -113,17 +113,22 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const actions = <(IconData, String, String)>[
-      (Icons.assignment_outlined, 'Requests', '/care-requests'),
-      (Icons.groups_outlined, 'My Team', '/caretakers'),
-      (Icons.event_available_outlined, 'Attendance', '/attendance'),
-      (Icons.payments_outlined, 'Payments', '/payments'),
-      (Icons.timeline_rounded, 'Work Status', '/assignments'),
-      (Icons.person_outline_rounded, 'Profile', '/profile'),
-    ];
+    void open(String path) => goTo(context, path);
     return QuickActionGrid([
-      for (final a in actions)
-        QuickAction(a.$1, a.$2, () => goTo(context, a.$3)),
+      QuickAction(Icons.assignment_outlined, 'Requests',
+          () => open('/care-requests'),
+          hint: 'New customer requests to accept'),
+      QuickAction(Icons.groups_outlined, 'My Team', () => open('/caretakers'),
+          hint: 'Your caretakers and their status'),
+      QuickAction(Icons.event_available_outlined, 'Attendance',
+          () => open('/attendance'),
+          hint: "Who is working today"),
+      QuickAction(Icons.timeline_rounded, 'Work Status',
+          () => open('/assignments'),
+          hint: 'Progress of every job'),
+      QuickAction(Icons.payments_outlined, 'Payments',
+          () => open('/payments'),
+          hint: 'Customer payments and payouts'),
     ]);
   }
 }

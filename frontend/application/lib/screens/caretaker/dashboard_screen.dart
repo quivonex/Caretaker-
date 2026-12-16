@@ -126,18 +126,23 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final actions = <(IconData, String, String)>[
-      (Icons.badge_outlined, newJobs > 0 ? 'Jobs ($newJobs)' : 'My Jobs',
-          '/assignments'),
-      (Icons.how_to_reg_outlined, 'Attendance', '/attendance'),
-      (Icons.timeline_rounded, 'Tracking', '/service-tracking'),
-      (Icons.account_balance_wallet_outlined, 'Payments', '/payouts'),
-      (Icons.star_outline_rounded, 'Ratings', '/ratings'),
-      (Icons.person_outline_rounded, 'Profile', '/profile'),
-    ];
+    void open(String path) => goTo(context, path);
     return QuickActionGrid([
-      for (final a in actions)
-        QuickAction(a.$1, a.$2, () => goTo(context, a.$3)),
+      QuickAction(Icons.badge_outlined, 'My Jobs', () => open('/assignments'),
+          hint: newJobs > 0
+              ? '$newJobs new request(s) waiting for you'
+              : 'Your accepted and past jobs'),
+      QuickAction(Icons.how_to_reg_outlined, 'Attendance',
+          () => open('/attendance'),
+          hint: 'Check in and check out'),
+      QuickAction(Icons.timeline_rounded, 'Service Tracking',
+          () => open('/service-tracking'),
+          hint: 'Track your running service'),
+      QuickAction(Icons.account_balance_wallet_outlined, 'Payments',
+          () => open('/payouts'),
+          hint: 'See what you have earned'),
+      QuickAction(Icons.star_outline_rounded, 'Ratings', () => open('/ratings'),
+          hint: 'Read feedback from families'),
     ]);
   }
 }

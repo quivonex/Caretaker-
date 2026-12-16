@@ -21,7 +21,7 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(13);
+    final radius = BorderRadius.circular(30);
     return DecoratedBox(
       decoration: BoxDecoration(
         gradient: AppColors.authGradient,
@@ -55,7 +55,7 @@ class PrimaryButton extends StatelessWidget {
               child: Text(label,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                      fontSize: 15, fontWeight: FontWeight.w800)),
+                      fontSize: 15, fontWeight: FontWeight.w600)),
             ),
             if (showArrow) ...[
               const SizedBox(width: 10),

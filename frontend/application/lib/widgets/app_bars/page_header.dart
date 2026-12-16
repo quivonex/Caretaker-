@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../simple/simple_design.dart' show TopBar;
+
 import '../../utils/app_colors.dart';
 import '../common/brand_mark.dart';
 import '../common/design_variant.dart';
@@ -103,7 +105,7 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
   final IconData icon;
 
   @override
-  Size get preferredSize => Size.fromHeight(useCaretakerStyle ? 66 : 68);
+  Size get preferredSize => Size.fromHeight(useCaretakerStyle ? 66 : TopBar.height);
 
   @override
   Widget build(BuildContext context) {
@@ -130,26 +132,13 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       );
     }
-    return AppBar(
-      toolbarHeight: 68,
-      backgroundColor: AppColors.primary,
-      foregroundColor: Colors.white,
-      systemOverlayStyle: SystemUiOverlayStyle.light,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(bottom: Radius.circular(20)),
-      ),
-      automaticallyImplyLeading: false,
+    return TopBar(
+      title: title,
       leading: IconButton(
         tooltip: 'Back',
         icon: const Icon(Icons.arrow_back_rounded),
         onPressed: () => Navigator.maybePop(context),
       ),
-      centerTitle: true,
-      title: Text(title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleLarge?.copyWith(
-              color: Colors.white, fontWeight: FontWeight.w600)),
     );
   }
 }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
-import 'teal_wave.dart';
 
 /// Shows the CareTaker logo for a moment when the app starts.
 class SplashGate extends StatefulWidget {
@@ -51,96 +50,48 @@ class _SplashGateState extends State<SplashGate> {
 }
 
 
-/// Start screen: teal waves, the logo, the tagline and a care illustration.
+/// Start screen: teal background, the logo on a white plate, the tagline
+/// and a small progress ring.
 class SplashView extends StatelessWidget {
   const SplashView({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
     return Material(
-      color: Colors.white,
-      child: Stack(
-        children: [
-          TealWave(height: size.height * 0.20),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: TealWave(
-              height: size.height * 0.24,
-              flip: true,
-              child: const Padding(
-                padding: EdgeInsets.only(top: 56),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text('Trusted Care\nFor A Better Life',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 18,
-                            fontWeight: FontWeight.w600,
-                            height: 1.3)),
-                    SizedBox(height: 12),
-                    _Dots(),
-                  ],
-                ),
+      color: AppColors.primary,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 128,
+              height: 128,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(32),
               ),
+              child: Image.asset('assets/images/logo.png'),
             ),
-          ),
-          Positioned.fill(
-            top: size.height * 0.12,
-            bottom: size.height * 0.24,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Image.asset('assets/images/logo.png',
-                    width: size.width * 0.32, height: size.width * 0.32),
-                const SizedBox(height: 8),
-                const Text('CareTaker',
-                    style: TextStyle(
-                        color: AppColors.primaryDeep,
-                        fontSize: 34,
-                        fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                const Text('Care Today... Better Tomorrow',
-                    style: TextStyle(color: AppColors.textMuted, fontSize: 15)),
-                const SizedBox(height: 28),
-                Container(
-                  width: size.width * 0.46,
-                  height: size.width * 0.46,
-                  decoration: const BoxDecoration(
-                    color: AppColors.tonal,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(Icons.volunteer_activism_rounded,
-                      color: AppColors.primary, size: size.width * 0.22),
-                ),
-              ],
+            const SizedBox(height: 22),
+            const Text('CareTaker',
+                style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700)),
+            const SizedBox(height: 4),
+            const Text('Care Today... Better Tomorrow',
+                style: TextStyle(color: Color(0xD9FFFFFF), fontSize: 14.5)),
+            const SizedBox(height: 28),
+            const SizedBox(
+              width: 26,
+              height: 26,
+              child: CircularProgressIndicator(
+                  color: Colors.white, strokeWidth: 2.5),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
-}
-
-class _Dots extends StatelessWidget {
-  const _Dots();
-
-  @override
-  Widget build(BuildContext context) => Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (final on in [true, false, false])
-            Container(
-              width: on ? 16 : 6,
-              height: 6,
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              decoration: BoxDecoration(
-                color: on ? Colors.white : const Color(0x99FFFFFF),
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-        ],
-      );
 }

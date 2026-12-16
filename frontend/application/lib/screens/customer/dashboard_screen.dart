@@ -114,7 +114,7 @@ class CustomerDashboardScreen extends StatelessWidget {
     final services = context.services;
     return DashboardView(
       chip: 'Customer',
-      title: 'Care Today... Better Tomorrow',
+      title: 'How can we help you today?',
       banner: 'Professional Care\nFor Your Loved Ones',
       bannerAction: 'Get Care Now',
       onBannerAction: (context) => careRequestForm(context),
@@ -128,34 +128,22 @@ class _QuickActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final actions = <(IconData, String, Future<void> Function())>[
-      (
-        Icons.add_box_outlined,
-        'New Request',
-        () async {
-          await careRequestForm(context);
-        }
-      ),
-      (
-        Icons.assignment_outlined,
-        'My Requests',
-        () => goTo(context, '/care-requests')
-      ),
-      (Icons.payments_outlined, 'Payments', () => goTo(context, '/payments')),
-      (
-        Icons.medical_services_outlined,
-        'Instruments',
-        () => goTo(context, '/equipment')
-      ),
-      (
-        Icons.workspace_premium_outlined,
-        'Plans',
-        () => goTo(context, '/subscriptions')
-      ),
-      (Icons.person_outline_rounded, 'Profile', () => goTo(context, '/profile')),
-    ];
     return QuickActionGrid([
-      for (final a in actions) QuickAction(a.$1, a.$2, () => a.$3()),
+      QuickAction(Icons.add_box_outlined, 'New Request',
+          () => careRequestForm(context),
+          hint: 'Ask for a caretaker for your loved one'),
+      QuickAction(Icons.assignment_outlined, 'My Requests',
+          () => goTo(context, '/care-requests'),
+          hint: 'See the status of your requests'),
+      QuickAction(Icons.payments_outlined, 'Payments',
+          () => goTo(context, '/payments'),
+          hint: 'Pay bills and download invoices'),
+      QuickAction(Icons.medical_services_outlined, 'Instruments',
+          () => goTo(context, '/equipment'),
+          hint: 'Rent medical equipment'),
+      QuickAction(Icons.workspace_premium_outlined, 'Plans',
+          () => goTo(context, '/subscriptions'),
+          hint: 'Choose a care plan'),
     ]);
   }
 }

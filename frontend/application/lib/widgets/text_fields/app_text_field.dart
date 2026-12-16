@@ -47,7 +47,7 @@ class _AppTextFieldState extends State<AppTextField> {
 
   OutlineInputBorder _border(Color color, [double width = 1]) =>
       OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(12),
         borderSide: BorderSide(color: color, width: width),
       );
 
@@ -74,12 +74,12 @@ class _AppTextFieldState extends State<AppTextField> {
           decoration: InputDecoration(
             hintText: widget.showLabel ? 'Enter your $hint' : widget.label,
             filled: true,
-            fillColor: AppColors.fieldFill,
+            fillColor: AppColors.surface,
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-            border: _border(Colors.transparent),
-            enabledBorder: _border(Colors.transparent),
-            focusedBorder: _border(AppColors.primary, 2),
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 15),
+            border: _border(AppColors.border),
+            enabledBorder: _border(AppColors.border),
+            focusedBorder: _border(AppColors.primary, 1.6),
             errorBorder: _border(AppColors.danger),
             focusedErrorBorder: _border(AppColors.danger, 2),
             errorText: widget.errorText,
