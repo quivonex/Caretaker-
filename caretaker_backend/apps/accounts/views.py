@@ -3,6 +3,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework import status
 from rest_framework.permissions import AllowAny
+from rest_framework.throttling import ScopedRateThrottle
 
 from django.contrib.auth import authenticate
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -24,6 +25,7 @@ from django.core.mail import send_mail
 from django.utils import timezone
 
 from .models import EmailOTP
+from .otp import MESSAGES as OTP_MESSAGES, TOO_MANY, check_otp
 
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
@@ -32,6 +34,8 @@ from .serializers import ChangePasswordSerializer
 class CustomerRegistrationAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     def post(self, request):
 
@@ -76,6 +80,8 @@ class CustomerRegistrationAPIView(APIView):
 class CustomerLoginAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     def post(self, request):
 
@@ -257,6 +263,8 @@ class UpdateProfileAPIView(APIView):
 class SendOTPAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp_send"
 
     def post(self, request):
 
@@ -382,6 +390,8 @@ class SendOTPAPIView(APIView):
 class VerifyOTPAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp_verify"
 
     def post(self, request):
 
@@ -412,29 +422,13 @@ class VerifyOTPAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        otp_record = EmailOTP.objects.filter(
-            email__iexact=email,
-            otp=otp,
-            purpose=purpose,
-            is_verified=False
-        ).order_by("-created_at").first()
+        otp_record, reason = check_otp(email, purpose, otp)
 
         if not otp_record:
             return Response(
                 {
                     "success": False,
-                    "message": "Invalid OTP."
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if timezone.now() > otp_record.expires_at:
-            otp_record.delete()
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "OTP has expired. Please request a new OTP."
+                    "message": OTP_MESSAGES[reason]
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
@@ -453,9 +447,6 @@ class VerifyOTPAPIView(APIView):
                 },
                 status=status.HTTP_404_NOT_FOUND
             )
-
-        otp_record.is_verified = True
-        otp_record.save(update_fields=["is_verified"])
 
         if purpose == EmailOTP.Purpose.EMAIL_VERIFICATION:
             user.is_verified = True
@@ -498,6 +489,8 @@ class VerifyOTPAPIView(APIView):
 class ResetPasswordAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp_verify"
 
     def post(self, request):
 
@@ -648,6 +641,8 @@ class ChangePasswordAPIView(APIView):
 
 class CheckEmailAPIView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
@@ -679,6 +674,8 @@ class CheckEmailAPIView(APIView):
 
 class CheckPhoneAPIView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "auth"
 
     def post(self, request):
         phone = request.data.get("phone", "").strip()
@@ -713,6 +710,8 @@ class CheckPhoneAPIView(APIView):
 # ==========================================================
 class LoginOTPSendAPIView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp_send"
 
     def post(self, request):
         email = (request.data.get("email") or "").strip()
@@ -745,23 +744,23 @@ class LoginOTPSendAPIView(APIView):
 
 class LoginOTPVerifyAPIView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp_verify"
 
     def post(self, request):
         email = (request.data.get("email") or "").strip()
         otp = str(request.data.get("otp") or "").strip()
-        row = EmailOTP.objects.filter(
-            email__iexact=email, purpose=EmailOTP.Purpose.LOGIN, is_verified=False
-        ).order_by("-created_at").first()
-        if not row or row.expires_at < timezone.now() or row.otp != otp:
-            return Response({"success": False, "message": "Invalid or expired OTP."},
+        row, reason = check_otp(email, EmailOTP.Purpose.LOGIN, otp)
+        if not row:
+            message = (OTP_MESSAGES[reason] if reason == TOO_MANY
+                       else "Invalid or expired OTP.")
+            return Response({"success": False, "message": message},
                             status=status.HTTP_400_BAD_REQUEST)
         User = get_user_model()
         user = User.objects.filter(email__iexact=email, is_active=True).first()
         if not user:
             return Response({"success": False, "message": "Invalid or expired OTP."},
                             status=status.HTTP_400_BAD_REQUEST)
-        row.is_verified = True
-        row.save(update_fields=["is_verified"])
         if not user.is_verified:
             user.is_verified = True
             user.save(update_fields=["is_verified"])

@@ -9,12 +9,23 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Environment Variables
 load_dotenv(BASE_DIR / ".env")
 
+
+
+def env_list(name, default=""):
+    """Comma separated value from .env as a list, blanks removed."""
+    return [x.strip() for x in os.getenv(name, default).split(",") if x.strip()]
+
+
 # Security
-SECRET_KEY = os.getenv("SECRET_KEY")
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-CORS_ALLOW_ALL_ORIGINS = True
-ALLOWED_HOSTS = ['*']
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    raise RuntimeError("SECRET_KEY is missing. Copy .env.example to .env and set it.")
+
+# Development (DEBUG=True) accepts any host so phones on the LAN can
+# reach runserver. Production must list its domains in ALLOWED_HOSTS.
+ALLOWED_HOSTS = env_list("ALLOWED_HOSTS", "*" if DEBUG else "")
 
 # Applications
 INSTALLED_APPS = [
@@ -138,6 +149,14 @@ REST_FRAMEWORK = {
     "DEFAULT_PERMISSION_CLASSES": [
         "rest_framework.permissions.IsAuthenticated",
     ],
+    # Rate limits for the public login / OTP endpoints (per IP address).
+    # Uses Django's cache: with several server processes, set a shared
+    # cache (for example Redis) so the limits are counted together.
+    "DEFAULT_THROTTLE_RATES": {
+        "auth": os.getenv("THROTTLE_AUTH", "20/min"),
+        "otp_send": os.getenv("THROTTLE_OTP_SEND", "5/hour"),
+        "otp_verify": os.getenv("THROTTLE_OTP_VERIFY", "10/hour"),
+    },
     "DEFAULT_FILTER_BACKENDS": [
         "django_filters.rest_framework.DjangoFilterBackend",
         "rest_framework.filters.SearchFilter",
@@ -153,8 +172,11 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-# CORS
-CORS_ALLOW_ALL_ORIGINS = True
+# CORS: open while developing; in production only the listed origins
+# (for example the admin panel's web address) may call the API.
+CORS_ALLOW_ALL_ORIGINS = DEBUG
+CORS_ALLOWED_ORIGINS = env_list("CORS_ALLOWED_ORIGINS")
+CSRF_TRUSTED_ORIGINS = env_list("CSRF_TRUSTED_ORIGINS")
 
 # Internationalization
 LANGUAGE_CODE = "en-us"
@@ -201,8 +223,6 @@ RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
 RAZORPAY_CURRENCY = "INR"
 RAZORPAY_DISPLAY_NAME = os.getenv("RAZORPAY_DISPLAY_NAME", "Caretaker")
 
-'rest_framework_simplejwt.token_blacklist',
-
 
 
 
@@ -233,3 +253,19 @@ FIREBASE_CREDENTIALS_FILE = os.getenv(
     "FIREBASE_CREDENTIALS_FILE", str(BASE_DIR / "firebase-service-account.json")
 )
 FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "")
+
+
+# Production hardening (only when DEBUG is off)
+if not DEBUG:
+    STATIC_ROOT = BASE_DIR / "staticfiles"
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = "DENY"
+    # Set to True when the server is reached over HTTPS directly or
+    # behind a proxy that sends X-Forwarded-Proto.
+    SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "True").lower() == "true"
+    if os.getenv("BEHIND_PROXY", "False").lower() == "true":
+        SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+    SECURE_HSTS_SECONDS = int(os.getenv("SECURE_HSTS_SECONDS", "0"))
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = SECURE_HSTS_SECONDS > 0

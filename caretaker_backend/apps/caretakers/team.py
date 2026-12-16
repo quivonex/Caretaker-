@@ -97,6 +97,7 @@ from datetime import timedelta  # noqa: E402
 
 from django.conf import settings  # noqa: E402
 from django.core.mail import send_mail  # noqa: E402
+from rest_framework.throttling import ScopedRateThrottle  # noqa: E402
 
 REG_PURPOSE = "CARETAKER_REGISTRATION"
 
@@ -106,6 +107,8 @@ class SendCaretakerRegistrationOTPAPIView(APIView):
     caretaker. The caretaker tells the admin the OTP, which proves the
     e-mail is real before the account is created."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "otp_send"
 
     def post(self, request):
         if request.user.role not in ["SUPER_ADMIN", "CARETAKER_ADMIN"]:
@@ -145,14 +148,8 @@ class SendCaretakerRegistrationOTPAPIView(APIView):
 
 
 def check_registration_otp(email, otp):
-    """True and marks it used, when the OTP for [email] is valid."""
-    from apps.accounts.models import EmailOTP
-    row = EmailOTP.objects.filter(
-        email__iexact=(email or "").strip(), purpose=REG_PURPOSE,
-        is_verified=False, otp=str(otp or "").strip(),
-        expires_at__gte=timezone.now()).first()
-    if not row:
-        return False
-    row.is_verified = True
-    row.save(update_fields=["is_verified"])
-    return True
+    """True and marks it used, when the OTP for [email] is valid.
+    Wrong guesses are counted and the OTP stops working after a few."""
+    from apps.accounts.otp import check_otp
+    row, _ = check_otp(email, REG_PURPOSE, otp)
+    return row is not None
