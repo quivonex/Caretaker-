@@ -3,11 +3,7 @@ import '../user_model.dart';
 
 /// `data` of `/accounts/login/`.
 class LoginResult {
-  const LoginResult({
-    required this.user,
-    required this.access,
-    required this.refresh,
-  });
+  const LoginResult({required this.user, required this.access, required this.refresh});
 
   final UserModel user;
   final String access;

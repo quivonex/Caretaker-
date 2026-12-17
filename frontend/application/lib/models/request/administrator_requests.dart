@@ -24,8 +24,7 @@ class AdministratorCreateRequest extends ApiRequest {
   final String? joiningDate;
 
   /// Builds the request from form values keyed by backend field name.
-  factory AdministratorCreateRequest.fromForm(Json v) =>
-      AdministratorCreateRequest(
+  factory AdministratorCreateRequest.fromForm(Json v) => AdministratorCreateRequest(
         email: asString(v['email']),
         password: asString(v['password']),
         firstName: asString(v['first_name']),
@@ -38,15 +37,15 @@ class AdministratorCreateRequest extends ApiRequest {
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'email': email,
-    'password': password,
-    'first_name': firstName,
-    'employee_code': employeeCode,
-    'last_name': lastName,
-    'phone': phone,
-    'designation': designation,
-    'joining_date': joiningDate,
-  });
+        'email': email,
+        'password': password,
+        'first_name': firstName,
+        'employee_code': employeeCode,
+        'last_name': lastName,
+        'phone': phone,
+        'designation': designation,
+        'joining_date': joiningDate,
+      });
 }
 
 class AdministratorUpdateRequest extends ApiRequest {
@@ -69,8 +68,7 @@ class AdministratorUpdateRequest extends ApiRequest {
   final String? joiningDate;
 
   /// Builds the request from form values keyed by backend field name.
-  factory AdministratorUpdateRequest.fromForm(Json v) =>
-      AdministratorUpdateRequest(
+  factory AdministratorUpdateRequest.fromForm(Json v) => AdministratorUpdateRequest(
         adminId: asInt(v['admin_id']),
         firstName: v['first_name']?.toString(),
         lastName: v['last_name']?.toString(),
@@ -82,14 +80,14 @@ class AdministratorUpdateRequest extends ApiRequest {
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'admin_id': adminId,
-    'first_name': firstName,
-    'last_name': lastName,
-    'phone': phone,
-    'employee_code': employeeCode,
-    'designation': designation,
-    'joining_date': joiningDate,
-  });
+        'admin_id': adminId,
+        'first_name': firstName,
+        'last_name': lastName,
+        'phone': phone,
+        'employee_code': employeeCode,
+        'designation': designation,
+        'joining_date': joiningDate,
+      });
 }
 
 class RegionAssignRequest extends ApiRequest {
@@ -111,23 +109,23 @@ class RegionAssignRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory RegionAssignRequest.fromForm(Json v) => RegionAssignRequest(
-    adminId: asInt(v['admin_id']),
-    state: asInt(v['state']),
-    district: asIntOrNull(v['district']),
-    taluka: asIntOrNull(v['taluka']),
-    village: asIntOrNull(v['village']),
-    isActive: v['is_active'] as bool?,
-  );
+        adminId: asInt(v['admin_id']),
+        state: asInt(v['state']),
+        district: asIntOrNull(v['district']),
+        taluka: asIntOrNull(v['taluka']),
+        village: asIntOrNull(v['village']),
+        isActive: v['is_active'] as bool?,
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'admin_id': adminId,
-    'state': state,
-    'district': district,
-    'taluka': taluka,
-    'village': village,
-    'is_active': isActive,
-  });
+        'admin_id': adminId,
+        'state': state,
+        'district': district,
+        'taluka': taluka,
+        'village': village,
+        'is_active': isActive,
+      });
 }
 
 class RegionUpdateRequest extends ApiRequest {
@@ -149,21 +147,21 @@ class RegionUpdateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory RegionUpdateRequest.fromForm(Json v) => RegionUpdateRequest(
-    assignmentId: asInt(v['assignment_id']),
-    state: asIntOrNull(v['state']),
-    district: asIntOrNull(v['district']),
-    taluka: asIntOrNull(v['taluka']),
-    village: asIntOrNull(v['village']),
-    isActive: v['is_active'] as bool?,
-  );
+        assignmentId: asInt(v['assignment_id']),
+        state: asIntOrNull(v['state']),
+        district: asIntOrNull(v['district']),
+        taluka: asIntOrNull(v['taluka']),
+        village: asIntOrNull(v['village']),
+        isActive: v['is_active'] as bool?,
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'assignment_id': assignmentId,
-    'state': state,
-    'district': district,
-    'taluka': taluka,
-    'village': village,
-    'is_active': isActive,
-  });
+        'assignment_id': assignmentId,
+        'state': state,
+        'district': district,
+        'taluka': taluka,
+        'village': village,
+        'is_active': isActive,
+      });
 }

@@ -30,26 +30,26 @@ class UserModel extends BaseModel {
   }
 
   factory UserModel.fromJson(Json j) => UserModel(
-    id: asInt(j['id']),
-    email: asString(j['email']),
-    firstName: asString(j['first_name']),
-    lastName: asString(j['last_name']),
-    role: asString(j['role']),
-    isVerified: asBool(j['is_verified']),
-    phone: asStringOrNull(j['phone']),
-    isActive: j['is_active'] == null ? null : asBool(j['is_active']),
-    createdAt: asStringOrNull(j['created_at']),
-  );
+        id: asInt(j['id']),
+        email: asString(j['email']),
+        firstName: asString(j['first_name']),
+        lastName: asString(j['last_name']),
+        role: asString(j['role']),
+        isVerified: asBool(j['is_verified']),
+        phone: asStringOrNull(j['phone']),
+        isActive: j['is_active'] == null ? null : asBool(j['is_active']),
+        createdAt: asStringOrNull(j['created_at']),
+      );
 
   Json toJson() => <String, dynamic>{
-    'id': id,
-    'email': email,
-    'first_name': firstName,
-    'last_name': lastName,
-    'role': role,
-    'is_verified': isVerified,
-    'phone': phone,
-    'is_active': isActive,
-    'created_at': createdAt,
-  };
+        'id': id,
+        'email': email,
+        'first_name': firstName,
+        'last_name': lastName,
+        'role': role,
+        'is_verified': isVerified,
+        'phone': phone,
+        'is_active': isActive,
+        'created_at': createdAt,
+      };
 }

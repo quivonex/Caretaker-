@@ -14,8 +14,7 @@ class PerformanceGenerateRequest extends ApiRequest {
   final String periodEnd;
 
   /// Builds the request from form values keyed by backend field name.
-  factory PerformanceGenerateRequest.fromForm(Json v) =>
-      PerformanceGenerateRequest(
+  factory PerformanceGenerateRequest.fromForm(Json v) => PerformanceGenerateRequest(
         caretakerId: asInt(v['caretaker_id']),
         periodStart: asString(v['period_start']),
         periodEnd: asString(v['period_end']),
@@ -23,10 +22,10 @@ class PerformanceGenerateRequest extends ApiRequest {
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'caretaker_id': caretakerId,
-    'period_start': periodStart,
-    'period_end': periodEnd,
-  });
+        'caretaker_id': caretakerId,
+        'period_start': periodStart,
+        'period_end': periodEnd,
+      });
 }
 
 class PerformanceUpdateRequest extends ApiRequest {
@@ -44,17 +43,17 @@ class PerformanceUpdateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory PerformanceUpdateRequest.fromForm(Json v) => PerformanceUpdateRequest(
-    reportId: asInt(v['report_id']),
-    strengths: v['strengths']?.toString(),
-    improvementAreas: v['improvement_areas']?.toString(),
-    adminRemarks: v['admin_remarks']?.toString(),
-  );
+        reportId: asInt(v['report_id']),
+        strengths: v['strengths']?.toString(),
+        improvementAreas: v['improvement_areas']?.toString(),
+        adminRemarks: v['admin_remarks']?.toString(),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'report_id': reportId,
-    'strengths': strengths,
-    'improvement_areas': improvementAreas,
-    'admin_remarks': adminRemarks,
-  });
+        'report_id': reportId,
+        'strengths': strengths,
+        'improvement_areas': improvementAreas,
+        'admin_remarks': adminRemarks,
+      });
 }

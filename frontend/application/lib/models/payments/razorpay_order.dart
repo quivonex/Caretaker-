@@ -28,25 +28,25 @@ class RazorpayOrder {
   final Json prefill;
 
   factory RazorpayOrder.fromJson(Json j) => RazorpayOrder(
-    paymentId: asIntOrNull(j['payment_id']) ?? 0,
-    keyId: asString(j['key_id']),
-    orderId: asString(j['order_id']),
-    amount: asIntOrNull(j['amount']) ?? 0,
-    currency: asString(j['currency'], 'INR'),
-    name: asString(j['name'], 'Caretaker'),
-    description: asString(j['description']),
-    prefill: asJson(j['prefill']),
-  );
+        paymentId: asIntOrNull(j['payment_id']) ?? 0,
+        keyId: asString(j['key_id']),
+        orderId: asString(j['order_id']),
+        amount: asIntOrNull(j['amount']) ?? 0,
+        currency: asString(j['currency'], 'INR'),
+        name: asString(j['name'], 'Caretaker'),
+        description: asString(j['description']),
+        prefill: asJson(j['prefill']),
+      );
 
   /// Options for Razorpay Checkout's open().
   Json toCheckoutOptions() => <String, dynamic>{
-    'key': keyId,
-    'order_id': orderId,
-    'amount': amount,
-    'currency': currency,
-    'name': name,
-    'description': description,
-    'prefill': prefill,
-    'retry': <String, dynamic>{'enabled': true, 'max_count': 2},
-  };
+        'key': keyId,
+        'order_id': orderId,
+        'amount': amount,
+        'currency': currency,
+        'name': name,
+        'description': description,
+        'prefill': prefill,
+        'retry': <String, dynamic>{'enabled': true, 'max_count': 2},
+      };
 }

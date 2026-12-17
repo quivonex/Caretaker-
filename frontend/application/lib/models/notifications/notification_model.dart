@@ -35,19 +35,19 @@ class NotificationModel extends BaseModel {
   final int? sentBy;
 
   factory NotificationModel.fromJson(Json j) => NotificationModel(
-    id: asInt(j['id']),
-    recipientEmail: asString(j['recipient_email']),
-    sentByEmail: asStringOrNull(j['sent_by_email']),
-    title: asString(j['title']),
-    message: asString(j['message']),
-    notificationType: asStringOrNull(j['notification_type']),
-    referenceId: asIntOrNull(j['reference_id']),
-    actionUrl: asStringOrNull(j['action_url']),
-    isRead: asBool(j['is_read']),
-    readAt: asStringOrNull(j['read_at']),
-    isActive: asBool(j['is_active']),
-    createdAt: asString(j['created_at']),
-    recipient: asInt(j['recipient']),
-    sentBy: asIntOrNull(j['sent_by']),
-  );
+        id: asInt(j['id']),
+        recipientEmail: asString(j['recipient_email']),
+        sentByEmail: asStringOrNull(j['sent_by_email']),
+        title: asString(j['title']),
+        message: asString(j['message']),
+        notificationType: asStringOrNull(j['notification_type']),
+        referenceId: asIntOrNull(j['reference_id']),
+        actionUrl: asStringOrNull(j['action_url']),
+        isRead: asBool(j['is_read']),
+        readAt: asStringOrNull(j['read_at']),
+        isActive: asBool(j['is_active']),
+        createdAt: asString(j['created_at']),
+        recipient: asInt(j['recipient']),
+        sentBy: asIntOrNull(j['sent_by']),
+      );
 }

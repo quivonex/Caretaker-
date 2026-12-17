@@ -19,13 +19,13 @@ class ServiceCategoryModel extends BaseModel {
   final String updatedAt;
 
   factory ServiceCategoryModel.fromJson(Json j) => ServiceCategoryModel(
-    id: asInt(j['id']),
-    name: asString(j['name']),
-    description: asStringOrNull(j['description']),
-    isActive: asBool(j['is_active']),
-    createdAt: asString(j['created_at']),
-    updatedAt: asString(j['updated_at']),
-  );
+        id: asInt(j['id']),
+        name: asString(j['name']),
+        description: asStringOrNull(j['description']),
+        isActive: asBool(j['is_active']),
+        createdAt: asString(j['created_at']),
+        updatedAt: asString(j['updated_at']),
+      );
 }
 
 class CareServiceModel extends BaseModel {
@@ -55,16 +55,16 @@ class CareServiceModel extends BaseModel {
   final String updatedAt;
 
   factory CareServiceModel.fromJson(Json j) => CareServiceModel(
-    id: asInt(j['id']),
-    category: asInt(j['category']),
-    categoryName: asString(j['category_name']),
-    name: asString(j['name']),
-    description: asString(j['description']),
-    price: asString(j['price']),
-    durationMinutes: asInt(j['duration_minutes']),
-    requirements: asStringOrNull(j['requirements']),
-    isActive: asBool(j['is_active']),
-    createdAt: asString(j['created_at']),
-    updatedAt: asString(j['updated_at']),
-  );
+        id: asInt(j['id']),
+        category: asInt(j['category']),
+        categoryName: asString(j['category_name']),
+        name: asString(j['name']),
+        description: asString(j['description']),
+        price: asString(j['price']),
+        durationMinutes: asInt(j['duration_minutes']),
+        requirements: asStringOrNull(j['requirements']),
+        isActive: asBool(j['is_active']),
+        createdAt: asString(j['created_at']),
+        updatedAt: asString(j['updated_at']),
+      );
 }

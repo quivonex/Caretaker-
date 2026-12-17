@@ -35,19 +35,19 @@ class AuditLogModel extends BaseModel {
   final int? user;
 
   factory AuditLogModel.fromJson(Json j) => AuditLogModel(
-    id: asInt(j['id']),
-    userEmail: asStringOrNull(j['user_email']),
-    action: asString(j['action']),
-    module: asString(j['module']),
-    objectId: asStringOrNull(j['object_id']),
-    description: asString(j['description']),
-    oldData: j['old_data'],
-    newData: j['new_data'],
-    ipAddress: asStringOrNull(j['ip_address']),
-    requestMethod: asStringOrNull(j['request_method']),
-    endpoint: asStringOrNull(j['endpoint']),
-    userAgent: asStringOrNull(j['user_agent']),
-    createdAt: asString(j['created_at']),
-    user: asIntOrNull(j['user']),
-  );
+        id: asInt(j['id']),
+        userEmail: asStringOrNull(j['user_email']),
+        action: asString(j['action']),
+        module: asString(j['module']),
+        objectId: asStringOrNull(j['object_id']),
+        description: asString(j['description']),
+        oldData: j['old_data'],
+        newData: j['new_data'],
+        ipAddress: asStringOrNull(j['ip_address']),
+        requestMethod: asStringOrNull(j['request_method']),
+        endpoint: asStringOrNull(j['endpoint']),
+        userAgent: asStringOrNull(j['user_agent']),
+        createdAt: asString(j['created_at']),
+        user: asIntOrNull(j['user']),
+      );
 }

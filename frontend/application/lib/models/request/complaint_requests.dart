@@ -21,23 +21,23 @@ class ComplaintCreateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory ComplaintCreateRequest.fromForm(Json v) => ComplaintCreateRequest(
-    subject: asString(v['subject']),
-    description: asString(v['description']),
-    assignmentId: asIntOrNull(v['assignment_id']),
-    equipmentRequestId: asIntOrNull(v['equipment_request_id']),
-    category: v['category']?.toString(),
-    priority: v['priority']?.toString(),
-  );
+        subject: asString(v['subject']),
+        description: asString(v['description']),
+        assignmentId: asIntOrNull(v['assignment_id']),
+        equipmentRequestId: asIntOrNull(v['equipment_request_id']),
+        category: v['category']?.toString(),
+        priority: v['priority']?.toString(),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'subject': subject,
-    'description': description,
-    'assignment_id': assignmentId,
-    'equipment_request_id': equipmentRequestId,
-    'category': category,
-    'priority': priority,
-  });
+        'subject': subject,
+        'description': description,
+        'assignment_id': assignmentId,
+        'equipment_request_id': equipmentRequestId,
+        'category': category,
+        'priority': priority,
+      });
 }
 
 class ComplaintUpdateRequest extends ApiRequest {
@@ -53,17 +53,17 @@ class ComplaintUpdateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory ComplaintUpdateRequest.fromForm(Json v) => ComplaintUpdateRequest(
-    complaintId: asInt(v['complaint_id']),
-    subject: v['subject']?.toString(),
-    description: v['description']?.toString(),
-  );
+        complaintId: asInt(v['complaint_id']),
+        subject: v['subject']?.toString(),
+        description: v['description']?.toString(),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'complaint_id': complaintId,
-    'subject': subject,
-    'description': description,
-  });
+        'complaint_id': complaintId,
+        'subject': subject,
+        'description': description,
+      });
 }
 
 class ComplaintAssignRequest extends ApiRequest {
@@ -77,15 +77,15 @@ class ComplaintAssignRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory ComplaintAssignRequest.fromForm(Json v) => ComplaintAssignRequest(
-    complaintId: asInt(v['complaint_id']),
-    assignedTo: asInt(v['assigned_to']),
-  );
+        complaintId: asInt(v['complaint_id']),
+        assignedTo: asInt(v['assigned_to']),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'complaint_id': complaintId,
-    'assigned_to': assignedTo,
-  });
+        'complaint_id': complaintId,
+        'assigned_to': assignedTo,
+      });
 }
 
 class ComplaintStatusRequest extends ApiRequest {
@@ -101,15 +101,15 @@ class ComplaintStatusRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory ComplaintStatusRequest.fromForm(Json v) => ComplaintStatusRequest(
-    complaintId: asInt(v['complaint_id']),
-    status: asString(v['status']),
-    resolutionNotes: v['resolution_notes']?.toString(),
-  );
+        complaintId: asInt(v['complaint_id']),
+        status: asString(v['status']),
+        resolutionNotes: v['resolution_notes']?.toString(),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'complaint_id': complaintId,
-    'status': status,
-    'resolution_notes': resolutionNotes,
-  });
+        'complaint_id': complaintId,
+        'status': status,
+        'resolution_notes': resolutionNotes,
+      });
 }

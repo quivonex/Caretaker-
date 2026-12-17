@@ -15,17 +15,17 @@ class TrackingStartRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory TrackingStartRequest.fromForm(Json v) => TrackingStartRequest(
-    assignmentId: asInt(v['assignment_id']),
-    startLocation: v['start_location']?.toString(),
-    notes: v['notes']?.toString(),
-  );
+        assignmentId: asInt(v['assignment_id']),
+        startLocation: v['start_location']?.toString(),
+        notes: v['notes']?.toString(),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'assignment_id': assignmentId,
-    'start_location': startLocation,
-    'notes': notes,
-  });
+        'assignment_id': assignmentId,
+        'start_location': startLocation,
+        'notes': notes,
+      });
 }
 
 class TrackingCompleteRequest extends ApiRequest {
@@ -41,17 +41,17 @@ class TrackingCompleteRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory TrackingCompleteRequest.fromForm(Json v) => TrackingCompleteRequest(
-    trackingId: asInt(v['tracking_id']),
-    endLocation: v['end_location']?.toString(),
-    notes: v['notes']?.toString(),
-  );
+        trackingId: asInt(v['tracking_id']),
+        endLocation: v['end_location']?.toString(),
+        notes: v['notes']?.toString(),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'tracking_id': trackingId,
-    'end_location': endLocation,
-    'notes': notes,
-  });
+        'tracking_id': trackingId,
+        'end_location': endLocation,
+        'notes': notes,
+      });
 }
 
 class TrackingUpdateRequest extends ApiRequest {
@@ -71,38 +71,41 @@ class TrackingUpdateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory TrackingUpdateRequest.fromForm(Json v) => TrackingUpdateRequest(
-    trackingId: asInt(v['tracking_id']),
-    serviceDate: v['service_date']?.toString(),
-    startLocation: v['start_location']?.toString(),
-    endLocation: v['end_location']?.toString(),
-    notes: v['notes']?.toString(),
-  );
+        trackingId: asInt(v['tracking_id']),
+        serviceDate: v['service_date']?.toString(),
+        startLocation: v['start_location']?.toString(),
+        endLocation: v['end_location']?.toString(),
+        notes: v['notes']?.toString(),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'tracking_id': trackingId,
-    'service_date': serviceDate,
-    'start_location': startLocation,
-    'end_location': endLocation,
-    'notes': notes,
-  });
+        'tracking_id': trackingId,
+        'service_date': serviceDate,
+        'start_location': startLocation,
+        'end_location': endLocation,
+        'notes': notes,
+      });
 }
 
 class TrackingCancelRequest extends ApiRequest {
-  const TrackingCancelRequest({required this.trackingId, this.notes});
+  const TrackingCancelRequest({
+    required this.trackingId,
+    this.notes,
+  });
 
   final int trackingId;
   final String? notes;
 
   /// Builds the request from form values keyed by backend field name.
   factory TrackingCancelRequest.fromForm(Json v) => TrackingCancelRequest(
-    trackingId: asInt(v['tracking_id']),
-    notes: v['notes']?.toString(),
-  );
+        trackingId: asInt(v['tracking_id']),
+        notes: v['notes']?.toString(),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'tracking_id': trackingId,
-    'notes': notes,
-  });
+        'tracking_id': trackingId,
+        'notes': notes,
+      });
 }

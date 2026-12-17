@@ -15,17 +15,17 @@ class AssignmentCreateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory AssignmentCreateRequest.fromForm(Json v) => AssignmentCreateRequest(
-    careRequest: asInt(v['care_request']),
-    caretaker: asInt(v['caretaker']),
-    adminNotes: v['admin_notes']?.toString(),
-  );
+        careRequest: asInt(v['care_request']),
+        caretaker: asInt(v['caretaker']),
+        adminNotes: v['admin_notes']?.toString(),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'care_request': careRequest,
-    'caretaker': caretaker,
-    'admin_notes': adminNotes,
-  });
+        'care_request': careRequest,
+        'caretaker': caretaker,
+        'admin_notes': adminNotes,
+      });
 }
 
 class AssignmentUpdateRequest extends ApiRequest {
@@ -45,21 +45,21 @@ class AssignmentUpdateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory AssignmentUpdateRequest.fromForm(Json v) => AssignmentUpdateRequest(
-    assignmentId: asInt(v['assignment_id']),
-    adminNotes: v['admin_notes']?.toString(),
-    caretakerRemarks: v['caretaker_remarks']?.toString(),
-    careRequest: asIntOrNull(v['care_request']),
-    caretaker: asIntOrNull(v['caretaker']),
-  );
+        assignmentId: asInt(v['assignment_id']),
+        adminNotes: v['admin_notes']?.toString(),
+        caretakerRemarks: v['caretaker_remarks']?.toString(),
+        careRequest: asIntOrNull(v['care_request']),
+        caretaker: asIntOrNull(v['caretaker']),
+      );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'assignment_id': assignmentId,
-    'admin_notes': adminNotes,
-    'caretaker_remarks': caretakerRemarks,
-    'care_request': careRequest,
-    'caretaker': caretaker,
-  });
+        'assignment_id': assignmentId,
+        'admin_notes': adminNotes,
+        'caretaker_remarks': caretakerRemarks,
+        'care_request': careRequest,
+        'caretaker': caretaker,
+      });
 }
 
 class AssignmentResponseRequest extends ApiRequest {
@@ -72,15 +72,14 @@ class AssignmentResponseRequest extends ApiRequest {
   final String? caretakerRemarks;
 
   /// Builds the request from form values keyed by backend field name.
-  factory AssignmentResponseRequest.fromForm(Json v) =>
-      AssignmentResponseRequest(
+  factory AssignmentResponseRequest.fromForm(Json v) => AssignmentResponseRequest(
         assignmentId: asInt(v['assignment_id']),
         caretakerRemarks: v['caretaker_remarks']?.toString(),
       );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-    'assignment_id': assignmentId,
-    'caretaker_remarks': caretakerRemarks,
-  });
+        'assignment_id': assignmentId,
+        'caretaker_remarks': caretakerRemarks,
+      });
 }

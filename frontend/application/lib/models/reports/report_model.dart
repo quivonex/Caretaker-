@@ -31,17 +31,17 @@ class ReportModel extends BaseModel {
   final int? generatedBy;
 
   factory ReportModel.fromJson(Json j) => ReportModel(
-    id: asInt(j['id']),
-    generatedByEmail: asStringOrNull(j['generated_by_email']),
-    title: asString(j['title']),
-    reportType: asString(j['report_type']),
-    dateFrom: asStringOrNull(j['date_from']),
-    dateTo: asStringOrNull(j['date_to']),
-    description: asStringOrNull(j['description']),
-    reportData: j['report_data'],
-    isActive: asBool(j['is_active']),
-    createdAt: asString(j['created_at']),
-    updatedAt: asString(j['updated_at']),
-    generatedBy: asIntOrNull(j['generated_by']),
-  );
+        id: asInt(j['id']),
+        generatedByEmail: asStringOrNull(j['generated_by_email']),
+        title: asString(j['title']),
+        reportType: asString(j['report_type']),
+        dateFrom: asStringOrNull(j['date_from']),
+        dateTo: asStringOrNull(j['date_to']),
+        description: asStringOrNull(j['description']),
+        reportData: j['report_data'],
+        isActive: asBool(j['is_active']),
+        createdAt: asString(j['created_at']),
+        updatedAt: asString(j['updated_at']),
+        generatedBy: asIntOrNull(j['generated_by']),
+      );
 }

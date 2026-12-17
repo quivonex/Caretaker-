@@ -33,20 +33,20 @@ class AdministratorModel extends BaseModel {
   final String updatedAt;
 
   factory AdministratorModel.fromJson(Json j) => AdministratorModel(
-    id: asInt(j['id']),
-    user: asInt(j['user']),
-    email: asString(j['email']),
-    phone: asString(j['phone']),
-    firstName: asString(j['first_name']),
-    lastName: asString(j['last_name']),
-    role: asString(j['role']),
-    employeeCode: asString(j['employee_code']),
-    designation: asStringOrNull(j['designation']),
-    joiningDate: asStringOrNull(j['joining_date']),
-    isActive: asBool(j['is_active']),
-    createdAt: asString(j['created_at']),
-    updatedAt: asString(j['updated_at']),
-  );
+        id: asInt(j['id']),
+        user: asInt(j['user']),
+        email: asString(j['email']),
+        phone: asString(j['phone']),
+        firstName: asString(j['first_name']),
+        lastName: asString(j['last_name']),
+        role: asString(j['role']),
+        employeeCode: asString(j['employee_code']),
+        designation: asStringOrNull(j['designation']),
+        joiningDate: asStringOrNull(j['joining_date']),
+        isActive: asBool(j['is_active']),
+        createdAt: asString(j['created_at']),
+        updatedAt: asString(j['updated_at']),
+      );
 }
 
 class RegionModel extends BaseModel {
@@ -74,15 +74,15 @@ class RegionModel extends BaseModel {
   final String updatedAt;
 
   factory RegionModel.fromJson(Json j) => RegionModel(
-    id: asInt(j['id']),
-    administrator: asInt(j['administrator']),
-    state: asInt(j['state']),
-    district: asIntOrNull(j['district']),
-    taluka: asIntOrNull(j['taluka']),
-    village: asIntOrNull(j['village']),
-    assignedBy: asIntOrNull(j['assigned_by']),
-    isActive: asBool(j['is_active']),
-    createdAt: asString(j['created_at']),
-    updatedAt: asString(j['updated_at']),
-  );
+        id: asInt(j['id']),
+        administrator: asInt(j['administrator']),
+        state: asInt(j['state']),
+        district: asIntOrNull(j['district']),
+        taluka: asIntOrNull(j['taluka']),
+        village: asIntOrNull(j['village']),
+        assignedBy: asIntOrNull(j['assigned_by']),
+        isActive: asBool(j['is_active']),
+        createdAt: asString(j['created_at']),
+        updatedAt: asString(j['updated_at']),
+      );
 }

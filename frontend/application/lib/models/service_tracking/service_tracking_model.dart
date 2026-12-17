@@ -37,20 +37,20 @@ class ServiceTrackingModel extends BaseModel {
   final String updatedAt;
 
   factory ServiceTrackingModel.fromJson(Json j) => ServiceTrackingModel(
-    id: asInt(j['id']),
-    assignment: asInt(j['assignment']),
-    assignmentId: asInt(j['assignment_id']),
-    caretaker: asInt(j['caretaker']),
-    caretakerEmail: asString(j['caretaker_email']),
-    serviceDate: asStringOrNull(j['service_date']),
-    status: asString(j['status']),
-    startedAt: asStringOrNull(j['started_at']),
-    endedAt: asStringOrNull(j['ended_at']),
-    durationMinutes: asInt(j['duration_minutes']),
-    startLocation: asStringOrNull(j['start_location']),
-    endLocation: asStringOrNull(j['end_location']),
-    notes: asStringOrNull(j['notes']),
-    createdAt: asString(j['created_at']),
-    updatedAt: asString(j['updated_at']),
-  );
+        id: asInt(j['id']),
+        assignment: asInt(j['assignment']),
+        assignmentId: asInt(j['assignment_id']),
+        caretaker: asInt(j['caretaker']),
+        caretakerEmail: asString(j['caretaker_email']),
+        serviceDate: asStringOrNull(j['service_date']),
+        status: asString(j['status']),
+        startedAt: asStringOrNull(j['started_at']),
+        endedAt: asStringOrNull(j['ended_at']),
+        durationMinutes: asInt(j['duration_minutes']),
+        startLocation: asStringOrNull(j['start_location']),
+        endLocation: asStringOrNull(j['end_location']),
+        notes: asStringOrNull(j['notes']),
+        createdAt: asString(j['created_at']),
+        updatedAt: asString(j['updated_at']),
+      );
 }
