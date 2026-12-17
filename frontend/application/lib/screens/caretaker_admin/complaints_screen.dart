@@ -5,6 +5,7 @@ import '../../models/complaints/complaint_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/status_chip.dart';
+import '../../widgets/simple/simple_list.dart';
 import '../../widgets/simple/simple_design.dart' show IconTile, SimpleCard;
 import '../../widgets/tables/resource_config.dart';
 import '../../widgets/tables/resource_detail.dart';
@@ -130,37 +131,25 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
             ),
           ),
           const SizedBox(height: 14),
-          TextField(
+          FilterSearchBar(
             controller: _search,
-            onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-              hintText: 'Search complaints',
-              prefixIcon: Icon(Icons.search_rounded),
-              isDense: true,
-            ),
-          ),
-          const SizedBox(height: 12),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: [
-                _Pill(
-                  'All  ${_items.length}',
-                  _filter == _all,
-                  () => setState(() => _filter = _all),
-                ),
-                _Pill(
-                  'Open  $open',
-                  _filter == 'OPEN_GROUP',
-                  () => setState(() => _filter = 'OPEN_GROUP'),
-                ),
-                _Pill(
-                  'Resolved  $done',
-                  _filter == 'DONE_GROUP',
-                  () => setState(() => _filter = 'DONE_GROUP'),
-                ),
-              ],
-            ),
+            onSearch: (_) => setState(() {}),
+            hint: 'Search complaints',
+            onRefresh: _reload,
+            activeLabel: _filter == 'OPEN_GROUP'
+                ? 'Open ($open)'
+                : _filter == 'DONE_GROUP'
+                    ? 'Resolved ($done)'
+                    : null,
+            choices: [
+              FilterChoice('Open ($open)',
+                  icon: Icons.error_outline, selected: _filter == 'OPEN_GROUP'),
+              FilterChoice('Resolved ($done)',
+                  icon: Icons.check_circle_outline,
+                  selected: _filter == 'DONE_GROUP'),
+            ],
+            onPick: (i) => setState(() => _filter =
+                i < 0 ? _all : (i == 0 ? 'OPEN_GROUP' : 'DONE_GROUP')),
           ),
           const SizedBox(height: 12),
           if (_loading)
@@ -289,41 +278,6 @@ class _Count extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Pill extends StatelessWidget {
-  const _Pill(this.label, this.selected, this.onTap);
-
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(right: 8),
-    child: Material(
-      color: selected ? AppColors.primary : AppColors.surface,
-      shape: StadiumBorder(
-        side: BorderSide(
-          color: selected ? AppColors.primary : AppColors.border,
-        ),
-      ),
-      child: InkWell(
-        customBorder: const StadiumBorder(),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          child: Text(
-            label,
-            style: Theme.of(context).textTheme.labelMedium?.copyWith(
-              color: selected ? Colors.white : AppColors.text,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 class _Meta extends StatelessWidget {

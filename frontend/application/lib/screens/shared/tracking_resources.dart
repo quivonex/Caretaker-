@@ -14,11 +14,16 @@ import '../../widgets/dialogs/app_form_caretaker.dart' as caretaker;
 import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/tables/resource_config.dart';
 import '../../widgets/text_fields/form_field_spec.dart';
+import '../caretaker/start_service_screen.dart';
 import 'context_ext.dart';
 import 'prompts.dart';
 
 /// Needs an accepted assignment and an open check-in for today.
 Future<bool> startServiceForm(BuildContext context, {int? assignmentId}) {
+  // Caretaker: full page with job cards, GPS location and notes.
+  if (context.isCaretaker) {
+    return StartServicePage.open(context, assignmentId: assignmentId);
+  }
   final services = context.services;
   final fields = [
     FormFieldSpec(
