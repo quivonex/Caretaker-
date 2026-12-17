@@ -119,7 +119,7 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
     final t = Theme.of(context).textTheme;
     final top = MediaQuery.paddingOf(context).top;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.dark,
+      value: brand ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
       child: Container(
         height: top + height,
         padding: EdgeInsets.only(
@@ -127,18 +127,31 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
           left: leading == null ? 16 : 4,
           right: 4,
         ),
-        decoration: const BoxDecoration(
-          color: AppColors.surface,
-          border: Border(bottom: BorderSide(color: AppColors.border)),
-        ),
+        // Home: teal bar that runs into the dashboard header.
+        decoration: brand
+            ? const BoxDecoration(color: AppColors.primaryDark)
+            : const BoxDecoration(
+                color: AppColors.surface,
+                border: Border(bottom: BorderSide(color: AppColors.border)),
+              ),
         child: IconTheme(
-          data: const IconThemeData(color: AppColors.primary),
+          data: IconThemeData(
+              color: brand ? Colors.white : AppColors.primary),
           child: Row(
             children: [
               if (leading != null) leading!,
               if (brand) ...[
                 const SizedBox(width: 2),
-                Image.asset('assets/images/logo.png', width: 34, height: 34),
+                Container(
+                  width: 36,
+                  height: 36,
+                  padding: const EdgeInsets.all(3),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Image.asset('assets/images/logo.png'),
+                ),
                 const SizedBox(width: 10),
               ] else
                 const SizedBox(width: 4),
@@ -151,14 +164,16 @@ class TopBar extends StatelessWidget implements PreferredSizeWidget {
                       title,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: t.headlineSmall?.copyWith(fontSize: 19),
+                      style: t.headlineSmall?.copyWith(
+                          fontSize: 19, color: brand ? Colors.white : null),
                     ),
                     if (subtitle != null)
                       Text(
                         subtitle!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: t.bodySmall?.copyWith(fontSize: 12),
+                        style: t.bodySmall?.copyWith(
+                            fontSize: 12, color: brand ? Colors.white70 : null),
                       ),
                   ],
                 ),

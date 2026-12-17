@@ -9,7 +9,7 @@ import 'simple_design.dart' show SimpleCard;
 /// Building blocks of the role dashboards: a teal header with key numbers,
 /// a KPI grid, bar charts, money split bars, ranked lists and shortcuts.
 
-void _go(BuildContext context, String? path) {
+void dashGo(BuildContext context, String? path) {
   if (path == null) return;
   const tabs = {'/', '/care-requests', '/caretakers', '/payments', '/profile',
       '/assignments', '/attendance', '/payouts', '/subscriptions'};
@@ -163,7 +163,7 @@ class DashTitle extends StatelessWidget {
           ),
           if (link != null)
             InkWell(
-              onTap: () => _go(context, path),
+              onTap: () => dashGo(context, path),
               child: Text(link!,
                   style: t.bodySmall?.copyWith(
                       color: AppColors.primary, fontWeight: FontWeight.w600)),
@@ -207,7 +207,7 @@ class KpiGrid extends StatelessWidget {
                   child: j >= items.length
                       ? const SizedBox()
                       : SimpleCard(
-                          onTap: () => _go(context, items[j].path),
+                          onTap: () => dashGo(context, items[j].path),
                           padding: const EdgeInsets.all(14),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -285,7 +285,7 @@ class BarChartCard extends StatelessWidget {
     final entries = data.entries.toList();
     final palette = colors ?? _palette;
     return SimpleCard(
-      onTap: path == null ? null : () => _go(context, path),
+      onTap: path == null ? null : () => dashGo(context, path),
       child: Column(
         children: [
           for (var i = 0; i < entries.length; i++)
@@ -371,7 +371,7 @@ class SplitBarCard extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     final total = segments.fold<double>(0, (s, x) => s + x.amount);
     return SimpleCard(
-      onTap: path == null ? null : () => _go(context, path),
+      onTap: path == null ? null : () => dashGo(context, path),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -475,7 +475,7 @@ class RankList extends StatelessWidget {
     final t = Theme.of(context).textTheme;
     return SimpleCard(
       padding: const EdgeInsets.symmetric(vertical: 4),
-      onTap: path == null ? null : () => _go(context, path),
+      onTap: path == null ? null : () => dashGo(context, path),
       child: Column(
         children: [
           for (var i = 0; i < rows.length; i++) ...[
@@ -570,7 +570,7 @@ class ShortcutGrid extends StatelessWidget {
               widthFactor: .25,
               child: InkWell(
                 borderRadius: BorderRadius.circular(12),
-                onTap: s.onTap ?? () => _go(context, s.path),
+                onTap: s.onTap ?? () => dashGo(context, s.path),
                 child: Column(
                   children: [
                     Container(

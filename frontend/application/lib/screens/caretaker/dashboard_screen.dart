@@ -9,11 +9,8 @@ import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/async_view.dart';
 import '../../widgets/navigation/nav_item.dart';
-import '../../widgets/simple/advanced_dashboard.dart';
-import '../../widgets/simple/simple_design.dart' show SimpleCard;
+import '../../widgets/simple/showcase_dashboard.dart';
 import '../shared/context_ext.dart';
-import '../shared/simple_cards.dart';
-import 'jobs_screen.dart';
 import 'start_service_screen.dart';
 
 class _Data {
@@ -24,7 +21,9 @@ class _Data {
   final List<RatingModel> ratings;
 }
 
-/// Caretaker home: today's shift, new jobs, work, earnings and rating.
+/// Caretaker home in the showcase style: header with today's numbers,
+/// today's shift with check in, new job request, today's schedule,
+/// earnings and rating, quick actions.
 class CaretakerDashboardScreen extends StatelessWidget {
   const CaretakerDashboardScreen({super.key});
 
@@ -67,13 +66,14 @@ class CaretakerDashboardScreen extends StatelessWidget {
     return Fmt.time(raw) ?? '-';
   }
 
+  static const _running = {'ON_THE_WAY', 'REACHED', 'IN_PROGRESS'};
+
   @override
   Widget build(BuildContext context) {
     final services = context.services;
     return AsyncView<_Data>(
       load: () => _load(services),
       builder: (context, d, reload) {
-        final t = Theme.of(context).textTheme;
         final newJobs = d.jobs.where((j) => j.status == 'ASSIGNED').toList();
         final accepted = d.jobs.where((j) => j.status == 'ACCEPTED').toList();
         final completed = d.jobs.where((j) => j.status == 'COMPLETED').length;
@@ -89,170 +89,114 @@ class CaretakerDashboardScreen extends StatelessWidget {
             .firstOrNull;
         final checkedIn = (todayRecord?.checkIn ?? '').isNotEmpty;
         final checkedOut = (todayRecord?.checkOut ?? '').isNotEmpty;
-        final month = d.attendance.where((a) {
-          final x = DateTime.tryParse(a.attendanceDate);
-          return x != null && x.year == now.year && x.month == now.month;
-        }).toList();
-        final presentDays = month.where((a) => a.status == 'PRESENT').length;
-        final hours = month.fold<double>(
-            0, (s, a) => s + (double.tryParse(a.workingHours) ?? 0));
         double n(String v) => double.tryParse(v) ?? 0;
 
-        return DashPage(
+        // Today's visits: accepted jobs for today, else all running jobs.
+        final todays = accepted
+            .where((j) => (j.preferredDate ?? '').startsWith(today))
+            .toList();
+        final schedule = (todays.isNotEmpty ? todays : accepted)
+          ..sort((a, b) =>
+              (a.preferredTime ?? '').compareTo(b.preferredTime ?? ''));
+
+        String when(AssignmentModel j) {
+          final time = Fmt.time(j.preferredTime);
+          final date = (j.preferredDate ?? '').startsWith(today)
+              ? 'Today'
+              : Fmt.date(j.preferredDate);
+          return [date, time].whereType<String>().join(', ');
+        }
+
+        return ShowPage(
           onRefresh: reload,
+          header: ShowHeroHeader(
+            subtitle: 'Caretaker',
+            stats: [
+              HeroStat(Icons.assignment_outlined, 'Today',
+                  '${schedule.length} Jobs',
+                  path: '/assignments'),
+              HeroStat(Icons.check_circle_rounded, 'Completed',
+                  '$completed Jobs',
+                  color: AppColors.success, path: '/assignments'),
+              HeroStat(Icons.star_rounded, 'Rating',
+                  d.ratings.isEmpty ? '-' : avg.toStringAsFixed(1),
+                  color: AppColors.orangeAccent, path: '/ratings'),
+              HeroStat(Icons.currency_rupee_rounded, 'Earnings',
+                  rupees(n(d.pay.paidAmount)),
+                  color: AppColors.orangeAccent, path: '/payouts'),
+            ],
+          ),
           children: [
-            DashHeader(
-              subtitle: newJobs.isEmpty
-                  ? 'Have a good working day'
-                  : 'You have ${newJobs.length} new job request(s)',
-              kpis: [
-                HeaderKpi('New jobs', '${newJobs.length}',
-                    Icons.fiber_new_rounded),
-                HeaderKpi('Ongoing', '${accepted.length}',
-                    Icons.work_history_rounded),
-                HeaderKpi('Completed', '$completed', Icons.task_alt_rounded),
-              ],
-            ),
-            const DashTitle("Today's shift"),
-            SimpleCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 46,
-                        height: 46,
-                        decoration: BoxDecoration(
-                          color: checkedIn ? AppColors.successBg : AppColors.tonal,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(
-                            checkedIn
-                                ? Icons.how_to_reg_rounded
-                                : Icons.fingerprint_rounded,
-                            color: checkedIn
-                                ? AppColors.success
-                                : AppColors.primary),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                                checkedOut
-                                    ? 'Done for today'
-                                    : checkedIn
-                                        ? 'Checked in at ${_clock(todayRecord?.checkIn)}'
-                                        : 'Not checked in yet',
-                                style: t.titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.w700)),
-                            Text(
-                                '$presentDays days present this month - ${hours.toStringAsFixed(1)} h',
-                                style: t.bodySmall),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  if (!checkedOut) ...[
-                    const SizedBox(height: 12),
-                    Row(
-                      children: [
-                        Expanded(
-                          child: FilledButton.icon(
-                            onPressed: () => switchTab(context, '/attendance'),
-                            icon: Icon(checkedIn
-                                ? Icons.logout_rounded
-                                : Icons.login_rounded),
-                            label: Text(checkedIn ? 'Check out' : 'Check in'),
-                          ),
-                        ),
-                        if (accepted.isNotEmpty) ...[
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: OutlinedButton.icon(
-                              onPressed: () async {
-                                if (await StartServicePage.open(context)) {
-                                  await reload();
-                                }
-                              },
-                              icon: const Icon(Icons.play_arrow_rounded),
-                              label: const Text('Start service'),
-                            ),
-                          ),
-                        ],
-                      ],
-                    ),
-                  ],
-                ],
-              ),
+            const SizedBox(height: 14),
+            ShiftCard(
+              title: "Today's Shift",
+              line: checkedOut
+                  ? 'Done for today (${_clock(todayRecord?.checkIn)} - ${_clock(todayRecord?.checkOut)})'
+                  : checkedIn
+                      ? 'Checked in at ${_clock(todayRecord?.checkIn)}'
+                      : 'Not checked in yet',
+              done: checkedOut,
+              button: checkedOut ? null : (checkedIn ? 'Check Out' : 'Check In'),
+              onPressed: () => switchTab(context, '/attendance'),
+              secondary: accepted.isEmpty || checkedOut ? null : 'Start service',
+              onSecondary: () async {
+                if (await StartServicePage.open(context)) await reload();
+              },
             ),
             if (newJobs.isNotEmpty) ...[
-              const DashTitle('New job requests',
-                  link: 'All jobs', path: '/assignments'),
-              for (final j in newJobs.take(3))
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: JobCard(job: j, reload: reload),
-                ),
-            ],
-            const DashTitle('My earnings', link: 'Payments', path: '/payouts'),
-            SplitBarCard(
-              title: 'Payments from admin',
-              segments: [
-                Segment('Received', n(d.pay.paidAmount), AppColors.success),
-                Segment('To receive', n(d.pay.pendingAmount), AppColors.warning),
-                Segment('Requested', n(d.pay.requestedAmount), AppColors.info),
-              ],
-              action: d.pay.pendingCount > d.pay.requestedCount
-                  ? 'Request payment'
-                  : 'See payments',
-              path: '/payouts',
-            ),
-            const DashTitle('My rating', link: 'Reviews', path: '/ratings'),
-            SimpleCard(
-              onTap: () => goTo(context, '/ratings'),
-              child: Row(
-                children: [
-                  Text(d.ratings.isEmpty ? '-' : avg.toStringAsFixed(1),
-                      style: t.headlineMedium?.copyWith(
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.primaryDeep)),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        SimpleCards.stars(avg.round(), size: 20),
-                        Text(
-                            d.ratings.isEmpty
-                                ? 'No ratings yet'
-                                : '${d.ratings.length} review(s) from families',
-                            style: t.bodySmall),
-                      ],
-                    ),
-                  ),
+              const SizedBox(height: 12),
+              HighlightBanner(
+                icon: Icons.campaign_rounded,
+                title: newJobs.length == 1
+                    ? 'New Job Request'
+                    : '${newJobs.length} New Job Requests',
+                lines: [
+                  'Patient: ${newJobs.first.patientName ?? '-'}',
+                  'Service: ${newJobs.first.serviceName ?? '-'}',
                 ],
+                onTap: () => switchTab(context, '/assignments'),
               ),
+            ],
+            ShowTitle(todays.isNotEmpty ? "Today's Schedule" : 'My Schedule',
+                path: '/assignments'),
+            ScheduleCard(
+              [
+                for (final j in schedule.take(4))
+                  ScheduleItem(
+                    when(j).isEmpty ? 'Time not set' : when(j),
+                    j.patientName ?? j.serviceName ?? 'Patient',
+                    _running.contains(j.workStatus) ? 'Ongoing' : 'Upcoming',
+                    _running.contains(j.workStatus)
+                        ? AppColors.success
+                        : AppColors.info,
+                    onTap: () => switchTab(context, '/assignments'),
+                  ),
+              ],
+              empty: 'No accepted jobs right now',
             ),
-            const DashTitle('Shortcuts'),
-            const ShortcutGrid([
-              Shortcut(Icons.badge_outlined, 'My jobs', path: '/assignments'),
-              Shortcut(Icons.how_to_reg_outlined, 'Attendance',
-                  path: '/attendance'),
-              Shortcut(Icons.timeline_rounded, 'Service tracking',
+            const SizedBox(height: 12),
+            MiniStatRow([
+              HeroStat(Icons.account_balance_wallet_outlined, 'To receive',
+                  rupees(n(d.pay.pendingAmount)),
+                  color: AppColors.success, path: '/payouts'),
+              HeroStat(Icons.star_rounded, 'Your Rating',
+                  d.ratings.isEmpty ? '-' : avg.toStringAsFixed(1),
+                  color: AppColors.orangeAccent, path: '/ratings'),
+            ]),
+            const ShowTitle('Quick Actions', link: null),
+            const QuickActionsGrid([
+              QuickItem(Icons.badge_outlined, 'My Jobs', AppColors.primary,
+                  path: '/assignments'),
+              QuickItem(Icons.how_to_reg_outlined, 'Attendance',
+                  AppColors.info, path: '/attendance'),
+              QuickItem(Icons.timeline_rounded, 'Tracking', AppColors.success,
                   path: '/service-tracking'),
-              Shortcut(Icons.account_balance_wallet_outlined, 'Payments',
-                  path: '/payouts'),
-              Shortcut(Icons.schedule_rounded, 'Availability',
-                  path: '/availability'),
-              Shortcut(Icons.insights_outlined, 'Performance',
-                  path: '/performance'),
-              Shortcut(Icons.star_outline_rounded, 'Ratings', path: '/ratings'),
-              Shortcut(Icons.account_circle_outlined, 'Profile',
-                  path: '/profile'),
+              QuickItem(Icons.account_balance_wallet_outlined, 'Payments',
+                  AppColors.orangeAccent, path: '/payouts'),
+              QuickItem(Icons.schedule_rounded, 'Availability',
+                  AppColors.primary, path: '/availability'),
+              QuickItem(Icons.star_outline_rounded, 'Ratings',
+                  AppColors.orangeAccent, path: '/ratings'),
             ]),
           ],
         );
