@@ -526,7 +526,9 @@ class _SideMenu extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 children: [
+                  // Notifications open from the bell in the top bar only.
                   for (final item in items)
+                    if (item.path != '/notifications')
                     tile(
                       item.path == selectedPath
                           ? (item.selectedIcon ?? item.icon)

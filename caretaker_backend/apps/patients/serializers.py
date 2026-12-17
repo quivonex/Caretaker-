@@ -1,9 +1,80 @@
 from rest_framework import serializers
 from .models import Patient
+from apps.customers.models import CustomerAddress
 from datetime import date
 
 
+ADDRESS_FIELDS = ["address_line_1", "address_line_2", "landmark", "city",
+                  "state", "pincode"]
+
+
 class PatientSerializer(serializers.ModelSerializer):
+    # Address is filled in the same form as the patient.
+    address_line_1 = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    address_line_2 = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    landmark = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    city = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    state = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    pincode = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    address_details = serializers.SerializerMethodField()
+    address_data = serializers.SerializerMethodField()
+
+    def get_address_details(self, obj):
+        a = obj.address
+        if not a:
+            return None
+        return ", ".join(x for x in [a.address_line_1, a.address_line_2,
+                                      a.landmark, a.city, a.pincode] if x)
+
+    def get_address_data(self, obj):
+        a = obj.address
+        if not a:
+            return None
+        return {f: getattr(a, f) for f in ADDRESS_FIELDS}
+
+    def _pop_address(self, validated_data):
+        return {f: validated_data.pop(f) for f in ADDRESS_FIELDS
+                if f in validated_data}
+
+    def _save_address(self, patient, data):
+        if not data or not (data.get("address_line_1") or patient.address_id):
+            return
+        address = patient.address
+        if address is None:
+            address = CustomerAddress(customer=patient.customer,
+                                      address_type="HOME")
+        for f, v in data.items():
+            setattr(address, f, v)
+        address.full_name = patient.patient_name
+        address.phone = (patient.phone or address.phone
+                         or getattr(patient.customer, "phone", "") or "")
+        for f in ["city", "state", "pincode"]:
+            if getattr(address, f) is None:
+                setattr(address, f, "")
+        address.save()
+        if patient.address_id != address.id:
+            patient.address = address
+            patient.save(update_fields=["address"])
+
+    def validate(self, attrs):
+        attrs = super().validate(attrs)
+        creating = self.instance is None
+        if creating and not (attrs.get("address_line_1") or "").strip():
+            raise serializers.ValidationError(
+                {"address_line_1": "Address is required."})
+        return attrs
+
+    def create(self, validated_data):
+        data = self._pop_address(validated_data)
+        patient = super().create(validated_data)
+        self._save_address(patient, data)
+        return patient
+
+    def update(self, instance, validated_data):
+        data = self._pop_address(validated_data)
+        patient = super().update(instance, validated_data)
+        self._save_address(patient, data)
+        return patient
 
     class Meta:
         model = Patient
@@ -20,6 +91,10 @@ class PatientSerializer(serializers.ModelSerializer):
             "allergies",
             "special_instructions",
             "is_primary",
+            "address",
+            "address_details",
+            "address_data",
+            *ADDRESS_FIELDS,
             "is_active",
             "created_at",
             "updated_at",
@@ -27,6 +102,7 @@ class PatientSerializer(serializers.ModelSerializer):
 
         read_only_fields = [
             "id",
+            "address",
             "is_active",
             "created_at",
             "updated_at",

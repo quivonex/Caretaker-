@@ -101,6 +101,7 @@ class CareRequestSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+        extra_kwargs = {"address": {"required": False}}
         read_only_fields = [
             "id",
             "customer",
@@ -117,6 +118,14 @@ class CareRequestSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         patient = attrs.get("patient", getattr(self.instance, "patient", None))
         address = attrs.get("address", getattr(self.instance, "address", None))
+        # The patient's own address is used when none is picked.
+        if address is None and patient is not None and patient.address_id:
+            address = patient.address
+            attrs["address"] = address
+        if address is None:
+            raise serializers.ValidationError({
+                "address": "Add the patient's address first (Patients > Edit)."
+            })
         service = attrs.get("service", getattr(self.instance, "service", None))
 
         if request and request.user.role == "CUSTOMER":

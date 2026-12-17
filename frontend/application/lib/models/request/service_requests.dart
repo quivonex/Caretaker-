@@ -3,25 +3,22 @@ import '../../utils/json.dart';
 import 'api_request.dart';
 
 class CategoryCreateRequest extends ApiRequest {
-  const CategoryCreateRequest({
-    required this.name,
-    this.description,
-  });
+  const CategoryCreateRequest({required this.name, this.description});
 
   final String name;
   final String? description;
 
   /// Builds the request from form values keyed by backend field name.
   factory CategoryCreateRequest.fromForm(Json v) => CategoryCreateRequest(
-        name: asString(v['name']),
-        description: v['description']?.toString(),
-      );
+    name: asString(v['name']),
+    description: v['description']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'name': name,
-        'description': description,
-      });
+    'name': name,
+    'description': description,
+  });
 }
 
 class ServiceCreateRequest extends ApiRequest {
@@ -43,23 +40,23 @@ class ServiceCreateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory ServiceCreateRequest.fromForm(Json v) => ServiceCreateRequest(
-        category: asInt(v['category']),
-        name: asString(v['name']),
-        description: asString(v['description']),
-        price: asString(v['price']),
-        durationMinutes: asInt(v['duration_minutes']),
-        requirements: v['requirements']?.toString(),
-      );
+    category: asInt(v['category']),
+    name: asString(v['name']),
+    description: asString(v['description']),
+    price: asString(v['price']),
+    durationMinutes: asInt(v['duration_minutes']),
+    requirements: v['requirements']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'category': category,
-        'name': name,
-        'description': description,
-        'price': price,
-        'duration_minutes': durationMinutes,
-        'requirements': requirements,
-      });
+    'category': category,
+    'name': name,
+    'description': description,
+    'price': price,
+    'duration_minutes': durationMinutes,
+    'requirements': requirements,
+  });
 }
 
 class ServiceUpdateRequest extends ApiRequest {
@@ -83,23 +80,23 @@ class ServiceUpdateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory ServiceUpdateRequest.fromForm(Json v) => ServiceUpdateRequest(
-        serviceId: asInt(v['service_id']),
-        category: asIntOrNull(v['category']),
-        name: v['name']?.toString(),
-        description: v['description']?.toString(),
-        price: v['price']?.toString(),
-        durationMinutes: asIntOrNull(v['duration_minutes']),
-        requirements: v['requirements']?.toString(),
-      );
+    serviceId: asInt(v['service_id']),
+    category: asIntOrNull(v['category']),
+    name: v['name']?.toString(),
+    description: v['description']?.toString(),
+    price: v['price']?.toString(),
+    durationMinutes: asIntOrNull(v['duration_minutes']),
+    requirements: v['requirements']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'service_id': serviceId,
-        'category': category,
-        'name': name,
-        'description': description,
-        'price': price,
-        'duration_minutes': durationMinutes,
-        'requirements': requirements,
-      });
+    'service_id': serviceId,
+    'category': category,
+    'name': name,
+    'description': description,
+    'price': price,
+    'duration_minutes': durationMinutes,
+    'requirements': requirements,
+  });
 }

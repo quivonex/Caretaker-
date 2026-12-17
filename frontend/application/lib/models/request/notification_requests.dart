@@ -21,21 +21,21 @@ class NotificationSendRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory NotificationSendRequest.fromForm(Json v) => NotificationSendRequest(
-        recipientId: asInt(v['recipient_id']),
-        title: asString(v['title']),
-        message: asString(v['message']),
-        notificationType: v['notification_type']?.toString(),
-        referenceId: asIntOrNull(v['reference_id']),
-        actionUrl: v['action_url']?.toString(),
-      );
+    recipientId: asInt(v['recipient_id']),
+    title: asString(v['title']),
+    message: asString(v['message']),
+    notificationType: v['notification_type']?.toString(),
+    referenceId: asIntOrNull(v['reference_id']),
+    actionUrl: v['action_url']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'recipient_id': recipientId,
-        'title': title,
-        'message': message,
-        'notification_type': notificationType,
-        'reference_id': referenceId,
-        'action_url': actionUrl,
-      });
+    'recipient_id': recipientId,
+    'title': title,
+    'message': message,
+    'notification_type': notificationType,
+    'reference_id': referenceId,
+    'action_url': actionUrl,
+  });
 }

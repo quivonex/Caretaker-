@@ -19,21 +19,21 @@ class PaymentCreateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory PaymentCreateRequest.fromForm(Json v) => PaymentCreateRequest(
-        careRequestId: asIntOrNull(v['care_request_id']),
-        subscriptionId: asIntOrNull(v['subscription_id']),
-        equipmentRequestId: asIntOrNull(v['equipment_request_id']),
-        paymentMethod: v['payment_method']?.toString(),
-        notes: v['notes']?.toString(),
-      );
+    careRequestId: asIntOrNull(v['care_request_id']),
+    subscriptionId: asIntOrNull(v['subscription_id']),
+    equipmentRequestId: asIntOrNull(v['equipment_request_id']),
+    paymentMethod: v['payment_method']?.toString(),
+    notes: v['notes']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'care_request_id': careRequestId,
-        'subscription_id': subscriptionId,
-        'equipment_request_id': equipmentRequestId,
-        'payment_method': paymentMethod,
-        'notes': notes,
-      });
+    'care_request_id': careRequestId,
+    'subscription_id': subscriptionId,
+    'equipment_request_id': equipmentRequestId,
+    'payment_method': paymentMethod,
+    'notes': notes,
+  });
 }
 
 class PaymentVerifyRequest extends ApiRequest {
@@ -49,17 +49,17 @@ class PaymentVerifyRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory PaymentVerifyRequest.fromForm(Json v) => PaymentVerifyRequest(
-        paymentId: asInt(v['payment_id']),
-        status: asString(v['status']),
-        verificationReference: v['verification_reference']?.toString(),
-      );
+    paymentId: asInt(v['payment_id']),
+    status: asString(v['status']),
+    verificationReference: v['verification_reference']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'payment_id': paymentId,
-        'status': status,
-        'verification_reference': verificationReference,
-      });
+    'payment_id': paymentId,
+    'status': status,
+    'verification_reference': verificationReference,
+  });
 }
 
 class PaymentRefundRequest extends ApiRequest {
@@ -73,35 +73,32 @@ class PaymentRefundRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory PaymentRefundRequest.fromForm(Json v) => PaymentRefundRequest(
-        paymentId: asInt(v['payment_id']),
-        refundReason: asString(v['refund_reason']),
-      );
+    paymentId: asInt(v['payment_id']),
+    refundReason: asString(v['refund_reason']),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'payment_id': paymentId,
-        'refund_reason': refundReason,
-      });
+    'payment_id': paymentId,
+    'refund_reason': refundReason,
+  });
 }
 
 class PaymentUpdateRequest extends ApiRequest {
-  const PaymentUpdateRequest({
-    required this.paymentId,
-    required this.notes,
-  });
+  const PaymentUpdateRequest({required this.paymentId, required this.notes});
 
   final int paymentId;
   final String notes;
 
   /// Builds the request from form values keyed by backend field name.
   factory PaymentUpdateRequest.fromForm(Json v) => PaymentUpdateRequest(
-        paymentId: asInt(v['payment_id']),
-        notes: asString(v['notes']),
-      );
+    paymentId: asInt(v['payment_id']),
+    notes: asString(v['notes']),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'payment_id': paymentId,
-        'notes': notes,
-      });
+    'payment_id': paymentId,
+    'notes': notes,
+  });
 }

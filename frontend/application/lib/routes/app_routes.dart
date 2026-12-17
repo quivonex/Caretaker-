@@ -22,7 +22,6 @@ import '../screens/caretaker_admin/service_tracking_screen.dart';
 import '../screens/caretaker_admin/subscriptions_screen.dart';
 import '../screens/common/documents_screen.dart';
 import '../screens/common/notifications_screen.dart';
-import '../screens/customer/addresses_screen.dart';
 import '../screens/customer/care_requests_screen.dart';
 import '../screens/customer/complaints_screen.dart';
 import '../screens/customer/dashboard_screen.dart';
@@ -47,7 +46,6 @@ class AppRoutes {
 
   static const String dashboard = '/';
   static const String profile = '/profile';
-  static const String addresses = '/addresses';
   static const String patients = '/patients';
   static const String services = '/services';
   static const String careRequests = '/care-requests';
@@ -101,8 +99,6 @@ class AppRoutes {
           (_) => const CustomerServicesScreen()),
       NavItem(patients, 'Patients', Icons.personal_injury_outlined,
           (_) => const CustomerPatientsScreen()),
-      NavItem(addresses, 'Addresses', Icons.location_on_outlined,
-          (_) => const CustomerAddressesScreen()),
       NavItem(notifications, 'Notifications', Icons.notifications_outlined,
           (_) => const NotificationsScreen()),
       NavItem(documents, 'Documents', Icons.description_outlined,

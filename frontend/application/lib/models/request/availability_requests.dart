@@ -16,7 +16,8 @@ class AvailabilityCreateRequest extends ApiRequest {
   final bool? isAvailable;
 
   /// Builds the request from form values keyed by backend field name.
-  factory AvailabilityCreateRequest.fromForm(Json v) => AvailabilityCreateRequest(
+  factory AvailabilityCreateRequest.fromForm(Json v) =>
+      AvailabilityCreateRequest(
         day: asString(v['day']),
         startTime: asString(v['start_time']),
         endTime: asString(v['end_time']),
@@ -25,11 +26,11 @@ class AvailabilityCreateRequest extends ApiRequest {
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'day': day,
-        'start_time': startTime,
-        'end_time': endTime,
-        'is_available': isAvailable,
-      });
+    'day': day,
+    'start_time': startTime,
+    'end_time': endTime,
+    'is_available': isAvailable,
+  });
 }
 
 class AvailabilityUpdateRequest extends ApiRequest {
@@ -48,7 +49,8 @@ class AvailabilityUpdateRequest extends ApiRequest {
   final bool? isAvailable;
 
   /// Builds the request from form values keyed by backend field name.
-  factory AvailabilityUpdateRequest.fromForm(Json v) => AvailabilityUpdateRequest(
+  factory AvailabilityUpdateRequest.fromForm(Json v) =>
+      AvailabilityUpdateRequest(
         availabilityId: asInt(v['availability_id']),
         day: v['day']?.toString(),
         startTime: v['start_time']?.toString(),
@@ -58,10 +60,10 @@ class AvailabilityUpdateRequest extends ApiRequest {
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'availability_id': availabilityId,
-        'day': day,
-        'start_time': startTime,
-        'end_time': endTime,
-        'is_available': isAvailable,
-      });
+    'availability_id': availabilityId,
+    'day': day,
+    'start_time': startTime,
+    'end_time': endTime,
+    'is_available': isAvailable,
+  });
 }

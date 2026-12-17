@@ -21,53 +21,46 @@ class RegisterRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory RegisterRequest.fromForm(Json v) => RegisterRequest(
-        firstName: v['first_name']?.toString(),
-        lastName: v['last_name']?.toString(),
-        email: asString(v['email']),
-        phone: v['phone']?.toString(),
-        password: asString(v['password']),
-        confirmPassword: asString(v['confirm_password']),
-      );
+    firstName: v['first_name']?.toString(),
+    lastName: v['last_name']?.toString(),
+    email: asString(v['email']),
+    phone: v['phone']?.toString(),
+    password: asString(v['password']),
+    confirmPassword: asString(v['confirm_password']),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'first_name': firstName,
-        'last_name': lastName,
-        'email': email,
-        'phone': phone,
-        'password': password,
-        'confirm_password': confirmPassword,
-      });
+    'first_name': firstName,
+    'last_name': lastName,
+    'email': email,
+    'phone': phone,
+    'password': password,
+    'confirm_password': confirmPassword,
+  });
 }
 
 class LoginRequest extends ApiRequest {
-  const LoginRequest({
-    required this.email,
-    required this.password,
-  });
+  const LoginRequest({required this.email, required this.password});
 
   final String email;
   final String password;
 
   /// Builds the request from form values keyed by backend field name.
   factory LoginRequest.fromForm(Json v) => LoginRequest(
-        email: asString(v['email']),
-        password: asString(v['password']),
-      );
+    email: asString(v['email']),
+    password: asString(v['password']),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'email': email,
-        'password': password,
-      });
+    'email': email,
+    'password': password,
+  });
 }
 
 class UpdateProfileRequest extends ApiRequest {
-  const UpdateProfileRequest({
-    this.firstName,
-    this.lastName,
-    this.phone,
-  });
+  const UpdateProfileRequest({this.firstName, this.lastName, this.phone});
 
   final String? firstName;
   final String? lastName;
@@ -75,39 +68,34 @@ class UpdateProfileRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory UpdateProfileRequest.fromForm(Json v) => UpdateProfileRequest(
-        firstName: v['first_name']?.toString(),
-        lastName: v['last_name']?.toString(),
-        phone: v['phone']?.toString(),
-      );
+    firstName: v['first_name']?.toString(),
+    lastName: v['last_name']?.toString(),
+    phone: v['phone']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'first_name': firstName,
-        'last_name': lastName,
-        'phone': phone,
-      });
+    'first_name': firstName,
+    'last_name': lastName,
+    'phone': phone,
+  });
 }
 
 class SendOtpRequest extends ApiRequest {
-  const SendOtpRequest({
-    required this.email,
-    required this.purpose,
-  });
+  const SendOtpRequest({required this.email, required this.purpose});
 
   final String email;
   final String purpose;
 
   /// Builds the request from form values keyed by backend field name.
   factory SendOtpRequest.fromForm(Json v) => SendOtpRequest(
-        email: asString(v['email']),
-        purpose: asString(v['purpose']),
-      );
+    email: asString(v['email']),
+    purpose: asString(v['purpose']),
+  );
 
   @override
-  Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'email': email,
-        'purpose': purpose,
-      });
+  Json toJson() =>
+      ApiRequest.compact(<String, dynamic>{'email': email, 'purpose': purpose});
 }
 
 class VerifyOtpRequest extends ApiRequest {
@@ -123,17 +111,17 @@ class VerifyOtpRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory VerifyOtpRequest.fromForm(Json v) => VerifyOtpRequest(
-        email: asString(v['email']),
-        otp: asString(v['otp']),
-        purpose: asString(v['purpose']),
-      );
+    email: asString(v['email']),
+    otp: asString(v['otp']),
+    purpose: asString(v['purpose']),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'email': email,
-        'otp': otp,
-        'purpose': purpose,
-      });
+    'email': email,
+    'otp': otp,
+    'purpose': purpose,
+  });
 }
 
 class ResetPasswordRequest extends ApiRequest {
@@ -149,17 +137,17 @@ class ResetPasswordRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory ResetPasswordRequest.fromForm(Json v) => ResetPasswordRequest(
-        email: asString(v['email']),
-        newPassword: asString(v['new_password']),
-        confirmPassword: asString(v['confirm_password']),
-      );
+    email: asString(v['email']),
+    newPassword: asString(v['new_password']),
+    confirmPassword: asString(v['confirm_password']),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'email': email,
-        'new_password': newPassword,
-        'confirm_password': confirmPassword,
-      });
+    'email': email,
+    'new_password': newPassword,
+    'confirm_password': confirmPassword,
+  });
 }
 
 class ChangePasswordRequest extends ApiRequest {
@@ -175,15 +163,15 @@ class ChangePasswordRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory ChangePasswordRequest.fromForm(Json v) => ChangePasswordRequest(
-        oldPassword: asString(v['old_password']),
-        newPassword: asString(v['new_password']),
-        confirmPassword: asString(v['confirm_password']),
-      );
+    oldPassword: asString(v['old_password']),
+    newPassword: asString(v['new_password']),
+    confirmPassword: asString(v['confirm_password']),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'old_password': oldPassword,
-        'new_password': newPassword,
-        'confirm_password': confirmPassword,
-      });
+    'old_password': oldPassword,
+    'new_password': newPassword,
+    'confirm_password': confirmPassword,
+  });
 }

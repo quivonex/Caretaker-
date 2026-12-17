@@ -21,14 +21,14 @@ class ChatSessionModel extends BaseModel {
   final int user;
 
   factory ChatSessionModel.fromJson(Json j) => ChatSessionModel(
-        id: asInt(j['id']),
-        userEmail: asString(j['user_email']),
-        title: asStringOrNull(j['title']),
-        status: asString(j['status']),
-        createdAt: asString(j['created_at']),
-        updatedAt: asString(j['updated_at']),
-        user: asInt(j['user']),
-      );
+    id: asInt(j['id']),
+    userEmail: asString(j['user_email']),
+    title: asStringOrNull(j['title']),
+    status: asString(j['status']),
+    createdAt: asString(j['created_at']),
+    updatedAt: asString(j['updated_at']),
+    user: asInt(j['user']),
+  );
 }
 
 class ChatMessageModel extends BaseModel {
@@ -50,12 +50,12 @@ class ChatMessageModel extends BaseModel {
   final int session;
 
   factory ChatMessageModel.fromJson(Json j) => ChatMessageModel(
-        id: asInt(j['id']),
-        sender: asString(j['sender']),
-        message: asString(j['message']),
-        feedback: asString(j['feedback']),
-        feedbackComment: asStringOrNull(j['feedback_comment']),
-        createdAt: asString(j['created_at']),
-        session: asInt(j['session']),
-      );
+    id: asInt(j['id']),
+    sender: asString(j['sender']),
+    message: asString(j['message']),
+    feedback: asString(j['feedback']),
+    feedbackComment: asStringOrNull(j['feedback_comment']),
+    createdAt: asString(j['created_at']),
+    session: asInt(j['session']),
+  );
 }

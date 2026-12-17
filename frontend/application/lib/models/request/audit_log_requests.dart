@@ -17,17 +17,17 @@ class AuditLogCreateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory AuditLogCreateRequest.fromForm(Json v) => AuditLogCreateRequest(
-        action: asString(v['action']),
-        module: asString(v['module']),
-        description: asString(v['description']),
-        objectId: v['object_id']?.toString(),
-      );
+    action: asString(v['action']),
+    module: asString(v['module']),
+    description: asString(v['description']),
+    objectId: v['object_id']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'action': action,
-        'module': module,
-        'description': description,
-        'object_id': objectId,
-      });
+    'action': action,
+    'module': module,
+    'description': description,
+    'object_id': objectId,
+  });
 }

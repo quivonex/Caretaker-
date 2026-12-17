@@ -34,6 +34,12 @@ class CaretakerBaseAPIView(APIView):
     def can_read(self, request):
         return request.user.role in READ_ROLES
 
+    def scoped(self, request, queryset):
+        """A caretaker admin works only with the caretakers they added."""
+        if request.user.role == "CARETAKER_ADMIN":
+            return queryset.filter(created_by=request.user)
+        return queryset
+
     def denied(self):
         return Response({
             "success": False,
@@ -157,13 +163,10 @@ class CaretakerListAPIView(CaretakerBaseAPIView):
         if not self.can_read(request):
             return self.denied()
 
-        queryset = CaretakerProfile.objects.filter(is_active=True)
-        # A caretaker admin sees the caretakers registered under them
-        # (and older ones that have no owner yet).
-        if request.user.role == "CARETAKER_ADMIN":
-            queryset = queryset.filter(
-                Q(created_by=request.user) | Q(created_by__isnull=True)
-            )
+        # A caretaker admin sees only the caretakers they added.
+        queryset = self.scoped(
+            request, CaretakerProfile.objects.filter(is_active=True)
+        )
         serializer = CaretakerProfileSerializer(queryset, many=True)
 
         return Response({
@@ -178,10 +181,10 @@ class CaretakerDetailAPIView(CaretakerBaseAPIView):
         if not self.can_read(request):
             return self.denied()
 
-        profile = CaretakerProfile.objects.filter(
+        profile = self.scoped(request, CaretakerProfile.objects.filter(
             id=request.data.get("caretaker_id"),
             is_active=True
-        ).first()
+        )).first()
 
         if not profile:
             return self.not_found()
@@ -198,9 +201,9 @@ class UpdateCaretakerAPIView(CaretakerBaseAPIView):
         if not self.is_admin(request):
             return self.denied()
 
-        profile = CaretakerProfile.objects.filter(
+        profile = self.scoped(request, CaretakerProfile.objects.filter(
             id=request.data.get("caretaker_id")
-        ).first()
+        )).first()
 
         if not profile:
             return self.not_found()
@@ -232,9 +235,9 @@ class DeleteCaretakerAPIView(CaretakerBaseAPIView):
         if not self.is_admin(request):
             return self.denied()
 
-        profile = CaretakerProfile.objects.filter(
+        profile = self.scoped(request, CaretakerProfile.objects.filter(
             id=request.data.get("caretaker_id")
-        ).first()
+        )).first()
 
         if not profile:
             return self.not_found()
@@ -340,9 +343,9 @@ class CaretakerSearchAPIView(CaretakerBaseAPIView):
 
         search = request.data.get("search", "").strip()
 
-        queryset = CaretakerProfile.objects.filter(
+        queryset = self.scoped(request, CaretakerProfile.objects.filter(
             is_active=True
-        ).filter(
+        )).filter(
             Q(user__first_name__icontains=search)
             | Q(user__last_name__icontains=search)
             | Q(user__email__icontains=search)
@@ -363,7 +366,9 @@ class CaretakerLocationFilterAPIView(CaretakerBaseAPIView):
         if not self.is_admin(request):
             return self.denied()
 
-        queryset = CaretakerProfile.objects.filter(is_active=True)
+        queryset = self.scoped(
+            request, CaretakerProfile.objects.filter(is_active=True)
+        )
 
         state_id = request.data.get("state_id")
         district_id = request.data.get("district_id")
@@ -392,9 +397,9 @@ class CaretakerVerificationAPIView(CaretakerBaseAPIView):
         if not self.is_admin(request):
             return self.denied()
 
-        profile = CaretakerProfile.objects.filter(
+        profile = self.scoped(request, CaretakerProfile.objects.filter(
             id=request.data.get("caretaker_id")
-        ).first()
+        )).first()
 
         if not profile:
             return self.not_found()

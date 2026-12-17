@@ -23,15 +23,15 @@ class StateModel extends BaseModel {
   final int? createdBy;
 
   factory StateModel.fromJson(Json j) => StateModel(
-        id: asInt(j['id']),
-        name: asString(j['name']),
-        code: asString(j['code']),
-        country: asStringOrNull(j['country']),
-        isActive: asBool(j['is_active']),
-        createdAt: asString(j['created_at']),
-        updatedAt: asString(j['updated_at']),
-        createdBy: asIntOrNull(j['created_by']),
-      );
+    id: asInt(j['id']),
+    name: asString(j['name']),
+    code: asString(j['code']),
+    country: asStringOrNull(j['country']),
+    isActive: asBool(j['is_active']),
+    createdAt: asString(j['created_at']),
+    updatedAt: asString(j['updated_at']),
+    createdBy: asIntOrNull(j['created_by']),
+  );
 }
 
 class DistrictModel extends BaseModel {
@@ -53,14 +53,14 @@ class DistrictModel extends BaseModel {
   final int state;
 
   factory DistrictModel.fromJson(Json j) => DistrictModel(
-        id: asInt(j['id']),
-        stateName: asString(j['state_name']),
-        name: asString(j['name']),
-        isActive: asBool(j['is_active']),
-        createdAt: asString(j['created_at']),
-        updatedAt: asString(j['updated_at']),
-        state: asInt(j['state']),
-      );
+    id: asInt(j['id']),
+    stateName: asString(j['state_name']),
+    name: asString(j['name']),
+    isActive: asBool(j['is_active']),
+    createdAt: asString(j['created_at']),
+    updatedAt: asString(j['updated_at']),
+    state: asInt(j['state']),
+  );
 }
 
 class TalukaModel extends BaseModel {
@@ -84,15 +84,15 @@ class TalukaModel extends BaseModel {
   final int district;
 
   factory TalukaModel.fromJson(Json j) => TalukaModel(
-        id: asInt(j['id']),
-        districtName: asString(j['district_name']),
-        stateName: asString(j['state_name']),
-        name: asString(j['name']),
-        isActive: asBool(j['is_active']),
-        createdAt: asString(j['created_at']),
-        updatedAt: asString(j['updated_at']),
-        district: asInt(j['district']),
-      );
+    id: asInt(j['id']),
+    districtName: asString(j['district_name']),
+    stateName: asString(j['state_name']),
+    name: asString(j['name']),
+    isActive: asBool(j['is_active']),
+    createdAt: asString(j['created_at']),
+    updatedAt: asString(j['updated_at']),
+    district: asInt(j['district']),
+  );
 }
 
 class VillageModel extends BaseModel {
@@ -120,15 +120,15 @@ class VillageModel extends BaseModel {
   final int taluka;
 
   factory VillageModel.fromJson(Json j) => VillageModel(
-        id: asInt(j['id']),
-        talukaName: asString(j['taluka_name']),
-        districtName: asString(j['district_name']),
-        stateName: asString(j['state_name']),
-        name: asString(j['name']),
-        pincode: asStringOrNull(j['pincode']),
-        isActive: asBool(j['is_active']),
-        createdAt: asString(j['created_at']),
-        updatedAt: asString(j['updated_at']),
-        taluka: asInt(j['taluka']),
-      );
+    id: asInt(j['id']),
+    talukaName: asString(j['taluka_name']),
+    districtName: asString(j['district_name']),
+    stateName: asString(j['state_name']),
+    name: asString(j['name']),
+    pincode: asStringOrNull(j['pincode']),
+    isActive: asBool(j['is_active']),
+    createdAt: asString(j['created_at']),
+    updatedAt: asString(j['updated_at']),
+    taluka: asInt(j['taluka']),
+  );
 }

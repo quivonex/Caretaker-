@@ -19,21 +19,21 @@ class DocumentUploadRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory DocumentUploadRequest.fromForm(Json v) => DocumentUploadRequest(
-        user: asInt(v['user']),
-        documentType: asString(v['document_type']),
-        title: asString(v['title']),
-        description: v['description']?.toString(),
-        userId: asIntOrNull(v['user_id']),
-      );
+    user: asInt(v['user']),
+    documentType: asString(v['document_type']),
+    title: asString(v['title']),
+    description: v['description']?.toString(),
+    userId: asIntOrNull(v['user_id']),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'user': user,
-        'document_type': documentType,
-        'title': title,
-        'description': description,
-        'user_id': userId,
-      });
+    'user': user,
+    'document_type': documentType,
+    'title': title,
+    'description': description,
+    'user_id': userId,
+  });
 }
 
 class DocumentUpdateRequest extends ApiRequest {
@@ -51,39 +51,36 @@ class DocumentUpdateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory DocumentUpdateRequest.fromForm(Json v) => DocumentUpdateRequest(
-        documentId: asInt(v['document_id']),
-        title: v['title']?.toString(),
-        description: v['description']?.toString(),
-        documentType: v['document_type']?.toString(),
-      );
+    documentId: asInt(v['document_id']),
+    title: v['title']?.toString(),
+    description: v['description']?.toString(),
+    documentType: v['document_type']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'document_id': documentId,
-        'title': title,
-        'description': description,
-        'document_type': documentType,
-      });
+    'document_id': documentId,
+    'title': title,
+    'description': description,
+    'document_type': documentType,
+  });
 }
 
 class DocumentModerateRequest extends ApiRequest {
-  const DocumentModerateRequest({
-    required this.documentId,
-    this.adminRemarks,
-  });
+  const DocumentModerateRequest({required this.documentId, this.adminRemarks});
 
   final int documentId;
   final String? adminRemarks;
 
   /// Builds the request from form values keyed by backend field name.
   factory DocumentModerateRequest.fromForm(Json v) => DocumentModerateRequest(
-        documentId: asInt(v['document_id']),
-        adminRemarks: v['admin_remarks']?.toString(),
-      );
+    documentId: asInt(v['document_id']),
+    adminRemarks: v['admin_remarks']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'document_id': documentId,
-        'admin_remarks': adminRemarks,
-      });
+    'document_id': documentId,
+    'admin_remarks': adminRemarks,
+  });
 }

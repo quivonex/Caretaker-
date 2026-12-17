@@ -27,17 +27,17 @@ class PlanModel extends BaseModel {
   final String updatedAt;
 
   factory PlanModel.fromJson(Json j) => PlanModel(
-        id: asInt(j['id']),
-        name: asString(j['name']),
-        description: asStringOrNull(j['description']),
-        durationType: asStringOrNull(j['duration_type']),
-        durationDays: asIntOrNull(j['duration_days']),
-        price: asString(j['price']),
-        features: j['features'],
-        isActive: asBool(j['is_active']),
-        createdAt: asString(j['created_at']),
-        updatedAt: asString(j['updated_at']),
-      );
+    id: asInt(j['id']),
+    name: asString(j['name']),
+    description: asStringOrNull(j['description']),
+    durationType: asStringOrNull(j['duration_type']),
+    durationDays: asIntOrNull(j['duration_days']),
+    price: asString(j['price']),
+    features: j['features'],
+    isActive: asBool(j['is_active']),
+    createdAt: asString(j['created_at']),
+    updatedAt: asString(j['updated_at']),
+  );
 }
 
 class SubscriptionModel extends BaseModel {
@@ -73,19 +73,19 @@ class SubscriptionModel extends BaseModel {
   final String updatedAt;
 
   factory SubscriptionModel.fromJson(Json j) => SubscriptionModel(
-        id: asInt(j['id']),
-        customer: asInt(j['customer']),
-        customerEmail: asString(j['customer_email']),
-        plan: asInt(j['plan']),
-        planName: asString(j['plan_name']),
-        planPrice: asString(j['plan_price']),
-        startDate: asStringOrNull(j['start_date']),
-        endDate: asString(j['end_date']),
-        status: asString(j['status']),
-        autoRenew: asBool(j['auto_renew']),
-        paymentReference: asStringOrNull(j['payment_reference']),
-        notes: asStringOrNull(j['notes']),
-        createdAt: asString(j['created_at']),
-        updatedAt: asString(j['updated_at']),
-      );
+    id: asInt(j['id']),
+    customer: asInt(j['customer']),
+    customerEmail: asString(j['customer_email']),
+    plan: asInt(j['plan']),
+    planName: asString(j['plan_name']),
+    planPrice: asString(j['plan_price']),
+    startDate: asStringOrNull(j['start_date']),
+    endDate: asString(j['end_date']),
+    status: asString(j['status']),
+    autoRenew: asBool(j['auto_renew']),
+    paymentReference: asStringOrNull(j['payment_reference']),
+    notes: asStringOrNull(j['notes']),
+    createdAt: asString(j['created_at']),
+    updatedAt: asString(j['updated_at']),
+  );
 }

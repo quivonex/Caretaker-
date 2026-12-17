@@ -96,6 +96,13 @@ class CreateAssignmentAPIView(APIView):
                     "message": "A caretaker has already accepted this request."
                 }, status=status.HTTP_400_BAD_REQUEST)
 
+            # One caretaker at a time: assign again only after a rejection.
+            if active.filter(status="ASSIGNED").exists():
+                return Response({
+                    "success": False,
+                    "message": "This request is already assigned. Wait for the caretaker to accept or reject it."
+                }, status=status.HTTP_400_BAD_REQUEST)
+
             if active.filter(
                 status="ASSIGNED",
                 caretaker=serializer.validated_data.get("caretaker")

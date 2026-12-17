@@ -23,25 +23,25 @@ class PlanCreateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory PlanCreateRequest.fromForm(Json v) => PlanCreateRequest(
-        name: asString(v['name']),
-        price: asString(v['price']),
-        description: v['description']?.toString(),
-        durationType: v['duration_type']?.toString(),
-        durationDays: asIntOrNull(v['duration_days']),
-        features: v['features'] == null ? null : asStringList(v['features']),
-        isActive: v['is_active'] as bool?,
-      );
+    name: asString(v['name']),
+    price: asString(v['price']),
+    description: v['description']?.toString(),
+    durationType: v['duration_type']?.toString(),
+    durationDays: asIntOrNull(v['duration_days']),
+    features: v['features'] == null ? null : asStringList(v['features']),
+    isActive: v['is_active'] as bool?,
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'name': name,
-        'price': price,
-        'description': description,
-        'duration_type': durationType,
-        'duration_days': durationDays,
-        'features': features,
-        'is_active': isActive,
-      });
+    'name': name,
+    'price': price,
+    'description': description,
+    'duration_type': durationType,
+    'duration_days': durationDays,
+    'features': features,
+    'is_active': isActive,
+  });
 }
 
 class PlanUpdateRequest extends ApiRequest {
@@ -67,35 +67,31 @@ class PlanUpdateRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory PlanUpdateRequest.fromForm(Json v) => PlanUpdateRequest(
-        planId: asInt(v['plan_id']),
-        name: v['name']?.toString(),
-        price: v['price']?.toString(),
-        description: v['description']?.toString(),
-        durationType: v['duration_type']?.toString(),
-        durationDays: asIntOrNull(v['duration_days']),
-        features: v['features'] == null ? null : asStringList(v['features']),
-        isActive: v['is_active'] as bool?,
-      );
+    planId: asInt(v['plan_id']),
+    name: v['name']?.toString(),
+    price: v['price']?.toString(),
+    description: v['description']?.toString(),
+    durationType: v['duration_type']?.toString(),
+    durationDays: asIntOrNull(v['duration_days']),
+    features: v['features'] == null ? null : asStringList(v['features']),
+    isActive: v['is_active'] as bool?,
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'plan_id': planId,
-        'name': name,
-        'price': price,
-        'description': description,
-        'duration_type': durationType,
-        'duration_days': durationDays,
-        'features': features,
-        'is_active': isActive,
-      });
+    'plan_id': planId,
+    'name': name,
+    'price': price,
+    'description': description,
+    'duration_type': durationType,
+    'duration_days': durationDays,
+    'features': features,
+    'is_active': isActive,
+  });
 }
 
 class SubscribeRequest extends ApiRequest {
-  const SubscribeRequest({
-    required this.plan,
-    this.autoRenew,
-    this.notes,
-  });
+  const SubscribeRequest({required this.plan, this.autoRenew, this.notes});
 
   final int plan;
   final bool? autoRenew;
@@ -103,15 +99,15 @@ class SubscribeRequest extends ApiRequest {
 
   /// Builds the request from form values keyed by backend field name.
   factory SubscribeRequest.fromForm(Json v) => SubscribeRequest(
-        plan: asInt(v['plan']),
-        autoRenew: v['auto_renew'] as bool?,
-        notes: v['notes']?.toString(),
-      );
+    plan: asInt(v['plan']),
+    autoRenew: v['auto_renew'] as bool?,
+    notes: v['notes']?.toString(),
+  );
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
-        'plan': plan,
-        'auto_renew': autoRenew,
-        'notes': notes,
-      });
+    'plan': plan,
+    'auto_renew': autoRenew,
+    'notes': notes,
+  });
 }

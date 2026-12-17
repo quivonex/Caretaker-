@@ -14,7 +14,7 @@ def is_caretaker_admin(user):
 def team_profiles(user):
     qs = CaretakerProfile.objects.select_related("user")
     if is_caretaker_admin(user):
-        qs = qs.filter(Q(created_by=user) | Q(created_by__isnull=True))
+        qs = qs.filter(created_by=user)
     return qs
 
 

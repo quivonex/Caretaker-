@@ -25,14 +25,14 @@ class AvailabilityModel extends BaseModel {
   final String updatedAt;
 
   factory AvailabilityModel.fromJson(Json j) => AvailabilityModel(
-        id: asInt(j['id']),
-        caretaker: asInt(j['caretaker']),
-        caretakerEmail: asString(j['caretaker_email']),
-        day: asString(j['day']),
-        startTime: asString(j['start_time']),
-        endTime: asString(j['end_time']),
-        isAvailable: asBool(j['is_available']),
-        createdAt: asString(j['created_at']),
-        updatedAt: asString(j['updated_at']),
-      );
+    id: asInt(j['id']),
+    caretaker: asInt(j['caretaker']),
+    caretakerEmail: asString(j['caretaker_email']),
+    day: asString(j['day']),
+    startTime: asString(j['start_time']),
+    endTime: asString(j['end_time']),
+    isAvailable: asBool(j['is_available']),
+    createdAt: asString(j['created_at']),
+    updatedAt: asString(j['updated_at']),
+  );
 }

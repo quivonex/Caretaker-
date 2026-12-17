@@ -33,20 +33,20 @@ class PayoutModel extends BaseModel {
   final String createdAt;
 
   factory PayoutModel.fromJson(Json j) => PayoutModel(
-        id: asInt(j['id']),
-        caretaker: asInt(j['caretaker']),
-        caretakerEmail: asString(j['caretaker_email']),
-        caretakerName: asStringOrNull(j['caretaker_name']),
-        assignment: asIntOrNull(j['assignment']),
-        careRequestId: asIntOrNull(j['care_request_id']),
-        patientName: asStringOrNull(j['patient_name']),
-        amount: asString(j['amount'], '0'),
-        description: asStringOrNull(j['description']),
-        status: asString(j['status']),
-        paymentReference: asStringOrNull(j['payment_reference']),
-        paidAt: asStringOrNull(j['paid_at']),
-        createdAt: asString(j['created_at']),
-      );
+    id: asInt(j['id']),
+    caretaker: asInt(j['caretaker']),
+    caretakerEmail: asString(j['caretaker_email']),
+    caretakerName: asStringOrNull(j['caretaker_name']),
+    assignment: asIntOrNull(j['assignment']),
+    careRequestId: asIntOrNull(j['care_request_id']),
+    patientName: asStringOrNull(j['patient_name']),
+    amount: asString(j['amount'], '0'),
+    description: asStringOrNull(j['description']),
+    status: asString(j['status']),
+    paymentReference: asStringOrNull(j['payment_reference']),
+    paidAt: asStringOrNull(j['paid_at']),
+    createdAt: asString(j['created_at']),
+  );
 }
 
 /// Totals shown at the top of the caretaker's Payments screen.

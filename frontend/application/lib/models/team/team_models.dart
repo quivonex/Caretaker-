@@ -7,17 +7,21 @@ import '../caretakers/caretaker_model.dart';
 /// A caretaker of my team with work numbers.
 class TeamMember extends BaseModel {
   TeamMember(this.profile, Json stats)
-      : newJobs = asInt(stats['new_jobs']),
-        activeJobs = asInt(stats['active_jobs']),
-        completedJobs = asInt(stats['completed_jobs']),
-        presentDays = asInt(stats['present_days']),
-        checkedInToday = stats['checked_in_today'] == true,
-        avgRating = double.tryParse('${stats['avg_rating']}') ?? 0,
-        payoutPending = asString(stats['payout_pending'], '0.00'),
-        payoutPaid = asString(stats['payout_paid'], '0.00'),
-        currentPatient = asStringOrNull(asJson(stats['current_work'])['patient_name']),
-        currentWork = asStringOrNull(asJson(stats['current_work'])['work_status_label']),
-        super(profile.id);
+    : newJobs = asInt(stats['new_jobs']),
+      activeJobs = asInt(stats['active_jobs']),
+      completedJobs = asInt(stats['completed_jobs']),
+      presentDays = asInt(stats['present_days']),
+      checkedInToday = stats['checked_in_today'] == true,
+      avgRating = double.tryParse('${stats['avg_rating']}') ?? 0,
+      payoutPending = asString(stats['payout_pending'], '0.00'),
+      payoutPaid = asString(stats['payout_paid'], '0.00'),
+      currentPatient = asStringOrNull(
+        asJson(stats['current_work'])['patient_name'],
+      ),
+      currentWork = asStringOrNull(
+        asJson(stats['current_work'])['work_status_label'],
+      ),
+      super(profile.id);
 
   final CaretakerModel profile;
   final int newJobs;
@@ -33,7 +37,9 @@ class TeamMember extends BaseModel {
 
   String get name {
     final n = '${profile.firstName ?? ''} ${profile.lastName ?? ''}'.trim();
-    return n.isNotEmpty ? n : (profile.userName.isNotEmpty ? profile.userName : profile.userEmail);
+    return n.isNotEmpty
+        ? n
+        : (profile.userName.isNotEmpty ? profile.userName : profile.userEmail);
   }
 
   factory TeamMember.fromJson(Json j) =>
@@ -43,17 +49,19 @@ class TeamMember extends BaseModel {
 /// One care request in the customer payments view.
 class RequestPaymentRow {
   RequestPaymentRow.fromJson(Json j)
-      : careRequestId = asInt(j['care_request_id']),
-        customerName = asString(j['customer_name']),
-        patientName = asString(j['patient_name']),
-        serviceName = asString(j['service_name']),
-        caretakers = [for (final x in (j['caretakers'] as List? ?? const [])) '$x'],
-        requestStatus = asString(j['request_status']),
-        totalAmount = asString(j['total_amount'], '0.00'),
-        paidAmount = asString(j['paid_amount'], '0.00'),
-        pendingAmount = asString(j['pending_amount'], '0.00'),
-        dueAmount = asString(j['due_amount'], '0.00'),
-        paymentStatus = asString(j['payment_status']);
+    : careRequestId = asInt(j['care_request_id']),
+      customerName = asString(j['customer_name']),
+      patientName = asString(j['patient_name']),
+      serviceName = asString(j['service_name']),
+      caretakers = [
+        for (final x in (j['caretakers'] as List? ?? const [])) '$x',
+      ],
+      requestStatus = asString(j['request_status']),
+      totalAmount = asString(j['total_amount'], '0.00'),
+      paidAmount = asString(j['paid_amount'], '0.00'),
+      pendingAmount = asString(j['pending_amount'], '0.00'),
+      dueAmount = asString(j['due_amount'], '0.00'),
+      paymentStatus = asString(j['payment_status']);
 
   final int careRequestId;
   final String customerName;
@@ -70,11 +78,16 @@ class RequestPaymentRow {
 
 class PaymentsOverview {
   PaymentsOverview.fromJson(Json raw)
-      : paidAmount = asString(asJson(raw['summary'])['paid_amount'], '0.00'),
-        pendingAmount = asString(asJson(raw['summary'])['pending_amount'], '0.00'),
-        dueAmount = asString(asJson(raw['summary'])['due_amount'], '0.00'),
-        rows = asJsonList(raw['requests']).map(RequestPaymentRow.fromJson).toList(),
-        paymentsRaw = asJsonList(raw['payments']);
+    : paidAmount = asString(asJson(raw['summary'])['paid_amount'], '0.00'),
+      pendingAmount = asString(
+        asJson(raw['summary'])['pending_amount'],
+        '0.00',
+      ),
+      dueAmount = asString(asJson(raw['summary'])['due_amount'], '0.00'),
+      rows = asJsonList(
+        raw['requests'],
+      ).map(RequestPaymentRow.fromJson).toList(),
+      paymentsRaw = asJsonList(raw['payments']);
 
   final String paidAmount;
   final String pendingAmount;
@@ -85,23 +98,23 @@ class PaymentsOverview {
 
 class AdminProfile {
   AdminProfile.fromJson(Json j)
-      : email = asString(j['email']),
-        firstName = asStringOrNull(j['first_name']),
-        lastName = asStringOrNull(j['last_name']),
-        phone = asStringOrNull(j['phone']),
-        employeeCode = asString(j['employee_code']),
-        designation = asStringOrNull(j['designation']),
-        joiningDate = asStringOrNull(j['joining_date']),
-        profilePhoto = asStringOrNull(j['profile_photo']),
-        address = asStringOrNull(j['address']),
-        city = asStringOrNull(j['city']),
-        pincode = asStringOrNull(j['pincode']),
-        bankAccountHolder = asStringOrNull(j['bank_account_holder']),
-        bankName = asStringOrNull(j['bank_name']),
-        bankAccountNumber = asStringOrNull(j['bank_account_number']),
-        bankIfsc = asStringOrNull(j['bank_ifsc']),
-        upiId = asStringOrNull(j['upi_id']),
-        teamSize = asInt(j['team_size']);
+    : email = asString(j['email']),
+      firstName = asStringOrNull(j['first_name']),
+      lastName = asStringOrNull(j['last_name']),
+      phone = asStringOrNull(j['phone']),
+      employeeCode = asString(j['employee_code']),
+      designation = asStringOrNull(j['designation']),
+      joiningDate = asStringOrNull(j['joining_date']),
+      profilePhoto = asStringOrNull(j['profile_photo']),
+      address = asStringOrNull(j['address']),
+      city = asStringOrNull(j['city']),
+      pincode = asStringOrNull(j['pincode']),
+      bankAccountHolder = asStringOrNull(j['bank_account_holder']),
+      bankName = asStringOrNull(j['bank_name']),
+      bankAccountNumber = asStringOrNull(j['bank_account_number']),
+      bankIfsc = asStringOrNull(j['bank_ifsc']),
+      upiId = asStringOrNull(j['upi_id']),
+      teamSize = asInt(j['team_size']);
 
   final String email;
   final String? firstName;
