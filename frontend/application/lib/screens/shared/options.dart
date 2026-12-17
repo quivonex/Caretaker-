@@ -7,6 +7,22 @@ import '../../widgets/text_fields/form_field_spec.dart';
 List<Option> choiceOptions(List<String> values) =>
     [for (final v in values) Option(v, Fmt.label(v))];
 
+/// "Ravi - Elder Care for Mrs Patil" (no ids).
+String _job(String? caretaker, String? service, String? patient) {
+  final work = [
+    if ((service ?? '').isNotEmpty) service,
+    if ((patient ?? '').isNotEmpty) 'for $patient',
+  ].join(' ');
+  return [
+    if ((caretaker ?? '').isNotEmpty) caretaker,
+    if (work.isNotEmpty) work,
+  ].join(' - ').ifEmpty('Care visit');
+}
+
+extension on String {
+  String ifEmpty(String other) => isEmpty ? other : this;
+}
+
 /// Dropdown options loaded from backend lists.
 class Lookup {
   const Lookup(this.services, {this.isCaretaker = false});
@@ -56,7 +72,7 @@ class Lookup {
   Future<List<Option>> myAssignments(Json _) async => [
         for (final a in await services.assignments.forCustomer())
           Option(a.id,
-              'Request #${a.careRequestId} - ${a.caretakerEmail} (${Fmt.label(a.status)})'),
+              '${_job(a.caretakerName ?? a.caretakerEmail, a.serviceName, a.patientName)} (${Fmt.label(a.status)})'),
       ];
 
   /// Customer: completed visits that can be rated.
@@ -64,15 +80,14 @@ class Lookup {
         for (final a in await services.assignments.forCustomer())
           if (a.status == 'COMPLETED' || a.status == 'ACCEPTED')
             Option(a.id,
-                'Request #${a.careRequestId} - ${a.caretakerEmail}'),
+                _job(a.caretakerName ?? a.caretakerEmail, a.serviceName, a.patientName)),
       ];
 
   /// Caretaker: own jobs (for a complaint about one of them).
   Future<List<Option>> caretakerJobs(Json _) async => [
         for (final a in await services.assignments.mine())
           if (a.status != 'TAKEN')
-            Option(a.id,
-                '${a.serviceName ?? 'Request #${a.careRequestId}'} - ${a.patientName ?? ''}'),
+            Option(a.id, _job(null, a.serviceName, a.patientName)),
       ];
 
   /// Customer: my instrument requests.
@@ -87,8 +102,9 @@ class Lookup {
             Option(
               a.id,
               isCaretaker
-                  ? Fmt.assignmentLabel(a.id)
-                  : 'Assignment - ${a.caretakerEmail}',
+                  ? _job(null, a.serviceName, a.patientName)
+                  : _job(a.caretakerName ?? a.caretakerEmail, a.serviceName,
+                      a.patientName),
             ),
       ];
 

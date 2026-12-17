@@ -127,6 +127,7 @@ class AppColors {
       case 'GOOD':
       case 'AVAILABLE':
       case 'READ':
+      case 'PAID':
         return success;
 
       case 'PENDING':
@@ -152,6 +153,7 @@ class AppColors {
       case 'ACCEPTED':
       case 'IN_PROGRESS':
       case 'OPEN':
+      case 'REQUESTED':
         return info;
 
       default:

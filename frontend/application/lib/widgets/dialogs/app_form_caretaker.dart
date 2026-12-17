@@ -1034,6 +1034,8 @@ class _AppFormState extends State<AppForm> {
               (!widget.profileStyle || !_visiblePasswords.contains(field.name)),
           minLines: multi ? 3 : 1,
           maxLines: multi ? 6 : 1,
+          inputFormatters: field.formatters,
+          maxLength: field.maxLength,
           keyboardType: switch (field.type) {
             FieldType.email => TextInputType.emailAddress,
             FieldType.phone => TextInputType.phone,

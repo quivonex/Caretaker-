@@ -528,8 +528,8 @@ class _SideMenu extends StatelessWidget {
                 children: [
                   // Notifications open from the bell in the top bar only.
                   for (final item in items)
-                    if (item.path != '/notifications')
-                    tile(
+                    if (item.inMenu && item.path != '/notifications')
+                      tile(
                       item.path == selectedPath
                           ? (item.selectedIcon ?? item.icon)
                           : item.icon,

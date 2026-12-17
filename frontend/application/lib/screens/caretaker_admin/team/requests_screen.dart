@@ -181,7 +181,7 @@ class _RequestCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('#${r.id}  ${r.serviceName}', style: t.titleMedium),
+                child: Text(r.serviceName, style: t.titleMedium),
               ),
               if (r.acceptedByOther)
                 const Tag('Accepted')

@@ -3,7 +3,10 @@ import 'package:flutter/material.dart';
 /// One section of the app. The list for a role is also its access list.
 class NavItem {
   const NavItem(this.path, this.label, this.icon, this.builder,
-      {this.primary = false, this.tabLabel, this.selectedIcon});
+      {this.primary = false,
+      this.tabLabel,
+      this.selectedIcon,
+      this.inMenu = true});
 
   final String path;
   final String label;
@@ -18,6 +21,10 @@ class NavItem {
 
   /// Shorter label for the bottom bar.
   final String? tabLabel;
+
+  /// Listed in the side menu. False = reachable only from its own screen
+  /// (bottom bar, profile, dashboard ...).
+  final bool inMenu;
 }
 
 /// Route argument that switches tabs without a page animation.

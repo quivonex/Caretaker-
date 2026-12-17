@@ -94,7 +94,8 @@ class PaymentSerializer(serializers.ModelSerializer):
 
     def get_purpose(self, obj):
         if obj.care_request_id:
-            return f"Care service #{obj.care_request_id}"
+            cr = obj.care_request
+            return f"{cr.service.name} - {cr.patient.patient_name}"
         if obj.subscription_id:
             return f"Plan: {obj.subscription.plan.name}"
         if obj.equipment_request_id:

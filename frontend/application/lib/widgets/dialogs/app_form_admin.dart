@@ -509,6 +509,8 @@ class _AppFormState extends State<AppForm> {
           obscureText: field.type == FieldType.password,
           minLines: multi ? 3 : 1,
           maxLines: multi ? 6 : 1,
+          inputFormatters: field.formatters,
+          maxLength: field.maxLength,
           keyboardType: switch (field.type) {
             FieldType.email => TextInputType.emailAddress,
             FieldType.phone => TextInputType.phone,
@@ -539,7 +541,7 @@ class _AppFormState extends State<AppForm> {
     final items = <Option>[
       ...loaded,
       if (value != null && !loaded.any((o) => o.value == value))
-        Option(value, '#$value'),
+        Option(value, 'Selected'),
     ];
     return DropdownButtonFormField<Object>(
       key: ValueKey<String>(

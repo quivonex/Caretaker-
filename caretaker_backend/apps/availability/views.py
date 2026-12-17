@@ -74,6 +74,9 @@ class AllAvailabilityAPIView(APIView):
         queryset = CaretakerAvailability.objects.select_related(
             "caretaker"
         ).all()
+        if request.user.role == "CARETAKER_ADMIN":
+            from apps.caretakers.team import team_user_ids
+            queryset = queryset.filter(caretaker_id__in=team_user_ids(request.user))
 
         serializer = CaretakerAvailabilitySerializer(queryset, many=True)
 

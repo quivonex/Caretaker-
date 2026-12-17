@@ -1729,7 +1729,7 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
     final items = <Option>[
       ...loaded,
       if (value != null && !loaded.any((o) => o.value == value))
-        Option(value, '#$value'),
+        Option(value, 'Selected'),
     ];
     return DropdownButtonFormField<Object>(
       key: ValueKey<String>(

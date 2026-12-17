@@ -548,10 +548,10 @@ class UpdateWorkStatusAPIView(APIView):
             assignment.save()
             care_request.save(update_fields=["status", "updated_at"])
         if care_request.handled_by_id:
-            from apps.notifications.signals import notify
+            from apps.notifications.signals import notify, request_label
             notify([care_request.handled_by_id], "Work status updated",
                    f"{request.user.get_full_name() or request.user.email}: "
-                   f"{assignment.get_work_status_display()} (request #{care_request.id}).",
+                   f"{assignment.get_work_status_display()} ({request_label(care_request)}).",
                    "ASSIGNMENT", assignment.id)
         return Response({"success": True,
                          "message": f"Status: {assignment.get_work_status_display()}",

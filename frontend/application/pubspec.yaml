@@ -39,6 +39,8 @@ dependencies:
   flutter_secure_storage: '>=9.2.2 <12.0.0'
   image_picker: ^1.1.2
   url_launcher: ^6.3.0
+  # QR code of the caretaker UPI id (payouts)
+  qr_flutter: ^4.1.0
   google_fonts: ^6.2.1
   razorpay_flutter: ^1.4.0
   firebase_core: ^5.2.0

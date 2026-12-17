@@ -1933,7 +1933,7 @@ class _NewPlanFormState extends State<_NewPlanForm> {
     final items = <Option>[
       ...loaded,
       if (value != null && !loaded.any((o) => o.value == value))
-        Option(value, '#$value'),
+        Option(value, 'Selected'),
     ];
     return DropdownButtonFormField<Object>(
       key: ValueKey<String>(

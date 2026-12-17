@@ -135,6 +135,9 @@ class CreateCaretakerAccountAPIView(CaretakerBaseAPIView):
                 if key not in self.ACCOUNT_FIELDS
             }
             profile_data["user"] = user.id
+            if not (data.get("employee_code") or "").strip():
+                from .serializers import next_employee_code
+                profile_data["employee_code"] = next_employee_code()
             if "profile_photo" in request.FILES:
                 profile_data["profile_photo"] = request.FILES["profile_photo"]
 

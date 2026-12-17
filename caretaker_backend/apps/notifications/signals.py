@@ -107,15 +107,23 @@ def _status_changed(instance, created):
 
 # ---------- 2. Automatic notifications ----------
 
+def request_label(cr):
+    """Readable name of a care request, e.g. "Elder Care for Mrs Patil"."""
+    try:
+        return f"{cr.service.name} for {cr.patient.patient_name}"
+    except Exception:
+        return "your care request"
+
+
 @receiver(post_save, sender=CareRequest)
 def care_request_events(sender, instance, created, **kwargs):
     if created:
         notify(admin_ids(), "New care request",
-               f"Care request #{instance.id} is waiting for review.",
+               f"{request_label(instance)} is waiting for review.",
                "CARE_REQUEST", instance.id)
     elif _status_changed(instance, created):
         notify([instance.customer_id], "Care request updated",
-               f"Your care request #{instance.id} is now "
+               f"{request_label(instance)} is now "
                f"{_label(instance.status)}.",
                "CARE_REQUEST", instance.id)
 
@@ -124,15 +132,15 @@ def care_request_events(sender, instance, created, **kwargs):
 def assignment_events(sender, instance, created, **kwargs):
     if created:
         notify([instance.caretaker_id], "New job assigned",
-               f"You have a new assignment for care request "
-               f"#{instance.care_request_id}. Please accept or reject it.",
+               f"You have a new job: {request_label(instance.care_request)}. "
+               f"Please accept or reject it.",
                "ASSIGNMENT", instance.id)
     elif _status_changed(instance, created) and instance.status in (
         "ACCEPTED", "REJECTED"
     ):
         notify(admin_ids(), f"Assignment {_label(instance.status)}",
                f"{instance.caretaker.email} {instance.status.lower()} the "
-               f"assignment for care request #{instance.care_request_id}.",
+               f"job {request_label(instance.care_request)}.",
                "ASSIGNMENT", instance.id)
 
 

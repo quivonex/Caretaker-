@@ -12,7 +12,6 @@ import '../app_bars/page_header.dart';
 import '../common/design_variant.dart';
 import 'resource_config.dart';
 import 'resource_page_admin.dart' as admin;
-import 'resource_page_caretaker.dart' as caretaker;
 import '../../api/api_exception.dart';
 import '../../models/notifications/notification_model.dart';
 import '../../utils/app_colors.dart';
@@ -24,6 +23,7 @@ import '../common/status_chip.dart';
 import '../loaders/state_views.dart';
 import 'inbox_widgets.dart';
 import 'resource_detail.dart';
+import '../simple/simple_resource_page.dart';
 
 /// Builders below are used by the caretaker design only.
 typedef ResourceListHeaderBuilder = Widget Function(
@@ -72,18 +72,9 @@ class ResourcePage<T extends BaseModel> extends StatelessWidget {
   final Widget Function(BuildContext, T, VoidCallback)? recordBuilder;
 
   @override
-  Widget build(BuildContext context) => (performanceDesign || (T == PerformanceModel && context.isAdmin))
-      ? _PerformanceResourcePage<T>(config: config, performanceDesign: true)
-      : useCaretakerDesign(context)
-      ? caretaker.ResourcePage<T>(
-    config: config,
-    inlineFilters: inlineFilters,
-    headerBuilder: headerBuilder,
-    inlineFiltersBuilder: inlineFiltersBuilder,
-    emptyBuilder: emptyBuilder,
-    recordBuilder: recordBuilder,
-  )
-      : admin.ResourcePage<T>(config: config);
+  Widget build(BuildContext context) => config.inbox != null
+      ? admin.ResourcePage<T>(config: config)
+      : SimpleResourcePage<T>(config: config, recordBuilder: recordBuilder);
 }
 
 /// A [ResourcePage] opened as its own route.

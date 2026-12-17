@@ -118,6 +118,11 @@ class CaretakersUrls {
   static const String payoutsAll = '/caretakers/payouts/all/';
   static const String payoutsCreate = '/caretakers/payouts/create/';
   static const String payoutsUpdate = '/caretakers/payouts/update/';
+  static const String payoutsRequest = '/caretakers/payouts/request/';
+  static const String payoutsByCaretaker = '/caretakers/payouts/by-caretaker/';
+  static const String payoutsRazorpayXPay = '/caretakers/payouts/razorpayx-pay/';
+  static const String payoutsRazorpayXStatus =
+      '/caretakers/payouts/razorpayx-status/';
 }
 
 /// /api/care-requests/
@@ -380,6 +385,8 @@ class TeamAdminUrls {
   TeamAdminUrls._();
   static const String team = '/caretakers/team/';
   static const String registrationOtp = '/caretakers/registration/send-otp/';
+  static const String registrationVerify =
+      '/caretakers/registration/verify-otp/';
   static const String requestAccept = '/care-requests/admin-accept/';
   static const String requestReject = '/care-requests/admin-reject/';
   static const String teamWork = '/assignments/team/';

@@ -150,7 +150,7 @@ ResourceConfig<DocumentModel> documentConfig(
   );
 }
 
-Future<bool> showDocumentUpload(BuildContext context) async {
+Future<bool> showDocumentUpload(BuildContext context, {int? forUserId}) async {
   final api = context.services.documents;
   final myId = context.currentUser?.id ?? 0;
   final fields = [
@@ -163,15 +163,16 @@ Future<bool> showDocumentUpload(BuildContext context) async {
     ),
     const FormFieldSpec('title', 'Title', required: true),
     const FormFieldSpec('description', 'Description', type: FieldType.multiline),
-    if (context.isAdmin)
-      const FormFieldSpec('user_id', 'Upload for user ID (optional)',
-          type: FieldType.integer),
     const FormFieldSpec('document_file', 'File',
         type: FieldType.file, required: true),
   ];
   final FormSubmit submit = (values, file) => api.upload(
     DocumentUploadRequest.fromForm(
-      <String, dynamic>{...values, 'user': values['user_id'] ?? myId},
+      <String, dynamic>{
+        ...values,
+        'user': forUserId ?? myId,
+        if (forUserId != null) 'user_id': forUserId,
+      },
     ),
     file!,
   );
