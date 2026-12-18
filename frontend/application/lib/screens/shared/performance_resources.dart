@@ -110,8 +110,8 @@ ResourceConfig<PerformanceModel> performanceConfig(
   );
 }
 
-const _remarksNavy = Color(0xFF22414B);
-const _remarksBlue = Color(0xFF326370);
+const _remarksNavy = Color(0xFF0B4F4B);
+const _remarksBlue = Color(0xFF00807A);
 const _remarksGold = Color(0xFFB7AA8E);
 
 Future<bool> _showRemarksDialog(
@@ -195,8 +195,8 @@ class _RemarksDialogState extends State<_RemarksDialog> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFFC9D5D9)),
-        boxShadow: const [BoxShadow(color: Color(0x1622414B), blurRadius: 8, offset: Offset(0, 3))],
+        border: Border.all(color: const Color(0xFFC4E8E5)),
+        boxShadow: const [BoxShadow(color: Color(0x160B4F4B), blurRadius: 8, offset: Offset(0, 3))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
@@ -219,7 +219,7 @@ class _RemarksDialogState extends State<_RemarksDialog> {
           decoration: InputDecoration(
             hintText: hint, hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF6F7E82)),
             errorText: _fieldErrors[key], errorMaxLines: 3,
-            filled: true, fillColor: const Color(0xFFF6F9FA),
+            filled: true, fillColor: const Color(0xFFF0FAF8),
             contentPadding: const EdgeInsets.all(11),
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFDEE6E8))),
             enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFDEE6E8))),
@@ -270,8 +270,8 @@ class _RemarksDialogState extends State<_RemarksDialog> {
                       decoration: BoxDecoration(
                         gradient: const LinearGradient(colors: [Color(0xFF3C737E), _remarksNavy]),
                         borderRadius: BorderRadius.circular(13),
-                        border: Border.all(color: const Color(0xFF587F87), width: 1.5),
-                        boxShadow: const [BoxShadow(color: Color(0x4022414B), blurRadius: 8, offset: Offset(0, 4))],
+                        border: Border.all(color: const Color(0xFF2BB3AC), width: 1.5),
+                        boxShadow: const [BoxShadow(color: Color(0x400B4F4B), blurRadius: 8, offset: Offset(0, 4))],
                       ),
                       child: FilledButton.icon(
                         onPressed: _busy ? null : _save,
@@ -316,7 +316,7 @@ class _RemarksHeader extends StatelessWidget {
           Expanded(flex: 3, child: ExcludeSemantics(child: SizedBox(height: 100, child: FittedBox(child: SizedBox(width: 86, height: 100, child: Stack(children: [
             Positioned(left: 7, top: 13, right: 8, bottom: 6, child: Container(
               padding: const EdgeInsets.fromLTRB(9, 14, 9, 8),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Colors.white, Color(0xFFC9D9DD)]), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFF9CB6BC), width: 2), boxShadow: const [BoxShadow(color: Color(0x660D181C), blurRadius: 8, offset: Offset(3, 5))]),
+              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Colors.white, Color(0xFFC4E8E5)]), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFF9CB6BC), width: 2), boxShadow: const [BoxShadow(color: Color(0x660D181C), blurRadius: 8, offset: Offset(3, 5))]),
               child: Column(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
                 for (var i = 0; i < 3; i++) Row(children: [const Icon(Icons.check_box_rounded, size: 15, color: _remarksBlue), const SizedBox(width: 4), Expanded(child: Container(height: 4, decoration: BoxDecoration(color: const Color(0xFFA0B5BA), borderRadius: BorderRadius.circular(3))))]),
               ]),
@@ -418,7 +418,7 @@ class _GenerateReportDialogState extends State<_GenerateReportDialog> {
           colorScheme: const ColorScheme.light(
             primary: _remarksNavy,
             onPrimary: Colors.white,
-            surface: Color(0xFFF6F9FA),
+            surface: Color(0xFFF0FAF8),
             onSurface: _remarksNavy,
           ),
           datePickerTheme: DatePickerThemeData(
@@ -493,7 +493,7 @@ class _GenerateReportDialogState extends State<_GenerateReportDialog> {
         gradient: const LinearGradient(colors: [Color(0xFF3C727D), _remarksNavy]),
         borderRadius: BorderRadius.circular(10),
         border: Border.all(color: Colors.white, width: 1.2),
-        boxShadow: const [BoxShadow(color: Color(0x3022414B), blurRadius: 7, offset: Offset(0, 3))],
+        boxShadow: const [BoxShadow(color: Color(0x300B4F4B), blurRadius: 7, offset: Offset(0, 3))],
       ),
       child: Text(number, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
     ),
@@ -511,7 +511,7 @@ class _GenerateReportDialogState extends State<_GenerateReportDialog> {
           borderRadius: BorderRadius.circular(14),
           gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white, Color(0xFFEEF3F4)]),
           border: Border.all(color: error == null ? const Color(0xFFC5D3D6) : const Color(0xFF844D48), width: 1.2),
-          boxShadow: const [BoxShadow(color: Color(0x1822414B), blurRadius: 7, offset: Offset(0, 3))],
+          boxShadow: const [BoxShadow(color: Color(0x180B4F4B), blurRadius: 7, offset: Offset(0, 3))],
         ),
         child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(14), child: InkWell(
           borderRadius: BorderRadius.circular(14),
@@ -597,8 +597,8 @@ class _GenerateReportDialogState extends State<_GenerateReportDialog> {
                     padding: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(colors: [Color(0xFF3C727D), _remarksNavy]),
-                      borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF587F87), width: 1.5),
-                      boxShadow: const [BoxShadow(color: Color(0x4022414B), blurRadius: 10, offset: Offset(0, 5))],
+                      borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF2BB3AC), width: 1.5),
+                      boxShadow: const [BoxShadow(color: Color(0x400B4F4B), blurRadius: 10, offset: Offset(0, 5))],
                     ),
                     child: FilledButton.icon(
                       onPressed: _busy ? null : _generate,
@@ -664,8 +664,8 @@ class _GenerateCaretakerPickerState extends State<_GenerateCaretakerPicker> {
               itemBuilder: (context, index) {
                 final item = items[index];
                 final selected = item.value == widget.selected;
-                return Material(color: selected ? const Color(0xFFE0EAEC) : const Color(0xFFF4F7F8), borderRadius: BorderRadius.circular(12), child: ListTile(
-                  leading: const CircleAvatar(backgroundColor: Color(0xFFE0EAEC), child: Icon(Icons.person_outline_rounded, color: _remarksNavy)),
+                return Material(color: selected ? const Color(0xFFDDF3F1) : const Color(0xFFF0FAF8), borderRadius: BorderRadius.circular(12), child: ListTile(
+                  leading: const CircleAvatar(backgroundColor: Color(0xFFDDF3F1), child: Icon(Icons.person_outline_rounded, color: _remarksNavy)),
                   title: Text(item.label, style: const TextStyle(color: _remarksNavy, fontWeight: FontWeight.w600)),
                   trailing: Icon(selected ? Icons.check_circle_rounded : Icons.chevron_right_rounded, color: _remarksBlue),
                   onTap: () => Navigator.pop(context, item),

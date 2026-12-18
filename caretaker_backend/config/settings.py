@@ -222,6 +222,9 @@ RAZORPAY_KEY_SECRET = os.getenv("RAZORPAY_KEY_SECRET", "")
 RAZORPAY_WEBHOOK_SECRET = os.getenv("RAZORPAY_WEBHOOK_SECRET", "")
 RAZORPAY_CURRENCY = "INR"
 RAZORPAY_DISPLAY_NAME = os.getenv("RAZORPAY_DISPLAY_NAME", "Caretaker")
+# RazorpayX (payouts to caretakers). The account number of your RazorpayX
+# current account / virtual account. Leave empty to pay by UPI QR only.
+RAZORPAYX_ACCOUNT_NUMBER = os.getenv("RAZORPAYX_ACCOUNT_NUMBER", "")
 
 
 

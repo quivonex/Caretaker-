@@ -11,7 +11,10 @@ import '../../../widgets/dialogs/logout.dart';
 import '../../../widgets/simple/simple_design.dart'
     show SimpleCard, SimpleSectionTitle;
 import '../../../widgets/text_fields/form_field_spec.dart';
+import '../../../utils/input_formatters.dart';
+import '../../../utils/validators.dart';
 import '../../shared/context_ext.dart';
+import '../../shared/documents_section.dart';
 
 /// Caretaker admin's own profile with bank details.
 class TeamAdminProfileScreen extends StatelessWidget {
@@ -36,9 +39,20 @@ class TeamAdminProfileScreen extends StatelessWidget {
             initial: p.bankAccountHolder),
         FormFieldSpec('bank_name', 'Bank name', initial: p.bankName),
         FormFieldSpec('bank_account_number', 'Bank account number',
-            initial: p.bankAccountNumber),
-        FormFieldSpec('bank_ifsc', 'IFSC code', initial: p.bankIfsc),
-        FormFieldSpec('upi_id', 'UPI ID (optional)', initial: p.upiId),
+            initial: p.bankAccountNumber,
+            validator: Validators.accountNumber,
+            formatters: [digitsOnly],
+            maxLength: 18),
+        FormFieldSpec('bank_ifsc', 'IFSC code',
+            initial: p.bankIfsc,
+            validator: Validators.ifsc,
+            formatters: [IfscFormatter()],
+            maxLength: 11,
+            helper: 'Capital letters are added automatically'),
+        FormFieldSpec('upi_id', 'UPI ID (optional)',
+            initial: p.upiId,
+            validator: Validators.upi,
+            formatters: [UpiFormatter()]),
       ],
       onSubmit: (v, photo) => api.updateMyProfile(v, photo),
     );
@@ -129,6 +143,8 @@ class TeamAdminProfileScreen extends StatelessWidget {
                 ('IFSC', p.bankIfsc),
                 ('UPI ID', p.upiId),
               ]),
+              const SimpleSectionTitle('Documents'),
+              const DocumentsSection(),
               const SizedBox(height: 16),
               OutlinedButton.icon(
                 onPressed: () => showAppForm(

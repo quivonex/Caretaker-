@@ -129,6 +129,9 @@ class AllRatingsAPIView(APIView):
             }, status=status.HTTP_403_FORBIDDEN)
 
         ratings = Rating.objects.filter(is_active=True)
+        if request.user.role == "CARETAKER_ADMIN":
+            from apps.caretakers.team import team_user_ids
+            ratings = ratings.filter(caretaker_id__in=team_user_ids(request.user))
 
         return Response({
             "success": True,

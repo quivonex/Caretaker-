@@ -26,6 +26,13 @@ class TeamAdminService extends BaseService {
   Future<String> sendRegistrationOtp(String email) =>
       send(Endpoints.registrationOtp, <String, dynamic>{'email': email});
 
+  /// Checks the OTP; returns the employee code the caretaker will get.
+  Future<String> verifyRegistrationOtp(String email, String otp) async {
+    final r = await api.call(Endpoints.registrationVerify,
+        data: <String, dynamic>{'email': email, 'otp': otp});
+    return asString(asJson(r.raw['data'])['employee_code']);
+  }
+
   /// Creates the caretaker account (needs the e-mail OTP). [values]:
   /// email, otp, password, first_name, last_name, phone, employee_code ...
   Future<String> registerCaretaker(Json values) => send(

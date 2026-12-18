@@ -18,6 +18,8 @@ class PatientModel extends BaseModel {
     required this.isActive,
     required this.createdAt,
     required this.updatedAt,
+    this.addressDetails,
+    this.addressData = const <String, dynamic>{},
   }) : super(id);
 
   final String patientName;
@@ -34,20 +36,30 @@ class PatientModel extends BaseModel {
   final String createdAt;
   final String updatedAt;
 
+  /// The patient's address as one line, e.g. "12 MG Road, Pune, 411001".
+  final String? addressDetails;
+
+  /// The address split into its fields (address_line_1, city, ...).
+  final Json addressData;
+
+  String? addressPart(String key) => asStringOrNull(addressData[key]);
+
   factory PatientModel.fromJson(Json j) => PatientModel(
-        id: asInt(j['id']),
-        patientName: asString(j['patient_name']),
-        dateOfBirth: asString(j['date_of_birth']),
-        gender: asString(j['gender']),
-        relationship: asStringOrNull(j['relationship']),
-        phone: asStringOrNull(j['phone']),
-        bloodGroup: asStringOrNull(j['blood_group']),
-        medicalCondition: asStringOrNull(j['medical_condition']),
-        allergies: asStringOrNull(j['allergies']),
-        specialInstructions: asStringOrNull(j['special_instructions']),
-        isPrimary: asBool(j['is_primary']),
-        isActive: asBool(j['is_active']),
-        createdAt: asString(j['created_at']),
-        updatedAt: asString(j['updated_at']),
-      );
+    id: asInt(j['id']),
+    patientName: asString(j['patient_name']),
+    dateOfBirth: asString(j['date_of_birth']),
+    gender: asString(j['gender']),
+    relationship: asStringOrNull(j['relationship']),
+    phone: asStringOrNull(j['phone']),
+    bloodGroup: asStringOrNull(j['blood_group']),
+    medicalCondition: asStringOrNull(j['medical_condition']),
+    allergies: asStringOrNull(j['allergies']),
+    specialInstructions: asStringOrNull(j['special_instructions']),
+    isPrimary: asBool(j['is_primary']),
+    isActive: asBool(j['is_active']),
+    createdAt: asString(j['created_at']),
+    updatedAt: asString(j['updated_at']),
+    addressDetails: asStringOrNull(j['address_details']),
+    addressData: asJson(j['address_data']),
+  );
 }

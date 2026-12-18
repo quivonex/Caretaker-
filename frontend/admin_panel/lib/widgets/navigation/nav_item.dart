@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 /// One section of the app. The list for a role is also its access list.
 class NavItem {
   const NavItem(this.path, this.label, this.icon, this.builder,
-      {this.group = 'Main menu', this.description});
+      {this.group = 'Main menu', this.description, this.inMenu = true});
 
   final String path;
   final String label;
@@ -15,6 +15,9 @@ class NavItem {
 
   /// One line shown below the page title.
   final String? description;
+
+  /// False keeps the page reachable (top bar, links) but out of the sidebar.
+  final bool inMenu;
 }
 
 /// Opens a section; the dashboard ("/") always stays below it.

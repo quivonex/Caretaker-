@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 def describe(payment):
     if payment.care_request_id:
         cr = payment.care_request
-        return f"Care service: {cr.service.name} (request #{cr.id})"
+        return f"Care service: {cr.service.name} ({cr.patient.patient_name})"
     if payment.subscription_id:
         return f"Subscription plan: {payment.subscription.plan.name}"
     if getattr(payment, "equipment_request_id", None):

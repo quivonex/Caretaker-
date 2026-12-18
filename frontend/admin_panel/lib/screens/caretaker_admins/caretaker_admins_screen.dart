@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../models/administrators/administrator_model.dart';
+import '../../models/care_requests/care_request_model.dart';
+import '../../models/caretakers/caretaker_model.dart';
 import '../../models/request/administrator_requests.dart';
 import '../../utils/helpers.dart';
 import '../../utils/validators.dart';
+import '../../widgets/cards/list_block.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/tables/resource_config.dart';
@@ -33,13 +36,46 @@ class CaretakerAdminsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final api = context.services.administrators;
+    final services = context.services;
+    final api = services.administrators;
     final lookup = context.lookup;
+
+    // Team members (caretakers registered by the admin) and the customer
+    // requests each admin accepted, keyed by the admin's email.
+    final team = <String, List<CaretakerModel>>{};
+    final accepted = <String, List<CareRequestModel>>{};
+    String key(String? email) => (email ?? '').trim().toLowerCase();
+    Loader<AdministratorModel> withWork(Loader<AdministratorModel> load) =>
+        () async {
+          final results = await Future.wait<dynamic>([
+            load(),
+            services.caretakers.caretakers().catchError(
+                (Object _) => <CaretakerModel>[]),
+            services.careRequests.all().catchError(
+                (Object _) => <CareRequestModel>[]),
+          ]);
+          team.clear();
+          accepted.clear();
+          for (final c in results[1] as List<CaretakerModel>) {
+            if (c.createdByEmail == null) continue;
+            team.putIfAbsent(key(c.createdByEmail), () => []).add(c);
+          }
+          for (final r in results[2] as List<CareRequestModel>) {
+            if (r.handledByEmail == null) continue;
+            accepted.putIfAbsent(key(r.handledByEmail), () => []).add(r);
+          }
+          return results[0] as List<AdministratorModel>;
+        };
+    List<CaretakerModel> teamOf(AdministratorModel a) =>
+        team[key(a.email)] ?? const [];
+    List<CareRequestModel> acceptedBy(AdministratorModel a) =>
+        accepted[key(a.email)] ?? const [];
+
     return ResourcePage<AdministratorModel>(
       config: ResourceConfig<AdministratorModel>(
         title: 'Caretaker Admins',
         icon: Icons.admin_panel_settings_outlined,
-        load: api.administrators,
+        load: withWork(api.administrators),
         emptyMessage: 'No caretaker admins yet.',
         titleOf: (a) => '${a.firstName} ${a.lastName}'.trim(),
         subtitleOf: (a) => '${a.employeeCode} - ${a.email}',
@@ -48,9 +84,54 @@ class CaretakerAdminsScreen extends StatelessWidget {
           InfoField('Email', (a) => a.email, column: true),
           InfoField('Employee code', (a) => a.employeeCode, column: true),
           InfoField('Phone', (a) => a.phone, column: true),
-          InfoField('Designation', (a) => a.designation, column: true),
+          InfoField('Team', (a) {
+            final n = teamOf(a).length;
+            return '$n caretaker${n == 1 ? '' : 's'}';
+          }, column: true),
+          InfoField('Requests accepted', (a) {
+            final list = acceptedBy(a);
+            final open = list
+                .where((r) => !const ['COMPLETED', 'CANCELLED', 'REJECTED']
+                    .contains(r.status))
+                .length;
+            return '${list.length} ($open open)';
+          }, column: true),
+          InfoField('Designation', (a) => a.designation),
           InfoField('Joined', (a) => Fmt.date(a.joiningDate)),
         ],
+        extra: (context, a) => ListBlocks([
+          ListBlock(
+            title: 'Team members',
+            icon: Icons.groups_outlined,
+            empty: 'No caretakers registered under this admin yet.',
+            rows: [
+              for (final c in teamOf(a))
+                ListBlockRow(
+                  c.userName.trim().isEmpty ? c.userEmail : c.userName,
+                  subtitle: [c.employeeCode, c.phone ?? c.userEmail]
+                      .where((v) => v.isNotEmpty)
+                      .join(' - '),
+                  status: c.verificationStatus,
+                  icon: Icons.person_outline,
+                ),
+            ],
+          ),
+          ListBlock(
+            title: 'Customer requests accepted',
+            icon: Icons.assignment_turned_in_outlined,
+            empty: 'This admin has not accepted any request yet.',
+            rows: [
+              for (final r in acceptedBy(a))
+                ListBlockRow(
+                  '${r.serviceName} - ${r.patientName}',
+                  subtitle: 'Customer: ${r.customerName ?? r.customerEmail}\n'
+                      'Caretaker: ${r.caretakers.isEmpty ? 'not assigned yet' : r.caretakers.map((c) => '${c.name} (${Fmt.label(c.status)})').join(', ')}',
+                  status: r.status,
+                  icon: Icons.assignment_outlined,
+                ),
+            ],
+          ),
+        ]),
         actions: [
           ItemAction(
             label: 'Edit',
@@ -122,7 +203,7 @@ class CaretakerAdminsScreen extends StatelessWidget {
             final values = await promptValues(
                 context, 'Filter by region', lookup.locationFields());
             if (values == null || values.isEmpty) return null;
-            return () => api.filterByLocation(values);
+            return withWork(() => api.filterByLocation(values));
           }),
         ],
       ),

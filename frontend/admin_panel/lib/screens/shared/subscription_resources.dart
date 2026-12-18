@@ -4,6 +4,7 @@ import '../../models/request/subscription_requests.dart';
 import '../../models/subscriptions/subscription_models.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
+import '../../widgets/cards/list_block.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/tables/resource_config.dart';
@@ -47,10 +48,34 @@ ResourceConfig<PlanModel> planConfig(BuildContext context) {
   final api = context.services.subscriptions;
   final isAdmin = context.isAdmin;
   final isCustomer = context.isCustomer;
+
+  // Who bought each plan, filled when the list loads (admins only).
+  final buyers = <int, List<SubscriptionModel>>{};
+  Future<List<PlanModel>> loadPlans() async {
+    final plans = await api.plans();
+    if (!isAdmin) return plans;
+    var all = const <SubscriptionModel>[];
+    try {
+      all = await api.all();
+    } catch (_) {
+      // Plans still show without the subscriber list.
+    }
+    buyers.clear();
+    for (final s in all) {
+      buyers.putIfAbsent(s.plan, () => []).add(s);
+    }
+    for (final list in buyers.values) {
+      list.sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    }
+    return plans;
+  }
+
+  List<SubscriptionModel> buyersOf(PlanModel p) => buyers[p.id] ?? const [];
+
   return ResourceConfig<PlanModel>(
     title: 'Subscription Plans',
     icon: Icons.workspace_premium_outlined,
-    load: api.plans,
+    load: loadPlans,
     emptyMessage: 'No subscription plans.',
     titleOf: (p) => p.name,
     subtitleOf: (p) =>
@@ -58,10 +83,36 @@ ResourceConfig<PlanModel> planConfig(BuildContext context) {
     fields: [
       InfoField('Price', (p) => Fmt.money(p.price), column: true),
       InfoField('Duration', (p) => Fmt.label(p.durationType), column: true),
+      if (isAdmin) ...[
+        InfoField('Subscribers', (p) {
+          final list = buyersOf(p);
+          final active = list.where((s) => s.status == 'ACTIVE').length;
+          return '${list.length} ($active active)';
+        }, column: true),
+        InfoField('Created', (p) => Fmt.date(p.createdAt)),
+      ],
       InfoField('Days', (p) => p.durationDays?.toString(), column: true),
       InfoField('Description', (p) => p.description),
       InfoField('Features', (p) => featuresText(p.features)),
     ],
+    extra: !isAdmin
+        ? null
+        : (context, p) => ListBlock(
+              title: 'Who took this plan',
+              icon: Icons.people_outline,
+              empty: 'No customer has taken this plan yet.',
+              rows: [
+                for (final sub in buyersOf(p))
+                  ListBlockRow(
+                    sub.customerEmail,
+                    subtitle: 'Taken on ${Fmt.dateTime(sub.createdAt) ?? '-'}'
+                        ' - ${Fmt.date(sub.startDate) ?? '-'} to '
+                        '${Fmt.date(sub.endDate) ?? '-'}',
+                    status: sub.status,
+                    icon: Icons.person_outline,
+                  ),
+              ],
+            ),
     actions: [
       if (isCustomer)
         ItemAction(
@@ -138,6 +189,7 @@ ResourceConfig<SubscriptionModel> subscriptionConfig(BuildContext context) {
     statusOf: (s) => s.status,
     fields: [
       InfoField('Customer', (s) => s.customerEmail, column: isAdmin),
+      InfoField('Taken on', (s) => Fmt.dateTime(s.createdAt), column: isAdmin),
       InfoField('Price', (s) => Fmt.money(s.planPrice), column: true),
       InfoField('Start', (s) => Fmt.date(s.startDate), column: true),
       InfoField('End', (s) => Fmt.date(s.endDate), column: true),

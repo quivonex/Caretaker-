@@ -93,7 +93,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                         ? 'Manage assignment'
                         : 'More actions',
                     style: const TextStyle(
-                      color: Color(0xFF22414B),
+                      color: Color(0xFF0B4F4B),
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
                     ),
@@ -105,7 +105,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                       width: 44,
                       height: 3,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF326370),
+                        color: const Color(0xFF00807A),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -149,14 +149,14 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
 
   Widget _moreActionCard(BuildContext sheet, ItemAction<T> action) {
     final danger = action.danger;
-    final foreground = danger ? AppColors.danger : const Color(0xFF22414B);
+    final foreground = danger ? AppColors.danger : const Color(0xFF0B4F4B);
     final radius = BorderRadius.circular(14);
     return Material(
       color: danger ? const Color(0xFFFBF7F7) : const Color(0xFFF4F8F9),
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(
-          color: danger ? const Color(0xFFE4D5D5) : const Color(0xFFC9D9DD),
+          color: danger ? const Color(0xFFE4D5D5) : const Color(0xFFC4E8E5),
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -188,11 +188,11 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF55828C), Color(0xFF22414B)],
+                    colors: [Color(0xFF2BB3AC), Color(0xFF0B4F4B)],
                   ),
                   borderRadius: BorderRadius.circular(11),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x2222414B),
+                    BoxShadow(color: Color(0x220B4F4B),
                         blurRadius: 6, offset: Offset(0, 3)),
                   ],
                 ),
@@ -808,7 +808,7 @@ class _CareDetailCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Colors.white, Color(0xFFF2F6F7)],
+          colors: [Colors.white, Color(0xFFF0FAF8)],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFE2EAEC)),
@@ -1027,7 +1027,7 @@ class _CareRequestActivity extends StatelessWidget {
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Colors.white, Color(0xFFF2F6F7)],
+          colors: [Colors.white, Color(0xFFF0FAF8)],
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFDEE7E9)),

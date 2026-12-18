@@ -16,10 +16,10 @@ import '../../utils/helpers.dart';
 import '../../widgets/app_bars/page_header.dart';
 import '../../widgets/cards/admin_card.dart';
 import '../../widgets/cards/bar_chart_card.dart';
+import '../../widgets/cards/dashboard_blocks.dart';
+import '../../widgets/cards/showcase_blocks.dart';
 import '../../widgets/cards/simple_table.dart';
-import '../../widgets/cards/stat_card.dart';
 import '../../widgets/common/async_view.dart';
-import '../../widgets/common/status_chip.dart';
 import '../../widgets/navigation/nav_item.dart';
 import '../shared/context_ext.dart';
 
@@ -83,6 +83,33 @@ Future<_Overview> _loadOverview(AppServices services) async {
 
 double _amount(PaymentModel p) => double.tryParse(p.amount) ?? 0;
 
+int _inWindow(Iterable<String> dates, int fromDaysAgo, int toDaysAgo) {
+  final now = DateTime.now();
+  final from = now.subtract(Duration(days: fromDaysAgo));
+  final to = now.subtract(Duration(days: toDaysAgo));
+  return dates.where((raw) {
+    final d = DateTime.tryParse(raw)?.toLocal();
+    return d != null && d.isAfter(from) && !d.isAfter(to);
+  }).length;
+}
+
+double _paidIn(List<PaymentModel> paid, int fromDaysAgo, int toDaysAgo) {
+  final now = DateTime.now();
+  final from = now.subtract(Duration(days: fromDaysAgo));
+  final to = now.subtract(Duration(days: toDaysAgo));
+  return paid.where((p) {
+    final d = DateTime.tryParse(p.createdAt)?.toLocal();
+    return d != null && d.isAfter(from) && !d.isAfter(to);
+  }).fold<double>(0, (s, p) => s + _amount(p));
+}
+
+String? _assignedTo(CareRequestModel r) {
+  if (r.caretakers.isEmpty) return null;
+  final ok = r.caretakers
+      .where((c) => const {'ACCEPTED', 'COMPLETED'}.contains(c.status));
+  return (ok.isNotEmpty ? ok.first : r.caretakers.first).name;
+}
+
 /// `1250000` -> `12.5L`, `4500` -> `4.5K`.
 String _short(double value) {
   if (value >= 100000) return '${(value / 100000).toStringAsFixed(1)}L';
@@ -144,109 +171,77 @@ class DashboardScreen extends StatelessWidget {
         child: const Text('View all'),
       );
 
+  static String _today() {
+    const days = [
+      'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday',
+      'Sunday',
+    ];
+    final now = DateTime.now();
+    return '${days[now.weekday - 1]}, ${now.day} ${_monthNames[now.month - 1]} ${now.year}';
+  }
+
   List<Widget> _content(
       BuildContext context, _Overview data, String name, VoidCallback reload) {
+    final t = Theme.of(context).textTheme;
+    int countOf<T>(List<T> list, bool Function(T) test) =>
+        list.where(test).length;
+
     final successful =
         data.payments.where((p) => p.status == 'SUCCESS').toList();
+    successful.sort((a, b) => b.createdAt.compareTo(a.createdAt));
     final paid = successful.fold<double>(0, (sum, p) => sum + _amount(p));
-    final awaiting = data.requests
-        .where((r) => r.status == 'PENDING' || r.status == 'REVIEWING')
-        .length;
+    final pendingList =
+        data.payments.where((p) => p.status == 'PENDING').toList();
+    final awaiting = countOf(data.requests,
+        (r) => r.status == 'PENDING' || r.status == 'REVIEWING');
     final pendingDocuments =
-        data.documents.where((d) => d.status == 'PENDING').length;
-    final pendingPayments =
-        data.payments.where((p) => p.status == 'PENDING').length;
-    final openComplaints = data.complaints
-        .where((c) =>
+        countOf(data.documents, (d) => d.status == 'PENDING');
+    final openComplaints = countOf(
+        data.complaints,
+        (c) =>
             c.status != 'RESOLVED' &&
             c.status != 'CLOSED' &&
-            c.status != 'REJECTED')
-        .length;
+            c.status != 'REJECTED');
+    final activeCaretakers = countOf(data.caretakers, (c) => c.isActive);
+    final assignedJobs =
+        countOf(data.assignments, (a) => a.status == 'ACCEPTED');
     // ISO timestamps sort correctly as text.
     final requests = [...data.requests]
       ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    final payments = [...data.payments]
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-    final kpis = <Stat>[
-      Stat('Care requests', '${data.requests.length}',
-          Icons.assignment_outlined,
-          path: '/care-requests', caption: '$awaiting awaiting review'),
-      Stat('Caretakers', '${data.caretakers.length}',
-          Icons.medical_services_outlined,
-          color: AppColors.info,
-          path: '/caretakers',
-          caption:
-              '${data.caretakers.where((c) => c.isActive).length} active'),
-      Stat('Verified payments', '₹ ${paid.toStringAsFixed(2)}',
-          Icons.payments_outlined,
-          color: AppColors.success,
-          path: '/payments',
-          caption: '${successful.length} successful payments'),
-      Stat(
-          'Active subscriptions',
-          '${data.subscriptions.where((s) => s.status == 'ACTIVE').length}',
-          Icons.card_membership_outlined,
-          color: AppColors.warning,
-          path: '/subscriptions',
-          caption: '${data.subscriptions.length} in total'),
-    ];
-
-    final more = <Stat>[
-      Stat('Caretaker admins', '${data.admins.length}',
-          Icons.admin_panel_settings_outlined,
-          path: '/caretaker-admins',
-          caption: '${data.admins.where((a) => a.isActive).length} active'),
-      Stat('Active services', '${data.services.length}',
-          Icons.volunteer_activism_outlined,
-          color: AppColors.success, path: '/services'),
-      Stat('Average performance', data.performance.averageScore ?? '-',
-          Icons.insights_outlined,
-          color: AppColors.info,
-          path: '/performance',
-          caption: '${data.performance.totalReports} reports'),
-      Stat('Unread notifications', '${data.notifications.unread}',
-          Icons.mark_email_unread_outlined,
-          color: AppColors.warning,
-          path: '/notifications',
-          caption: 'Across all users'),
-    ];
-
-    Widget grid(List<Stat> stats) => ResponsiveGrid(
-          minWidth: 220,
-          children: [
-            for (final stat in stats)
-              StatCard(stat, onTap: () => goTo(context, stat.path!)),
-          ],
-        );
-
-    Widget task(String label, int count, IconData icon, Color color,
-            String path) =>
-        InkWell(
-          onTap: () => goTo(context, path),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-            child: Row(
-              children: [
-                AdminIconTile(icon, size: 36, color: color),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(label,
-                      style: const TextStyle(
-                          fontSize: 13, fontWeight: FontWeight.w600)),
-                ),
-                Text('$count',
-                    style: TextStyle(
-                        color: color,
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700)),
-                const SizedBox(width: 6),
-                const Icon(Icons.chevron_right_rounded,
-                    size: 19, color: AppColors.textSubtle),
-              ],
-            ),
-          ),
-        );
+    final accepted =
+        data.assignments.where((a) => a.status == 'ACCEPTED').toList();
+    final dutyIds = {
+      for (final a in accepted)
+        if (a.isActive && a.workStatus != 'COMPLETED') a.caretaker,
+    };
+    final onDuty = data.caretakers
+        .where((c) => c.isActive && dutyIds.contains(c.user))
+        .length;
+    final available = activeCaretakers - onDuty;
+    final inactive = data.caretakers.length - activeCaretakers;
+    final activity = <ActivityItem>[
+      for (final r in requests.take(6))
+        ActivityItem(Icons.add_rounded, AppColors.info, 'New care request',
+            'for ${r.patientName} - ${r.serviceName}', r.createdAt),
+      for (final p in successful.take(6))
+        ActivityItem(
+            Icons.currency_rupee_rounded,
+            AppColors.success,
+            'Payment received ${rupees(_amount(p))}',
+            p.customerEmail,
+            p.verifiedAt ?? p.createdAt),
+      for (final a in data.assignments.take(6))
+        ActivityItem(
+            Icons.assignment_ind_outlined,
+            AppColors.primary,
+            'Assignment created',
+            'for ${a.caretakerName ?? a.caretakerEmail}',
+            a.assignedAt),
+      for (final c in data.complaints.take(6))
+        ActivityItem(Icons.report_problem_outlined, AppColors.danger,
+            'Complaint raised', c.subject, c.createdAt),
+    ]..sort((a, b) => b.when.compareTo(a.when));
 
     Widget two(String title, String subtitle) => Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -278,26 +273,36 @@ class DashboardScreen extends StatelessWidget {
       ),
     );
 
-    const gap = SizedBox(height: 16);
+    const gap = SizedBox(height: 22);
 
     return [
+      // Greeting: plain text on the page, no banner.
       Padding(
-        padding: const EdgeInsets.only(bottom: 18),
+        padding: const EdgeInsets.fromLTRB(2, 0, 2, 18),
         child: Row(
           children: [
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('Dashboard',
-                      style: TextStyle(
-                          fontSize: 22, fontWeight: FontWeight.w700)),
-                  Text('Welcome back, $name',
-                      style: const TextStyle(
-                          color: AppColors.textMuted, fontSize: 13)),
+                  Text(_today(), style: t.bodySmall),
+                  const SizedBox(height: 2),
+                  Text(name.isEmpty ? 'Hello' : 'Hello, $name',
+                      style: t.headlineSmall
+                          ?.copyWith(fontWeight: FontWeight.w700)),
+                  const SizedBox(height: 2),
+                  Text(
+                      awaiting + pendingDocuments + pendingList.length +
+                                  openComplaints ==
+                              0
+                          ? 'Everything is up to date.'
+                          : 'Here is what needs you today.',
+                      style: t.bodyMedium
+                          ?.copyWith(color: AppColors.textMuted)),
                 ],
               ),
             ),
+            const SizedBox(width: 12),
             OutlinedButton.icon(
               icon: const Icon(Icons.refresh_rounded, size: 18),
               label: const Text('Refresh'),
@@ -306,94 +311,155 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
       ),
-      grid(kpis),
+      TrendKpiGrid([
+        TrendKpi(Icons.assignment_rounded, 'Total Requests',
+            '${data.requests.length}',
+            color: AppColors.primary,
+            change: changeOf(_inWindow(data.requests.map((r) => r.createdAt), 30, 0),
+                _inWindow(data.requests.map((r) => r.createdAt), 60, 30)),
+            path: '/care-requests'),
+        TrendKpi(Icons.groups_rounded, 'Active Caretakers', '$activeCaretakers',
+            color: AppColors.info,
+            change: changeOf(
+                _inWindow(data.caretakers.map((c) => c.createdAt), 30, 0),
+                _inWindow(data.caretakers.map((c) => c.createdAt), 60, 30)),
+            path: '/caretakers'),
+        TrendKpi(Icons.check_rounded, 'Assigned Jobs', '$assignedJobs',
+            color: AppColors.success,
+            change: changeOf(
+                _inWindow(accepted.map((a) => a.assignedAt), 30, 0),
+                _inWindow(accepted.map((a) => a.assignedAt), 60, 30)),
+            path: '/assignments'),
+        TrendKpi(Icons.currency_rupee_rounded, 'Revenue', rupees(paid),
+            color: AppColors.accent,
+            change: changeOf(_paidIn(successful, 30, 0), _paidIn(successful, 60, 30)),
+            path: '/payments'),
+      ]),
       gap,
       SplitRow(
-        main: BarChartCard(
-          title: 'Verified payments - last 6 months',
-          bars: _monthlyPayments(data.payments),
+        main: LineTrendCard(
+          title: 'Care Requests Trend',
+          dates: data.requests.map((r) => r.createdAt).toList(),
         ),
-        side: Panel(
-          title: 'Pending actions',
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: SizedBox(
-            height: 260,
-            child: SingleChildScrollView(
-              child: Column(
-                children: [
-                  task('Care requests to review', awaiting,
-                      Icons.pending_actions_rounded, AppColors.warning,
-                      '/care-requests'),
-                  task('Documents to verify', pendingDocuments,
-                      Icons.description_outlined, AppColors.info,
-                      '/documents'),
-                  task('Payments to verify', pendingPayments,
-                      Icons.payments_outlined, AppColors.success, '/payments'),
-                  task('Open complaints', openComplaints,
-                      Icons.report_problem_outlined, AppColors.danger,
-                      '/complaints'),
+        side: DonutCard(
+          title: 'Caretaker Availability',
+          path: '/caretakers',
+          parts: [
+            DonutPart('Available', available, AppColors.primary),
+            DonutPart('On Duty', onDuty, const Color(0xFF8FD3B6)),
+            DonutPart('Inactive', inactive, AppColors.accent),
+          ],
+        ),
+      ),
+      gap,
+      SplitRow(
+        main: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const ShowTitle('Recent Care Requests', path: '/care-requests'),
+            RecentRequestsCard(
+              path: '/care-requests',
+              rows: [
+                for (final r in requests.take(6))
+                  RecentRow(
+                    patient: r.patientName,
+                    service: r.serviceName,
+                    status: r.status,
+                    assignedTo: _assignedTo(r),
+                    date: Fmt.date(r.preferredDate),
+                  ),
+              ],
+            ),
+          ],
+        ),
+        side: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const ShowTitle('Recent Activity', link: null),
+            ActivityTimeline(activity.take(5).toList()),
+          ],
+        ),
+      ),
+      gap,
+      SplitRow(
+        main: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const BlockTitle('Money'),
+            BarChartCard(
+              title: 'Verified payments - last 6 months',
+              bars: _monthlyPayments(data.payments),
+            ),
+          ],
+        ),
+        side: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            const BlockTitle('Needs your attention'),
+            AttentionPanel(
+              title: 'Waiting for you',
+              items: [
+                Attention('Care requests to review', 'New or being reviewed',
+                    awaiting, Icons.pending_actions_rounded, '/care-requests'),
+                Attention('Documents to verify', 'Uploaded by caretakers',
+                    pendingDocuments, Icons.description_outlined,
+                    '/documents'),
+                Attention('Payments to verify', 'Marked as pending',
+                    pendingList.length, Icons.payments_outlined, '/payments'),
+                Attention('Open complaints', 'Not yet resolved',
+                    openComplaints, Icons.report_problem_outlined,
+                    '/complaints',
+                    color: AppColors.danger),
+              ],
+            ),
+          ],
+        ),
+      ),
+      gap,
+      const BlockTitle('Caretaker admin teams'),
+      Panel(
+        title: 'Teams and accepted requests',
+        trailing: _link(context, '/caretaker-admins'),
+        padding: EdgeInsets.zero,
+        child: data.admins.isEmpty
+            ? empty
+            : SimpleTable(
+                headings: const [
+                  'Caretaker admin',
+                  'Team',
+                  'Accepted',
+                  'Open now',
+                ],
+                rows: [
+                  for (final a in data.admins)
+                    () {
+                      final email = a.email.toLowerCase();
+                      final team = data.caretakers
+                          .where((c) =>
+                              (c.createdByEmail ?? '').toLowerCase() == email)
+                          .length;
+                      final mine = data.requests
+                          .where((r) =>
+                              (r.handledByEmail ?? '').toLowerCase() == email)
+                          .toList();
+                      final openNow = mine
+                          .where((r) => !const [
+                                'COMPLETED',
+                                'CANCELLED',
+                                'REJECTED'
+                              ].contains(r.status))
+                          .length;
+                      final name = '${a.firstName} ${a.lastName}'.trim();
+                      return [
+                        two(name.isEmpty ? a.email : name, a.email),
+                        plain('$team caretakers'),
+                        plain('${mine.length} requests'),
+                        plain('$openNow'),
+                      ];
+                    }(),
                 ],
               ),
-            ),
-          ),
-        ),
       ),
-      gap,
-      ResponsiveGrid(
-        minWidth: 320,
-        maxColumns: 3,
-        children: [
-          BreakdownCard(
-              title: 'Care requests',
-              counts: Fmt.countBy(data.requests, (r) => r.status)),
-          BreakdownCard(
-              title: 'Assignments',
-              counts: Fmt.countBy(data.assignments, (a) => a.status)),
-          BreakdownCard(
-              title: 'Complaints',
-              counts: Fmt.countBy(data.complaints, (c) => c.status)),
-        ],
-      ),
-      gap,
-      SplitRow(
-        main: Panel(
-          title: 'Recent care requests',
-          trailing: _link(context, '/care-requests'),
-          padding: EdgeInsets.zero,
-          child: requests.isEmpty
-              ? empty
-              : SimpleTable(
-                  headings: const ['Patient', 'Preferred date', 'Status'],
-                  rows: [
-                    for (final r in requests.take(6))
-                      [
-                        two(r.patientName, r.serviceName),
-                        plain(Fmt.text(Fmt.date(r.preferredDate))),
-                        StatusChip(r.status),
-                      ],
-                  ],
-                ),
-        ),
-        side: Panel(
-          title: 'Recent payments',
-          trailing: _link(context, '/payments'),
-          padding: EdgeInsets.zero,
-          child: payments.isEmpty
-              ? empty
-              : SimpleTable(
-                  headings: const ['Customer', 'Status'],
-                  rows: [
-                    for (final p in payments.take(6))
-                      [
-                        two(Fmt.money(p.amount) ?? '-', p.customerEmail),
-                        StatusChip(p.status),
-                      ],
-                  ],
-                ),
-        ),
-      ),
-      gap,
-      grid(more),
     ];
   }
 }

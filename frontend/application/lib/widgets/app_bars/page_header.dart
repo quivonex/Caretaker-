@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../simple/simple_design.dart' show TopBar;
+
 import '../../utils/app_colors.dart';
 import '../common/brand_mark.dart';
 import '../common/design_variant.dart';
@@ -103,7 +105,7 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
   final IconData icon;
 
   @override
-  Size get preferredSize => Size.fromHeight(useCaretakerStyle ? 66 : 68);
+  Size get preferredSize => Size.fromHeight(useCaretakerStyle ? 66 : TopBar.height);
 
   @override
   Widget build(BuildContext context) {
@@ -130,13 +132,13 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
         ),
       );
     }
-    return AppBar(
-      toolbarHeight: 68,
-      automaticallyImplyLeading: false,
-      leadingWidth: 125,
-      leading: PageLeading(onBack: () => Navigator.maybePop(context)),
-      titleSpacing: 0,
-      title: PageTitle(title: title),
+    return TopBar(
+      title: title,
+      leading: IconButton(
+        tooltip: 'Back',
+        icon: const Icon(Icons.arrow_back_rounded),
+        onPressed: () => Navigator.maybePop(context),
+      ),
     );
   }
 }
@@ -659,7 +661,7 @@ class CompactPageHeader extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFFFCFBFD), Color(0xFFF0EBF5)],
+            colors: [Color(0xFFF7FCFB), Color(0xFFF0EBF5)],
           ),
           border: Border.all(
             color: const Color(0xFFBAA9D0),
@@ -669,7 +671,7 @@ class CompactPageHeader extends StatelessWidget implements PreferredSizeWidget {
           boxShadow: const [
             BoxShadow(color: AppColors.primary, offset: Offset(0, 3)),
             BoxShadow(
-              color: Color(0x338B71B6),
+              color: Color(0x332BB3AC),
               blurRadius: 8,
               offset: Offset(0, 3),
             ),
@@ -796,7 +798,7 @@ class _HeaderControl extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           elevation: isBackButton ? 2 : 0,
-          shadowColor: isBackButton ? const Color(0x448B71B6) : null,
+          shadowColor: isBackButton ? const Color(0x442BB3AC) : null,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: Ink(

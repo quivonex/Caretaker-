@@ -80,6 +80,13 @@ class CaretakerProfileSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Enter a valid IFSC code (e.g. SBIN0001234).")
         return value
 
+    def validate_upi_id(self, value):
+        import re
+        value = (value or "").strip().lower()
+        if value and not re.fullmatch(r"[a-z0-9.\-_]{2,256}@[a-z][a-z0-9]{1,64}", value):
+            raise serializers.ValidationError("Enter a valid UPI ID (e.g. name@okaxis).")
+        return value
+
     def validate_bank_account_number(self, value):
         value = (value or "").replace(" ", "")
         if value and not (value.isdigit() and 9 <= len(value) <= 18):
@@ -133,7 +140,10 @@ class CreateCaretakerAccountSerializer(serializers.Serializer):
     phone = serializers.CharField(
         max_length=15, required=False, allow_blank=True
     )
-    employee_code = serializers.CharField(max_length=50)
+    # Left empty, the next code (CT-0001, CT-0002 ...) is given automatically.
+    employee_code = serializers.CharField(
+        max_length=50, required=False, allow_blank=True
+    )
 
     def validate_email(self, value):
         if User.objects.filter(email__iexact=value).exists():
@@ -150,8 +160,25 @@ class CreateCaretakerAccountSerializer(serializers.Serializer):
         return value
 
     def validate_employee_code(self, value):
-        if CaretakerProfile.objects.filter(employee_code=value).exists():
+        value = (value or "").strip()
+        if value and CaretakerProfile.objects.filter(employee_code=value).exists():
             raise serializers.ValidationError(
                 "Employee code already exists."
             )
         return value
+
+
+def next_employee_code():
+    """Next free code in the CT-0001 series."""
+    import re
+    highest = 0
+    for code in CaretakerProfile.objects.filter(
+        employee_code__istartswith="CT-"
+    ).values_list("employee_code", flat=True):
+        match = re.fullmatch(r"CT-(\d+)", code.upper())
+        if match:
+            highest = max(highest, int(match.group(1)))
+    number = highest + 1
+    while CaretakerProfile.objects.filter(employee_code=f"CT-{number:04d}").exists():
+        number += 1
+    return f"CT-{number:04d}"

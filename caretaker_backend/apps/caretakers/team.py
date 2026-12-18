@@ -14,7 +14,7 @@ def is_caretaker_admin(user):
 def team_profiles(user):
     qs = CaretakerProfile.objects.select_related("user")
     if is_caretaker_admin(user):
-        qs = qs.filter(Q(created_by=user) | Q(created_by__isnull=True))
+        qs = qs.filter(created_by=user)
     return qs
 
 
@@ -147,9 +147,29 @@ class SendCaretakerRegistrationOTPAPIView(APIView):
                          "data": {"email": email, "expires_in_minutes": 10}})
 
 
-def check_registration_otp(email, otp):
-    """True and marks it used, when the OTP for [email] is valid.
+def check_registration_otp(email, otp, consume=True):
+    """True when the OTP for [email] is valid; marks it used if [consume].
     Wrong guesses are counted and the OTP stops working after a few."""
     from apps.accounts.otp import check_otp
-    row, _ = check_otp(email, REG_PURPOSE, otp)
+    row, _ = check_otp(email, REG_PURPOSE, otp, consume=consume)
     return row is not None
+
+
+class VerifyCaretakerRegistrationOTPAPIView(APIView):
+    """Step 2 of adding a caretaker: check the OTP before the form opens.
+    The OTP stays valid until the account is created."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.role not in ["SUPER_ADMIN", "CARETAKER_ADMIN"]:
+            return Response({"success": False, "message": "Only Admin."},
+                            status=status.HTTP_403_FORBIDDEN)
+        email = (request.data.get("email") or "").strip().lower()
+        if not check_registration_otp(email, request.data.get("otp"), consume=False):
+            return Response({"success": False,
+                             "message": "Invalid or expired OTP."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        from .serializers import next_employee_code
+        return Response({"success": True, "message": "Email verified.",
+                         "data": {"email": email,
+                                  "employee_code": next_employee_code()}})

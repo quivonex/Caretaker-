@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 
-/// CareTaker brand palette, taken from the logo:
-/// navy roof & "Care" text, teal person & "Taker" text, orange caring hand.
-/// Change the values here to re-colour the whole app.
+/// "Fresh Teal Healthcare" palette (design 2 of the theme showcase),
+/// shared with the mobile app. Change the values here to re-colour the
+/// whole admin panel. For the "Sky Blue Material 3" look use primary
+/// 0xFF1976D2, navy 0xFF0D47A1, primaryLight 0xFF42A5F5,
+/// tonal 0xFFE3F0FC and background 0xFFF1F7FF.
 class AppColors {
   AppColors._();
 
@@ -10,20 +12,20 @@ class AppColors {
   // Brand
   // ---------------------------------------------------------------------------
 
-  /// Navy of the "Care" wordmark.
-  static const Color navy = Color(0xFF0D3B70);
+  /// Deep teal for headings, the "Care" wordmark and dark gradients.
+  static const Color navy = Color(0xFF0B4F4B);
 
-  /// Blue of the logo roof. Main action colour (Material primary).
-  static const Color primary = Color(0xFF0A5C9E);
-  static const Color primaryDark = navy;
-  static const Color primaryLight = Color(0xFF3A8BC9);
-  static const Color tonal = Color(0xFFE3EFFA);
-  static const Color tonalBorder = Color(0xFFC3DAEF);
+  /// Fresh teal. Main action colour (Material primary).
+  static const Color primary = Color(0xFF009C95);
+  static const Color primaryDark = Color(0xFF00736E);
+  static const Color primaryLight = Color(0xFF2BBFB7);
+  static const Color tonal = Color(0xFFDDF3F1);
+  static const Color tonalBorder = Color(0xFFC4E8E5);
 
-  /// Teal of the "Taker" wordmark (Material secondary).
-  static const Color secondary = Color(0xFF0A9EA5);
-  static const Color secondaryDark = Color(0xFF00767C);
-  static const Color secondaryContainer = Color(0xFFD3F1F2);
+  /// Lighter teal (Material secondary).
+  static const Color secondary = Color(0xFF2BB3AC);
+  static const Color secondaryDark = Color(0xFF00807A);
+  static const Color secondaryContainer = Color(0xFFD3F1EE);
 
   /// Orange of the caring hand (Material tertiary). Use for highlights only;
   /// use [accentDark] when the orange carries text.
@@ -35,20 +37,20 @@ class AppColors {
   // Surfaces and text
   // ---------------------------------------------------------------------------
 
-  static const Color background = Color(0xFFF3F6FA);
+  static const Color background = Color(0xFFF0FAF8);
   static const Color surface = Colors.white;
-  static const Color fieldFill = Color(0xFFF7FAFC);
-  static const Color border = Color(0xFFE1E8F0);
+  static const Color fieldFill = Color(0xFFF5FBFA);
+  static const Color border = Color(0xFFE0ECEA);
 
-  /// Navy sidebar.
-  static const Color sidebar = Color(0xFF0B2A4A);
-  static const Color sidebarHover = Color(0xFF14395F);
-  static const Color sidebarText = Color(0xFFD2E0EE);
-  static const Color sidebarMuted = Color(0xFF8099B5);
+  /// Deep teal sidebar.
+  static const Color sidebar = Color(0xFF073B38);
+  static const Color sidebarHover = Color(0xFF0E4D49);
+  static const Color sidebarText = Color(0xFFD2EEEB);
+  static const Color sidebarMuted = Color(0xFF7FB0AB);
 
-  static const Color text = Color(0xFF0F2440);
-  static const Color textMuted = Color(0xFF4D5F75);
-  static const Color textSubtle = Color(0xFF8798AC);
+  static const Color text = Color(0xFF1B2B2A);
+  static const Color textMuted = Color(0xFF52625F);
+  static const Color textSubtle = Color(0xFF7D8D8A);
 
   // ---------------------------------------------------------------------------
   // Status
@@ -62,22 +64,22 @@ class AppColors {
   static const Color successBg = Color(0xFFE2F5EC);
   static const Color warningBg = Color(0xFFFFF1E0);
   static const Color infoBg = secondaryContainer;
-  static const Color neutral = Color(0xFF5A6B80);
+  static const Color neutral = Color(0xFF5E6E6B);
 
   // ---------------------------------------------------------------------------
   // Gradients and shadows
   // ---------------------------------------------------------------------------
 
-  /// Navy -> blue -> teal, like the sweep of the logo.
+  /// Deep teal -> fresh teal.
   static const LinearGradient headerGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [navy, primary, secondaryDark],
+    colors: [primaryDark, primary, primaryLight],
   );
 
   /// Strip and button of the sign in screens.
   static const LinearGradient authGradient = LinearGradient(
-    colors: [navy, primary, Color(0xFF1689A8)],
+    colors: [primaryDark, primary, primaryLight],
   );
 
   /// Orange of the caring hand.
@@ -89,13 +91,13 @@ class AppColors {
 
   /// Soft shadow below white cards.
   static const List<BoxShadow> cardShadow = [
-    BoxShadow(color: Color(0x0A0D2B4F), blurRadius: 3, offset: Offset(0, 1)),
-    BoxShadow(color: Color(0x0D0D2B4F), blurRadius: 14, offset: Offset(0, 5)),
+    BoxShadow(color: Color(0x0A0B4F4B), blurRadius: 3, offset: Offset(0, 1)),
+    BoxShadow(color: Color(0x0D0B4F4B), blurRadius: 14, offset: Offset(0, 5)),
   ];
 
-  /// Blue glow below hero surfaces.
+  /// Teal glow below hero surfaces.
   static const List<BoxShadow> heroShadow = [
-    BoxShadow(color: Color(0x330A5C9E), blurRadius: 20, offset: Offset(0, 8)),
+    BoxShadow(color: Color(0x33009C95), blurRadius: 20, offset: Offset(0, 8)),
   ];
 
   /// Colour of a backend status value.

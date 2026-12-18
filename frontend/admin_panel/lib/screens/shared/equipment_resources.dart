@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../models/equipment/equipment_request_model.dart';
+import '../../models/payments/payment_model.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/dialogs/app_form.dart';
-import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/tables/resource_config.dart';
 import '../../widgets/text_fields/form_field_spec.dart';
 import 'context_ext.dart';
@@ -17,6 +17,7 @@ const List<String> equipmentStatus = [
 /// delivered / returned, or reject.
 ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
   final api = context.services.equipment;
+  final paymentsApi = context.services.payments;
   final isAdmin = context.isAdmin;
 
   Future<bool> setStatus(BuildContext context, EquipmentRequestModel e,
@@ -41,10 +42,36 @@ ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
             adminNotes: values['admin_notes']?.toString()),
       );
 
+  // Money received for each instrument request (admins only).
+  final paid = <int, double>{};
+  Future<List<EquipmentRequestModel>> loadAll() async {
+    final items = await api.all();
+    var payments = const <PaymentModel>[];
+    try {
+      payments = await paymentsApi.all();
+    } catch (_) {
+      // The list still shows without payment totals.
+    }
+    paid.clear();
+    for (final p in payments) {
+      final id = p.equipmentRequestId;
+      if (id == null || p.status != 'SUCCESS') continue;
+      paid[id] = (paid[id] ?? 0) + (double.tryParse(p.amount) ?? 0);
+    }
+    return items;
+  }
+
+  String? dueOf(EquipmentRequestModel e) {
+    final total = double.tryParse(e.quotedAmount ?? '');
+    if (total == null) return null;
+    final due = total - (paid[e.id] ?? 0);
+    return (due < 0 ? 0 : due).toStringAsFixed(2);
+  }
+
   return ResourceConfig<EquipmentRequestModel>(
     title: isAdmin ? 'Instrument Requests' : 'My Instrument Requests',
     icon: Icons.medical_services_outlined,
-    load: isAdmin ? api.all : api.mine,
+    load: isAdmin ? loadAll : api.mine,
     emptyMessage: isAdmin
         ? 'No instrument requests.'
         : 'No instrument requests yet. Tap "Request instrument" to ask for one.',
@@ -63,13 +90,21 @@ ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
           column: isAdmin),
       InfoField('Patient', (e) => e.patientName),
       InfoField('Type', (e) => Fmt.label(e.requestType), column: true),
-      InfoField('Needed from', (e) => Fmt.date(e.requiredFrom), column: true),
+      InfoField('Needed from', (e) => Fmt.date(e.requiredFrom), column: !isAdmin),
       InfoField('Days', (e) => '${e.durationDays}'),
       InfoField('Address', (e) => e.addressDetails),
       InfoField('Amount', (e) => Fmt.money(e.quotedAmount), column: true),
       InfoField('Notes', (e) => e.notes),
       InfoField('Admin note', (e) => e.adminNotes),
-      InfoField('Handled by', (e) => e.handledByEmail),
+      InfoField('Instrument', (e) => e.equipmentName),
+      InfoField('Quantity', (e) => '${e.quantity}'),
+      if (isAdmin) ...[
+        InfoField('Paid', (e) => Fmt.money((paid[e.id] ?? 0).toStringAsFixed(2)),
+            column: true),
+        InfoField('Due', (e) => Fmt.money(dueOf(e)), column: true),
+      ],
+      InfoField('Handled by', (e) => e.handledByEmail ?? 'Not accepted yet',
+          column: isAdmin),
       InfoField('Requested', (e) => Fmt.dateTime(e.createdAt)),
     ],
     actions: [

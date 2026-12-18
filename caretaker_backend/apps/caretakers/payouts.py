@@ -31,6 +31,9 @@ class CaretakerPayoutSerializer(serializers.ModelSerializer):
     patient_name = serializers.CharField(
         source="assignment.care_request.patient.patient_name",
         read_only=True, default=None)
+    caretaker_upi_id = serializers.SerializerMethodField()
+    caretaker_bank = serializers.SerializerMethodField()
+    upi_link = serializers.SerializerMethodField()
 
     class Meta:
         model = CaretakerPayout
@@ -38,11 +41,46 @@ class CaretakerPayoutSerializer(serializers.ModelSerializer):
             "id", "caretaker", "caretaker_email", "caretaker_name",
             "assignment", "care_request_id", "patient_name",
             "amount", "description", "status", "payment_reference",
-            "paid_at", "created_at", "updated_at",
+            "payment_method", "requested_at", "razorpay_payout_id",
+            "gateway_status", "caretaker_upi_id", "caretaker_bank",
+            "upi_link", "paid_at", "created_at", "updated_at",
         ]
+
+    def _profile(self, obj):
+        return getattr(obj.caretaker, "caretaker_profile", None)
+
+    def get_caretaker_upi_id(self, obj):
+        p = self._profile(obj)
+        return (p.upi_id or None) if p else None
+
+    def get_caretaker_bank(self, obj):
+        p = self._profile(obj)
+        if not p or not p.bank_account_number:
+            return None
+        return {
+            "holder": p.bank_account_holder,
+            "bank_name": p.bank_name,
+            "account_number": p.bank_account_number,
+            "ifsc": p.bank_ifsc,
+        }
+
+    def get_upi_link(self, obj):
+        """upi://pay link; shown as a QR code that any UPI app can scan."""
+        upi = self.get_caretaker_upi_id(obj)
+        if not upi or obj.status != "PENDING":
+            return None
+        return upi_pay_link(upi, self.get_caretaker_name(obj), obj.amount,
+                            f"Caretaker payout {obj.id}")
 
     def get_caretaker_name(self, obj):
         return obj.caretaker.get_full_name() or obj.caretaker.email
+
+
+def upi_pay_link(vpa, name, amount, note):
+    from urllib.parse import quote
+    amount = Decimal(amount).quantize(Decimal("0.01"))
+    return (f"upi://pay?pa={quote(vpa)}&pn={quote(name)}"
+            f"&am={amount}&cu=INR&tn={quote(note)}")
 
 
 def summary(queryset):
@@ -54,7 +92,19 @@ def summary(queryset):
         "paid_amount": total("PAID"),
         "pending_count": queryset.filter(status="PENDING").count(),
         "paid_count": queryset.filter(status="PAID").count(),
+        "requested_amount": str(Decimal(
+            queryset.filter(status="PENDING", requested_at__isnull=False)
+            .aggregate(s=Sum("amount"))["s"] or 0).quantize(Decimal("0.01"))),
+        "requested_count": queryset.filter(
+            status="PENDING", requested_at__isnull=False).count(),
     }
+
+
+def _job_label(cr):
+    try:
+        return f"{cr.service.name} - {cr.patient.patient_name}"
+    except Exception:
+        return "Care job"
 
 
 @receiver(post_save, sender=Assignment, dispatch_uid="payout_on_assignment_complete")
@@ -73,7 +123,7 @@ def create_payout_on_completion(sender, instance, **kwargs):
         caretaker=instance.caretaker,
         assignment=instance,
         amount=amount,
-        description=f"Care request #{instance.care_request_id}",
+        description=_job_label(instance.care_request),
     )
 
 
@@ -170,14 +220,211 @@ class UpdatePayoutAPIView(APIView):
             if not ref:
                 return _fail("payment_reference (UTR / transaction id) is required.")
             payout.payment_reference = ref
+            payout.payment_method = str(
+                request.data.get("payment_method") or "UPI").upper()[:20]
             payout.paid_at = timezone.now()
             payout.paid_by = request.user
         payout.status = new_status
         payout.save()
         if new_status == "PAID":
-            from apps.notifications.signals import notify
-            notify([payout.caretaker_id], "Payment received",
-                   f"Rs. {payout.amount} has been paid to you. Ref: {payout.payment_reference}",
-                   "PAYMENT", payout.id)
+            notify_paid(payout)
         return Response({"success": True, "message": "Payout updated.",
+                         "data": CaretakerPayoutSerializer(payout).data})
+
+
+def notify_paid(payout):
+    from apps.notifications.signals import notify
+    notify([payout.caretaker_id], "Payment received",
+           f"Rs. {payout.amount} has been paid to you. Ref: {payout.payment_reference}",
+           "PAYMENT", payout.id)
+
+
+def _team_admin_ids(caretaker):
+    """Who should hear about a caretaker's payment request."""
+    from apps.accounts.models import User
+    profile = getattr(caretaker, "caretaker_profile", None)
+    if profile and profile.created_by_id:
+        return [profile.created_by_id]
+    return list(User.objects.filter(
+        role__in=ADMIN_ROLES, is_active=True).values_list("id", flat=True))
+
+
+class RequestPayoutAPIView(APIView):
+    """Caretaker: ask the admin to pay pending payments.
+    Body: payout_ids (optional list). Empty = every pending payment."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.role != "CARETAKER":
+            return _fail("Only Caretaker can request payment.", status.HTTP_403_FORBIDDEN)
+        qs = CaretakerPayout.objects.filter(caretaker=request.user, status="PENDING")
+        ids = request.data.get("payout_ids")
+        if ids:
+            qs = qs.filter(id__in=ids if isinstance(ids, list) else [ids])
+        rows = list(qs)
+        if not rows:
+            return _fail("There is no pending payment to request.")
+        now = timezone.now()
+        total = Decimal("0")
+        for p in rows:
+            p.requested_at = now
+            total += p.amount
+        CaretakerPayout.objects.bulk_update(rows, ["requested_at"])
+        name = request.user.get_full_name() or request.user.email
+        from apps.notifications.signals import notify
+        notify(_team_admin_ids(request.user), "Payment request",
+               f"{name} requested Rs. {total} for {len(rows)} job(s).",
+               "PAYMENT", rows[0].id)
+        return Response({"success": True,
+                         "message": f"Payment request of Rs. {total} sent to your admin.",
+                         "data": {"amount": str(total), "count": len(rows)}})
+
+
+class PayoutsByCaretakerAPIView(APIView):
+    """Admin: per caretaker - paid, still to pay, requested."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.role not in ADMIN_ROLES:
+            return _fail("Only Admin can view payouts.", status.HTTP_403_FORBIDDEN)
+        from .team import team_profiles
+        profiles = team_profiles(request.user).filter(is_active=True)
+        rows = []
+        for p in profiles:
+            qs = CaretakerPayout.objects.filter(caretaker_id=p.user_id).exclude(status="CANCELLED")
+            s = summary(qs)
+            rows.append({
+                "caretaker": p.user_id,
+                "caretaker_name": p.user.get_full_name() or p.user.email,
+                "employee_code": p.employee_code,
+                "upi_id": p.upi_id or None,
+                "has_bank": bool(p.bank_account_number),
+                **s,
+            })
+        rows.sort(key=lambda r: Decimal(r["pending_amount"]), reverse=True)
+        total = CaretakerPayout.objects.filter(
+            caretaker_id__in=[r["caretaker"] for r in rows]).exclude(status="CANCELLED")
+        return Response({"success": True, "summary": summary(total), "data": rows})
+
+
+# ---------- RazorpayX: pay the caretaker's UPI / bank from the agency account ----------
+
+def razorpayx_ready():
+    return bool(settings.RAZORPAY_KEY_ID and settings.RAZORPAY_KEY_SECRET
+                and getattr(settings, "RAZORPAYX_ACCOUNT_NUMBER", ""))
+
+
+def _razorpayx(method, path, body=None, idempotency=None):
+    import requests
+    headers = {"Content-Type": "application/json"}
+    if idempotency:
+        headers["X-Payout-Idempotency"] = idempotency
+    r = requests.request(
+        method, f"https://api.razorpay.com/v1{path}", json=body,
+        auth=(settings.RAZORPAY_KEY_ID, settings.RAZORPAY_KEY_SECRET),
+        headers=headers, timeout=30)
+    try:
+        data = r.json()
+    except ValueError:
+        data = {}
+    if r.status_code >= 400:
+        err = (data.get("error") or {}).get("description") or r.text[:200]
+        raise ValueError(err)
+    return data
+
+
+def _apply_gateway_status(payout, data):
+    payout.razorpay_payout_id = data.get("id") or payout.razorpay_payout_id
+    payout.gateway_status = (data.get("status") or "")[:30]
+    if payout.gateway_status == "processed":
+        payout.status = "PAID"
+        payout.payment_reference = data.get("utr") or payout.razorpay_payout_id
+        payout.paid_at = timezone.now()
+    payout.save()
+    if payout.status == "PAID":
+        notify_paid(payout)
+
+
+class RazorpayXPayAPIView(APIView):
+    """Admin: send the money with RazorpayX to the caretaker's UPI id
+    (or bank account). Needs RAZORPAYX_ACCOUNT_NUMBER in .env."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.role not in ADMIN_ROLES:
+            return _fail("Only Admin can pay.", status.HTTP_403_FORBIDDEN)
+        payout = get_object_or_404(CaretakerPayout, id=request.data.get("payout_id"))
+        from .team import in_team
+        if not in_team(request.user, payout.caretaker_id):
+            return _fail("This caretaker is not in your team.", status.HTTP_403_FORBIDDEN)
+        if payout.status != "PENDING":
+            return _fail("Only pending payments can be paid.")
+        if payout.razorpay_payout_id and payout.gateway_status not in ("rejected", "failed", "reversed", "cancelled"):
+            return _fail("This payment is already sent. Refresh its status.")
+        if not razorpayx_ready():
+            return _fail("RazorpayX is not set up on the server. Pay by UPI QR "
+                         "and enter the UTR, or add RAZORPAYX_ACCOUNT_NUMBER.")
+        user = payout.caretaker
+        profile = getattr(user, "caretaker_profile", None)
+        name = user.get_full_name() or user.email
+        contact = {"name": name[:50], "email": user.email,
+                   "contact": user.phone or "", "type": "employee",
+                   "reference_id": f"caretaker-{user.id}"}
+        if profile and profile.upi_id:
+            fund = {"account_type": "vpa", "vpa": {"address": profile.upi_id},
+                    "contact": contact}
+            mode = "UPI"
+        elif profile and profile.bank_account_number and profile.bank_ifsc:
+            fund = {"account_type": "bank_account",
+                    "bank_account": {"name": (profile.bank_account_holder or name)[:120],
+                                     "ifsc": profile.bank_ifsc,
+                                     "account_number": profile.bank_account_number},
+                    "contact": contact}
+            mode = "IMPS"
+        else:
+            return _fail("The caretaker has not added a UPI id or bank account.")
+        body = {
+            "account_number": settings.RAZORPAYX_ACCOUNT_NUMBER,
+            "amount": int(payout.amount * 100),
+            "currency": "INR",
+            "mode": mode,
+            "purpose": "payout",
+            "fund_account": fund,
+            "queue_if_low_balance": True,
+            "reference_id": f"payout-{payout.id}",
+            "narration": "Caretaker payout",
+        }
+        try:
+            data = _razorpayx("POST", "/payouts", body,
+                              idempotency=f"caretaker-payout-{payout.id}-{payout.updated_at.timestamp():.0f}")
+        except Exception as exc:
+            return _fail(f"RazorpayX: {exc}")
+        payout.payment_method = "RAZORPAYX"
+        payout.paid_by = request.user
+        _apply_gateway_status(payout, data)
+        return Response({"success": True,
+                         "message": "Payment sent." if payout.status == "PAID"
+                         else f"Payment is {payout.gateway_status}. It will show Paid once processed.",
+                         "data": CaretakerPayoutSerializer(payout).data})
+
+
+class RazorpayXStatusAPIView(APIView):
+    """Admin: re-check a RazorpayX payout; marks PAID when processed."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if request.user.role not in ADMIN_ROLES:
+            return _fail("Only Admin.", status.HTTP_403_FORBIDDEN)
+        payout = get_object_or_404(CaretakerPayout, id=request.data.get("payout_id"))
+        if not payout.razorpay_payout_id:
+            return _fail("This payment was not sent with RazorpayX.")
+        if payout.status == "PAID":
+            return Response({"success": True, "message": "Already paid.",
+                             "data": CaretakerPayoutSerializer(payout).data})
+        try:
+            data = _razorpayx("GET", f"/payouts/{payout.razorpay_payout_id}")
+        except Exception as exc:
+            return _fail(f"RazorpayX: {exc}")
+        _apply_gateway_status(payout, data)
+        return Response({"success": True, "message": f"Status: {payout.gateway_status}",
                          "data": CaretakerPayoutSerializer(payout).data})

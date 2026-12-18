@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
 
-/// White surface with a thin border and a light shadow.
+/// Flat white surface with a thin border.
 class AdminCard extends StatelessWidget {
   const AdminCard({
     super.key,
@@ -20,23 +20,14 @@ class AdminCard extends StatelessWidget {
     final corners = BorderRadius.circular(12);
     Widget content = Padding(padding: padding, child: child);
     if (onTap != null) content = InkWell(onTap: onTap, child: content);
-    return DecoratedBox(
-      decoration: BoxDecoration(
+    return Material(
+      color: AppColors.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
         borderRadius: corners,
-        boxShadow: const [
-          BoxShadow(
-              color: Color(0x0A0E1A24), blurRadius: 10, offset: Offset(0, 3)),
-        ],
+        side: const BorderSide(color: AppColors.border),
       ),
-      child: Material(
-        color: AppColors.surface,
-        clipBehavior: Clip.antiAlias,
-        shape: RoundedRectangleBorder(
-          borderRadius: corners,
-          side: const BorderSide(color: AppColors.border),
-        ),
-        child: content,
-      ),
+      child: content,
     );
   }
 }

@@ -30,6 +30,13 @@ class CheckOTPTests(TestCase):
         self.assertIsNone(reason)
         self.assertEqual(check_otp(self.email, LOGIN, "123456"), (None, INVALID))
 
+    def test_check_without_consuming(self):
+        make_otp(self.email)
+        row, _ = check_otp(self.email, LOGIN, "123456", consume=False)
+        self.assertIsNotNone(row)
+        row, _ = check_otp(self.email, LOGIN, "123456")
+        self.assertIsNotNone(row)
+
     def test_expired_otp_is_rejected(self):
         make_otp(self.email, minutes=-1)
         self.assertEqual(check_otp(self.email, LOGIN, "123456"), (None, EXPIRED))

@@ -3,204 +3,252 @@ import 'package:flutter/material.dart';
 import '../../models/care_requests/care_request_model.dart';
 import '../../models/complaints/complaint_model.dart';
 import '../../models/equipment/equipment_request_model.dart';
-import '../../models/invoices/invoice_model.dart';
+import '../../models/patients/patient_model.dart';
 import '../../models/payments/payment_model.dart';
 import '../../models/subscriptions/subscription_models.dart';
 import '../../services/app_services.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
-import '../../widgets/cards/dashboard_view.dart';
-import '../../widgets/cards/stat_card.dart';
-import '../../widgets/common/status_chip.dart';
+import '../../widgets/common/async_view.dart';
 import '../../widgets/navigation/nav_item.dart';
-import '../../widgets/simple/simple_design.dart'
-    show SimpleCard, SimpleSectionTitle;
+import '../../widgets/simple/showcase_dashboard.dart';
 import '../shared/care_request_resources.dart';
 import '../shared/context_ext.dart';
-import '../shared/equipment_resources.dart';
 
-/// Customer home: the four things a customer does most, a short
-/// overview and the latest requests.
+class _Data {
+  const _Data(this.requests, this.instruments, this.plans, this.payments,
+      this.complaints, this.patients);
+  final List<CareRequestModel> requests;
+  final List<EquipmentRequestModel> instruments;
+  final List<SubscriptionModel> plans;
+  final List<PaymentModel> payments;
+  final List<ComplaintModel> complaints;
+  final List<PatientModel> patients;
+}
+
+/// Customer home in the showcase style: greeting with "Get Care Now",
+/// care request progress, active care plan, payment summary, quick actions
+/// and recent requests.
 class CustomerDashboardScreen extends StatelessWidget {
   const CustomerDashboardScreen({super.key});
 
   static const _closed = {'COMPLETED', 'CANCELLED', 'REJECTED'};
+  static const _steps = ['Requested', 'Approved', 'Assigned', 'In care', 'Done'];
 
-  Future<DashboardData> _load(AppServices s) async {
-    final results = await Future.wait<dynamic>([
-      s.careRequests.mine(),
-      s.equipment.mine(),
-      s.subscriptions.mine(),
-      s.payments.mine(),
-      s.invoices.mine(),
-      s.complaints.mine(),
+  static int _stepOf(String status) => switch (status) {
+        'PENDING' || 'REVIEWING' => 0,
+        'APPROVED' => 1,
+        'ASSIGNED' => 2,
+        'IN_PROGRESS' => 3,
+        'COMPLETED' => 4,
+        _ => 0,
+      };
+
+  static Future<_Data> _load(AppServices s) async {
+    Future<T> safe<T>(Future<T> f, T fallback) async {
+      try {
+        return await f;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    final r = await Future.wait<dynamic>([
+      safe(s.careRequests.mine(), const <CareRequestModel>[]),
+      safe(s.equipment.mine(), const <EquipmentRequestModel>[]),
+      safe(s.subscriptions.mine(), const <SubscriptionModel>[]),
+      safe(s.payments.mine(), const <PaymentModel>[]),
+      safe(s.complaints.mine(), const <ComplaintModel>[]),
+      safe(s.patients.patients(), const <PatientModel>[]),
     ]);
-    final requests = results[0] as List<CareRequestModel>;
-    final instruments = results[1] as List<EquipmentRequestModel>;
-    final plans = results[2] as List<SubscriptionModel>;
-    final payments = results[3] as List<PaymentModel>;
-    final invoices = results[4] as List<InvoiceModel>;
-    final complaints = results[5] as List<ComplaintModel>;
-
-    final activePlan = plans.where((p) => p.status == 'ACTIVE').firstOrNull;
-    final pending = payments.where((p) => p.status == 'PENDING').length;
-    final payableInstruments = instruments.where((e) => e.canPay).length;
-
-    return DashboardData(
-      highlight: activePlan != null
-          ? Stat('Active plan: ${activePlan.planName}',
-              'Valid until ${Fmt.date(activePlan.endDate) ?? '-'}',
-              Icons.workspace_premium_outlined,
-              path: '/subscriptions')
-          : const Stat('No active plan',
-              'See the subscription plans and buy one in a tap.',
-              Icons.workspace_premium_outlined,
-              path: '/subscriptions'),
-      stats: [
-        Stat('Open caretaker requests',
-            '${requests.where((r) => !_closed.contains(r.status)).length}',
-            Icons.assignment_outlined,
-            path: '/care-requests'),
-        Stat(
-            'Instrument requests',
-            '${instruments.where((e) => !const {'RETURNED', 'CANCELLED', 'REJECTED'}.contains(e.status)).length}',
-            Icons.medical_services_outlined,
-            path: '/equipment'),
-        Stat('Pending payments', '${pending + payableInstruments}',
-            Icons.payments_outlined,
-            path: '/payments'),
-        Stat('Invoices', '${invoices.length}', Icons.receipt_long_outlined,
-            path: '/invoices'),
-        Stat(
-            'Open complaints',
-            '${complaints.where((c) => !const {'RESOLVED', 'CLOSED', 'REJECTED'}.contains(c.status)).length}',
-            Icons.report_problem_outlined,
-            path: '/complaints'),
-        Stat('Payments made',
-            '${payments.where((p) => p.status == 'SUCCESS').length}',
-            Icons.check_circle_outline,
-            path: '/payments'),
-      ],
-      top: const [_QuickActions()],
-      extra: [
-        SimpleSectionTitle('Latest caretaker requests',
-            trailing: requests.isEmpty
-                ? null
-                : Builder(
-                    builder: (context) => TextButton(
-                      onPressed: () => goTo(context, '/care-requests'),
-                      child: const Text('See all'),
-                    ),
-                  )),
-        if (requests.isEmpty)
-          const SimpleCard(
-            child: Text('No requests yet. Tap "Request caretaker" above to '
-                'send your first request.'),
-          ),
-        for (final r in requests.take(3))
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Builder(
-              builder: (context) => SimpleCard(
-                onTap: () => goTo(context, '/care-requests'),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(r.serviceName,
-                              style: Theme.of(context).textTheme.titleSmall),
-                          const SizedBox(height: 2),
-                          Text(
-                              '${r.patientName} - ${Fmt.date(r.preferredDate) ?? '-'}'
-                              ' - ${r.durationDays} day(s)',
-                              style: Theme.of(context).textTheme.bodySmall),
-                        ],
-                      ),
-                    ),
-                    StatusChip(r.status),
-                  ],
-                ),
-              ),
-            ),
-          ),
-      ],
+    return _Data(
+      r[0] as List<CareRequestModel>,
+      r[1] as List<EquipmentRequestModel>,
+      r[2] as List<SubscriptionModel>,
+      r[3] as List<PaymentModel>,
+      r[4] as List<ComplaintModel>,
+      r[5] as List<PatientModel>,
     );
   }
+
+  static double _sum(Iterable<PaymentModel> l) =>
+      l.fold(0, (s, p) => s + (double.tryParse(p.amount) ?? 0));
 
   @override
   Widget build(BuildContext context) {
     final services = context.services;
-    return DashboardView(
-      chip: 'My care',
-      title: 'How can we help today?',
+    return AsyncView<_Data>(
       load: () => _load(services),
-    );
-  }
-}
+      builder: (context, d, reload) {
+        final t = Theme.of(context).textTheme;
+        final open = d.requests.where((r) => !_closed.contains(r.status)).toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        final latest = [...d.requests]
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        final tracked = open.isNotEmpty
+            ? open.first
+            : latest.where((r) => r.status == 'COMPLETED').firstOrNull;
+        final paid = d.payments.where((p) => p.status == 'SUCCESS').toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+        final pending = d.payments.where((p) => p.status == 'PENDING');
+        final activePlan =
+            d.plans.where((p) => p.status == 'ACTIVE').firstOrNull;
+        final lastPaid =
+            paid.isEmpty ? 0.0 : double.tryParse(paid.first.amount) ?? 0;
 
-class _QuickActions extends StatelessWidget {
-  const _QuickActions();
+        Future<void> newRequest() async {
+          if (await careRequestForm(context)) await reload();
+        }
 
-  @override
-  Widget build(BuildContext context) {
-    final actions = <(IconData, String, Future<void> Function())>[
-      (
-        Icons.person_add_alt_1_outlined,
-        'Request caretaker',
-        () async {
-          await careRequestForm(context);
-        }
-      ),
-      (
-        Icons.medical_services_outlined,
-        'Request instrument',
-        () async {
-          await equipmentRequestForm(context);
-        }
-      ),
-      (
-        Icons.workspace_premium_outlined,
-        'Buy a plan',
-        () => goTo(context, '/subscriptions')
-      ),
-      (Icons.payments_outlined, 'Pay & invoices', () => goTo(context, '/payments')),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SimpleSectionTitle('Quick actions'),
-        LayoutBuilder(builder: (context, c) {
-          const gap = 10.0;
-          final width = (c.maxWidth - gap) / 2;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (final a in actions)
-                SizedBox(
-                  width: width,
-                  child: SimpleCard(
-                    onTap: a.$3,
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 16),
-                    child: Row(
+        return ShowPage(
+          onRefresh: reload,
+          header: ShowHeroHeader(
+            subtitle: 'Your Health, Our Priority',
+            cta: 'Get Care Now',
+            onCta: newRequest,
+            picture: const CareHomePicture(),
+          ),
+          children: [
+            const SizedBox(height: 4),
+            ShowTitle('Your Care Request Progress',
+                link: tracked == null ? null : 'View all',
+                path: '/care-requests'),
+            ShowCard(
+              onTap: tracked == null
+                  ? newRequest
+                  : () => switchTab(context, '/care-requests'),
+              child: tracked == null
+                  ? Row(
                       children: [
-                        Icon(a.$1, color: AppColors.primary, size: 22),
+                        const Icon(Icons.add_circle_outline_rounded,
+                            color: AppColors.primary),
                         const SizedBox(width: 10),
                         Expanded(
-                          child: Text(a.$2,
-                              style: Theme.of(context).textTheme.labelLarge),
+                          child: Text(
+                              'No request yet. Tap "Get Care Now" to book care.',
+                              style: t.bodyMedium),
                         ),
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Text(tracked.serviceName,
+                            style: t.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        Text(
+                            'For ${tracked.patientName} - '
+                            '${Fmt.date(tracked.preferredDate) ?? '-'}',
+                            style: t.bodySmall),
+                        const SizedBox(height: 14),
+                        ProgressStepper(
+                            steps: _steps, current: _stepOf(tracked.status)),
+                      ],
+                    ),
+            ),
+            ShowTitle('Active Care Plan',
+                link: activePlan == null ? 'View plans' : 'View Details',
+                path: '/subscriptions'),
+            ShowCard(
+              onTap: () => switchTab(context, '/subscriptions'),
+              child: Row(
+                children: [
+                  Container(
+                    width: 62,
+                    height: 62,
+                    decoration: BoxDecoration(
+                      color: AppColors.tonal,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                        activePlan == null
+                            ? Icons.workspace_premium_outlined
+                            : Icons.elderly_rounded,
+                        size: 34,
+                        color: AppColors.primaryDark),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(activePlan?.planName ?? 'No active plan',
+                            style: t.titleSmall
+                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        const SizedBox(height: 2),
+                        Text(
+                            activePlan == null
+                                ? 'Save more with a monthly care plan.'
+                                : 'Valid till: ${Fmt.date(activePlan.endDate) ?? '-'}',
+                            style: t.bodySmall),
+                        if (activePlan != null) ...[
+                          const SizedBox(height: 6),
+                          const ShowPill('Active',
+                              color: AppColors.success, outlined: false),
+                        ],
                       ],
                     ),
                   ),
+                ],
+              ),
+            ),
+            const ShowTitle('Payment Summary', path: '/payments'),
+            Row(
+              children: [
+                Expanded(
+                  child: MoneyTile(
+                    Icons.currency_rupee_rounded,
+                    AppColors.orangeAccent,
+                    paid.isEmpty ? '-' : rupees(lastPaid),
+                    'Last Payment',
+                    onTap: () => switchTab(context, '/payments'),
+                  ),
                 ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: MoneyTile(
+                    Icons.event_note_rounded,
+                    AppColors.info,
+                    pending.isEmpty ? 'No dues' : rupees(_sum(pending)),
+                    pending.isEmpty ? 'Next Due' : '${pending.length} to pay',
+                    onTap: () => switchTab(context, '/payments'),
+                  ),
+                ),
+              ],
+            ),
+            const ShowTitle('Quick Actions', link: null),
+            const QuickActionsGrid([
+              QuickItem(Icons.groups_rounded, 'Patients', AppColors.primary,
+                  path: '/patients'),
+              QuickItem(Icons.favorite_rounded, 'Services', AppColors.info,
+                  path: '/services'),
+              QuickItem(Icons.medical_services_rounded, 'Equipment',
+                  AppColors.primary, path: '/equipment'),
+              QuickItem(Icons.receipt_long_rounded, 'Invoices',
+                  AppColors.info, path: '/invoices'),
+              QuickItem(Icons.star_rounded, 'Ratings', AppColors.orangeAccent,
+                  path: '/ratings'),
+              QuickItem(Icons.support_agent_rounded, 'Complaints',
+                  AppColors.primaryDark, path: '/complaints'),
+            ]),
+            if (latest.isNotEmpty) ...[
+              const ShowTitle('My Requests', path: '/care-requests'),
+              RecentRequestsCard(
+                path: '/care-requests',
+                rows: [
+                  for (final r in latest.take(3))
+                    RecentRow(
+                      patient: r.patientName,
+                      service: r.serviceName,
+                      status: r.status,
+                      date: Fmt.date(r.preferredDate),
+                    ),
+                ],
+              ),
             ],
-          );
-        }),
-      ],
+          ],
+        );
+      },
     );
   }
 }

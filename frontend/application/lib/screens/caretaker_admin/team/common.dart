@@ -74,10 +74,15 @@ class AmountTile extends StatelessWidget {
           children: [
             Text(label, style: t.bodySmall),
             const SizedBox(height: 4),
-            Text(value,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: t.titleMedium?.copyWith(color: color, fontWeight: FontWeight.w700)),
+            // Shrinks long amounts instead of cutting them ("₹ 50...").
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(value,
+                  maxLines: 1,
+                  style: t.titleMedium
+                      ?.copyWith(color: color, fontWeight: FontWeight.w700)),
+            ),
           ],
         ),
       ),

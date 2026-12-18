@@ -23,8 +23,9 @@ MESSAGES = {
 }
 
 
-def check_otp(email, purpose, otp):
-    """Returns (row, None) for a correct OTP, which is then marked used,
+def check_otp(email, purpose, otp, consume=True):
+    """Returns (row, None) for a correct OTP, which is then marked used
+    unless consume is False,
     or (None, reason) where reason is INVALID, EXPIRED or TOO_MANY."""
     email = (email or "").strip()
     otp = str(otp or "").strip()
@@ -46,6 +47,7 @@ def check_otp(email, purpose, otp):
                 row.delete()
                 return None, TOO_MANY
             return None, INVALID
-        row.is_verified = True
-        row.save(update_fields=["is_verified"])
+        if consume:
+            row.is_verified = True
+            row.save(update_fields=["is_verified"])
         return row, None

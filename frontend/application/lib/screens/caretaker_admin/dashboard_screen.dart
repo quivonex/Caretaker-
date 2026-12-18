@@ -14,6 +14,7 @@ class AdminDashboardScreen extends StatelessWidget {
     return DashboardView(
       chip: 'Admin panel',
       title: 'Manage care with ease',
+      banner: 'Manage Care\nWith Ease',
       load: () => loadAdminStatistics(services),
     );
   }

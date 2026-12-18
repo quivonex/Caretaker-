@@ -134,8 +134,8 @@ class _RecentRequestsEmpty extends StatelessWidget {
         gradient: const LinearGradient(
           colors: [
             Color(0xFF5D8891),
-            Color(0xFF326370),
-            Color(0xFF22414B),
+            Color(0xFF00807A),
+            Color(0xFF0B4F4B),
           ],
         ),
         boxShadow: [
@@ -157,12 +157,12 @@ class _RecentRequestsEmpty extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [
               Colors.white,
-              Color(0xFFEBF0F1),
-              Color(0xFFC9D9DD),
+              Color(0xFFDDF3F1),
+              Color(0xFFC4E8E5),
             ],
           ),
           border: Border.all(
-            color: const Color(0xFF96B3BA),
+            color: const Color(0xFF7FCFCA),
             width: 1.5,
           ),
         ),
@@ -207,7 +207,7 @@ class _RecentRequestsEmpty extends StatelessWidget {
                             borderRadius: BorderRadius.circular(30),
                             gradient: const LinearGradient(
                               colors: [
-                                Color(0xFFEBF0F1),
+                                Color(0xFFDDF3F1),
                                 Color(0xFFB8CCD1),
                               ],
                             ),
@@ -502,7 +502,7 @@ class _RequestSurface extends StatelessWidget {
               stops: [0.0, 0.48, 1.0],
               colors: [
                 Color(0xFFFFFFFF),
-                Color(0xFFF2F6F7),
+                Color(0xFFF0FAF8),
                 Color(0xFFCEDDDE),
               ],
             ),
@@ -535,28 +535,6 @@ class _RequestSurface extends StatelessWidget {
   }
 }
 
-class _RequestWavePainter extends CustomPainter {
-  const _RequestWavePainter(this.compact);
-  final bool compact;
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    void wave(double start, double depth, Color color) {
-      final x = w * start;
-      final path = Path()..moveTo(x, 0)
-        ..cubicTo(x-depth, h*.32, x+depth, h*.60, x-depth*.4, h)
-        ..lineTo(w, h)..lineTo(w, 0)..close();
-      canvas.drawPath(path, Paint()..color = color);
-    }
-    wave(compact ? .91 : .70, compact ? 12 : 25,
-        compact ? const Color(0xFFDAE4E7) : const Color(0xFFA1BBC1));
-    wave(compact ? .97 : .81, compact ? 8 : 22,
-        compact ? const Color(0xFFB8CCD1) : const Color(0xFF7B9FA7));
-  }
-  @override
-  bool shouldRepaint(covariant _RequestWavePainter oldDelegate) => oldDelegate.compact != compact;
-}
-
 class _ClipboardPainter extends CustomPainter {
   const _ClipboardPainter();
   @override
@@ -570,7 +548,7 @@ class _ClipboardPainter extends CustomPainter {
     rect(17, 18, 43, 62, 7, const Color(0xFF29565A));
     rect(19, 20, 39, 58, 6, Colors.white);
     rect(29, 13, 19, 11, 4, AppColors.primary);
-    final line = Paint()..color=const Color(0xFF81A3AB)..strokeWidth=3..strokeCap=StrokeCap.round;
+    final line = Paint()..color=const Color(0xFF7FCFCA)..strokeWidth=3..strokeCap=StrokeCap.round;
     for (final y in [36.0, 46.0, 56.0]) {
       canvas.drawLine(Offset(26,y), Offset(y == 56 ? 43 : 51,y), line);
     }
@@ -602,9 +580,9 @@ class _PremiumRequestWavePainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFFBCCFD3),
+          Color(0xFFC4E8E5),
           Color(0xFF5D8891),
-          Color(0xFF326370),
+          Color(0xFF00807A),
         ],
       ).createShader(rect);
 
@@ -635,7 +613,7 @@ class _PremiumRequestWavePainter extends CustomPainter {
       ..shader = LinearGradient(
         colors: [
           const Color(0xFFC7D7DB).withValues(alpha: 0.70),
-          const Color(0xFF477782).withValues(alpha: 0.38),
+          const Color(0xFF009C95).withValues(alpha: 0.38),
         ],
       ).createShader(rect);
 

@@ -52,9 +52,14 @@ class TeamRequestsScreen extends StatelessWidget {
             children: [
               Material(
                 color: AppColors.surface,
-                child: TabBar(tabs: [
-                  for (final t in tabs) Tab(text: '${t.$1} (${t.$2.length})'),
-                ]),
+                child: TabBar(
+                  // Scrolls so "Others (3)" and "Closed (5)" are not cut.
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  tabs: [
+                    for (final t in tabs) Tab(text: '${t.$1} (${t.$2.length})'),
+                  ],
+                ),
               ),
               Expanded(
                 child: TabBarView(
@@ -131,8 +136,8 @@ class _RequestCard extends StatelessWidget {
     final api = context.services.assignments;
     final ok = await showAppForm(
       context,
-      title: 'Send to caretaker',
-      submitLabel: 'Send',
+      title: 'Assign caretaker',
+      submitLabel: 'Assign',
       fields: [
         FormFieldSpec('caretaker', 'Caretaker',
             type: FieldType.dropdown,
@@ -142,8 +147,8 @@ class _RequestCard extends StatelessWidget {
                 Option(m.profile.user,
                     '${m.name}${m.activeJobs > 0 ? ' (busy: ${m.activeJobs} job)' : ''}'),
             ],
-            helper: 'You can send it to several caretakers. The first '
-                'one who accepts gets the job.'),
+            helper: 'The caretaker gets the job to accept or reject. '
+                'If they reject it, you can assign another caretaker.'),
         const FormFieldSpec('admin_notes', 'Note for caretaker',
             type: FieldType.multiline),
       ],
@@ -160,9 +165,14 @@ class _RequestCard extends StatelessWidget {
     final isNew = !r.acceptedByOther &&
         !r.acceptedByMe &&
         (r.status == 'PENDING' || r.status == 'REVIEWING');
+    // Assign again only when no caretaker has the job or is still
+    // deciding (all of them rejected it).
+    final busy = r.caretakers.any((c) => const ['ASSIGNED', 'ACCEPTED', 'COMPLETED']
+        .contains(c['status']));
+    final waiting = r.caretakers.any((c) => c['status'] == 'ASSIGNED');
     final canSend = r.acceptedByMe &&
         (r.status == 'APPROVED' || r.status == 'ASSIGNED') &&
-        !r.caretakers.any((c) => c['status'] == 'ACCEPTED' || c['status'] == 'COMPLETED');
+        !busy;
 
     return SimpleCard(
       child: Column(
@@ -171,7 +181,7 @@ class _RequestCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: Text('#${r.id}  ${r.serviceName}', style: t.titleMedium),
+                child: Text(r.serviceName, style: t.titleMedium),
               ),
               if (r.acceptedByOther)
                 const Tag('Accepted')
@@ -233,9 +243,13 @@ class _RequestCard extends StatelessWidget {
               onPressed: () => _send(context),
               icon: const Icon(Icons.send_outlined, size: 18),
               label: Text(r.caretakers.isEmpty
-                  ? 'Send to caretaker'
-                  : 'Send to another caretaker'),
+                  ? 'Assign caretaker'
+                  : 'Assign another caretaker'),
             ),
+          ] else if (waiting) ...[
+            const SizedBox(height: 10),
+            Text('Assigned. Waiting for the caretaker to accept.',
+                style: t.bodySmall?.copyWith(color: AppColors.primaryDark)),
           ],
         ],
       ),

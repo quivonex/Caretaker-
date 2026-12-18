@@ -150,7 +150,7 @@ ResourceConfig<DocumentModel> documentConfig(
   );
 }
 
-Future<bool> showDocumentUpload(BuildContext context) async {
+Future<bool> showDocumentUpload(BuildContext context, {int? forUserId}) async {
   final api = context.services.documents;
   final myId = context.currentUser?.id ?? 0;
   final fields = [
@@ -163,15 +163,16 @@ Future<bool> showDocumentUpload(BuildContext context) async {
     ),
     const FormFieldSpec('title', 'Title', required: true),
     const FormFieldSpec('description', 'Description', type: FieldType.multiline),
-    if (context.isAdmin)
-      const FormFieldSpec('user_id', 'Upload for user ID (optional)',
-          type: FieldType.integer),
     const FormFieldSpec('document_file', 'File',
         type: FieldType.file, required: true),
   ];
   final FormSubmit submit = (values, file) => api.upload(
     DocumentUploadRequest.fromForm(
-      <String, dynamic>{...values, 'user': values['user_id'] ?? myId},
+      <String, dynamic>{
+        ...values,
+        'user': forUserId ?? myId,
+        if (forUserId != null) 'user_id': forUserId,
+      },
     ),
     file!,
   );
@@ -217,8 +218,8 @@ class _DocumentUploadDialog extends StatefulWidget {
 }
 
 class _DocumentUploadDialogState extends State<_DocumentUploadDialog> {
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF326370);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF00807A);
   static const _gold = Color(0xFFB7AA8E);
   static const _border = Color(0xFFBACBCF);
   final _form = GlobalKey<FormState>();
@@ -292,7 +293,7 @@ class _DocumentUploadDialogState extends State<_DocumentUploadDialog> {
     hintText: hint,
     hintStyle: const TextStyle(color: Color(0xFF78878B), fontSize: 13),
     filled: true,
-    fillColor: const Color(0xFFF4F7F8),
+    fillColor: const Color(0xFFF0FAF8),
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -364,7 +365,7 @@ class _DocumentUploadDialogState extends State<_DocumentUploadDialog> {
         _label(Icons.attach_file, 'Attach Document *'),
         if (file == null)
           Material(
-            color: const Color(0xFFF2F6F7),
+            color: const Color(0xFFF0FAF8),
             borderRadius: BorderRadius.circular(13),
             child: InkWell(
               borderRadius: BorderRadius.circular(13),
@@ -392,7 +393,7 @@ class _DocumentUploadDialogState extends State<_DocumentUploadDialog> {
         else
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: const Color(0xFFF4F7F8), borderRadius: BorderRadius.circular(12), border: Border.all(color: _border)),
+            decoration: BoxDecoration(color: const Color(0xFFF0FAF8), borderRadius: BorderRadius.circular(12), border: Border.all(color: _border)),
             child: Column(
               children: [
                 Row(
@@ -436,10 +437,10 @@ class _DocumentUploadDialogState extends State<_DocumentUploadDialog> {
             borderRadius: BorderRadius.circular(13),
             child: Ink(
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF55828C), Color(0xFF2E5A65), _navy]),
+                gradient: const LinearGradient(colors: [Color(0xFF2BB3AC), Color(0xFF2E5A65), _navy]),
                 borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: const Color(0xFF587F87), width: 2),
-                boxShadow: const [BoxShadow(color: Color(0x4422414B), blurRadius: 6, offset: Offset(0, 3))],
+                border: Border.all(color: const Color(0xFF2BB3AC), width: 2),
+                boxShadow: const [BoxShadow(color: Color(0x440B4F4B), blurRadius: 6, offset: Offset(0, 3))],
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(13),
@@ -532,7 +533,7 @@ class _UploadHeaderPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFC9D9DD)]).createShader(rect));
+    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFC4E8E5)]).createShader(rect));
     final curve = Path()..moveTo(size.width * .75, 0)..quadraticBezierTo(size.width * .61, size.height * .52, size.width * .70, size.height);
     final panel = Path.from(curve)..lineTo(size.width, size.height)..lineTo(size.width, 0)..close();
     canvas.drawPath(panel, Paint()..shader = const LinearGradient(colors: [Color(0xFF487B86), Color(0xFF1E3942)]).createShader(rect));
@@ -547,7 +548,7 @@ class _DashedUploadBorder extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final path = Path()..addRRect(RRect.fromRectAndRadius((Offset.zero & size).deflate(1), const Radius.circular(12)));
-    final paint = Paint()..color = const Color(0xFF587F87)..style = PaintingStyle.stroke..strokeWidth = 1.4;
+    final paint = Paint()..color = const Color(0xFF2BB3AC)..style = PaintingStyle.stroke..strokeWidth = 1.4;
     for (final metric in path.computeMetrics()) {
       for (double distance = 0; distance < metric.length; distance += 10) {
         final end = distance + 6 < metric.length ? distance + 6 : metric.length;
@@ -574,8 +575,8 @@ class _DocumentEditDialog extends StatefulWidget {
 }
 
 class _DocumentEditDialogState extends State<_DocumentEditDialog> {
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF326370);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF00807A);
   static const _gold = Color(0xFFB7AA8E);
   static const _border = Color(0xFFBACBCF);
   final _form = GlobalKey<FormState>();
@@ -647,7 +648,7 @@ class _DocumentEditDialogState extends State<_DocumentEditDialog> {
     hintText: hint,
     hintStyle: const TextStyle(color: Color(0xFF78878B), fontSize: 13),
     filled: true,
-    fillColor: const Color(0xFFF4F7F8),
+    fillColor: const Color(0xFFF0FAF8),
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 13, vertical: 14),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -721,7 +722,7 @@ class _DocumentEditDialogState extends State<_DocumentEditDialog> {
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: const Color(0xFFF2F6F7), borderRadius: BorderRadius.circular(12), border: Border.all(color: _border)),
+            decoration: BoxDecoration(color: const Color(0xFFF0FAF8), borderRadius: BorderRadius.circular(12), border: Border.all(color: _border)),
             child: Column(children: [
               const Row(children: [
                 CircleAvatar(backgroundColor: Color(0xFFDEE8EB), child: Icon(Icons.description_outlined, color: _blue)),
@@ -744,7 +745,7 @@ class _DocumentEditDialogState extends State<_DocumentEditDialog> {
         else
           Container(
             padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: const Color(0xFFF4F7F8), borderRadius: BorderRadius.circular(12), border: Border.all(color: _border)),
+            decoration: BoxDecoration(color: const Color(0xFFF0FAF8), borderRadius: BorderRadius.circular(12), border: Border.all(color: _border)),
             child: Column(
               children: [
                 Row(
@@ -787,10 +788,10 @@ class _DocumentEditDialogState extends State<_DocumentEditDialog> {
             borderRadius: BorderRadius.circular(13),
             child: Ink(
               decoration: BoxDecoration(
-                gradient: const LinearGradient(colors: [Color(0xFF55828C), Color(0xFF2E5A65), _navy]),
+                gradient: const LinearGradient(colors: [Color(0xFF2BB3AC), Color(0xFF2E5A65), _navy]),
                 borderRadius: BorderRadius.circular(13),
-                border: Border.all(color: const Color(0xFF587F87), width: 2),
-                boxShadow: const [BoxShadow(color: Color(0x4422414B), blurRadius: 6, offset: Offset(0, 3))],
+                border: Border.all(color: const Color(0xFF2BB3AC), width: 2),
+                boxShadow: const [BoxShadow(color: Color(0x440B4F4B), blurRadius: 6, offset: Offset(0, 3))],
               ),
               child: InkWell(
                 borderRadius: BorderRadius.circular(13),
@@ -879,8 +880,8 @@ class _DocumentApproveDialog extends StatefulWidget {
 }
 
 class _DocumentApproveDialogState extends State<_DocumentApproveDialog> {
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF326370);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF00807A);
   static const _border = Color(0xFFBACBCF);
   final _remarks = TextEditingController();
   bool _saving = false;
@@ -961,7 +962,7 @@ class _DocumentApproveDialogState extends State<_DocumentApproveDialog> {
   Row(children: [
   Expanded(child: OutlinedButton(onPressed: _saving ? null : () => Navigator.pop(context), style: OutlinedButton.styleFrom(foregroundColor: _navy, backgroundColor: const Color(0xFFF1F5F6), minimumSize: const Size(0, 48), side: const BorderSide(color: _border), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))), child: const Text('Cancel'))),
   const SizedBox(width: 10),
-  Expanded(flex: 2, child: Material(color: Colors.transparent, child: Ink(decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF55828C), _navy]), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFF587F87), width: 2)), child: InkWell(borderRadius: BorderRadius.circular(13), onTap: _saving ? null : _approve, child: Container(margin: const EdgeInsets.all(3), padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 9), constraints: const BoxConstraints(minHeight: 40), decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white)), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+  Expanded(flex: 2, child: Material(color: Colors.transparent, child: Ink(decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF2BB3AC), _navy]), borderRadius: BorderRadius.circular(13), border: Border.all(color: const Color(0xFF2BB3AC), width: 2)), child: InkWell(borderRadius: BorderRadius.circular(13), onTap: _saving ? null : _approve, child: Container(margin: const EdgeInsets.all(3), padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 9), constraints: const BoxConstraints(minHeight: 40), decoration: BoxDecoration(borderRadius: BorderRadius.circular(9), border: Border.all(color: Colors.white)), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
   if (_saving) const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) else const Icon(Icons.check_circle_outline, color: Colors.white, size: 19),
   const SizedBox(width: 5), Flexible(child: Text(_saving ? 'Approving...' : 'Approve Document', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 13))),
   ]))))),

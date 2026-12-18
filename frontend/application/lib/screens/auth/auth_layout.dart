@@ -3,7 +3,8 @@ import 'package:flutter/material.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/common/brand_mark.dart';
 
-/// Sign in layout: brand badge, heading and a form card with a gradient strip.
+/// Sign in layout: teal brand panel with the logo, then a white form card.
+/// [cardTitle], [cardSubtitle] and [cardIcon] are kept for older callers.
 class AuthLayout extends StatelessWidget {
   const AuthLayout({
     super.key,
@@ -28,136 +29,92 @@ class AuthLayout extends StatelessWidget {
   /// Widgets below the form card.
   final List<Widget> footer;
 
-  Widget _cardHeader() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 17),
-        decoration: const BoxDecoration(
-          gradient: AppColors.authGradient,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(21)),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.18),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Icon(cardIcon, color: Colors.white, size: 23),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(cardTitle,
-                      style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 3),
-                  Text(cardSubtitle,
-                      style: const TextStyle(
-                          color: Color(0xFFDDE6E9), fontSize: 12)),
-                ],
-              ),
-            ),
-          ],
-        ),
-      );
-
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    final top = MediaQuery.paddingOf(context).top;
     return Scaffold(
-      body: Container(
-        width: double.infinity,
-        height: double.infinity,
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFD1DEE1), Color(0xFFF0F4F6), Colors.white],
-            stops: [0, 0.55, 1],
+      backgroundColor: AppColors.background,
+      body: Stack(
+        children: [
+          // Teal brand panel behind the form card.
+          Container(
+            height: top + 250,
+            width: double.infinity,
+            color: AppColors.primary,
+            padding: EdgeInsets.only(top: top + 28),
+            child: Column(
+              children: [
+                Container(
+                  width: 76,
+                  height: 76,
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Image.asset(kAppLogo),
+                ),
+                const SizedBox(height: 12),
+                const Text('CareTaker',
+                    style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700)),
+                const SizedBox(height: 2),
+                const Text('Care Today... Better Tomorrow',
+                    style: TextStyle(color: Color(0xD9FFFFFF), fontSize: 13.5)),
+              ],
+            ),
           ),
-        ),
-        child: SafeArea(
-          child: Stack(
-            children: [
-              Center(
-                child: SingleChildScrollView(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 18, vertical: 26),
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 460),
-                    child: Column(
-                    mainAxisSize: MainAxisSize.min,
+          SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(16, 200, 16, 28),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 460),
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      const Center(child: BrandBadge()),
-                      const SizedBox(height: 18),
-                      Text(title,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context)
-                              .textTheme
-                              .headlineMedium
-                              ?.copyWith(
-                                  fontWeight: FontWeight.w800,
-                                  letterSpacing: -0.7)),
-                      const SizedBox(height: 6),
-                      Text(subtitle,
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              color: AppColors.textMuted,
-                              fontSize: 14,
-                              height: 1.4)),
-                      const SizedBox(height: 20),
                       Container(
+                        padding: const EdgeInsets.fromLTRB(20, 24, 20, 24),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(22),
-                          border: Border.all(color: const Color(0xFFCADADE)),
-                          boxShadow: [
-                            BoxShadow(
-                                color: AppColors.primaryDark
-                                    .withValues(alpha: 0.045),
-                                blurRadius: 20,
-                                offset: const Offset(0, 6)),
-                          ],
+                          color: AppColors.surface,
+                          borderRadius: BorderRadius.circular(24),
+                          border: Border.all(color: AppColors.border),
                         ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            _cardHeader(),
-                            Material(
-                              type: MaterialType.transparency,
-                              child: Padding(
-                                padding:
-                                    const EdgeInsets.fromLTRB(20, 20, 20, 22),
-                                child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: children,
-                                ),
-                              ),
-                            ),
-                          ],
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Text(title, style: t.headlineSmall),
+                              const SizedBox(height: 4),
+                              Text(subtitle,
+                                  style: t.bodyMedium
+                                      ?.copyWith(color: AppColors.textMuted)),
+                              const SizedBox(height: 22),
+                              ...children,
+                            ],
+                          ),
                         ),
                       ),
                       ...footer,
                     ],
                   ),
-                  ),
                 ),
               ),
-              if (showBack)
-                const Positioned(
-                  top: 4,
-                  left: 6,
-                  child: BackButton(color: AppColors.primaryDark),
-                ),
-            ],
+            ),
           ),
-        ),
+          if (showBack)
+            const SafeArea(
+              child: Padding(
+                padding: EdgeInsets.only(left: 6, top: 4),
+                child: BackButton(color: Colors.white),
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -66,14 +66,25 @@ ResourceConfig<AssignmentModel> assignmentConfig(BuildContext context) {
     icon: Icons.badge_outlined,
     load: isAdmin ? api.all : api.mine,
     emptyMessage: 'No assignments yet.',
-    titleOf: (a) => 'Care request',
+    titleOf: (a) {
+      final text = [a.serviceName, a.patientName]
+          .whereType<String>()
+          .where((v) => v.isNotEmpty)
+          .join(' - ');
+      return text.isEmpty ? 'Care request #${a.careRequestId}' : text;
+    },
     subtitleOf: (a) => isAdmin
-        ? a.caretakerEmail
+        ? 'Caretaker: ${a.caretakerName ?? a.caretakerEmail}'
         : 'Assigned ${Fmt.dateTime(a.assignedAt)}',
     statusOf: (a) => a.status,
     fields: [
-      InfoField('Caretaker', (a) => a.caretakerEmail, column: isAdmin),
-      InfoField('Admin notes', (a) => a.adminNotes, column: true),
+      InfoField('Caretaker', (a) => a.caretakerName ?? a.caretakerEmail,
+          column: isAdmin),
+      InfoField('Customer', (a) => a.customerName, column: isAdmin),
+      InfoField('Request no.', (a) => '#${a.careRequestId}'),
+      InfoField('Work status', (a) => Fmt.label(a.workStatus),
+          column: isAdmin),
+      InfoField('Admin notes', (a) => a.adminNotes, column: !isAdmin),
       InfoField('Caretaker remarks', (a) => a.caretakerRemarks),
       InfoField('Assigned', (a) => Fmt.dateTime(a.assignedAt), column: true),
       InfoField('Responded', (a) => Fmt.dateTime(a.respondedAt)),
