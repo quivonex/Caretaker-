@@ -44,9 +44,33 @@ class LocationService extends BaseService {
   Future<String> deleteTaluka(int id) =>
       send(Endpoints.locationsTalukaDelete, <String, dynamic>{'taluka_id': id});
 
-  Future<List<VillageModel>> villages([int? talukaId]) => fetchList(
-      Endpoints.locationsVillageList, VillageModel.fromJson,
-      data: <String, dynamic>{if (talukaId != null) 'taluka_id': talukaId});
+  /// Villages are paged on the server (500 a page by default). Filter by
+  /// taluka, district ([noTaluka] = only those without a taluka), pincode
+  /// or a search text.
+  Future<List<VillageModel>> villages({
+    int? talukaId,
+    int? districtId,
+    bool noTaluka = false,
+    String? pincode,
+    String? search,
+    int? limit,
+    int? offset,
+  }) =>
+      fetchList(Endpoints.locationsVillageList, VillageModel.fromJson,
+          data: <String, dynamic>{
+            if (talukaId != null) 'taluka_id': talukaId,
+            if (districtId != null) 'district_id': districtId,
+            if (noTaluka) 'no_taluka': true,
+            if ((pincode ?? '').isNotEmpty) 'pincode': pincode,
+            if ((search ?? '').isNotEmpty) 'search': search,
+            if (limit != null) 'limit': limit,
+            if (offset != null) 'offset': offset,
+          });
+
+  /// State, district, taluka and villages of a 6-digit pincode.
+  Future<PincodeLookup> pincodeLookup(String pincode) => fetchOne(
+      Endpoints.locationsPincodeLookup, PincodeLookup.fromJson,
+      data: <String, dynamic>{'pincode': pincode});
 
   Future<String> createVillage(VillageCreateRequest request) =>
       send(Endpoints.locationsVillageCreate, request.toJson());

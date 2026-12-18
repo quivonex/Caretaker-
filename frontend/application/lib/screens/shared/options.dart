@@ -1,6 +1,10 @@
+import 'package:flutter/services.dart';
+
+import '../../models/locations/location_models.dart';
 import '../../services/app_services.dart';
 import '../../utils/helpers.dart';
 import '../../utils/json.dart';
+import '../../utils/validators.dart';
 import '../../widgets/text_fields/form_field_spec.dart';
 
 /// Dropdown options for backend enum values.
@@ -139,20 +143,96 @@ class Lookup {
           Option(t.id, t.name),
       ];
 
-  Future<List<Option>> villages(Json values) async => [
-        for (final v in await services.locations.villages(asIntOrNull(values['taluka'])))
-          Option(v.id, v.name),
-      ];
+  /// Villages of the chosen taluka; with no taluka, the district's
+  /// villages that have none. A typed 6-digit pincode narrows the list.
+  Future<List<Option>> villages(Json values) async {
+    final taluka = asIntOrNull(values['taluka']);
+    final district = asIntOrNull(values['district']);
+    final pin = '${values['pincode'] ?? ''}'.trim();
+    final hasPin = RegExp(r'^\d{6}$').hasMatch(pin);
+    if (taluka == null && district == null && !hasPin) return const [];
+    final list = await services.locations.villages(
+      talukaId: taluka,
+      districtId: taluka == null ? district : null,
+      noTaluka: taluka == null && district != null && !hasPin,
+      pincode: hasPin ? pin : null,
+    );
+    return [for (final v in list) Option(v.id, v.display)];
+  }
 
-  /// State -> district -> taluka -> village dropdowns.
+  /// Pincode -> state, district, taluka and village of a location form.
+  /// When the pincode is in more than one district the district is left
+  /// for the user to pick from just those districts.
+  Future<AutoFill?> pincodeFill(String text, Json values) async {
+    if (!RegExp(r'^\d{6}$').hasMatch(text)) return null;
+    return fillFromPincode(await services.locations.pincodeLookup(text));
+  }
+
+  /// The form values for one pincode lookup (kept apart for tests).
+  static AutoFill fillFromPincode(PincodeLookup l) {
+    final many = l.manyDistricts;
+    final villages = [for (final v in l.villages) Option(v.id, v.display)];
+    return AutoFill(
+      values: {
+        'state': l.state?.id,
+        'district': many ? null : l.district?.id,
+        'taluka': many ? null : l.taluka?.id,
+        'village': l.villages.length == 1 ? l.villages.first.id : null,
+      },
+      options: {
+        if (many)
+          'district': [for (final d in l.districts) Option(d.id, d.name)],
+        if (!many) 'village': villages,
+      },
+      message: many
+          ? 'This pincode is in ${l.districts.length} districts. Pick the district.'
+          : [
+              l.district?.name,
+              l.state?.name,
+              '${l.villages.length} area${l.villages.length == 1 ? '' : 's'}',
+            ].whereType<String>().join(', '),
+    );
+  }
+
+  /// Pincode -> city and state of a plain-text address (patients).
+  Future<AutoFill?> addressFill(String text, Json values) async {
+    if (!RegExp(r'^\d{6}$').hasMatch(text)) return null;
+    final l = await services.locations.pincodeLookup(text);
+    final area = l.villages.length == 1 ? l.villages.first.name : null;
+    return AutoFill(
+      values: {
+        'city': l.district?.name ?? '',
+        'state': l.state?.name ?? '',
+        if (area != null && '${values['address_line_2'] ?? ''}'.isEmpty)
+          'address_line_2': area,
+      },
+      message: [l.district?.name, l.state?.name].whereType<String>().join(', '),
+    );
+  }
+
+  /// Optional pincode box, then state -> district -> taluka -> village.
+  /// Typing the pincode fills the rest.
   List<FormFieldSpec> locationFields({
     int? state,
     int? district,
     int? taluka,
     int? village,
     bool stateRequired = false,
+    bool withPincode = false,
+    String? pincode,
+    bool pincodeRequired = false,
   }) =>
       [
+        if (withPincode)
+          FormFieldSpec('pincode', 'Pincode',
+              type: FieldType.phone,
+              initial: pincode,
+              required: pincodeRequired,
+              maxLength: 6,
+              formatters: [FilteringTextInputFormatter.digitsOnly],
+              helper: 'Type the pincode to fill state, district and village',
+              validator: (v) => v.isEmpty ? null : Validators.pincode(v),
+              autofill: pincodeFill),
         FormFieldSpec('state', 'State',
             type: FieldType.dropdown,
             required: stateRequired,
@@ -167,11 +247,13 @@ class Lookup {
             type: FieldType.dropdown,
             initial: taluka,
             dependsOn: 'district',
-            loadOptions: talukas),
-        FormFieldSpec('village', 'Village',
+            loadOptions: talukas,
+            helper: 'Leave empty if the village has no taluka'),
+        FormFieldSpec('village', 'Village / area',
             type: FieldType.dropdown,
             initial: village,
             dependsOn: 'taluka',
+            loadWithoutParent: true,
             loadOptions: villages),
       ];
 }

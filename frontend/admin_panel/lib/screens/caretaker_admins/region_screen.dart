@@ -20,30 +20,29 @@ class RegionScreen extends StatefulWidget {
 }
 
 class _RegionScreenState extends State<RegionScreen> {
-  // Region records hold ids only; names come from the location lists.
+  // Names come with each region. Older servers send ids only, so states
+  // and districts are looked up as a fallback (villages are too many).
   final Map<int, String> _states = {};
   final Map<int, String> _districts = {};
-  final Map<int, String> _talukas = {};
-  final Map<int, String> _villages = {};
 
   Future<List<RegionModel>> _load(AppServices s) async {
-    for (final x in await s.locations.states()) {
-      _states[x.id] = x.name;
+    final regions = await s.administrators.regions(widget.admin.id);
+    if (regions.any((r) => r.stateName == null)) {
+      for (final x in await s.locations.states()) {
+        _states[x.id] = x.name;
+      }
+      for (final x in await s.locations.districts()) {
+        _districts[x.id] = x.name;
+      }
     }
-    for (final x in await s.locations.districts()) {
-      _districts[x.id] = x.name;
-    }
-    for (final x in await s.locations.talukas()) {
-      _talukas[x.id] = x.name;
-    }
-    for (final x in await s.locations.villages()) {
-      _villages[x.id] = x.name;
-    }
-    return s.administrators.regions(widget.admin.id);
+    return regions;
   }
 
-  String? _name(Map<int, String> names, int? id) =>
-      id == null ? null : (names[id] ?? '#$id');
+  String? _name(String? name, Map<int, String> names, int? id) {
+    if (id == null) return null;
+    if ((name ?? '').isNotEmpty) return name;
+    return names[id] ?? '-';
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -56,13 +55,14 @@ class _RegionScreenState extends State<RegionScreen> {
         icon: Icons.map_outlined,
         load: () => _load(services),
         emptyMessage: 'No region assigned.',
-        titleOf: (r) => _name(_states, r.state) ?? '-',
+        titleOf: (r) => _name(r.stateName, _states, r.state) ?? '-',
         statusOf: (r) => r.isActive ? 'ACTIVE' : 'INACTIVE',
         fields: [
-          InfoField('District', (r) => _name(_districts, r.district),
+          InfoField('District', (r) => _name(r.districtName, _districts, r.district),
               column: true),
-          InfoField('Taluka', (r) => _name(_talukas, r.taluka), column: true),
-          InfoField('Village', (r) => _name(_villages, r.village),
+          InfoField('Taluka', (r) => _name(r.talukaName, const {}, r.taluka),
+              column: true),
+          InfoField('Village', (r) => _name(r.villageName, const {}, r.village),
               column: true),
         ],
         actions: [
@@ -74,6 +74,7 @@ class _RegionScreenState extends State<RegionScreen> {
               title: 'Edit region',
               fields: [
                 ...lookup.locationFields(
+                    withPincode: true,
                     state: r.state,
                     district: r.district,
                     taluka: r.taluka,
@@ -97,7 +98,7 @@ class _RegionScreenState extends State<RegionScreen> {
               title: 'Assign region',
               submitLabel: 'Assign',
               fields: [
-                ...lookup.locationFields(stateRequired: true),
+                ...lookup.locationFields(withPincode: true, stateRequired: true),
                 const FormFieldSpec('is_active', 'Active',
                     type: FieldType.toggle, initial: true),
               ],

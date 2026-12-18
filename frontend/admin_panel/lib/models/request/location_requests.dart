@@ -180,20 +180,24 @@ class TalukaUpdateRequest extends ApiRequest {
 
 class VillageCreateRequest extends ApiRequest {
   const VillageCreateRequest({
-    required this.taluka,
+    required this.district,
+    this.taluka,
     required this.name,
     this.pincode,
     this.isActive,
   });
 
-  final int taluka;
+  /// Villages can sit directly under a district (taluka empty).
+  final int district;
+  final int? taluka;
   final String name;
   final String? pincode;
   final bool? isActive;
 
   /// Builds the request from form values keyed by backend field name.
   factory VillageCreateRequest.fromForm(Json v) => VillageCreateRequest(
-        taluka: asInt(v['taluka']),
+        district: asInt(v['district']),
+        taluka: asIntOrNull(v['taluka']),
         name: asString(v['name']),
         pincode: v['pincode']?.toString(),
         isActive: v['is_active'] as bool?,
@@ -201,6 +205,7 @@ class VillageCreateRequest extends ApiRequest {
 
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
+        'district': district,
         'taluka': taluka,
         'name': name,
         'pincode': pincode,
@@ -211,6 +216,7 @@ class VillageCreateRequest extends ApiRequest {
 class VillageUpdateRequest extends ApiRequest {
   const VillageUpdateRequest({
     required this.villageId,
+    this.district,
     this.taluka,
     this.name,
     this.pincode,
@@ -218,6 +224,7 @@ class VillageUpdateRequest extends ApiRequest {
   });
 
   final int villageId;
+  final int? district;
   final int? taluka;
   final String? name;
   final String? pincode;
@@ -226,6 +233,7 @@ class VillageUpdateRequest extends ApiRequest {
   /// Builds the request from form values keyed by backend field name.
   factory VillageUpdateRequest.fromForm(Json v) => VillageUpdateRequest(
         villageId: asInt(v['village_id']),
+        district: asIntOrNull(v['district']),
         taluka: asIntOrNull(v['taluka']),
         name: v['name']?.toString(),
         pincode: v['pincode']?.toString(),
@@ -235,6 +243,7 @@ class VillageUpdateRequest extends ApiRequest {
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
         'village_id': villageId,
+        'district': district,
         'taluka': taluka,
         'name': name,
         'pincode': pincode,

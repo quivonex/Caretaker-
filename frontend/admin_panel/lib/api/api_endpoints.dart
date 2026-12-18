@@ -126,6 +126,8 @@ class Endpoints {
       ApiEndpoint(HttpMethod.post, LocationsUrls.villageUpdate);
   static const ApiEndpoint locationsVillageDelete =
       ApiEndpoint(HttpMethod.post, LocationsUrls.villageDelete);
+  static const ApiEndpoint locationsPincodeLookup =
+      ApiEndpoint(HttpMethod.post, LocationsUrls.pincodeLookup);
 
   // administrators
   static const ApiEndpoint administratorsCreate =
