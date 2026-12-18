@@ -285,9 +285,9 @@ class _CareRequestDetails extends StatefulWidget {
 class _CareRequestDetailsState extends State<_CareRequestDetails> {
   int _selected = 0;
 
-  static const _navy = Color(0xFF263A40);
-  static const _teal = Color(0xFF29585C);
-  static const _muted = Color(0xFF505E62);
+  static const _navy = Color(0xFF262F40);
+  static const _teal = Color(0xFF243461);
+  static const _muted = Color(0xFF505662);
 
   String _visitTime(BuildContext context, String? value) {
     final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(value?.trim() ?? '');
@@ -347,7 +347,7 @@ class _CareRequestDetailsState extends State<_CareRequestDetails> {
                       backgroundColor: Colors.white,
                       child: CircleAvatar(
                         radius: 27,
-                        backgroundColor: Color(0xFFE2EBEC),
+                        backgroundColor: Color(0xFFE2E5EC),
                         child: Icon(Icons.person_rounded, color: _teal, size: 34),
                       ),
                     ),
@@ -396,9 +396,9 @@ class _CareRequestDetailsState extends State<_CareRequestDetails> {
               style: ButtonStyle(
                 minimumSize: const WidgetStatePropertyAll(Size(0, 42)),
                 padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 2, vertical: 8)),
-                side: const WidgetStatePropertyAll(BorderSide(color: Color(0xFFE2EAEB))),
+                side: const WidgetStatePropertyAll(BorderSide(color: Color(0xFFE2E5EB))),
                 backgroundColor: WidgetStateProperty.resolveWith(
-                      (states) => states.contains(WidgetState.selected) ? const Color(0xFF244C50) : Colors.white,
+                      (states) => states.contains(WidgetState.selected) ? const Color(0xFF1F2E55) : Colors.white,
                 ),
                 foregroundColor: WidgetStateProperty.resolveWith(
                       (states) => states.contains(WidgetState.selected) ? Colors.white : _navy,
@@ -459,10 +459,10 @@ class _CareRequestDetailsState extends State<_CareRequestDetails> {
               children: [
                 _CareDetailRow(label: 'Medical Condition', value: Fmt.text(request.medicalCondition),
                     icon: Icons.medical_services_outlined, gold: true),
-                const Divider(height: 1, color: Color(0xFFE2E8EA)),
+                const Divider(height: 1, color: Color(0xFFE2E5EA)),
                 _CareDetailRow(label: 'Injury Details', value: Fmt.text(request.injuryDetails),
                     icon: Icons.healing_outlined, gold: true),
-                const Divider(height: 1, color: Color(0xFFE2E8EA)),
+                const Divider(height: 1, color: Color(0xFFE2E5EA)),
                 _CareDetailRow(label: 'Requirements', value: Fmt.text(request.additionalRequirements),
                     icon: Icons.health_and_safety_outlined, gold: true),
               ],
@@ -521,11 +521,11 @@ class _CareDetailCard extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF0FAF8)]),
+        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF1F5F9)]),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EAEC)),
+        border: Border.all(color: const Color(0xFFE2E5EC)),
         boxShadow: const [
-          BoxShadow(color: Color(0x19284F56), blurRadius: 12, offset: Offset(0, 3)),
+          BoxShadow(color: Color(0x1923325B), blurRadius: 12, offset: Offset(0, 3)),
         ],
       ),
       child: Stack(
@@ -542,7 +542,7 @@ class _CareDetailCard extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: gold ? const Color(0xFFC4AB7D) : const Color(0xFF285559),
+                          color: gold ? const Color(0xFFC4AB7D) : const Color(0xFF23335E),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(icon, size: 18,
@@ -551,7 +551,7 @@ class _CareDetailCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(heading!, style: const TextStyle(
-                            color: Color(0xFF263A40), fontSize: 16, fontWeight: FontWeight.w800)),
+                            color: Color(0xFF262F40), fontSize: 16, fontWeight: FontWeight.w800)),
                       ),
                     ],
                   ),
@@ -584,7 +584,7 @@ class _CareDetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = gold ? const Color(0xFFF3EEE5) : const Color(0xFFEDF3F4);
+    final tone = gold ? const Color(0xFFF3EEE5) : const Color(0xFFEDEFF4);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
       decoration: BoxDecoration(
@@ -598,14 +598,14 @@ class _CareDetailRow extends StatelessWidget {
             height: 30,
             decoration: BoxDecoration(color: tone, borderRadius: BorderRadius.circular(8)),
             child: Icon(icon, size: 19,
-                color: gold ? const Color(0xFF705533) : const Color(0xFF29585C)),
+                color: gold ? const Color(0xFF705533) : const Color(0xFF243461)),
           ),
           const SizedBox(width: 7),
           Expanded(
             child: LayoutBuilder(builder: (context, constraints) {
-              const labelStyle = TextStyle(color: Color(0xFF505E62), fontSize: 12);
+              const labelStyle = TextStyle(color: Color(0xFF505662), fontSize: 12);
               final valueStyle = TextStyle(
-                color: const Color(0xFF263A40),
+                color: const Color(0xFF262F40),
                 fontWeight: shaded ? FontWeight.w800 : FontWeight.w600,
               );
               if (!shaded && constraints.maxWidth > 260 &&
@@ -662,7 +662,7 @@ class _CareDetailWave extends CustomPainter {
       panel,
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0xFF357176), Color(0xFF1F3C41)],
+          colors: [Color(0xFF2E437D), Color(0xFF1F2E41)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ).createShader(Offset.zero & size),
@@ -758,13 +758,13 @@ class _CareRequestsHeader extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(13),
             gradient: const LinearGradient(
-              colors: [Color(0xFF00807A), Color(0xFFC4E8E5)],
+              colors: [Color(0xFF1E40AF), Color(0xFFBFDBFE)],
             ),
           ),
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
             decoration: BoxDecoration(
-              color: const Color(0xFFF0FAF8),
+              color: const Color(0xFFF1F5F9),
               borderRadius: BorderRadius.circular(11.5),
             ),
             child: Row(
@@ -773,7 +773,7 @@ class _CareRequestsHeader extends StatelessWidget {
                   width: 32,
                   height: 32,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFC8D9DD),
+                    color: const Color(0xFFC8CFDD),
                     borderRadius: BorderRadius.circular(9),
                   ),
                   child: const Icon(
@@ -804,7 +804,7 @@ class _CareRequestsHeader extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
-                        colors: [Color(0xFFDDF3F1), Color(0xFFC2D4D8)],
+                        colors: [Color(0xFFDBEAFE), Color(0xFFC2C9D8)],
                       ),
                       borderRadius: BorderRadius.circular(20),
                       border: Border.all(color: Colors.white),
@@ -841,12 +841,12 @@ class _RequestsHero extends StatelessWidget {
   final String description;
   final int? total;
 
-  static const _ink = Color(0xFF1C3033);
-  static const _teal = Color(0xFF2D565B);
+  static const _ink = Color(0xFF1C2433);
+  static const _teal = Color(0xFF2D3C5B);
   static const _panel = LinearGradient(
     begin: Alignment.topRight,
     end: Alignment.bottomLeft,
-    colors: [Color(0xFF486975), Color(0xFF243C45), Color(0xFF111D21)],
+    colors: [Color(0xFF485775), Color(0xFF242F45), Color(0xFF111621)],
     stops: [0, .48, 1],
   );
   static const _gold = LinearGradient(
@@ -927,12 +927,12 @@ class _RequestsHero extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFFF1F6F6), Color(0xFFD2E0E1)],
+              colors: [Color(0xFFF1F3F6), Color(0xFFD2D7E1)],
             ),
             borderRadius: BorderRadius.circular(22 * scale),
-            border: Border.all(color: const Color(0xFFA1B5B6)),
+            border: Border.all(color: const Color(0xFFA1A8B6)),
             boxShadow: const [
-              BoxShadow(color: Color(0x26326166), blurRadius: 4, offset: Offset(0, 2)),
+              BoxShadow(color: Color(0x26324366), blurRadius: 4, offset: Offset(0, 2)),
             ],
           ),
           child: Padding(
@@ -974,7 +974,7 @@ class _RequestsHero extends StatelessWidget {
           child: Text(
             description,
             style: TextStyle(
-              color: const Color(0xFF495457),
+              color: const Color(0xFF494E57),
               fontSize: 12 * scale,
               height: 1.17,
               fontWeight: FontWeight.w600,
@@ -995,12 +995,12 @@ class _RequestsHero extends StatelessWidget {
           padding: EdgeInsets.fromLTRB(8 * scale, 4 * scale, 7 * scale, 4 * scale),
           decoration: BoxDecoration(
             gradient: const LinearGradient(
-              colors: [Color(0xFFFCFDFD), Color(0xFFE1EBEC)],
+              colors: [Color(0xFFFCFCFD), Color(0xFFE1E5EC)],
             ),
             borderRadius: BorderRadius.circular(10 * scale),
-            border: Border.all(color: const Color(0xFFABBDBF)),
+            border: Border.all(color: const Color(0xFFABB2BF)),
             boxShadow: const [
-              BoxShadow(color: Color(0x292B5C60), blurRadius: 5, offset: Offset(0, 3)),
+              BoxShadow(color: Color(0x29253766), blurRadius: 5, offset: Offset(0, 3)),
             ],
           ),
           child: stacked
@@ -1059,11 +1059,11 @@ class _RequestsHero extends StatelessWidget {
           decoration: BoxDecoration(
             borderRadius: radius,
             gradient: const LinearGradient(
-              colors: [Color(0xFF111D22), Color(0xFF4C6E79)],
+              colors: [Color(0xFF111722), Color(0xFF4C5B79)],
             ),
             boxShadow: [
-              BoxShadow(color: const Color(0x6616272D), blurRadius: 14 * scale, offset: Offset(0, 7 * scale)),
-              BoxShadow(color: const Color(0x3364A5B1), blurRadius: 19 * scale, offset: Offset(0, 2 * scale)),
+              BoxShadow(color: const Color(0x66161E2D), blurRadius: 14 * scale, offset: Offset(0, 7 * scale)),
+              BoxShadow(color: const Color(0x33647EB1), blurRadius: 19 * scale, offset: Offset(0, 2 * scale)),
             ],
           ),
           child: Padding(
@@ -1137,7 +1137,7 @@ class _RequestsHero extends StatelessWidget {
                           borderRadius: radius,
                           border: Border.all(
                             width: (1.8 * scale).clamp(1.0, 4.0).toDouble(),
-                            color: const Color(0xFFA9D1D9),
+                            color: const Color(0xFFA9BED9),
                           ),
                         ),
                       ),
@@ -1168,7 +1168,7 @@ class _RequestsHeroBackdrop extends CustomPainter {
       Paint()..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Colors.white, Color(0xFFF5F9FA), Color(0xFFDDE7EA)],
+        colors: [Colors.white, Color(0xFFF5F7FA), Color(0xFFDDE1EA)],
       ).createShader(bounds),
     );
     if (stacked) return;
@@ -1193,7 +1193,7 @@ class _RequestsHeroBackdrop extends CustomPainter {
     canvas.drawRect(
       bounds,
       Paint()..shader = const RadialGradient(
-        colors: [Color(0x5583B7C8), Color(0x0083B7C8)],
+        colors: [Color(0x557C92CF), Color(0x007C92CF)],
       ).createShader(Rect.fromCircle(
         center: Offset(w * .85, h * .32), radius: h * .85,
       )),
@@ -1298,7 +1298,7 @@ class _RequestsHeroTrim extends CustomPainter {
     canvas.drawPath(
       lowerRight,
       Paint()..shader = const LinearGradient(
-        colors: [Color(0xFF21373F), Color(0xFF608793)],
+        colors: [Color(0xFF212B3F), Color(0xFF607193)],
       ).createShader(Rect.fromLTRB(w * .785, h * .888, w, h)),
     );
     final rightRim = Path()
@@ -1307,7 +1307,7 @@ class _RequestsHeroTrim extends CustomPainter {
     canvas.drawPath(
       rightRim,
       Paint()
-        ..color = const Color(0xFFCCDFE1)
+        ..color = const Color(0xFFCCD3E1)
         ..style = PaintingStyle.stroke
         ..strokeWidth = w * .002,
     );
@@ -1337,11 +1337,11 @@ class _CareRequestsEmptyCard extends StatelessWidget {
       decoration: BoxDecoration(
         borderRadius: radius,
         gradient: const LinearGradient(
-          colors: [Color(0xFF0B4F4B), Color(0xFF5D8891)],
+          colors: [Color(0xFF1E3A8A), Color(0xFF5D6E91)],
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x4000807A),
+            color: Color(0x401E40AF),
             blurRadius: 18,
             offset: Offset(0, 6),
           ),
@@ -1352,7 +1352,7 @@ class _CareRequestsEmptyCard extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.white, Color(0xFFDAE4E6)],
+            colors: [Colors.white, Color(0xFFDADEE6)],
           ),
           border: Border.all(color: Colors.white, width: 2),
           borderRadius: radius,
@@ -1365,8 +1365,8 @@ class _CareRequestsEmptyCard extends StatelessWidget {
                 child: IgnorePointer(
                   child: CustomPaint(
                     painter: _RequestsWave(
-                      color: Color(0xFFADC4C9),
-                      highlight: Color(0xFFD2DFE2),
+                      color: Color(0xFFADB6C9),
+                      highlight: Color(0xFFD2D7E2),
                       rise: 1.2,
                     ),
                   ),
@@ -1404,7 +1404,7 @@ class _CareRequestsEmptyCard extends StatelessWidget {
                                     child: const Icon(
                                       Icons.send_rounded,
                                       size: 20,
-                                      color: Color(0xFF6C939C),
+                                      color: Color(0xFF6C7C9C),
                                     ),
                                   ),
                                 ),
@@ -1435,12 +1435,12 @@ class _CareRequestsEmptyCard extends StatelessWidget {
                         gradient: const LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF356773), Color(0xFF1F3B44)],
+                          colors: [Color(0xFF2E427A), Color(0xFF1F2F44)],
                         ),
                         borderRadius: BorderRadius.circular(14),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x55254751),
+                            color: Color(0x55202E56),
                             blurRadius: 13,
                             offset: Offset(0, 5),
                           ),
@@ -1557,11 +1557,11 @@ class _EmptyArtworkBackdrop extends CustomPainter {
     final height = size.height;
     canvas.drawOval(
       Rect.fromLTWH(width * .16, height * .15, width * .68, height * .74),
-      Paint()..color = const Color(0xFFE1E9EB),
+      Paint()..color = const Color(0xFFE1E4EB),
     );
     canvas.drawOval(
       Rect.fromLTWH(width * .24, height * .88, width * .52, height * .065),
-      Paint()..color = const Color(0xFFC5D6DA),
+      Paint()..color = const Color(0xFFC5CCDA),
     );
   }
 
@@ -1608,9 +1608,9 @@ class _CompactCareRequestStatusSheet extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Colors.white, Color(0xFFEDF2F4)],
+          colors: [Colors.white, Color(0xFFEDEFF4)],
         ),
-        border: Border.all(color: const Color(0xFFA0BAC1)),
+        border: Border.all(color: const Color(0xFFA0ABC1)),
       ),
       child: SafeArea(
         top: false,
@@ -1623,7 +1623,7 @@ class _CompactCareRequestStatusSheet extends StatelessWidget {
                 width: 38,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF93B0B7),
+                  color: const Color(0xFF939FB7),
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -1659,11 +1659,11 @@ class _CompactCareRequestStatusSheet extends StatelessWidget {
                     final selected = selectedStatus == status;
                     final (color, icon) = switch (status) {
                       'PENDING' => (const Color(0xFF957C56), Icons.schedule_rounded),
-                      'REVIEWING' => (const Color(0xFF5CC4BE), Icons.fact_check_outlined),
-                      'APPROVED' => (const Color(0xFF00807A), Icons.verified_outlined),
+                      'REVIEWING' => (const Color(0xFF5374CC), Icons.fact_check_outlined),
+                      'APPROVED' => (const Color(0xFF1E40AF), Icons.verified_outlined),
                       'ASSIGNED' => (AppColors.primary, Icons.assignment_ind_outlined),
-                      'IN_PROGRESS' => (const Color(0xFF5CC4BE), Icons.play_circle_outline),
-                      'COMPLETED' => (const Color(0xFF00807A), Icons.check_circle_outline),
+                      'IN_PROGRESS' => (const Color(0xFF5374CC), Icons.play_circle_outline),
+                      'COMPLETED' => (const Color(0xFF1E40AF), Icons.check_circle_outline),
                       'CANCELLED' => (const Color(0xFF9C815C), Icons.cancel_outlined),
                       'REJECTED' => (const Color(0xFFBA8686), Icons.block),
                       _ => (AppColors.primary, Icons.info_outline),
@@ -1672,11 +1672,11 @@ class _CompactCareRequestStatusSheet extends StatelessWidget {
                       button: true,
                       selected: selected,
                       child: Material(
-                        color: selected ? const Color(0xFFDAE4E7) : Colors.white,
+                        color: selected ? const Color(0xFFDADEE7) : Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(11),
                           side: BorderSide(
-                            color: selected ? AppColors.primary : const Color(0xFFCDDBDF),
+                            color: selected ? AppColors.primary : const Color(0xFFCDD3DF),
                           ),
                         ),
                         clipBehavior: Clip.antiAlias,
@@ -1709,7 +1709,7 @@ class _CompactCareRequestStatusSheet extends StatelessWidget {
                                 ),
                                 Icon(
                                   selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded,
-                                  color: selected ? AppColors.primary : const Color(0xFFB1C7CC),
+                                  color: selected ? AppColors.primary : const Color(0xFFB1BACC),
                                   size: 18,
                                 ),
                               ],
@@ -1751,12 +1751,12 @@ class _PremiumDateRangeDialog extends StatefulWidget {
 
 class _PremiumDateRangeDialogState
     extends State<_PremiumDateRangeDialog> {
-  static const _purple = Color(0xFF00807A);
-  static const _dark = Color(0xFF0B4F4B);
+  static const _purple = Color(0xFF1E40AF);
+  static const _dark = Color(0xFF1E3A8A);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF009C95), _purple, _dark],
+    colors: [Color(0xFF1D4ED8), _purple, _dark],
   );
 
   DateTime? _start;
@@ -1824,7 +1824,7 @@ class _PremiumDateRangeDialogState
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF7FCFCA)),
+          border: Border.all(color: const Color(0xFF7891D6)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1833,7 +1833,7 @@ class _PremiumDateRangeDialogState
               label,
               style: const TextStyle(
                 fontSize: 11,
-                color: Color(0xFF31606C),
+                color: Color(0xFF2B3E72),
               ),
             ),
             const SizedBox(height: 4),
@@ -1870,7 +1870,7 @@ class _PremiumDateRangeDialogState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFFB2C8CD)),
+        border: Border.all(color: const Color(0xFFB2BBCD)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1914,7 +1914,7 @@ class _PremiumDateRangeDialogState
                     child: Text(
                       labels.narrowWeekdays[(firstWeekday + i) % 7],
                       style: const TextStyle(
-                        color: Color(0xFF009C95),
+                        color: Color(0xFF1D4ED8),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1972,7 +1972,7 @@ class _PremiumDateRangeDialogState
                   bottom: 4,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFC8D9DD),
+                      color: const Color(0xFFC8CFDD),
                       borderRadius: BorderRadius.horizontal(
                         left: start ? const Radius.circular(20) : Radius.zero,
                         right: end ? const Radius.circular(20) : Radius.zero,
@@ -1999,7 +1999,7 @@ class _PremiumDateRangeDialogState
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: !enabled
-                        ? const Color(0xFF83A4AC)
+                        ? const Color(0xFF8391AC)
                         : endpoint
                         ? Colors.white
                         : inRange || isToday
@@ -2031,7 +2031,7 @@ class _PremiumDateRangeDialogState
             borderRadius: BorderRadius.circular(23),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x5500807A),
+                color: Color(0x551E40AF),
                 blurRadius: 20,
                 offset: Offset(0, 7),
               ),
@@ -2043,7 +2043,7 @@ class _PremiumDateRangeDialogState
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFC4E8E5)],
+                colors: [Colors.white, Color(0xFFBFDBFE)],
               ),
               borderRadius: BorderRadius.circular(23),
               border: Border.all(color: Colors.white, width: 2),
@@ -2124,7 +2124,7 @@ class _PremiumDateRangeDialogState
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF7FCFCA)),
+                              side: const BorderSide(color: Color(0xFF7891D6)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),
@@ -2138,7 +2138,7 @@ class _PremiumDateRangeDialogState
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: canApply ? _gradient : null,
-                              color: canApply ? null : const Color(0xFF2F5D69),
+                              color: canApply ? null : const Color(0xFF293C6F),
                               borderRadius: BorderRadius.circular(11),
                             ),
                             child: FilledButton(
@@ -2147,7 +2147,7 @@ class _PremiumDateRangeDialogState
                                 backgroundColor: Colors.transparent,
                                 disabledBackgroundColor: Colors.transparent,
                                 foregroundColor: Colors.white,
-                                disabledForegroundColor: const Color(0xFFDCE5E8),
+                                disabledForegroundColor: const Color(0xFFDCE0E8),
                                 minimumSize: const Size(0, 44),
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
                                 elevation: 0,
@@ -2188,12 +2188,12 @@ class _CareRequestSearchDialog extends StatefulWidget {
 }
 
 class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
-  static const _purple = Color(0xFF00807A);
-  static const _dark = Color(0xFF0B4F4B);
+  static const _purple = Color(0xFF1E40AF);
+  static const _dark = Color(0xFF1E3A8A);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF009C95), _purple, _dark],
+    colors: [Color(0xFF1D4ED8), _purple, _dark],
   );
 
   final _formKey = GlobalKey<FormState>();
@@ -2239,7 +2239,7 @@ class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Colors.white, Color(0xFFDDF3F1), Color(0xFFC4E8E5)],
+                  colors: [Colors.white, Color(0xFFDBEAFE), Color(0xFFBFDBFE)],
                 ),
                 borderRadius: radius,
                 border: Border.all(color: Colors.white, width: 2),
@@ -2301,7 +2301,7 @@ class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Color(0xFF7FCFCA)),
+                            borderSide: const BorderSide(color: Color(0xFF7891D6)),
                           ),
                           focusedBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
@@ -2319,7 +2319,7 @@ class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
                                 foregroundColor: _dark,
                                 backgroundColor: Colors.white,
                                 minimumSize: const Size(0, 44),
-                                side: const BorderSide(color: Color(0xFF7FCFCA)),
+                                side: const BorderSide(color: Color(0xFF7891D6)),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
                               ),
                               child: const Text('Cancel'),

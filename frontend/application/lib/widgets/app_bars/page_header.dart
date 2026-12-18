@@ -661,7 +661,7 @@ class CompactPageHeader extends StatelessWidget implements PreferredSizeWidget {
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 5),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFFF7FCFB), Color(0xFFF0EBF5)],
+            colors: [Color(0xFFF7F9FC), Color(0xFFF0EBF5)],
           ),
           border: Border.all(
             color: const Color(0xFFBAA9D0),
@@ -671,7 +671,7 @@ class CompactPageHeader extends StatelessWidget implements PreferredSizeWidget {
           boxShadow: const [
             BoxShadow(color: AppColors.primary, offset: Offset(0, 3)),
             BoxShadow(
-              color: Color(0x332BB3AC),
+              color: Color(0x333B82F6),
               blurRadius: 8,
               offset: Offset(0, 3),
             ),
@@ -798,7 +798,7 @@ class _HeaderControl extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           elevation: isBackButton ? 2 : 0,
-          shadowColor: isBackButton ? const Color(0x442BB3AC) : null,
+          shadowColor: isBackButton ? const Color(0x443B82F6) : null,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: Ink(

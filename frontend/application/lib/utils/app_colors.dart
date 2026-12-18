@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
-/// "Fresh Teal Healthcare" palette (design 2 of the theme showcase).
+/// "Monolithic Minimalist & Slate" palette: Royal Blue #1D4ED8,
+/// Slate Black #111827, Cool Gray #F1F5F9, Emerald #059669, White.
 ///
 /// Every colour of the app comes from here, so the whole app can be
 /// re-coloured by changing the brand values below. For example, the
@@ -12,42 +13,42 @@ class AppColors {
 
   // Brand ---------------------------------------------------------------
 
-  /// Fresh teal: buttons, links, selected states, hero banner.
-  static const Color primary = Color(0xFF009C95);
-  static const Color primaryDark = Color(0xFF00736E);
-  static const Color primaryLight = Color(0xFF2BBFB7);
+  /// Royal blue: buttons, links, selected states, hero banner.
+  static const Color primary = Color(0xFF1D4ED8);
+  static const Color primaryDark = Color(0xFF1E40AF);
+  static const Color primaryLight = Color(0xFF3B82F6);
 
-  /// Deep teal for headings on tinted surfaces.
-  static const Color primaryDeep = Color(0xFF0B4F4B);
+  /// Deep blue for headings on tinted surfaces.
+  static const Color primaryDeep = Color(0xFF1E3A8A);
   static const Color tealDark = primaryDark;
   static const Color tealAccent = primaryLight;
-  static const Color orangeAccent = Color(0xFFF2A33A);
+  static const Color orangeAccent = Color(0xFFF59E0B);
 
   /// Light tint of the primary colour (chips, tiles, selected rows).
-  static const Color tonal = Color(0xFFDDF3F1);
-  static const Color tonalBorder = Color(0xFFC4E8E5);
+  static const Color tonal = Color(0xFFDBEAFE);
+  static const Color tonalBorder = Color(0xFFBFDBFE);
 
   // Surfaces and text -----------------------------------------------------
 
-  static const Color background = Color(0xFFF0FAF8);
+  static const Color background = Color(0xFFF1F5F9);
   static const Color surface = Colors.white;
-  static const Color fieldFill = Color(0xFFF3F8F7);
-  static const Color border = Color(0xFFE0ECEA);
+  static const Color fieldFill = Color(0xFFF8FAFC);
+  static const Color border = Color(0xFFE2E8F0);
 
-  static const Color text = Color(0xFF1B2B2A);
-  static const Color textMuted = Color(0xFF52625F);
-  static const Color textSubtle = Color(0xFF7D8D8A);
+  static const Color text = Color(0xFF111827);
+  static const Color textMuted = Color(0xFF4B5563);
+  static const Color textSubtle = Color(0xFF6B7280);
 
   // Status ----------------------------------------------------------------
 
-  static const Color success = Color(0xFF2E8B57);
-  static const Color warning = Color(0xFFB7791F);
-  static const Color danger = Color(0xFFC53030);
-  static const Color dangerBg = Color(0xFFFDECEC);
-  static const Color info = Color(0xFF3B6E9E);
-  static const Color successBg = Color(0xFFE8F5EE);
-  static const Color warningBg = Color(0xFFFDF6E7);
-  static const Color neutral = Color(0xFF616E7C);
+  static const Color success = Color(0xFF059669);
+  static const Color warning = Color(0xFFB45309);
+  static const Color danger = Color(0xFFDC2626);
+  static const Color dangerBg = Color(0xFFFEE2E2);
+  static const Color info = Color(0xFF2563EB);
+  static const Color successBg = Color(0xFFD1FAE5);
+  static const Color warningBg = Color(0xFFFEF3C7);
+  static const Color neutral = Color(0xFF64748B);
 
   // =====================================================
   // APP BACKGROUND GRADIENT
@@ -103,10 +104,10 @@ class AppColors {
     ),
   ];
 
-  /// Soft teal glow below hero surfaces.
+  /// Soft blue glow below hero surfaces.
   static const List<BoxShadow> heroShadow = [
     BoxShadow(
-      color: Color(0x33009C95),
+      color: Color(0x331D4ED8),
       blurRadius: 18,
       offset: Offset(0, 8),
     ),

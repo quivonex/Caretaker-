@@ -13,13 +13,13 @@ import '../../widgets/tables/resource_detail.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/common/filter_pill.dart';
 
-const _purple = Color(0xFF00807A);
-const _dark = Color(0xFF0B4F4B);
-const _lavender = Color(0xFFC4E8E5);
+const _purple = Color(0xFF1E40AF);
+const _dark = Color(0xFF1E3A8A);
+const _lavender = Color(0xFFBFDBFE);
 const _gradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF009C95), _purple, _dark],
+  colors: [Color(0xFF1D4ED8), _purple, _dark],
 );
 
 class AdminPaymentsScreen extends StatefulWidget {
@@ -295,7 +295,7 @@ class _PaymentSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFF99B5BC)),
+        border: Border.all(color: const Color(0xFF99A5BC)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -349,8 +349,8 @@ class _PaymentSection extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [
-                          Color(0xFFDDF3F1),
-                          Color(0xFFB7CBD0),
+                          Color(0xFFDBEAFE),
+                          Color(0xFFB7BFD0),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(20),
@@ -385,11 +385,11 @@ class _PaymentHero extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(2, 2, 2, 6),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Color(0xFF86A7AE), Color(0xFF2E5A66), _dark],
+          colors: [Color(0xFF8693AE), Color(0xFF283A6C), _dark],
         ),
         borderRadius: BorderRadius.circular(21),
         boxShadow: const [
-          BoxShadow(color: Color(0x500B4F4B), blurRadius: 13, offset: Offset(0, 6)),
+          BoxShadow(color: Color(0x501E3A8A), blurRadius: 13, offset: Offset(0, 6)),
         ],
       ),
       child: Container(
@@ -398,7 +398,7 @@ class _PaymentHero extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Colors.white, Color(0xFFD1DEE2), Color(0xFFA8C0C6), Color(0xFF638C95)],
+            colors: [Colors.white, Color(0xFFD1D7E2), Color(0xFFA8B2C6), Color(0xFF637495)],
           ),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Colors.white, width: 2),
@@ -423,7 +423,7 @@ class _PaymentHero extends StatelessWidget {
                         children: [
                           const Text(
                             'SMART TRANSACTIONS',
-                            style: TextStyle(color: Color(0xFF31606C), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1),
+                            style: TextStyle(color: Color(0xFF2B3E72), fontSize: 10, fontWeight: FontWeight.w700, letterSpacing: 1),
                           ),
                           const SizedBox(height: 7),
                           const FittedBox(
@@ -432,7 +432,7 @@ class _PaymentHero extends StatelessWidget {
                             child: Text('Payments', style: TextStyle(color: _dark, fontSize: 25, fontWeight: FontWeight.w800)),
                           ),
                           const SizedBox(height: 5),
-                          const Text('Monitor payment records', style: TextStyle(color: Color(0xFF2F5C68), fontSize: 12)),
+                          const Text('Monitor payment records', style: TextStyle(color: Color(0xFF293B6E), fontSize: 12)),
                           const SizedBox(height: 10),
                           Container(
                             padding: const EdgeInsets.fromLTRB(9, 5, 5, 5),
@@ -440,11 +440,11 @@ class _PaymentHero extends StatelessWidget {
                               gradient: const LinearGradient(
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
-                                colors: [Color(0xFF87A7AF), Color(0xFF356773), Color(0xFF254752), Color(0xFF1B333B)],
+                                colors: [Color(0xFF8794AF), Color(0xFF2E427A), Color(0xFF202F57), Color(0xFF1B293B)],
                               ),
                               borderRadius: BorderRadius.circular(11),
                               border: Border.all(color: Colors.white, width: 1.5),
-                              boxShadow: const [BoxShadow(color: Color(0x400B4F4B), blurRadius: 4, offset: Offset(0, 3))],
+                              boxShadow: const [BoxShadow(color: Color(0x401E3A8A), blurRadius: 4, offset: Offset(0, 3))],
                             ),
                             child: Row(
                               children: [
@@ -512,12 +512,12 @@ class _K2CardsPainter extends CustomPainter {
   static const _metal = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Colors.white, Color(0xFF99B5BB), Color(0xFFF0FAF8), Color(0xFF3B6D78), Color(0xFFBDD0D4)],
+    colors: [Colors.white, Color(0xFF99A4BB), Color(0xFFF1F5F9), Color(0xFF3B4F78), Color(0xFFBDC5D4)],
   );
   static const _crystal = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF87A7AF), Color(0xFF356773), Color(0xFF254752), Color(0xFF1B333B)],
+    colors: [Color(0xFF8794AF), Color(0xFF2E427A), Color(0xFF202F57), Color(0xFF1B293B)],
   );
 
   @override
@@ -527,7 +527,7 @@ class _K2CardsPainter extends CustomPainter {
     canvas.translate((size.width - 116 * scale) / 2, (size.height - 140 * scale) / 2);
     canvas.scale(scale);
     final base = const Rect.fromLTWH(5, 119, 101, 19);
-    canvas.drawOval(base.shift(const Offset(0, 4)), Paint()..color = const Color(0xFF00807A));
+    canvas.drawOval(base.shift(const Offset(0, 4)), Paint()..color = const Color(0xFF1E40AF));
     canvas.drawOval(base, Paint()..shader = _metal.createShader(base));
     for (var i = 0; i < 3; i++) {
       canvas.save();
@@ -545,7 +545,7 @@ class _K2CardsPainter extends CustomPainter {
       canvas.drawPath(shine, Paint()..shader = const LinearGradient(colors: [Color(0xBFFFFFFF), Color(0x00FFFFFF)], begin: Alignment.topCenter, end: Alignment.bottomCenter).createShader(card.outerRect));
       final chip = RRect.fromRectAndRadius(const Rect.fromLTWH(11, 15, 20, 15), const Radius.circular(4));
       canvas.drawRRect(chip, Paint()..shader = _metal.createShader(chip.outerRect));
-      final chipLine = Paint()..color = const Color(0xFF40717C)..strokeWidth = .8;
+      final chipLine = Paint()..color = const Color(0xFF40547C)..strokeWidth = .8;
       canvas.drawLine(const Offset(11, 22), const Offset(31, 22), chipLine);
       canvas.drawLine(const Offset(21, 15), const Offset(21, 30), chipLine);
       final line = Paint()..color = const Color(0xDDFFFFFF)..strokeWidth = 3..strokeCap = StrokeCap.round;
@@ -583,7 +583,7 @@ class _PaymentEmpty extends StatelessWidget {
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFA4BEC4)),
+      border: Border.all(color: const Color(0xFFA4AFC4)),
     ),
     child: Row(children: [
       Container(width: 38, height: 38, decoration: BoxDecoration(color: _lavender, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.payments_outlined, color: _purple, size: 22)),
@@ -611,7 +611,7 @@ class _PaymentRecord extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: accent.withValues(alpha: .25))),
       elevation: 2,
-      shadowColor: const Color(0x300B4F4B),
+      shadowColor: const Color(0x301E3A8A),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -657,7 +657,7 @@ class _PaymentValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(9),
-    decoration: BoxDecoration(color: const Color(0xFFE7EDEE), borderRadius: BorderRadius.circular(9)),
+    decoration: BoxDecoration(color: const Color(0xFFE7E9EE), borderRadius: BorderRadius.circular(9)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
       const SizedBox(height: 4),
@@ -684,12 +684,12 @@ class _PaymentDateDialog extends StatefulWidget {
 
 class _PaymentDateDialogState
     extends State<_PaymentDateDialog> {
-  static const _purple = Color(0xFF00807A);
-  static const _dark = Color(0xFF0B4F4B);
+  static const _purple = Color(0xFF1E40AF);
+  static const _dark = Color(0xFF1E3A8A);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF009C95), _purple, _dark],
+    colors: [Color(0xFF1D4ED8), _purple, _dark],
   );
 
   late DateTime _selected;
@@ -742,7 +742,7 @@ class _PaymentDateDialogState
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF7FCFCA)),
+          border: Border.all(color: const Color(0xFF7891D6)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -751,7 +751,7 @@ class _PaymentDateDialogState
               label,
               style: const TextStyle(
                 fontSize: 11,
-                color: Color(0xFF31606C),
+                color: Color(0xFF2B3E72),
               ),
             ),
             const SizedBox(height: 4),
@@ -788,7 +788,7 @@ class _PaymentDateDialogState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFFB2C8CD)),
+        border: Border.all(color: const Color(0xFFB2BBCD)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -832,7 +832,7 @@ class _PaymentDateDialogState
                     child: Text(
                       labels.narrowWeekdays[(firstWeekday + i) % 7],
                       style: const TextStyle(
-                        color: Color(0xFF009C95),
+                        color: Color(0xFF1D4ED8),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -897,7 +897,7 @@ class _PaymentDateDialogState
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: !enabled
-                        ? const Color(0xFF83A4AC)
+                        ? const Color(0xFF8391AC)
                         : endpoint
                         ? Colors.white
                         : isToday
@@ -929,7 +929,7 @@ class _PaymentDateDialogState
             borderRadius: BorderRadius.circular(23),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x5500807A),
+                color: Color(0x551E40AF),
                 blurRadius: 20,
                 offset: Offset(0, 7),
               ),
@@ -941,7 +941,7 @@ class _PaymentDateDialogState
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFC4E8E5)],
+                colors: [Colors.white, Color(0xFFBFDBFE)],
               ),
               borderRadius: BorderRadius.circular(23),
               border: Border.all(color: Colors.white, width: 2),
@@ -1020,7 +1020,7 @@ class _PaymentDateDialogState
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF7FCFCA)),
+                              side: const BorderSide(color: Color(0xFF7891D6)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),
@@ -1034,7 +1034,7 @@ class _PaymentDateDialogState
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: canApply ? _gradient : null,
-                              color: canApply ? null : const Color(0xFF2F5D69),
+                              color: canApply ? null : const Color(0xFF293C6F),
                               borderRadius: BorderRadius.circular(11),
                             ),
                             child: FilledButton(
@@ -1043,7 +1043,7 @@ class _PaymentDateDialogState
                                 backgroundColor: Colors.transparent,
                                 disabledBackgroundColor: Colors.transparent,
                                 foregroundColor: Colors.white,
-                                disabledForegroundColor: const Color(0xFFDCE5E8),
+                                disabledForegroundColor: const Color(0xFFDCE0E8),
                                 minimumSize: const Size(0, 44),
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
                                 elevation: 0,
@@ -1085,7 +1085,7 @@ class _PaymentStatusDialog extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(colors: [Colors.white, Color(0xFFC0D2D7)]),
+            gradient: const LinearGradient(colors: [Colors.white, Color(0xFFC0C8D7)]),
             borderRadius: BorderRadius.circular(21),
             border: Border.all(color: Colors.white, width: 2),
           ),
@@ -1106,7 +1106,7 @@ class _PaymentStatusDialog extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Material(
                     color: selected == status ? _lavender : Colors.white,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: selected == status ? _purple : const Color(0xFFC4E8E5))),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: BorderSide(color: selected == status ? _purple : const Color(0xFFBFDBFE))),
                     child: ListTile(
                       onTap: () => Navigator.pop(context, status),
                       leading: Icon(_paymentStatusIcon(status), color: AppColors.status(status)),

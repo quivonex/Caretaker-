@@ -26,9 +26,9 @@ class CalendarBanner extends StatelessWidget {
           begin: Alignment.centerLeft,
           end: Alignment.centerRight,
           colors: [
-            Color(0xFF658E97),
-            Color(0xFFA5BEC5),
-            Color(0xFF366874),
+            Color(0xFF657697),
+            Color(0xFFA5B0C5),
+            Color(0xFF2F437B),
           ],
         ),
 
@@ -68,15 +68,15 @@ class CalendarBanner extends StatelessWidget {
               end: Alignment.centerRight,
               colors: [
                 Colors.white,
-                Color(0xFFF0FAF8),
-                Color(0xFFE2E9EB),
+                Color(0xFFF1F5F9),
+                Color(0xFFE2E5EB),
               ],
             ),
 
             borderRadius: BorderRadius.circular(18),
 
             border: Border.all(
-              color: const Color(0xFF9AB6BD),
+              color: const Color(0xFF9AA6BD),
               width: 1.3,
             ),
           ),
@@ -122,9 +122,9 @@ class CalendarBanner extends StatelessWidget {
                           begin: Alignment.topLeft,
                           end: Alignment.bottomRight,
                           colors: [
-                            Color(0xFF477781),
-                            Color(0xFF00807A),
-                            Color(0xFF0B4F4B),
+                            Color(0xFF475A81),
+                            Color(0xFF1E40AF),
+                            Color(0xFF1E3A8A),
                           ],
                         ),
 
@@ -216,9 +216,9 @@ class CalendarBanner extends StatelessWidget {
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                               colors: [
-                                Color(0xFF376A75),
-                                Color(0xFF00807A),
-                                Color(0xFF0B4F4B),
+                                Color(0xFF30447C),
+                                Color(0xFF1E40AF),
+                                Color(0xFF1E3A8A),
                               ],
                             ),
 
@@ -277,9 +277,9 @@ class _DualTonePainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFFDAE4E6),
-          Color(0xFFBBCED3),
-          Color(0xFF8CABB3),
+          Color(0xFFDADEE6),
+          Color(0xFFBBC3D3),
+          Color(0xFF8C99B3),
         ],
       ).createShader(rect);
 
@@ -393,7 +393,7 @@ class _LiveCalendarPainter extends CustomPainter {
       60,
       15,
       5,
-      const Color(0xFFC4E8E5),
+      const Color(0xFFBFDBFE),
     );
 
     // Calendar inner surface
@@ -403,7 +403,7 @@ class _LiveCalendarPainter extends CustomPainter {
       60,
       37,
       6,
-      const Color(0xFFE9EFF1),
+      const Color(0xFFE9ECF1),
     );
 
     // Calendar binding rings
@@ -433,7 +433,7 @@ class _LiveCalendarPainter extends CustomPainter {
           11,
           11,
           2.5,
-          const Color(0xFF009C95),
+          const Color(0xFF1D4ED8),
         );
       }
     }

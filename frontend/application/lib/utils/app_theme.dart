@@ -3,7 +3,8 @@ import 'package:flutter/services.dart';
 
 import 'app_colors.dart';
 
-/// Light "Fresh Teal" theme at store-app quality: the bundled Plus Jakarta
+/// Light "Monolithic Minimalist & Slate" theme (royal blue, slate black,
+/// cool gray) at store-app quality: the bundled Plus Jakarta
 /// Sans font (no download on first start), a Material 3 type scale tuned
 /// for phones, white top bar, hairline cards, pill buttons and consistent
 /// dialogs, sheets, chips, menus and pickers. Colours come from [AppColors].
@@ -12,7 +13,7 @@ class AppTheme {
   AppTheme._();
 
   /// Bundled font family (see pubspec.yaml).
-  static const String fontFamily = 'PlusJakartaSans';
+  static const String fontFamily = 'Inter';
 
   /// Largest text size the system setting may ask for before layouts break.
   static const double maxTextScale = 1.2;
@@ -70,8 +71,8 @@ class AppTheme {
       onPrimaryContainer: AppColors.primaryDark,
       secondary: AppColors.tealDark,
       onSecondary: Colors.white,
-      secondaryContainer: const Color(0xFFEFF1F1),
-      onSecondaryContainer: const Color(0xFF2A3738),
+      secondaryContainer: const Color(0xFFEFF0F1),
+      onSecondaryContainer: const Color(0xFF2A2F38),
       tertiary: AppColors.orangeAccent,
       onTertiary: AppColors.text,
       tertiaryContainer: const Color(0xFFF1EEE9),
@@ -83,11 +84,12 @@ class AppTheme {
       error: AppColors.danger,
     );
 
-    // Pill buttons everywhere.
-    const shape = StadiumBorder();
+    // Minimal, geometric buttons (slightly rounded rectangles).
+    final shape =
+        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
     OutlineInputBorder input(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(10),
           borderSide: BorderSide(color: color, width: width),
         );
 
@@ -211,7 +213,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(12),
           side: const BorderSide(color: AppColors.border),
         ),
       ),
@@ -286,7 +288,7 @@ class AppTheme {
         elevation: 2,
         shadowColor: const Color(0x22000000),
         shape:
-            RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         titleTextStyle: textTheme.titleLarge,
         contentTextStyle:
             textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),

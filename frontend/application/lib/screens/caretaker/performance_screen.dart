@@ -50,7 +50,7 @@ BoxDecoration _surface({Color color = Colors.white, Color border = AppColors.ton
   borderRadius: BorderRadius.circular(radius),
   border: Border.all(color: border),
   boxShadow: [BoxShadow(color: shadow, offset: const Offset(0, 4)),
-    const BoxShadow(color: Color(0x142BB3AC), blurRadius: 12, offset: Offset(0, 6))],
+    const BoxShadow(color: Color(0x143B82F6), blurRadius: 12, offset: Offset(0, 6))],
 );
 
 class _PerformanceHeader extends StatefulWidget {
@@ -100,7 +100,7 @@ class _PerformanceHeaderState extends State<_PerformanceHeader> {
         Container(width: 48, height: 48, decoration: const BoxDecoration(
             shape: BoxShape.circle, color: Color(0xFFF4F0F8),
             border: Border.fromBorderSide(BorderSide(color: Color(0xFFBBA9D0))),
-            boxShadow: [BoxShadow(color: Color(0xFFC4E8E5), offset: Offset(0, 4))]),
+            boxShadow: [BoxShadow(color: Color(0xFFBFDBFE), offset: Offset(0, 4))]),
             child: IconButton(tooltip: 'Refresh', onPressed: _refreshing ? null : _refresh,
                 icon: _refreshing ? const SizedBox(width: 21, height: 21, child: CircularProgressIndicator(strokeWidth: 2)) :
                 const Icon(Icons.refresh_rounded, color: _violet, size: 25))),
@@ -262,7 +262,7 @@ class _PerformanceRecord extends StatelessWidget {
           ]);
           return Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
-            decoration: BoxDecoration(color: const Color(0xFFF7FCFB),
+            decoration: BoxDecoration(color: const Color(0xFFF7F9FC),
                 borderRadius: BorderRadius.circular(compact ? 18 : 34),
                 border: Border.all(color: const Color(0xFFC7BAD5), width: 1.2)),
             child: compact
@@ -280,7 +280,7 @@ class _PerformanceRecord extends StatelessWidget {
         OutlinedButton(
           onPressed: open,
           style: OutlinedButton.styleFrom(
-              backgroundColor: const Color(0xFFF0FAF8), foregroundColor: _purple,
+              backgroundColor: const Color(0xFFF1F5F9), foregroundColor: _purple,
               side: const BorderSide(color: Color(0xFFC7BAD4), width: 1.2),
               minimumSize: const Size(0, 40),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -323,7 +323,7 @@ class _PerformanceDetails extends StatelessWidget {
     const SizedBox(height: 22),
     _SegmentedWorkOverview(report: report),
     const SizedBox(height: 22), Text('Feedback & remarks', style: _style(17, weight: FontWeight.w800)), const SizedBox(height: 11),
-    _Feedback('Strengths', report.strengths, Icons.verified_outlined, AppColors.success, const Color(0xFFE9F0EF)),
+    _Feedback('Strengths', report.strengths, Icons.verified_outlined, AppColors.success, const Color(0xFFE9EBF0)),
     _Feedback('Improvement areas', report.improvementAreas, Icons.trending_up_rounded, AppColors.warning, const Color(0xFFF3EEE5)),
     _Feedback('Admin remarks', report.adminRemarks, Icons.chat_bubble_outline_rounded, _purple, const Color(0xFFEFEBF4)),
   ]);
@@ -337,7 +337,7 @@ class _SegmentedWorkOverview extends StatelessWidget {
     const Text('Work overview', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF362D3E))),
     const SizedBox(height: 12),
     _MetricPanel(title: 'ASSIGNMENTS', icon: Icons.assignment_outlined, color: const Color(0xFF846C9E), tint: const Color(0xFFE6DFEE), rows: [MapEntry('Total', '${report.totalAssignments}'), MapEntry('Completed', '${report.completedAssignments}'), MapEntry('Cancelled', '${report.cancelledAssignments}')]),
-    _MetricPanel(title: 'ATTENDANCE', icon: Icons.access_time_rounded, color: const Color(0xFF7390A0), tint: const Color(0xFFE7EFF3), rows: [MapEntry('Attendance days', '${report.totalAttendanceDays}'), MapEntry('Working hours', report.totalWorkingHours)]),
+    _MetricPanel(title: 'ATTENDANCE', icon: Icons.access_time_rounded, color: const Color(0xFF7390A0), tint: const Color(0xFFE7EBF3), rows: [MapEntry('Attendance days', '${report.totalAttendanceDays}'), MapEntry('Working hours', report.totalWorkingHours)]),
     _MetricPanel(title: 'RATINGS', icon: Icons.star_border_rounded, color: const Color(0xFF857254), tint: const Color(0xFFE8E3D6), rows: [MapEntry('Average rating', report.averageRating), MapEntry('Total ratings', '${report.totalRatings}')]),
   ]);
 }

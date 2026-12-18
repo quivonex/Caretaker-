@@ -44,8 +44,8 @@ class DashboardView extends StatelessWidget {
   // Distinct accent gradients for caretaker statistics only.
   static const List<(Color, Color, Color)> _premiumTones = [
     (Color(0xFF795FA2), Color(0xFFFDFCFE), Color(0xFFB8ADD8)),
-    (Color(0xFF285451), Color(0xFFFAFDFC), Color(0xFF65A29C)),
-    (Color(0xFF57869E), Color(0xFFFAFCFD), Color(0xFF90BBCA)),
+    (Color(0xFF233159), Color(0xFFFAFBFD), Color(0xFF6579A2)),
+    (Color(0xFF57869E), Color(0xFFFAFBFD), Color(0xFF899CD1)),
     (Color(0xFF7F5A3E), Color(0xFFFDFCFB), Color(0xFFB8A267)),
   ];
 
@@ -109,12 +109,12 @@ class DashboardView extends StatelessWidget {
     final light = profile
         ? AppColors.primary
         : performance
-        ? const Color(0xFF90BBCA)
+        ? const Color(0xFF899CD1)
         : const Color(0xFFB8A267);
     final border = profile
         ? const Color(0xFFD9CBE7)
         : performance
-        ? const Color(0xFFD6E4E9)
+        ? const Color(0xFFD6DCE9)
         : const Color(0xFFE2D9CB);
     final label = Text(
       profile
@@ -154,7 +154,7 @@ class DashboardView extends StatelessWidget {
                 ? const LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: [Color(0xFFEAE2F2), Color(0xFFF0FAF8)],
+              colors: [Color(0xFFEAE2F2), Color(0xFFF1F5F9)],
             )
                 : null,
           ),
@@ -453,11 +453,11 @@ class _AttendanceShieldState extends State<_AttendanceShield> with SingleTickerP
   @override
   Widget build(BuildContext context) {
     final status = widget.message.toLowerCase().trim();
-    final color = status == 'checked in' ? const Color(0xFF326965) : status == 'checked out' ? const Color(0xFF6295AE) : const Color(0xFFAC8B54);
-    final badgeBackground = status == 'checked in' ? const Color(0xFFDEEDE5) : status == 'checked out' ? const Color(0xFFE6EFF3) : const Color(0xFFF3EEE5);
-    final badgeText = status == 'checked in' ? const Color(0xFF285451) : status == 'checked out' ? const Color(0xFF57869E) : const Color(0xFF694A37);
+    final color = status == 'checked in' ? const Color(0xFF2C3E6F) : status == 'checked out' ? const Color(0xFF627BAE) : const Color(0xFFAC8B54);
+    final badgeBackground = status == 'checked in' ? const Color(0xFFDEEDE5) : status == 'checked out' ? const Color(0xFFE6ECF3) : const Color(0xFFF3EEE5);
+    final badgeText = status == 'checked in' ? const Color(0xFF233159) : status == 'checked out' ? const Color(0xFF57869E) : const Color(0xFF694A37);
     return Container(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x182BB3AC), blurRadius: 10, offset: Offset(0,4))]),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(18), boxShadow: const [BoxShadow(color: Color(0x183B82F6), blurRadius: 10, offset: Offset(0,4))]),
       child: Material(
         color: Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18), side: const BorderSide(color: Color(0xFFDED7EA))),
@@ -489,7 +489,7 @@ class _AttendanceShieldState extends State<_AttendanceShield> with SingleTickerP
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(9),
                       gradient: LinearGradient(colors: _buttonHovered
-                          ? const [Color(0xFF7FCFCA), Color(0xFF00736E)]
+                          ? const [Color(0xFF7891D6), Color(0xFF1E40AF)]
                           : const [Colors.white, Colors.white]),
                     ),
                     child: OutlinedButton(
@@ -525,7 +525,7 @@ class _AttendancePanelPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFEEF8F6)]).createShader(rect));
+    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFEEF2F8)]).createShader(rect));
     // Layered diagonal panel, widened to center the shield.
     Path panel(double inset) => Path()
       ..moveTo(size.width * (.65 - inset), 0)
@@ -538,7 +538,7 @@ class _AttendancePanelPainter extends CustomPainter {
       colors: [Color(0xFFEAE2F2), Color(0xFFD1CBE7)],
     ).createShader(rect));
     final path = panel(0);
-    canvas.drawPath(path, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFB8ADD8), Color(0xFF00736E)]).createShader(rect));
+    canvas.drawPath(path, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFB8ADD8), Color(0xFF1E40AF)]).createShader(rect));
   }
   @override
   bool shouldRepaint(covariant _AttendancePanelPainter oldDelegate) => false;
@@ -581,9 +581,9 @@ class _CaretakerAssignmentBreakdown extends StatelessWidget {
 
   Color _accent(String status) {
     switch (status.trim().toUpperCase().replaceAll(' ', '_')) {
-      case 'ASSIGNED': return const Color(0xFF2BB3AC);
-      case 'ACCEPTED': return const Color(0xFF326965);
-      case 'IN_PROGRESS': return const Color(0xFF6295AE);
+      case 'ASSIGNED': return const Color(0xFF3B82F6);
+      case 'ACCEPTED': return const Color(0xFF2C3E6F);
+      case 'IN_PROGRESS': return const Color(0xFF627BAE);
       case 'COMPLETED': return const Color(0xFF987247);
       default: return AppColors.status(status);
     }
@@ -598,15 +598,15 @@ class _CaretakerAssignmentBreakdown extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: total == 0 ? const LinearGradient(
           begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [Colors.white, Color(0xFFEEF8F6)],
+          colors: [Colors.white, Color(0xFFEEF2F8)],
         ) : null,
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: total == 0 ? const Color(0xFF2BB3AC) : const Color(0xFFDED7EA),
+          color: total == 0 ? const Color(0xFF3B82F6) : const Color(0xFFDED7EA),
           width: total == 0 ? 1.5 : 1.0,
         ),
-        boxShadow: const [BoxShadow(color: Color(0x122BB3AC), blurRadius: 10, offset: Offset(0, 4))],
+        boxShadow: const [BoxShadow(color: Color(0x123B82F6), blurRadius: 10, offset: Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -739,12 +739,12 @@ class _AssignmentEmptyF25State extends State<_AssignmentEmptyF25>
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFF2BB3AC), width: 1.3),
+        border: Border.all(color: const Color(0xFF3B82F6), width: 1.3),
         gradient: const LinearGradient(
           begin: Alignment.topLeft, end: Alignment.bottomRight,
-          colors: [Colors.white, Color(0xFFEEF8F6)],
+          colors: [Colors.white, Color(0xFFEEF2F8)],
         ),
-        boxShadow: const [BoxShadow(color: Color(0x242BB3AC),
+        boxShadow: const [BoxShadow(color: Color(0x243B82F6),
             blurRadius: 12, offset: Offset(0, 5))],
       ),
       clipBehavior: Clip.antiAlias,
@@ -776,8 +776,8 @@ class _AssignmentEmptyF25State extends State<_AssignmentEmptyF25>
                   border: Border.all(color: Colors.white, width: 2.5),
                   gradient: const LinearGradient(begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFFC0B2D8), Color(0xFF00736E)]),
-                  boxShadow: const [BoxShadow(color: Color(0x552BB3AC),
+                      colors: [Color(0xFFC0B2D8), Color(0xFF1E40AF)]),
+                  boxShadow: const [BoxShadow(color: Color(0x553B82F6),
                       blurRadius: 7, offset: Offset(2, 5))],
                 ),
                 padding: const EdgeInsets.all(5),
@@ -832,7 +832,7 @@ class _AssignmentCurvedHeaderPainter extends CustomPainter {
     canvas.drawPath(wave(5), Paint()..color = const Color(0xFFD9CBE7));
     canvas.drawPath(wave(0), Paint()..shader = const LinearGradient(
       begin: Alignment.centerLeft, end: Alignment.centerRight,
-      colors: [Color(0xFF00736E), Color(0xFF2BB3AC), Color(0xFFB8ADD8)],
+      colors: [Color(0xFF1E40AF), Color(0xFF3B82F6), Color(0xFFB8ADD8)],
     ).createShader(Offset.zero & size));
   }
   @override
@@ -925,12 +925,12 @@ class _DashboardOverviewRefreshButtonState extends State<_DashboardOverviewRefre
               border: Border.all(color: const Color(0xFFBBA9D0), width: 1.2),
               boxShadow: [
                 const BoxShadow(
-                  color: Color(0xFFC4E8E5),
+                  color: Color(0xFFBFDBFE),
                   offset: Offset(0, 3),
                   spreadRadius: 0.5,
                 ),
                 BoxShadow(
-                  color: _hovered ? const Color(0x332BB3AC) : const Color(0x142BB3AC),
+                  color: _hovered ? const Color(0x333B82F6) : const Color(0x143B82F6),
                   blurRadius: _hovered ? 8 : 4,
                   offset: const Offset(0, 3),
                 ),
@@ -949,7 +949,7 @@ class _DashboardOverviewRefreshButtonState extends State<_DashboardOverviewRefre
                 onHighlightChanged: (value) {
                   if (_pressed != value) setState(() => _pressed = value);
                 },
-                overlayColor: const WidgetStatePropertyAll(Color(0x1A2BB3AC)),
+                overlayColor: const WidgetStatePropertyAll(Color(0x1A3B82F6)),
                 child: Center(
                   child: RotationTransition(
                     turns: _spin,

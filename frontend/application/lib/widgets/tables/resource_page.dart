@@ -303,12 +303,12 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
                       DecoratedBox(
                         decoration: const BoxDecoration(
                           gradient: LinearGradient(
-                            colors: [Color(0xFF1D3740), Color(0xFF2D5964)],
+                            colors: [Color(0xFF1D2C40), Color(0xFF27396A)],
                           ),
                           borderRadius: BorderRadius.all(Radius.circular(32)),
                           boxShadow: [
                             BoxShadow(
-                              color: Color(0x40274C57),
+                              color: Color(0x4022315C),
                               blurRadius: 9,
                               offset: Offset(0, 4),
                             ),
@@ -408,8 +408,8 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
     );
   }
 
-  static const _navy = Color(0xFF0B4F4B);
-  static const _blue = Color(0xFF2BB3AC);
+  static const _navy = Color(0xFF1E3A8A);
+  static const _blue = Color(0xFF3B82F6);
   IconData? _performanceIcon(String label) {
     switch (label) {
       case 'Status': return Icons.keyboard_arrow_down_rounded;
@@ -424,8 +424,8 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: _blue, width: 1.5),
       boxShadow: const [
-        BoxShadow(color: Color(0x550B4F4B), blurRadius: 20, offset: Offset(0, 9)),
-        BoxShadow(color: Color(0x1800807A), blurRadius: 5, offset: Offset(0, 2)),
+        BoxShadow(color: Color(0x551E3A8A), blurRadius: 20, offset: Offset(0, 9)),
+        BoxShadow(color: Color(0x181E40AF), blurRadius: 5, offset: Offset(0, 2)),
       ],
     ),
     child: ClipRRect(
@@ -449,9 +449,9 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
 
   Widget _performanceButton(String label, IconData icon, VoidCallback onTap) => Container(
     decoration: BoxDecoration(
-      gradient: const LinearGradient(colors: [Color(0xFF346A75), _navy]),
+      gradient: const LinearGradient(colors: [Color(0xFF2D427C), _navy]),
       borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue, width: 2),
-      boxShadow: const [BoxShadow(color: Color(0x400B4F4B), blurRadius: 8, offset: Offset(0, 4))],
+      boxShadow: const [BoxShadow(color: Color(0x401E3A8A), blurRadius: 8, offset: Offset(0, 4))],
     ),
     padding: const EdgeInsets.all(2),
     child: Material(color: Colors.transparent, child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(9), child: Container(
@@ -526,15 +526,15 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
             data: Theme.of(context).copyWith(
               colorScheme: Theme.of(context).colorScheme.copyWith(
                 primary: _navy, onPrimary: Colors.white,
-                surface: const Color(0xFFF0FAF8), onSurface: _navy,
-                secondaryContainer: const Color(0xFFC4E8E5),
+                surface: const Color(0xFFF1F5F9), onSurface: _navy,
+                secondaryContainer: const Color(0xFFBFDBFE),
                 onSecondaryContainer: _navy,
               ),
               datePickerTheme: const DatePickerThemeData(
-                backgroundColor: Color(0xFFF0FAF8),
-                headerBackgroundColor: Color(0xFF0B4F4B),
+                backgroundColor: Color(0xFFF1F5F9),
+                headerBackgroundColor: Color(0xFF1E3A8A),
                 headerForegroundColor: Colors.white,
-                rangeSelectionBackgroundColor: Color(0xFFC4E8E5),
+                rangeSelectionBackgroundColor: Color(0xFFBFDBFE),
                 rangePickerShape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(22))),
               ),
             ), child: child!,
@@ -583,13 +583,13 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
           padding: const EdgeInsets.all(18),
-          decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF009C95), _navy])),
+          decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF1D4ED8), _navy])),
           child: Row(children: [
             Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(12)), child: Icon(icon, color: Colors.white)),
             const SizedBox(width: 12),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(title, style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w800)),
-              Text(subtitle, style: const TextStyle(color: Color(0xFFE8F0F2), fontSize: 12)),
+              Text(subtitle, style: const TextStyle(color: Color(0xFFE8EBF2), fontSize: 12)),
             ])),
             IconButton(onPressed: () => Navigator.pop(dialog), icon: const Icon(Icons.close_rounded, color: Colors.white)),
           ]),
@@ -602,8 +602,8 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
   Widget _filterOption(String label, bool selected, VoidCallback onTap) => Padding(
     padding: const EdgeInsets.only(bottom: 8),
     child: Material(
-      color: selected ? const Color(0xFFDDF3F1) : const Color(0xFFF0FAF8),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13), side: BorderSide(color: selected ? _blue : const Color(0xFFDCE4E7))),
+      color: selected ? const Color(0xFFDBEAFE) : const Color(0xFFF1F5F9),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13), side: BorderSide(color: selected ? _blue : const Color(0xFFDCE0E7))),
       child: ListTile(
         onTap: onTap,
         leading: Icon(selected ? Icons.check_circle_rounded : Icons.radio_button_unchecked_rounded, color: _blue),
@@ -624,10 +624,10 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
               gradient: const LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFF0FAF8), Color(0xFFE0E8EA)],
+                colors: [Color(0xFFF1F5F9), Color(0xFFE0E3EA)],
               ),
               boxShadow: const [
-                BoxShadow(color: Color(0x1A1D3740), blurRadius: 9, offset: Offset(0, 4)),
+                BoxShadow(color: Color(0x1A1D2C40), blurRadius: 9, offset: Offset(0, 4)),
               ],
             ),
             child: TextField(
@@ -646,7 +646,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
                   padding: const EdgeInsetsDirectional.fromSTEB(8, 7, 10, 7),
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFC0D2D6),
+                      color: const Color(0xFFC0C7D6),
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: const SizedBox(width: 34, height: 34,
@@ -657,7 +657,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
                 prefixIconConstraints: const BoxConstraints(minWidth: 52),
                 enabledBorder: OutlineInputBorder(
                   borderRadius: radius,
-                  borderSide: const BorderSide(color: Color(0xFFA3BAC0), width: 1.3),
+                  borderSide: const BorderSide(color: Color(0xFFA3ADC0), width: 1.3),
                 ),
                 focusedBorder: OutlineInputBorder(
                   borderRadius: radius,
@@ -676,13 +676,13 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
             gradient: const LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [Color(0xFF376975), AppColors.primary, AppColors.primaryDark],
+              colors: [Color(0xFF30447C), AppColors.primary, AppColors.primaryDark],
               stops: [0, 0.45, 1],
             ),
             border: Border.all(color: Colors.white, width: 1.5),
             boxShadow: const [
               BoxShadow(color: AppColors.primaryDark, offset: Offset(0, 3)),
-              BoxShadow(color: Color(0x3300807A), blurRadius: 8, offset: Offset(0, 5)),
+              BoxShadow(color: Color(0x331E40AF), blurRadius: 8, offset: Offset(0, 5)),
             ],
           ),
           child: Material(
@@ -702,12 +702,12 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
 
   Widget _performanceHeading(int? count) => Container(
     margin: const EdgeInsets.only(top: 8, bottom: 10), padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: const Color(0xFFEFF4F5), borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue)),
+    decoration: BoxDecoration(color: const Color(0xFFEFF1F5), borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue)),
     child: Row(children: [const Icon(Icons.insights_outlined, color: _navy), const SizedBox(width: 8), const Expanded(child: Text('Performance Records', style: TextStyle(color: _navy, fontWeight: FontWeight.w700))), if (count != null) TonalPill(count == 1 ? '1 record' : '$count records')]),
   );
 
   Widget _performanceError(String error) => Container(
-    padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFDBE4E6)), boxShadow: const [BoxShadow(color: Color(0x180B4F4B), blurRadius: 10, offset: Offset(0, 4))]),
+    padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFDBDFE6)), boxShadow: const [BoxShadow(color: Color(0x181E3A8A), blurRadius: 10, offset: Offset(0, 4))]),
     child: Column(children: [const Icon(Icons.cloud_off_rounded, size: 44, color: _blue), const SizedBox(height: 12), const Text('Performance could not load', textAlign: TextAlign.center, style: TextStyle(color: _navy, fontWeight: FontWeight.w700, fontSize: 16)), const SizedBox(height: 8), Text(error, textAlign: TextAlign.center), const SizedBox(height: 14), _performanceButton('Try again', Icons.refresh_rounded, _reload)]),
   );
 
@@ -923,10 +923,10 @@ class _PerformanceCaretakerPickerState extends State<_PerformanceCaretakerPicker
           itemBuilder: (context, index) {
             final option = options[index];
             final selected = option.value == widget.selected;
-            return Material(color: selected ? const Color(0xFFDDF3F1) : const Color(0xFFF0FAF8), borderRadius: BorderRadius.circular(12), child: ListTile(
-              leading: const CircleAvatar(backgroundColor: Color(0xFFC4E8E5), child: Icon(Icons.person_outline_rounded, color: Color(0xFF0B4F4B))),
-              title: Text(option.label, style: const TextStyle(color: Color(0xFF0B4F4B), fontWeight: FontWeight.w600)),
-              trailing: Icon(selected ? Icons.check_circle_rounded : Icons.chevron_right_rounded, color: const Color(0xFF00807A)),
+            return Material(color: selected ? const Color(0xFFDBEAFE) : const Color(0xFFF1F5F9), borderRadius: BorderRadius.circular(12), child: ListTile(
+              leading: const CircleAvatar(backgroundColor: Color(0xFFBFDBFE), child: Icon(Icons.person_outline_rounded, color: Color(0xFF1E3A8A))),
+              title: Text(option.label, style: const TextStyle(color: Color(0xFF1E3A8A), fontWeight: FontWeight.w600)),
+              trailing: Icon(selected ? Icons.check_circle_rounded : Icons.chevron_right_rounded, color: const Color(0xFF1E40AF)),
               onTap: () => Navigator.pop(context, option),
             ));
           },
@@ -1178,12 +1178,12 @@ class _CaretakerToolbarRefreshState extends State<_CaretakerToolbarRefresh>
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: Color(0xFFC4E8E5),
+              color: Color(0xFFBFDBFE),
               offset: Offset(0, 3),
               spreadRadius: 0.5,
             ),
             BoxShadow(
-              color: Color(0x242BB3AC),
+              color: Color(0x243B82F6),
               offset: Offset(0, 4),
               blurRadius: 7,
             ),

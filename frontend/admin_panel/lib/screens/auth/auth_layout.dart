@@ -30,7 +30,7 @@ class AuthLayout extends StatelessWidget {
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
               ),
-              child: Icon(icon, color: const Color(0xFF5FD4D9), size: 20),
+              child: Icon(icon, color: const Color(0xFF587CE0), size: 20),
             ),
             const SizedBox(width: 14),
             Expanded(
@@ -47,7 +47,7 @@ class AuthLayout extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.sidebar, AppColors.navy, Color(0xFF00736E)],
+            colors: [AppColors.sidebar, AppColors.navy, Color(0xFF1E40AF)],
           ),
         ),
         child: Center(

@@ -84,7 +84,7 @@ class DashHeader extends StatelessWidget {
                   color: Colors.white, fontWeight: FontWeight.w700)),
           const SizedBox(height: 2),
           Text(subtitle,
-              style: t.bodyMedium?.copyWith(color: const Color(0xFFDDF3F1))),
+              style: t.bodyMedium?.copyWith(color: const Color(0xFFDBEAFE))),
           if (kpis.isNotEmpty) ...[
             const SizedBox(height: 16),
             Row(
@@ -271,8 +271,8 @@ class BarChartCard extends StatelessWidget {
   final List<Color>? colors;
 
   static const _palette = [
-    Color(0xFF7FD4CF),
-    Color(0xFF2BBFB7),
+    Color(0xFF7993DA),
+    Color(0xFF3B82F6),
     AppColors.primary,
     AppColors.primaryDark,
     AppColors.primaryDeep,
@@ -490,7 +490,7 @@ class RankList extends StatelessWidget {
                         ? AppColors.orangeAccent.withValues(alpha: .2)
                         : AppColors.tonal,
                     foregroundColor: i == 0 && numbered
-                        ? const Color(0xFFB7791F)
+                        ? const Color(0xFFB45309)
                         : AppColors.primaryDark,
                     child: Text(
                         numbered

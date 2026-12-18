@@ -81,9 +81,9 @@ class InboxHero extends StatelessWidget {
                   angle: 0.22,
                   child: const Icon(
                     Icons.notifications_rounded,
-                    color: Color(0xFFD4E0E3),
+                    color: Color(0xFFD4D9E3),
                     size: 51,
-                    shadows: [Shadow(color: Color(0x8015282E), blurRadius: 9)],
+                    shadows: [Shadow(color: Color(0x8015202E), blurRadius: 9)],
                   ),
                 ),
               ),
@@ -115,7 +115,7 @@ class InboxHero extends StatelessWidget {
               ),
               Text(
                 'Your inbox',
-                style: text.bodySmall?.copyWith(color: const Color(0xFFE0E8EA)),
+                style: text.bodySmall?.copyWith(color: const Color(0xFFE0E3EA)),
               ),
             ],
           ),
@@ -128,7 +128,7 @@ class InboxHero extends StatelessWidget {
         backgroundColor: Colors.white,
         foregroundColor: AppColors.primaryDark,
         disabledBackgroundColor: const Color(0x38FFFFFF),
-        disabledForegroundColor: const Color(0xFFB3C9CE),
+        disabledForegroundColor: const Color(0xFFB3BCCE),
         minimumSize: const Size(0, 44),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         shape: const StadiumBorder(),
@@ -147,7 +147,7 @@ class InboxHero extends StatelessWidget {
         border: Border.all(color: AppColors.tonalBorder),
         borderRadius: BorderRadius.circular(28),
         boxShadow: const [
-          BoxShadow(color: Color(0x14254752), blurRadius: 10, offset: Offset(0, 3)),
+          BoxShadow(color: Color(0x14202F57), blurRadius: 10, offset: Offset(0, 3)),
         ],
       ),
       child: DropdownButtonHideUnderline(
@@ -210,7 +210,7 @@ class InboxHero extends StatelessWidget {
                 borderRadius: BorderRadius.circular(19),
                 boxShadow: const [
                   BoxShadow(
-                    color: Color(0x30254752),
+                    color: Color(0x30202F57),
                     blurRadius: 16,
                     offset: Offset(0, 6),
                   ),
@@ -227,9 +227,9 @@ class InboxHero extends StatelessWidget {
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                             colors: [
-                              Color(0xFF346672),
-                              Color(0xFF274B56),
-                              Color(0xFF1C363E),
+                              Color(0xFF2D4179),
+                              Color(0xFF22315B),
+                              Color(0xFF1C2B3E),
                             ],
                           ),
                         ),
@@ -244,7 +244,7 @@ class InboxHero extends StatelessWidget {
                           width: 288,
                           height: 112,
                           decoration: BoxDecoration(
-                            color: const Color(0x24B4C9CE),
+                            color: const Color(0x24B4BDCE),
                             borderRadius: BorderRadius.circular(55),
                           ),
                         ),
@@ -313,12 +313,12 @@ class InboxEmptyCard extends StatelessWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Colors.white, Color(0xFFF1F5F6)],
+          colors: [Colors.white, Color(0xFFF1F3F6)],
         ),
         borderRadius: BorderRadius.circular(21),
         border: Border.all(color: Colors.white),
         boxShadow: const [
-          BoxShadow(color: Color(0x2023434D), blurRadius: 18, offset: Offset(0, 8)),
+          BoxShadow(color: Color(0x201E2C52), blurRadius: 18, offset: Offset(0, 8)),
         ],
       ),
       child: Column(
@@ -335,7 +335,7 @@ class InboxEmptyCard extends StatelessWidget {
                     bottom: 6,
                     child: CircleAvatar(
                       radius: 17,
-                      backgroundColor: Color(0xFFF7F9FA),
+                      backgroundColor: Color(0xFFF7F8FA),
                       child: Icon(
                         Icons.notifications_rounded,
                         size: 19,
@@ -380,11 +380,11 @@ class _InboxArtwork extends CustomPainter {
     final paint = Paint();
     const backdrop = Rect.fromLTWH(17, 15, 134, 78);
     paint.shader = const LinearGradient(
-      colors: [Color(0xFFE1E9EB), Color(0xFFC0D2D6)],
+      colors: [Color(0xFFE1E4EB), Color(0xFFC0C7D6)],
     ).createShader(backdrop);
     canvas.drawOval(backdrop, paint);
     paint.shader = null;
-    paint.color = const Color(0x29009C95);
+    paint.color = const Color(0x291D4ED8);
     canvas.drawOval(const Rect.fromLTWH(29, 89, 107, 11), paint);
 
     final flap = Path()
@@ -393,16 +393,16 @@ class _InboxArtwork extends CustomPainter {
       ..quadraticBezierTo(84, 19, 92, 25)
       ..lineTo(132, 56)
       ..close();
-    paint.color = const Color(0xFF24454F);
+    paint.color = const Color(0xFF1F2D54);
     canvas.drawPath(flap, paint);
 
     final note = RRect.fromRectAndRadius(
       const Rect.fromLTWH(52, 26, 64, 56),
       const Radius.circular(7),
     );
-    paint.color = const Color(0xFFF0FAF8);
+    paint.color = const Color(0xFFF1F5F9);
     canvas.drawRRect(note, paint);
-    paint.color = const Color(0xFF57838D);
+    paint.color = const Color(0xFF57698D);
     paint.strokeWidth = 2.5;
     paint.strokeCap = StrokeCap.round;
     canvas.drawLine(const Offset(62, 39), const Offset(105, 39), paint);
@@ -421,12 +421,12 @@ class _InboxArtwork extends CustomPainter {
     paint.shader = const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFFC4E8E5), Color(0xFF386B76)],
+      colors: [Color(0xFFBFDBFE), Color(0xFF31457D)],
     ).createShader(const Rect.fromLTWH(36, 55, 96, 38));
     canvas.drawPath(envelope, paint);
     paint.shader = null;
 
-    paint.color = const Color(0xFF00807A);
+    paint.color = const Color(0xFF1E40AF);
     paint.strokeWidth = 2.8;
     canvas.drawLine(const Offset(124, 23), const Offset(128, 14), paint);
     canvas.drawLine(const Offset(133, 29), const Offset(141, 23), paint);
@@ -451,7 +451,7 @@ class InboxDateHeader extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [AppColors.tonal, Color(0xFFC7D7DB)],
+          colors: [AppColors.tonal, Color(0xFFC7CEDB)],
         ),
         borderRadius: BorderRadius.circular(18),
       ),
@@ -541,16 +541,16 @@ class InboxCard extends StatelessWidget {
     );
 
     return Card(
-      color: read ? Colors.white : const Color(0xFFDDF3F1),
+      color: read ? Colors.white : const Color(0xFFDBEAFE),
       surfaceTintColor: Colors.transparent,
-      shadowColor: const Color(0x38284D58),
+      shadowColor: const Color(0x3823325D),
       elevation: 2,
       margin: EdgeInsets.zero,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(15),
         side: BorderSide(
-          color: read ? const Color(0xFFD9E3E6) : AppColors.tonalBorder,
+          color: read ? const Color(0xFFD9DDE6) : AppColors.tonalBorder,
         ),
       ),
       child: InkWell(

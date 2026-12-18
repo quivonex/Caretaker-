@@ -9,13 +9,13 @@ import '../../widgets/tables/resource_config.dart';
 import '../../widgets/tables/resource_detail.dart';
 import '../shared/customer_resources.dart';
 
-const _purple = Color(0xFF00807A);
-const _dark = Color(0xFF0B4F4B);
-const _lavender = Color(0xFFC4E8E5);
+const _purple = Color(0xFF1E40AF);
+const _dark = Color(0xFF1E3A8A);
+const _lavender = Color(0xFFBFDBFE);
 const _gradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF009C95), _purple, _dark],
+  colors: [Color(0xFF1D4ED8), _purple, _dark],
 );
 
 class AdminCustomersScreen extends StatefulWidget {
@@ -219,9 +219,9 @@ class _ViewOnlyNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFDCE6E8),
+        color: const Color(0xFFDCE0E8),
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFFA7BFC5)),
+        border: Border.all(color: const Color(0xFFA7B1C5)),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -347,11 +347,11 @@ class _CustomerHero extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
           borderRadius: radius,
-          border: Border.all(color: const Color(0xFFA0BAC1), width: 1.5),
+          border: Border.all(color: const Color(0xFFA0ABC1), width: 1.5),
           gradient: const LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.topRight,
-            colors: [Color(0xFF1C353D), Color(0xFF294F5A), Color(0xFF4B7A84)],
+            colors: [Color(0xFF1C2A3D), Color(0xFF24345F), Color(0xFF4B5E84)],
           ),
         ),
         child: Stack(
@@ -404,7 +404,7 @@ class _CustomerHero extends StatelessWidget {
                       const Text(
                         'View customer profiles and care activity.',
                         style: TextStyle(
-                          color: Color(0xFFE0E8EA),
+                          color: Color(0xFFE0E3EA),
                           fontSize: 12,
                           height: 1.35,
                         ),
@@ -506,14 +506,14 @@ class _CustomerWaves extends CustomPainter {
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
-    canvas.drawPath(wave, Paint()..color = const Color(0x449EB9BF));
+    canvas.drawPath(wave, Paint()..color = const Color(0x449EA9BF));
     final lower = Path()
       ..moveTo(0, h * 0.97)
       ..cubicTo(w * 0.3, h * 0.85, w * 0.65, h * 1.06, w, h * 0.91)
       ..lineTo(w, h)
       ..lineTo(0, h)
       ..close();
-    canvas.drawPath(lower, Paint()..color = const Color(0x6600807A));
+    canvas.drawPath(lower, Paint()..color = const Color(0x661E40AF));
   }
 
   @override
@@ -565,7 +565,7 @@ class _CustomerArtPainter extends CustomPainter {
     canvas.drawCircle(
       const Offset(64, 70),
       58,
-      paint..color = const Color(0x66AEC5CB),
+      paint..color = const Color(0x66AEB8CB),
     );
 
     // Rear customer profile card.
@@ -573,14 +573,14 @@ class _CustomerArtPainter extends CustomPainter {
     canvas.translate(46, 70);
     canvas.rotate(-0.22);
     canvas.translate(-46, -70);
-    rounded(9, 24, 77, 98, 12, const Color(0xFF3C6E79));
-    rounded(6, 20, 77, 98, 12, const Color(0xFF7297A0));
+    rounded(9, 24, 77, 98, 12, const Color(0xFF3C5079));
+    rounded(6, 20, 77, 98, 12, const Color(0xFF7281A0));
     canvas.drawCircle(
       const Offset(44, 47),
       13,
-      paint..color = const Color(0xFF366874),
+      paint..color = const Color(0xFF2F437B),
     );
-    rounded(23, 62, 42, 21, 10, const Color(0xFF366874));
+    rounded(23, 62, 42, 21, 10, const Color(0xFF2F437B));
     canvas.restore();
 
     // Front customer profile card.
@@ -588,17 +588,17 @@ class _CustomerArtPainter extends CustomPainter {
     canvas.translate(77, 67);
     canvas.rotate(0.12);
     canvas.translate(-77, -67);
-    rounded(40, 19, 79, 105, 13, const Color(0xFF376A75));
-    rounded(35, 13, 79, 105, 13, const Color(0xFF779BA3));
-    rounded(38, 16, 73, 99, 11, const Color(0xFFFDFEFE));
+    rounded(40, 19, 79, 105, 13, const Color(0xFF30447C));
+    rounded(35, 13, 79, 105, 13, const Color(0xFF7786A3));
+    rounded(38, 16, 73, 99, 11, const Color(0xFFFDFDFE));
     canvas.drawCircle(
       const Offset(74, 42),
       14,
-      paint..color = const Color(0xFF009C95),
+      paint..color = const Color(0xFF1D4ED8),
     );
-    rounded(52, 59, 44, 22, 11, const Color(0xFF009C95));
-    rounded(51, 91, 47, 5, 2.5, const Color(0xFF658E97));
-    rounded(57, 101, 35, 4, 2, const Color(0xFF87A7AF));
+    rounded(52, 59, 44, 22, 11, const Color(0xFF1D4ED8));
+    rounded(51, 91, 47, 5, 2.5, const Color(0xFF657697));
+    rounded(57, 101, 35, 4, 2, const Color(0xFF8794AF));
     canvas.restore();
 
     // Decorative customer activity badge.
@@ -635,12 +635,12 @@ class _CustomerSection extends StatelessWidget {
       padding: const EdgeInsets.all(1.5),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(13),
-        gradient: const LinearGradient(colors: [_purple, Color(0xFFC4E8E5)]),
+        gradient: const LinearGradient(colors: [_purple, Color(0xFFBFDBFE)]),
       ),
       child: Container(
         padding: const EdgeInsets.all(8),
         decoration: BoxDecoration(
-          color: const Color(0xFFF0FAF8),
+          color: const Color(0xFFF1F5F9),
           borderRadius: BorderRadius.circular(11.5),
         ),
         child: Row(
@@ -746,7 +746,7 @@ class _CustomerRecord extends StatelessWidget {
                 const Icon(Icons.chevron_right_rounded, color: _purple),
               ],
             ),
-            const Divider(height: 22, color: Color(0xFFC1D3D8)),
+            const Divider(height: 22, color: Color(0xFFC1C9D8)),
             LayoutBuilder(
               builder: (context, constraints) {
                 final compact = constraints.maxWidth < 260 ||
@@ -760,12 +760,12 @@ class _CustomerRecord extends StatelessWidget {
                   _ActivityMetric(
                     label: 'Subscriptions',
                     value: item.subscriptions,
-                    color: const Color(0xFF5CC4BE),
+                    color: const Color(0xFF5374CC),
                   ),
                   _ActivityMetric(
                     label: 'Payments',
                     value: item.payments,
-                    color: const Color(0xFF00807A),
+                    color: const Color(0xFF1E40AF),
                   ),
                 ];
                 if (compact) {

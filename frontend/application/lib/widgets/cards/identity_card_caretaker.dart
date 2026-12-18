@@ -65,7 +65,7 @@ class IdentityCard extends StatelessWidget {
                             shape: BoxShape.circle,
                             boxShadow: [
                               BoxShadow(
-                                color: Color(0x1F2BB3AC),
+                                color: Color(0x1F3B82F6),
                                 blurRadius: 25,
                                 offset: Offset(0, 5),
                               ),

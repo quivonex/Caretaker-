@@ -67,10 +67,10 @@ ResourceConfig<ReportModel> reportConfig(BuildContext context) {
   );
 }
 
-const _navy = Color(0xFF0B4F4B);
-const _blue = Color(0xFF2BB3AC);
+const _navy = Color(0xFF1E3A8A);
+const _blue = Color(0xFF3B82F6);
 const _gold = Color(0xFFB7AA8E);
-const _ice = Color(0xFFF0FAF8);
+const _ice = Color(0xFFF1F5F9);
 
 Future<DateTimeRange?> showReportRangeDialog(
     BuildContext context, {
@@ -121,7 +121,7 @@ Widget _panel({required Widget child}) => Dialog(
   backgroundColor: Colors.white,
   surfaceTintColor: Colors.transparent,
   elevation: 16,
-  shadowColor: const Color(0x660B4F4B),
+  shadowColor: const Color(0x661E3A8A),
   insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(20),
@@ -138,8 +138,8 @@ Widget _header(BuildContext context, String title, String subtitle,
     IconData icon, {bool light = false, bool busy = false}) => Container(
   decoration: BoxDecoration(
     gradient: LinearGradient(colors: light
-        ? const [Colors.white, Color(0xFFC4E8E5)]
-        : const [_navy, Color(0xFF009C95)]),
+        ? const [Colors.white, Color(0xFFBFDBFE)]
+        : const [_navy, Color(0xFF1D4ED8)]),
   ),
   child: Stack(children: [
     if (light)
@@ -151,7 +151,7 @@ Widget _header(BuildContext context, String title, String subtitle,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('REPORT MANAGEMENT', style: TextStyle(
-                color: light ? _blue : const Color(0xFFC4E8E5),
+                color: light ? _blue : const Color(0xFFBFDBFE),
                 fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: .7)),
             const SizedBox(height: 5),
             Text(title, style: TextStyle(color: light ? _navy : Colors.white,
@@ -160,15 +160,15 @@ Widget _header(BuildContext context, String title, String subtitle,
             Container(width: 38, height: 3, color: _gold),
             const SizedBox(height: 6),
             Text(subtitle, style: TextStyle(fontSize: 12,
-                color: light ? _navy : const Color(0xFFE5EDEF))),
+                color: light ? _navy : const Color(0xFFE5E8EF))),
           ],
         )),
         const SizedBox(width: 8),
         Container(
           padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: const Color(0xFF4C6F79),
+          decoration: BoxDecoration(color: const Color(0xFF4C5B79),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFC4E8E5))),
+              border: Border.all(color: const Color(0xFFBFDBFE))),
           child: Icon(icon, color: Colors.white, size: 28),
         ),
         IconButton(onPressed: busy ? null : () => Navigator.pop(context),
@@ -188,7 +188,7 @@ class _ReportHeaderPainter extends CustomPainter {
       ..quadraticBezierTo(w * .59, h * .52, w * .69, h);
     final panel = Path.from(curve)..lineTo(w, h)..lineTo(w, 0)..close();
     canvas.drawPath(panel, Paint()..shader = const LinearGradient(
-        colors: [Color(0xFF487B86), _navy]).createShader(Offset.zero & size));
+        colors: [Color(0xFF485D86), _navy]).createShader(Offset.zero & size));
     canvas.drawPath(curve, Paint()..color = _gold..style = PaintingStyle.stroke
       ..strokeWidth = 3);
   }
@@ -203,11 +203,11 @@ Widget _primary(String label, IconData icon, VoidCallback? onTap,
   child: Ink(
     decoration: BoxDecoration(
       gradient: LinearGradient(colors: onTap == null && !busy
-          ? const [Color(0xFF899A9F), Color(0xFFAAB6BA)]
-          : const [Color(0xFF009C95), _navy]),
+          ? const [Color(0xFF89909F), Color(0xFFAAAFBA)]
+          : const [Color(0xFF1D4ED8), _navy]),
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: _blue, width: 2),
-      boxShadow: const [BoxShadow(color: Color(0x330B4F4B),
+      boxShadow: const [BoxShadow(color: Color(0x331E3A8A),
           blurRadius: 7, offset: Offset(0, 3))],
     ),
     child: InkWell(
@@ -236,7 +236,7 @@ Widget _secondary(String label, VoidCallback? onTap) => OutlinedButton(
   style: OutlinedButton.styleFrom(
     foregroundColor: _navy, backgroundColor: _ice,
     minimumSize: const Size(0, 46),
-    side: const BorderSide(color: Color(0xFFAFC0C4)),
+    side: const BorderSide(color: Color(0xFFAFB6C4)),
     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
   ),
   child: Text(label),
@@ -248,12 +248,12 @@ String _dateLabel(DateTime? date) => date == null
 Widget _dateTile(String label, DateTime? date, VoidCallback? onTap) => Material(
   color: _ice,
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12),
-      side: const BorderSide(color: Color(0xFFB8C9CD))),
+      side: const BorderSide(color: Color(0xFFB8BFCD))),
   child: InkWell(
     borderRadius: BorderRadius.circular(12), onTap: onTap,
     child: Padding(padding: const EdgeInsets.all(10), child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [Text(label, style: const TextStyle(color: Color(0xFF657377), fontSize: 11)),
+      children: [Text(label, style: const TextStyle(color: Color(0xFF656B77), fontSize: 11)),
         const SizedBox(height: 7), Row(children: [const Icon(Icons.calendar_today_outlined,
             color: _blue, size: 17), const SizedBox(width: 5), Expanded(child: Text(
             _dateLabel(date), style: const TextStyle(color: _navy,
@@ -316,7 +316,7 @@ class _ReportRangeDialogState extends State<_ReportRangeDialog> {
             IconButton(onPressed: () => _move(1), icon: const Icon(Icons.chevron_right, color: _navy)),
           ]),
           Container(padding: const EdgeInsets.symmetric(vertical: 8),
-              decoration: BoxDecoration(color: const Color(0xFFE8EFF1), borderRadius: BorderRadius.circular(8)),
+              decoration: BoxDecoration(color: const Color(0xFFE8EBF1), borderRadius: BorderRadius.circular(8)),
               child: Row(children: [for (final day in local.narrowWeekdays)
                 Expanded(child: Text(day, textAlign: TextAlign.center,
                     style: const TextStyle(color: _navy, fontWeight: FontWeight.w700)))])),
@@ -333,7 +333,7 @@ class _ReportRangeDialogState extends State<_ReportRangeDialog> {
               final enabled = !day.isBefore(_first) && !day.isAfter(_last);
               final edge = DateUtils.isSameDay(day, _start) || DateUtils.isSameDay(day, _end);
               final inside = ready && !day.isBefore(_start!) && !day.isAfter(_end!);
-              return Material(color: inside ? const Color(0xFFE5EEF0) : Colors.transparent,
+              return Material(color: inside ? const Color(0xFFE5E9F0) : Colors.transparent,
                   child: InkWell(onTap: enabled ? () => _pick(day) : null,
                     child: Center(child: Container(
                       width: 32, height: 32, alignment: Alignment.center,
@@ -439,7 +439,7 @@ class _ReportFormState extends State<_ReportForm> {
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Color(0xFFB8C9CD))),
+        borderSide: const BorderSide(color: Color(0xFFB8BFCD))),
     focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
         borderSide: const BorderSide(color: _navy, width: 1.5)),
   );
@@ -480,7 +480,7 @@ class _ReportFormState extends State<_ReportForm> {
                 validator: (value) => (value ?? '').trim().isEmpty ? 'Required' : null),
             const SizedBox(height: 14),
             if (!_edit) ...[
-              const Divider(color: Color(0xFFE0E7E9)),
+              const Divider(color: Color(0xFFE0E3E9)),
               _section('02', 'Reporting Period'), const SizedBox(height: 10),
               Row(children: [Expanded(child: _dateTile('From date', _from,
                   _busy ? null : () => _chooseDate(true))), const SizedBox(width: 8),
@@ -499,17 +499,17 @@ class _ReportFormState extends State<_ReportForm> {
             ValueListenableBuilder<TextEditingValue>(valueListenable: _description,
                 builder: (_, value, __) => Padding(padding: const EdgeInsets.only(top: 5),
                     child: Text('${value.text.length} characters', textAlign: TextAlign.end,
-                        style: const TextStyle(color: Color(0xFF78878B), fontSize: 11)))),
+                        style: const TextStyle(color: Color(0xFF787E8B), fontSize: 11)))),
             const SizedBox(height: 10),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Icon(Icons.info_outline, color: _blue, size: 17), const SizedBox(width: 6),
               Expanded(child: Text(_edit ? 'Changes will update the selected report.'
                   : 'Generated report will appear in your Reports list.',
-                  style: const TextStyle(color: Color(0xFF657377), fontSize: 12))),
+                  style: const TextStyle(color: Color(0xFF656B77), fontSize: 12))),
             ]),
             if (_error != null) Padding(padding: const EdgeInsets.only(top: 10),
                 child: Text(_error!, style: const TextStyle(color: Colors.red))),
-            const SizedBox(height: 8), const Divider(color: Color(0xFFE0E7E9)),
+            const SizedBox(height: 8), const Divider(color: Color(0xFFE0E3E9)),
             Row(children: [Expanded(child: _secondary('Cancel', _busy ? null : () => Navigator.pop(context))),
               const SizedBox(width: 10), Expanded(flex: 2, child: _primary(
                   _edit ? 'Save Changes' : 'Generate Report', _edit ? Icons.check_circle_outline : Icons.add_chart,

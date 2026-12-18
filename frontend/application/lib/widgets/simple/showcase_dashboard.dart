@@ -12,7 +12,7 @@ import 'advanced_dashboard.dart' show dashGo;
 /// recent tables, an activity timeline, shift and schedule cards, a progress
 /// stepper and a quick-action grid.
 
-const _radius = 16.0;
+const _radius = 12.0;
 
 BoxDecoration showCardDecoration({Color color = AppColors.surface}) =>
     BoxDecoration(
@@ -21,7 +21,7 @@ BoxDecoration showCardDecoration({Color color = AppColors.surface}) =>
       border: Border.all(color: AppColors.border),
       boxShadow: const [
         BoxShadow(
-            color: Color(0x0F0B4F4B), blurRadius: 14, offset: Offset(0, 4)),
+            color: Color(0x0F1E3A8A), blurRadius: 14, offset: Offset(0, 4)),
       ],
     );
 
@@ -680,7 +680,7 @@ class _LinePainter extends CustomPainter {
         text: TextSpan(
             text: s,
             style: TextStyle(
-                fontFamily: 'PlusJakartaSans', fontSize: size, color: c)),
+                fontFamily: 'Inter', fontSize: size, color: c)),
         textDirection: TextDirection.ltr,
       )..layout();
 

@@ -23,7 +23,7 @@ BoxDecoration showCardDecoration({Color color = AppColors.surface}) =>
       border: Border.all(color: AppColors.border),
       boxShadow: const [
         BoxShadow(
-            color: Color(0x0F0B4F4B), blurRadius: 14, offset: Offset(0, 4)),
+            color: Color(0x0F1E3A8A), blurRadius: 14, offset: Offset(0, 4)),
       ],
     );
 

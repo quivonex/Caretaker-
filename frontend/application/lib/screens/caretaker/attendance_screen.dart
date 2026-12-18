@@ -225,7 +225,7 @@ class _CaretakerAttendanceScreenState extends State<CaretakerAttendanceScreen> {
             const SizedBox(height: 16),
             Container(
               decoration: _panel().copyWith(
-                color: const Color(0xFFF7FCFB),
+                color: const Color(0xFFF7F9FC),
                 border: Border.all(color: Colors.white),
                 borderRadius: BorderRadius.circular(18),
               ),
@@ -238,7 +238,7 @@ class _CaretakerAttendanceScreenState extends State<CaretakerAttendanceScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: _panel().copyWith(
-                          color: const Color(0xFFE6F5F3),
+                          color: const Color(0xFFE6ECF5),
                           borderRadius: BorderRadius.circular(11),
                         ),
                         child: const Icon(
@@ -398,11 +398,11 @@ int _dayStatusPriority(String? value) => switch (value) {
 };
 
 Color _statusTone(String? value) => switch (value) {
-  'PRESENT' => const Color(0xFF325651),
+  'PRESENT' => const Color(0xFF323E56),
   'ABSENT' => const Color(0xFF875056),
   'HALF_DAY' => const Color(0xFF63512D),
-  'LEAVE' => const Color(0xFF4F7484),
-  'WEEKLY_OFF' => const Color(0xFF70787B),
+  'LEAVE' => const Color(0xFF4F6184),
+  'WEEKLY_OFF' => const Color(0xFF70747B),
   'HOLIDAY' => const Color(0xFF775E94),
   _ => AppColors.primaryDark,
 };
@@ -413,7 +413,7 @@ BoxDecoration _panel({bool raised = false}) => BoxDecoration(
   border: Border.all(color: raised ? Colors.white : AppColors.tonalBorder),
   boxShadow: [
     const BoxShadow(
-      color: Color(0x1900736E),
+      color: Color(0x191E40AF),
       blurRadius: 13,
       offset: Offset(0, 4),
     ),
@@ -661,7 +661,7 @@ class _MonthlyOverview extends StatelessWidget {
         const SizedBox(height: 12),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(child: _OverviewTile(
-            'Present Days', count('PRESENT'), Icons.check_rounded, const Color(0xFF44857F),
+            'Present Days', count('PRESENT'), Icons.check_rounded, const Color(0xFF445A85),
           )),
           const SizedBox(width: 8),
           Expanded(child: _OverviewTile(
@@ -778,7 +778,7 @@ class _AttendanceCalendar extends StatelessWidget {
     return Container(
       decoration: _panel().copyWith(
         gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFF9F7FB)]),
-        boxShadow: const [BoxShadow(color: Color(0xFFDED7EA), offset: Offset(0, 3)), BoxShadow(color: Color(0x1900736E), blurRadius: 12, offset: Offset(0, 5))],
+        boxShadow: const [BoxShadow(color: Color(0xFFDED7EA), offset: Offset(0, 3)), BoxShadow(color: Color(0x191E40AF), blurRadius: 12, offset: Offset(0, 5))],
       ),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(children: [
@@ -793,7 +793,7 @@ class _AttendanceCalendar extends StatelessWidget {
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(vertical: 7),
-          decoration: BoxDecoration(color: const Color(0xFFEEF8F6), borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: const Color(0xFFEEF2F8), borderRadius: BorderRadius.circular(8)),
           child: Row(children: [
             for (var i = 0; i < 7; i++)
               Expanded(child: Center(child: Text(weekdays[(i + 1) % 7], style: _caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w600)))),
@@ -809,7 +809,7 @@ class _AttendanceCalendar extends StatelessWidget {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 5),
-          decoration: BoxDecoration(color: const Color(0xFFEEF8F6), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: const Color(0xFFEEF2F8), borderRadius: BorderRadius.circular(10)),
           child: Wrap(
             alignment: WrapAlignment.spaceEvenly,
             spacing: 7,
@@ -875,9 +875,9 @@ class _AttendanceCalendar extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: radius,
                   gradient: active ? _violetGradient : null,
-                  color: active ? null : current ? const Color(0xFFEEF8F6) : status != null && status != 'PRESENT' ? _statusTone(status).withValues(alpha: .08) : Colors.transparent,
+                  color: active ? null : current ? const Color(0xFFEEF2F8) : status != null && status != 'PRESENT' ? _statusTone(status).withValues(alpha: .08) : Colors.transparent,
                   border: active ? Border.all(color: Colors.white, width: 1.5) : current ? Border.all(color: AppColors.primary) : null,
-                  boxShadow: active ? const [BoxShadow(color: Color(0x402BB3AC), blurRadius: 6, offset: Offset(0, 3))] : null,
+                  boxShadow: active ? const [BoxShadow(color: Color(0x403B82F6), blurRadius: 6, offset: Offset(0, 3))] : null,
                 ),
                 alignment: Alignment.center,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -993,7 +993,7 @@ class _HistoryFiltersState extends State<_HistoryFilters> {
                 shape: BoxShape.circle,
                 color: Color(0xFFF4F0F8),
                 border: Border.fromBorderSide(BorderSide(color: Color(0xFFBBA9D0))),
-                boxShadow: [BoxShadow(color: Color(0xFFC4E8E5), offset: Offset(0, 4))],
+                boxShadow: [BoxShadow(color: Color(0xFFBFDBFE), offset: Offset(0, 4))],
               ),
               child: IconButton(
                 tooltip: 'Refresh records',
@@ -1505,7 +1505,7 @@ class _MetricWave extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final p = Path()..moveTo(0, h * .82)..cubicTo(w * .35, h * .42, w * .55, h * 1.15, w, h * .66)..lineTo(w,h)..lineTo(0,h)..close();
-    canvas.drawPath(p, Paint()..color = light ? const Color(0x33FFFFFF) : const Color(0x667FCFCA));
+    canvas.drawPath(p, Paint()..color = light ? const Color(0x33FFFFFF) : const Color(0x667891D6));
     canvas.drawPath(Path()..moveTo(0,h*.82)..cubicTo(w*.35,h*.42,w*.55,h*1.15,w,h*.66), Paint()..color=Colors.white.withOpacity(.8)..style=PaintingStyle.stroke..strokeWidth=1);
   }
   @override

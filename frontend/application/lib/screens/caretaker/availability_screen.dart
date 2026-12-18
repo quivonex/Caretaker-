@@ -123,9 +123,9 @@ class _CaretakerAvailabilityScreenState extends State<CaretakerAvailabilityScree
                 shape: BoxShape.circle,
                 border: Border.all(color: const Color(0xFFBBA9D0), width: 1.2),
                 boxShadow: const [
-                  BoxShadow(color: Color(0xFFC4E8E5), offset: Offset(0, 3)),
+                  BoxShadow(color: Color(0xFFBFDBFE), offset: Offset(0, 3)),
                   BoxShadow(
-                    color: Color(0x182BB3AC),
+                    color: Color(0x183B82F6),
                     blurRadius: 5,
                     offset: Offset(0, 3),
                   ),

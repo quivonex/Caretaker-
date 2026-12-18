@@ -173,7 +173,7 @@ class _AssignmentRecordsBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: const Color(0xFFE2DBEA)),
         boxShadow: const [
-          BoxShadow(color: Color(0x182BB3AC), blurRadius: 5, offset: Offset(0, 2)),
+          BoxShadow(color: Color(0x183B82F6), blurRadius: 5, offset: Offset(0, 2)),
         ],
       ),
       child: Row(
@@ -530,8 +530,8 @@ class _AssignmentListCard extends StatelessWidget {
     final isActive = status == 'IN_PROGRESS';
     final (labelColor, labelFill, statusIcon) = switch (status) {
       'COMPLETED' => (
-      const Color(0xFF244745),
-      const Color(0xFFD8E7E5),
+      const Color(0xFF243047),
+      const Color(0xFFD8DDE7),
       Icons.check_rounded,
       ),
       'IN_PROGRESS' => (
@@ -558,7 +558,7 @@ class _AssignmentListCard extends StatelessWidget {
           boxShadow: const [
             BoxShadow(color: Color(0xFF937AB6), offset: Offset(0, 2)),
             BoxShadow(
-              color: Color(0x382BB3AC),
+              color: Color(0x383B82F6),
               blurRadius: 12,
               offset: Offset(0, 5),
             ),

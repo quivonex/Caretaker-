@@ -290,7 +290,7 @@ class _ProperGraduationCapPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final capPaint = Paint()
-      ..color = const Color(0xFF2C4046)
+      ..color = const Color(0xFF2C3546)
       ..style = PaintingStyle.fill;
 
     final cap = Path();
@@ -321,7 +321,7 @@ class _ProperGraduationCapPainter extends CustomPainter {
     canvas.drawPath(cap, capPaint);
 
     final highlightPaint = Paint()
-      ..color = const Color(0xFF384D53)
+      ..color = const Color(0xFF384153)
       ..style = PaintingStyle.fill;
 
     final highlight = Path()

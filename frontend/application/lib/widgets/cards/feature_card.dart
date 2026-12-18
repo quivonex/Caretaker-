@@ -36,8 +36,8 @@ class FeatureCard extends StatelessWidget {
   final int tint;
 
   static const List<List<Color>> _tints = [
-    [Color(0xFFA3BDC3), Color(0xFFF0F5F6), Color(0xFFC4E8E5)],
-    [Color(0xFFCFE2E9), Color(0xFFF3F8FA), Color(0xFFE4EFF3)],
+    [Color(0xFFA3AEC3), Color(0xFFF0F2F6), Color(0xFFBFDBFE)],
+    [Color(0xFFCFDAE9), Color(0xFFF3F6FA), Color(0xFFE4EBF3)],
   ];
 
   Widget _panel(List<Widget> children) => Container(

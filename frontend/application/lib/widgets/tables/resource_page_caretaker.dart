@@ -271,7 +271,7 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          overlayColor: const WidgetStatePropertyAll(Color(0x222BB3AC)),
+          overlayColor: const WidgetStatePropertyAll(Color(0x223B82F6)),
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 48),
             child: Padding(

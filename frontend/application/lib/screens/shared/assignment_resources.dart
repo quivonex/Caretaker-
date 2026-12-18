@@ -428,7 +428,7 @@ class _AssignmentDetailBody extends StatelessWidget {
                 child: VerticalDivider(
                   width: 14,
                   thickness: 1,
-                  color: const Color(0xFFC4E8E5),
+                  color: const Color(0xFFBFDBFE),
                 ),
               ),
               Expanded(
@@ -457,7 +457,7 @@ class _AssignmentDetailBody extends StatelessWidget {
                     gradient: const LinearGradient(
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
-                      colors: [Color(0xFFF7FCFB), Color(0xFFF2EEF6)],
+                      colors: [Color(0xFFF7F9FC), Color(0xFFF2EEF6)],
                     ),
                     borderRadius: const BorderRadius.all(Radius.circular(12)),
                     border: Border.all(color: const Color(0xFFC5B5D6)),

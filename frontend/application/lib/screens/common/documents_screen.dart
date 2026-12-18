@@ -47,8 +47,8 @@ class _AdminDocumentsScreen extends StatefulWidget {
 }
 
 class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
-  static const _navy = Color(0xFF0B4F4B);
-  static const _blue = Color(0xFF2BB3AC);
+  static const _navy = Color(0xFF1E3A8A);
+  static const _blue = Color(0xFF3B82F6);
   static const _gold = Color(0xFFB7AA8E);
   late final ResourceConfig<DocumentModel> _config;
   late Loader<DocumentModel> _loader;
@@ -119,7 +119,7 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF3C717D), _navy])),
+              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF344A85), _navy])),
               child: Row(children: [
                 Icon(filter == 'Status' ? Icons.fact_check_outlined : Icons.flag_outlined, color: Colors.white),
                 const SizedBox(width: 12),
@@ -130,8 +130,8 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
             Flexible(child: SingleChildScrollView(padding: const EdgeInsets.all(14), child: Column(children: [
               for (final v in values)
                 Padding(padding: const EdgeInsets.only(bottom: 8), child: Material(
-                  color: _filter == filter && _value == v ? const Color(0xFFDDF3F1) : const Color(0xFFF0FAF8),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFC4E8E5))),
+                  color: _filter == filter && _value == v ? const Color(0xFFDBEAFE) : const Color(0xFFF1F5F9),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFBFDBFE))),
                   child: ListTile(
                     leading: Icon(_filter == filter && _value == v ? Icons.check_circle_rounded : Icons.radio_button_unchecked, color: _blue),
                     title: Text(Fmt.label(v), style: const TextStyle(color: _navy, fontWeight: FontWeight.w600)),
@@ -160,20 +160,20 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
   }
 
   Widget _banner() => Container(
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: _blue, width: 1.5), boxShadow: const [BoxShadow(color: Color(0x330B4F4B), blurRadius: 18, offset: Offset(0, 8)), BoxShadow(color: Color(0x1800807A), blurRadius: 5, offset: Offset(0, 2))]),
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: _blue, width: 1.5), boxShadow: const [BoxShadow(color: Color(0x331E3A8A), blurRadius: 18, offset: Offset(0, 8)), BoxShadow(color: Color(0x181E40AF), blurRadius: 5, offset: Offset(0, 2))]),
     child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Stack(children: [
       Positioned.fill(child: CustomPaint(painter: _DocumentBannerPainter())),
       Padding(padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), child: Row(children: [
         Expanded(flex: 6, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFB9C9CC))), child: const Text('SECURE RECORDS', style: TextStyle(color: _navy, fontSize: 10, fontWeight: FontWeight.w800))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFB9BFCC))), child: const Text('SECURE RECORDS', style: TextStyle(color: _navy, fontSize: 10, fontWeight: FontWeight.w800))),
           const SizedBox(height: 6),
           const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Documents', style: TextStyle(color: _navy, fontSize: 26, fontWeight: FontWeight.w800))),
           const SizedBox(height: 4),
           Container(width: 36, height: 3, decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(4))),
           const SizedBox(height: 5),
-          const Text('Organize, verify and manage\nyour important documents.', style: TextStyle(color: Color(0xFF556569), fontSize: 12, height: 1.3)),
+          const Text('Organize, verify and manage\nyour important documents.', style: TextStyle(color: Color(0xFF555C69), fontSize: 12, height: 1.3)),
           const SizedBox(height: 8),
-          Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Color(0x220B4F4B), blurRadius: 6, offset: Offset(0, 3))]), child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Color(0x221E3A8A), blurRadius: 6, offset: Offset(0, 3))]), child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.description_outlined, size: 17, color: _navy), const SizedBox(width: 5),
             const Text('Total Documents', style: TextStyle(color: _navy, fontSize: 11, fontWeight: FontWeight.w700)), const SizedBox(width: 7),
             Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), gradient: const LinearGradient(colors: [Color(0xFFE3DBC2), _gold])), child: Text(_total?.toString() ?? '—', style: const TextStyle(color: _navy, fontSize: 16, fontWeight: FontWeight.w800))),
@@ -198,7 +198,7 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
   Color _statusColor(String status) {
     switch (status) {
       case 'APPROVED':
-        return const Color(0xFF416764);
+        return const Color(0xFF414E67);
       case 'REJECTED':
         return const Color(0xFF875057);
       default:
@@ -213,12 +213,12 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
       child: Ink(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF3C717D), _navy],
+            colors: [Color(0xFF344A85), _navy],
           ),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _blue, width: 1.5),
           boxShadow: const [
-            BoxShadow(color: Color(0x330B4F4B), blurRadius: 7,
+            BoxShadow(color: Color(0x331E3A8A), blurRadius: 7,
                 offset: Offset(0, 3)),
           ],
         ),
@@ -263,15 +263,15 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFC4E8E5)),
-        boxShadow: const [BoxShadow(color: Color(0x180B4F4B),
+        border: Border.all(color: const Color(0xFFBFDBFE)),
+        boxShadow: const [BoxShadow(color: Color(0x181E3A8A),
             blurRadius: 10, offset: Offset(0, 5))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: Container(
           decoration: const BoxDecoration(
-            border: Border(left: BorderSide(color: Color(0xFF00807A), width: 5)),
+            border: Border(left: BorderSide(color: Color(0xFF1E40AF), width: 5)),
           ),
           padding: const EdgeInsets.all(13),
           child: Column(
@@ -282,9 +282,9 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
                   Container(
                     padding: const EdgeInsets.all(11),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE7EFF1),
+                      color: const Color(0xFFE7EAF1),
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: const Color(0xFFB9CBD0)),
+                      border: Border.all(color: const Color(0xFFB9C1D0)),
                     ),
                     child: const Icon(Icons.description_outlined, color: _navy),
                   ),
@@ -303,7 +303,7 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(10),
-                decoration: BoxDecoration(color: const Color(0xFFF0FAF8),
+                decoration: BoxDecoration(color: const Color(0xFFF1F5F9),
                     borderRadius: BorderRadius.circular(10)),
                 child: Row(children: [
                   const Icon(Icons.person_outline, color: _blue, size: 19),
@@ -312,7 +312,7 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text('Document owner', style: TextStyle(
-                          color: Color(0xFF728184), fontSize: 11)),
+                          color: Color(0xFF727884), fontSize: 11)),
                       Text(item.userEmail, style: const TextStyle(
                           color: _navy, fontSize: 13, fontWeight: FontWeight.w600)),
                     ],
@@ -351,7 +351,7 @@ class _AdminDocumentsScreenState extends State<_AdminDocumentsScreen> {
       children: [
         _banner(), const SizedBox(height: 16),
         _searchBar(), const SizedBox(height: 15),
-        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFEBF1F2), borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue)), child: Row(children: [const Icon(Icons.description_outlined, color: _navy), const SizedBox(width: 8), const Expanded(child: Text('Document Records', style: TextStyle(color: _navy, fontWeight: FontWeight.w700))), if (_items != null) Text('${items.length} ${items.length == 1 ? 'record' : 'records'}', style: const TextStyle(color: _navy, fontSize: 12))])),
+        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFEBEDF2), borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue)), child: Row(children: [const Icon(Icons.description_outlined, color: _navy), const SizedBox(width: 8), const Expanded(child: Text('Document Records', style: TextStyle(color: _navy, fontWeight: FontWeight.w700))), if (_items != null) Text('${items.length} ${items.length == 1 ? 'record' : 'records'}', style: const TextStyle(color: _navy, fontSize: 12))])),
         const SizedBox(height: 12),
         if (_error != null) StateCard(icon: Icons.wifi_off_rounded, title: 'Documents could not load', message: _error, onAction: _reload, isError: true)
         else if (_items == null) const Padding(padding: EdgeInsets.symmetric(vertical: 40), child: LoadingView())
@@ -366,14 +366,14 @@ class _DocumentBannerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFC4E8E5)]).createShader(rect));
+    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFBFDBFE)]).createShader(rect));
     final w = size.width, h = size.height;
     final edge = Path()..moveTo(w * .69, 0)..quadraticBezierTo(w * .54, h * .55, w * .60, h);
     final right = Path.from(edge)..lineTo(w, h)..lineTo(w, 0)..close();
-    canvas.drawPath(right, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF467580), Color(0xFF192E35)]).createShader(rect));
+    canvas.drawPath(right, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF465980), Color(0xFF192535)]).createShader(rect));
     canvas.drawPath(edge, Paint()..color = const Color(0xFFB7AA8E)..style = PaintingStyle.stroke..strokeWidth = 4);
     final wave = Path()..moveTo(w * .49, h)..quadraticBezierTo(w * .77, h * .72, w, h * .84)..lineTo(w, h)..close();
-    canvas.drawPath(wave, Paint()..color = const Color(0xFF527F89));
+    canvas.drawPath(wave, Paint()..color = const Color(0xFF526489));
     final shine = Path()..moveTo(w * .72, 0)..lineTo(w * .87, 0)
       ..lineTo(w * .64, h)..lineTo(w * .51, h)..close();
     canvas.save();
@@ -400,20 +400,20 @@ class _DocumentArtPainter extends CustomPainter {
       ..moveTo(8, 95)..lineTo(8, 43)..quadraticBezierTo(8, 35, 16, 35)
       ..lineTo(36, 35)..lineTo(47, 46)..lineTo(92, 46)
       ..quadraticBezierTo(100, 46, 100, 54)..lineTo(100, 95)..close();
-    canvas.drawPath(folder.shift(const Offset(3, 5)), Paint()..color = const Color(0x5514262C));
-    canvas.drawPath(folder, Paint()..color = const Color(0xFFB0C7CC));
+    canvas.drawPath(folder.shift(const Offset(3, 5)), Paint()..color = const Color(0x55141E2C));
+    canvas.drawPath(folder, Paint()..color = const Color(0xFFB0B9CC));
     final paper = RRect.fromRectAndRadius(const Rect.fromLTWH(30, 15, 53, 78), const Radius.circular(6));
     canvas.drawRRect(paper, Paint()..color = Colors.white);
     for (final y in [33.0, 45.0, 57.0]) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(40, y, 33, 5), const Radius.circular(2)), Paint()..color = const Color(0xFF95B0B7));
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(40, y, 33, 5), const Radius.circular(2)), Paint()..color = const Color(0xFF95A0B7));
     }
     final front = Path()..moveTo(5, 65)..lineTo(104, 65)..lineTo(94, 106)..lineTo(15, 106)..close();
-    canvas.drawPath(front, Paint()..shader = const LinearGradient(colors: [Color(0xFFC4E8E5), Color(0xFF73969E)]).createShader(const Rect.fromLTWH(5, 65, 99, 41)));
-    canvas.drawCircle(const Offset(91, 35), 17, Paint()..color = const Color(0xFF0B4F4B));
+    canvas.drawPath(front, Paint()..shader = const LinearGradient(colors: [Color(0xFFBFDBFE), Color(0xFF73819E)]).createShader(const Rect.fromLTWH(5, 65, 99, 41)));
+    canvas.drawCircle(const Offset(91, 35), 17, Paint()..color = const Color(0xFF1E3A8A));
     canvas.drawCircle(const Offset(91, 35), 17, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
     final shield = Path()..moveTo(91, 24)..lineTo(100, 28)..lineTo(100, 36)..quadraticBezierTo(99, 43, 91, 47)..quadraticBezierTo(83, 43, 82, 36)..lineTo(82, 28)..close();
     canvas.drawPath(shield, Paint()..color = const Color(0xFFB7AA8E));
-    canvas.drawPath(Path()..moveTo(86, 35)..lineTo(90, 39)..lineTo(96, 31), Paint()..color = const Color(0xFF0B4F4B)..style = PaintingStyle.stroke..strokeWidth = 2..strokeCap = StrokeCap.round);
+    canvas.drawPath(Path()..moveTo(86, 35)..lineTo(90, 39)..lineTo(96, 31), Paint()..color = const Color(0xFF1E3A8A)..style = PaintingStyle.stroke..strokeWidth = 2..strokeCap = StrokeCap.round);
     canvas.restore();
   }
 
