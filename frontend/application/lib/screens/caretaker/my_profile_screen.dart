@@ -12,11 +12,20 @@ import '../../widgets/common/async_view.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/logout.dart';
+import '../../widgets/navigation/nav_item.dart';
 import '../../widgets/simple/simple_design.dart'
-    show SimpleCard, SimpleSectionTitle;
+    show
+        ProfileHeaderCard,
+        ProfileMenu,
+        ProfileMenuItem,
+        SimpleCard,
+        SimpleSectionTitle;
 import '../../widgets/text_fields/form_field_spec.dart';
 import '../shared/context_ext.dart';
+import '../../utils/input_formatters.dart';
+import '../shared/documents_section.dart';
 import '../shared/options.dart';
+import '../shared/payout_pay.dart';
 
 /// Caretaker's own profile: personal details, address, work experience
 /// and bank details. The account itself is created by the caretaker admin.
@@ -72,17 +81,44 @@ class CaretakerMyProfileScreen extends StatelessWidget {
             initial: c.emergencyContactName),
         FormFieldSpec('emergency_contact_number', 'Emergency contact number',
             type: FieldType.phone, initial: c.emergencyContactNumber),
-        FormFieldSpec('bank_account_holder', 'Bank: account holder name',
-            initial: c.bankAccountHolder),
-        FormFieldSpec('bank_name', 'Bank name', initial: c.bankName),
-        FormFieldSpec('bank_account_number', 'Bank account number',
-            initial: c.bankAccountNumber),
-        FormFieldSpec('bank_ifsc', 'IFSC code',
-            initial: c.bankIfsc, helper: 'e.g. SBIN0001234'),
-        FormFieldSpec('upi_id', 'UPI ID (optional)', initial: c.upiId),
       ],
       onSubmit: (values, photo) =>
           api.updateMyProfileValues(values, photo),
+    );
+    if (ok) await reload();
+  }
+
+  /// Bank account + UPI ID; the admin pays to these.
+  Future<void> _bank(BuildContext context, CaretakerModel c,
+      Future<void> Function() reload) async {
+    final api = context.services.caretakers;
+    final ok = await showAppForm(
+      context,
+      title: 'Bank details & UPI',
+      fields: [
+        FormFieldSpec('upi_id', 'UPI ID',
+            initial: c.upiId,
+            validator: Validators.upi,
+            formatters: [UpiFormatter()],
+            helper: 'e.g. 9876543210@ybl. A QR code is made from it so '
+                'your admin can pay you.'),
+        FormFieldSpec('bank_account_holder', 'Account holder name',
+            initial: c.bankAccountHolder),
+        FormFieldSpec('bank_name', 'Bank name', initial: c.bankName),
+        FormFieldSpec('bank_account_number', 'Account number',
+            type: FieldType.integer,
+            initial: c.bankAccountNumber,
+            validator: Validators.accountNumber,
+            formatters: [digitsOnly],
+            maxLength: 18),
+        FormFieldSpec('bank_ifsc', 'IFSC code',
+            initial: c.bankIfsc,
+            validator: Validators.ifsc,
+            formatters: [IfscFormatter()],
+            maxLength: 11,
+            helper: 'Capital letters are added automatically, e.g. SBIN0001234'),
+      ],
+      onSubmit: (values, _) => api.updateMyProfileValues(values, null),
     );
     if (ok) await reload();
   }
@@ -170,8 +206,8 @@ class CaretakerMyProfileScreen extends StatelessWidget {
                 ),
               ],
             );
-        final missingBank = (c.bankAccountNumber ?? '').isEmpty ||
-            (c.bankIfsc ?? '').isEmpty;
+        final missingBank = (c.upiId ?? '').isEmpty &&
+            ((c.bankAccountNumber ?? '').isEmpty || (c.bankIfsc ?? '').isEmpty);
 
         return RefreshIndicator(
           onRefresh: reload,
@@ -179,52 +215,39 @@ class CaretakerMyProfileScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
-              SimpleCard(
-                child: Row(
-                  children: [
-                    CircleAvatar(
-                      radius: 30,
-                      backgroundColor: AppColors.tonal,
-                      foregroundColor: AppColors.primary,
-                      backgroundImage: c.profilePhoto == null
-                          ? null
-                          : NetworkImage(AppConfig.mediaUrl(c.profilePhoto!)),
-                      child: c.profilePhoto == null
-                          ? Text(name.isEmpty ? '?' : name[0].toUpperCase(),
-                              style: t.titleLarge)
-                          : null,
-                    ),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(name.isEmpty ? c.userEmail : name,
-                              style: t.titleMedium),
-                          Text('${c.employeeCode} - ${c.userEmail}',
-                              style: t.bodySmall),
-                        ],
-                      ),
-                    ),
-                    StatusChip(c.verificationStatus),
-                  ],
-                ),
+              ProfileHeaderCard(
+                name: name.isEmpty ? c.userEmail : name,
+                role: 'Caretaker - ${c.employeeCode}',
+                photo: c.profilePhoto == null
+                    ? null
+                    : NetworkImage(AppConfig.mediaUrl(c.profilePhoto!)),
+                chip: StatusChip(c.verificationStatus),
               ),
               if (missingBank) ...[
                 const SizedBox(height: 12),
                 SimpleCard(
                   color: AppColors.warningBg,
-                  onTap: () => _edit(context, c, reload),
+                  onTap: () => _bank(context, c, reload),
                   child: const Text(
-                      'Add your bank details so the agency can pay you.'),
+                      'Add your UPI ID and bank details so your admin can pay you.'),
                 ),
               ],
               const SizedBox(height: 12),
-              FilledButton.icon(
-                onPressed: () => _edit(context, c, reload),
-                icon: const Icon(Icons.edit_outlined),
-                label: const Text('Edit profile'),
-              ),
+              ProfileMenu([
+                ProfileMenuItem(Icons.person_rounded, 'My Profile',
+                    () => _edit(context, c, reload)),
+                ProfileMenuItem(Icons.account_balance_rounded,
+                    'Bank details & UPI', () => _bank(context, c, reload)),
+                ProfileMenuItem(Icons.event_available_rounded, 'My Attendance',
+                    () => switchTab(context, '/attendance')),
+                ProfileMenuItem(Icons.bar_chart_rounded, 'My Performance',
+                    () => goTo(context, '/performance')),
+                ProfileMenuItem(Icons.lock_rounded, 'Change Password',
+                    () => _password(context)),
+                ProfileMenuItem(Icons.logout_rounded, 'Logout',
+                    () => confirmLogout(context),
+                    danger: true),
+              ]),
               section('Personal', [
                 ('Mobile', c.phone),
                 ('Date of birth', Fmt.date(c.dateOfBirth)),
@@ -249,24 +272,20 @@ class CaretakerMyProfileScreen extends StatelessWidget {
                 ('IFSC', c.bankIfsc),
                 ('UPI ID', c.upiId),
               ]),
+              if ((c.upiId ?? '').isNotEmpty) ...[
+                const SimpleSectionTitle('My UPI QR'),
+                UpiQrCard(
+                  link: upiPayLink(c.upiId!, name.isEmpty ? c.userEmail : name),
+                  upiId: c.upiId!,
+                  size: 170,
+                ),
+              ],
+              const SimpleSectionTitle('Documents'),
+              const DocumentsSection(),
               section('Emergency contact', [
                 ('Name', c.emergencyContactName),
                 ('Number', c.emergencyContactNumber),
               ]),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                onPressed: () => _password(context),
-                icon: const Icon(Icons.lock_outline),
-                label: const Text('Change password'),
-              ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.danger),
-                onPressed: () => confirmLogout(context),
-                icon: const Icon(Icons.logout_rounded),
-                label: const Text('Log out'),
-              ),
             ],
           ),
         );

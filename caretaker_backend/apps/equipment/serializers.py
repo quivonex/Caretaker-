@@ -27,6 +27,7 @@ class EquipmentRequestSerializer(serializers.ModelSerializer):
             "handled_by", "handled_by_email",
             "created_at", "updated_at",
         ]
+        extra_kwargs = {"address": {"required": False}}
         read_only_fields = [
             "id", "request_number", "customer", "status", "quoted_amount",
             "admin_notes", "handled_by", "created_at", "updated_at",
@@ -45,6 +46,17 @@ class EquipmentRequestSerializer(serializers.ModelSerializer):
         request = self.context.get("request")
         patient = attrs.get("patient", getattr(self.instance, "patient", None))
         address = attrs.get("address", getattr(self.instance, "address", None))
+        if address is None and patient is not None and patient.address_id:
+            address = patient.address
+            attrs["address"] = address
+        if address is None and request and request.user.role == "CUSTOMER":
+            from apps.customers.models import CustomerAddress
+            address = (CustomerAddress.objects.filter(customer=request.user)
+                       .order_by("-is_default", "-created_at").first())
+            attrs["address"] = address
+        if address is None:
+            raise serializers.ValidationError(
+                {"address": "Add a patient with an address first."})
         if request and request.user.role == "CUSTOMER":
             if patient and patient.customer_id != request.user.id:
                 raise serializers.ValidationError(

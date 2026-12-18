@@ -181,8 +181,6 @@ class _CaretakerAttendanceScreenState extends State<CaretakerAttendanceScreen> {
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 18),
           children: [
-            _AttendanceHero(today: today),
-            const SizedBox(height: 14),
             _TodayCard(
               now: _now,
               record: todayRecord,
@@ -227,7 +225,7 @@ class _CaretakerAttendanceScreenState extends State<CaretakerAttendanceScreen> {
             const SizedBox(height: 16),
             Container(
               decoration: _panel().copyWith(
-                color: const Color(0xFFFBF9FD),
+                color: const Color(0xFFF7FCFB),
                 border: Border.all(color: Colors.white),
                 borderRadius: BorderRadius.circular(18),
               ),
@@ -240,7 +238,7 @@ class _CaretakerAttendanceScreenState extends State<CaretakerAttendanceScreen> {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: _panel().copyWith(
-                          color: const Color(0xFFF1EDF7),
+                          color: const Color(0xFFE6F5F3),
                           borderRadius: BorderRadius.circular(11),
                         ),
                         child: const Icon(
@@ -415,295 +413,13 @@ BoxDecoration _panel({bool raised = false}) => BoxDecoration(
   border: Border.all(color: raised ? Colors.white : AppColors.tonalBorder),
   boxShadow: [
     const BoxShadow(
-      color: Color(0x19654F88),
+      color: Color(0x1900736E),
       blurRadius: 13,
       offset: Offset(0, 4),
     ),
     if (raised) const BoxShadow(color: AppColors.primary, offset: Offset(0, 4)),
   ],
 );
-
-class _AttendanceHero extends StatefulWidget {
-  const _AttendanceHero({required this.today});
-  final DateTime today;
-
-  @override
-  State<_AttendanceHero> createState() => _AttendanceHeroState();
-}
-
-class _AttendanceHeroState extends State<_AttendanceHero>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _float = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 1500),
-  );
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.disableAnimationsOf(context)) {
-      _float.reset();
-    } else if (!_float.isAnimating) {
-      _float.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _float.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(
-        begin: Alignment.centerLeft,
-        end: Alignment.bottomRight,
-        colors: [
-          AppColors.primaryDark,
-          AppColors.primary,
-          AppColors.primaryLight,
-        ],
-        stops: [0, .72, 1],
-      ),
-      borderRadius: BorderRadius.circular(19),
-      boxShadow: const [
-        BoxShadow(
-          color: Color(0x40654F88),
-          blurRadius: 16,
-          offset: Offset(0, 6),
-        ),
-      ],
-    ),
-    child: ClipRRect(
-      borderRadius: BorderRadius.circular(19),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 10, 8, 10),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'My Attendance',
-                    style: _heading.copyWith(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w800,
-                      color: Colors.white,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Track your daily attendance and working hours.',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 12,
-                      height: 1.25,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: const Color(0x62FFFFFF)),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [Color(0x46FFFFFF), Color(0x30DFD6EC)],
-                      ),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 9,
-                        vertical: 5,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.today_outlined,
-                            size: 15,
-                            color: Colors.white,
-                          ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              MaterialLocalizations.of(
-                                context,
-                              ).formatShortDate(widget.today),
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(width: 7),
-            ExcludeSemantics(
-              child: AnimatedBuilder(
-                animation: _float,
-                builder: (context, child) => Transform.translate(
-                  offset: Offset(
-                    0,
-                    -4 * Curves.easeInOut.transform(_float.value),
-                  ),
-                  child: child,
-                ),
-                child: const SizedBox(
-                  width: 108,
-                  height: 82,
-                  child: CustomPaint(painter: _AttendanceGlassClock()),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-class _AttendanceGlassClock extends CustomPainter {
-  const _AttendanceGlassClock();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final scale = size.height / 136;
-    canvas.save();
-    canvas.translate((size.width - 132 * scale) / 2, 0);
-    canvas.scale(scale);
-    canvas.translate(-31, -8);
-
-    const center = Offset(94, 74);
-    const tilt = .62;
-    const face = Rect.fromLTWH(-45, -64, 90, 128);
-    final dial = face.deflate(6);
-    final paint = Paint();
-    const halo = Rect.fromLTWH(35, 10, 128, 133);
-    canvas.drawOval(
-      halo,
-      paint..shader = const RadialGradient(
-        colors: [Color(0x48DED5EC), Color(0x00DED5EC)],
-      ).createShader(halo),
-    );
-
-    // The body is offset in screen coordinates so the right and bottom
-    // edges stay visible behind the slanted front face.
-    canvas.save();
-    canvas.translate(center.dx + 9, center.dy + 8);
-    canvas.rotate(tilt);
-    canvas.drawOval(
-      face.shift(const Offset(0, 3)),
-      Paint()
-        ..color = const Color(0x7043345D)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
-    );
-    canvas.drawOval(
-      face,
-      paint..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFDCD2EB), Color(0xFFB2A3CD), Color(0xFF7E6D9D)],
-        stops: [0, .47, 1],
-      ).createShader(face),
-    );
-    canvas.restore();
-
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(tilt);
-    canvas.drawOval(
-      face,
-      paint..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFEEEAF5), Color(0xFFC3B6D8), Color(0xFFDDD4EC)],
-        stops: [0, .60, 1],
-      ).createShader(face),
-    );
-    canvas.drawOval(
-      dial,
-      paint..shader = const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFFC1B7D2), Color(0xFF9E90B8), Color(0xFF8A7CA3)],
-        stops: [0, .55, 1],
-      ).createShader(dial),
-    );
-    canvas.drawOval(
-      dial,
-      paint..shader = const RadialGradient(
-        center: Alignment(-.52, -.7),
-        radius: .94,
-        colors: [Color(0x8BF1ECF7), Color(0x00F1ECF7)],
-      ).createShader(dial),
-    );
-    canvas.drawOval(
-      face,
-      Paint()
-        ..color = const Color(0xB3F7F3FA)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.4,
-    );
-    canvas.restore();
-
-    final marks = Paint()
-      ..color = const Color(0xFFF8F5FA)
-      ..strokeWidth = 3.8
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(const Offset(101, 30), const Offset(99.5, 37), marks);
-    canvas.drawLine(const Offset(52, 76), const Offset(57, 76), marks);
-    canvas.drawLine(const Offset(131, 76), const Offset(136, 76), marks);
-    canvas.drawLine(const Offset(86, 112), const Offset(84.5, 120), marks);
-
-    final hands = Path()
-      ..moveTo(74, 63)
-      ..lineTo(92, 76)
-      ..lineTo(125, 51);
-    final handPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 6
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
-    canvas.drawPath(hands.shift(const Offset(0, 2)), handPaint
-      ..color = const Color(0x436E608C));
-    canvas.drawPath(hands, handPaint..color = Colors.white);
-    canvas.drawCircle(const Offset(92, 76), 6.5, Paint()..color = Colors.white);
-
-    const badge = Offset(130, 112);
-    canvas.drawCircle(
-      badge.translate(1, 2.5),
-      18.5,
-      Paint()..color = const Color(0x52756187),
-    );
-    canvas.drawCircle(badge, 18.5, Paint()..color = const Color(0xFFFCFBFD));
-    canvas.drawPath(
-      Path()
-        ..moveTo(122.5, 112)
-        ..lineTo(128, 117)
-        ..lineTo(137, 107.5),
-      Paint()
-        ..color = AppColors.primaryDark
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3.5
-        ..strokeJoin = StrokeJoin.round
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _AttendanceGlassClock oldDelegate) => false;
-}
 
 class _TodayCard extends StatelessWidget {
   const _TodayCard({
@@ -726,145 +442,186 @@ class _TodayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = active ? _statusTone('PRESENT') : completed
-        ? _statusTone('LEAVE') : AppColors.primaryDark;
-    final status = !ready ? (unavailable ? 'Unavailable' : 'Loading')
-        : completed ? 'Checked Out' : active ? 'Checked In' : 'Not Checked In';
+    final t = Theme.of(context).textTheme;
+    final status = !ready
+        ? (unavailable ? 'Unavailable' : 'Loading...')
+        : completed
+            ? 'Checked Out'
+            : active
+                ? 'Checked In'
+                : 'Not Checked In';
     final action = completed ? 'Completed' : active ? 'Check Out' : 'Check In';
+    final done = active || completed;
+    final checkIn = record?.checkIn;
+    final sparkle = Icon(Icons.auto_awesome_rounded,
+        color: AppColors.primaryLight.withValues(alpha: 0.7), size: 18);
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.white, width: 2),
-        boxShadow: const [BoxShadow(color: Color(0x338B71B6), blurRadius: 14, offset: Offset(0, 6))],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: CustomPaint(
-          painter: const _AttendanceWave(),
-          child: Padding(
-            padding: const EdgeInsets.all(12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const _Pill(label: '●  Live Shift', tone: AppColors.primary),
-                          const SizedBox(height: 6),
-                          const Text("Today's Attendance", style: _heading),
-                          const SizedBox(height: 6),
-                          Text(
-                            '${Fmt.date(Fmt.apiDate(now))} • '
-                                '${TimeOfDay.fromDateTime(now).format(context)}',
-                            style: _caption,
-                          ),
-                          const SizedBox(height: 8),
-                          _Pill(label: status, tone: tone),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const ExcludeSemantics(
-                      child: SizedBox(
-                        width: 116,
-                        height: 96,
-                        child: CustomPaint(painter: _AttendanceBadgeArt()),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 10),
-                Row(
+    Widget metric(IconData icon, String value, String label, Color color) =>
+        Expanded(
+          child: Row(
+            children: [
+              Icon(icon, color: color, size: 28),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _ShiftMetric('Check In', _time(context, record?.checkIn)),
-                    const SizedBox(width: 7),
-                    _ShiftMetric('Check Out', _time(context, record?.checkOut)),
-                    const SizedBox(width: 7),
-                    _ShiftMetric(
-                      'Duration',
-                      _duration(double.tryParse(record?.workingHours ?? '')),
-                      accent: true,
+                    Text(value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.titleSmall),
+                    Text(label, style: t.bodySmall),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Container(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            children: [
+              SizedBox(
+                width: 190,
+                height: 150,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    Positioned(left: 6, top: 18, child: sparkle),
+                    Positioned(right: 10, top: 4, child: sparkle),
+                    Positioned(right: 0, bottom: 34, child: sparkle),
+                    Positioned(left: 18, bottom: 16, child: sparkle),
+                    Container(
+                      width: 140,
+                      height: 140,
+                      decoration: const BoxDecoration(
+                        color: AppColors.tonal,
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Container(
+                        width: 116,
+                        height: 116,
+                        decoration: BoxDecoration(
+                          color: done ? AppColors.primary : Colors.white,
+                          shape: BoxShape.circle,
+                          border: done
+                              ? null
+                              : Border.all(
+                                  color: AppColors.primary, width: 3),
+                          boxShadow: AppColors.heroShadow,
+                        ),
+                        child: Icon(
+                          completed
+                              ? Icons.task_alt_rounded
+                              : active
+                                  ? Icons.check_rounded
+                                  : Icons.fingerprint_rounded,
+                          color: done ? Colors.white : AppColors.primary,
+                          size: 72,
+                        ),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 11),
-                _VioletButton(
-                  label: action,
-                  icon: completed ? Icons.task_alt_rounded
-                      : active ? Icons.logout_rounded : Icons.login_rounded,
-                  onPressed: onAction,
-                  wide: true,
-                  busy: working,
-                  wave: false,
-                  showArrows: false,
-                  cornerRadius: !active && !completed ? 15 : 10,
-                ),
-                if (onNewCheckIn != null)
-                  Align(
-                    alignment: AlignmentDirectional.centerEnd,
-                    child: TextButton(
-                      onPressed: onNewCheckIn,
-                      child: const Text('Check in'),
-                    ),
-                  ),
+              ),
+              const SizedBox(height: 10),
+              Text(status,
+                  style: t.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+              if (_hasTime(checkIn)) ...[
+                const SizedBox(height: 2),
+                Text(_time(context, checkIn),
+                    style: t.titleMedium?.copyWith(color: AppColors.text)),
               ],
-            ),
+              const SizedBox(height: 2),
+              Text(Fmt.date(Fmt.apiDate(now)) ?? '',
+                  style: t.bodyMedium?.copyWith(color: AppColors.textMuted)),
+            ],
           ),
         ),
-      ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text("Today's Summary", style: t.titleMedium),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  metric(
+                      Icons.schedule_rounded,
+                      _duration(double.tryParse(record?.workingHours ?? '')),
+                      'Working Hours',
+                      AppColors.primaryDeep),
+                  metric(
+                      Icons.check_circle_rounded,
+                      record == null ? 'Not started' : Fmt.label(_statusOf(record!)),
+                      'Status',
+                      done ? AppColors.success : AppColors.textSubtle),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  metric(Icons.login_rounded, _time(context, record?.checkIn),
+                      'Check In', AppColors.primary),
+                  metric(Icons.logout_rounded, _time(context, record?.checkOut),
+                      'Check Out', AppColors.primary),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            minimumSize: const Size.fromHeight(54),
+            shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14)),
+            textStyle:
+                const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+          ),
+          onPressed: working ? null : onAction,
+          icon: working
+              ? const SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(
+                      strokeWidth: 2.2, color: Colors.white),
+                )
+              : Icon(completed
+                  ? Icons.task_alt_rounded
+                  : active
+                      ? Icons.logout_rounded
+                      : Icons.login_rounded),
+          label: Text(action),
+        ),
+        if (onNewCheckIn != null)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              onPressed: onNewCheckIn,
+              child: const Text('Check in again'),
+            ),
+          ),
+      ],
     );
   }
-}
-
-class _ShiftMetric extends StatelessWidget {
-  const _ShiftMetric(this.label, this.value, {this.accent = false});
-  final String label, value;
-  final bool accent;
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-    child: Container(
-      clipBehavior: Clip.antiAlias,
-      padding: EdgeInsets.zero,
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Colors.white, const Color(0xFFF6F3F9), accent ? const Color(0xFFE8EEF2) : const Color(0xFFEBE6F2)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        boxShadow: const [BoxShadow(color: Color(0x228B71B6), blurRadius: 6, offset: Offset(0, 3))],
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: accent ? const Color(0xFFC5D2DE) : const Color(0xFFCABEDC), width: 2),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(3, 9, 3, 11),
-        child: Column(
-          children: [
-            Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Icon(accent ? Icons.timer_outlined : label == 'Check In' ? Icons.login_rounded : Icons.logout_rounded, size: 18, color: AppColors.primaryDark),
-              const SizedBox(width: 3),
-              Flexible(child: Text(label, style: _caption.copyWith(fontWeight: FontWeight.w600), textAlign: TextAlign.center)),
-            ]),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              textAlign: TextAlign.center,
-              style: _heading.copyWith(
-                fontSize: 13,
-                color: accent ? AppColors.primaryDark : AppColors.text,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 class _MonthlyOverview extends StatelessWidget {
@@ -1021,7 +778,7 @@ class _AttendanceCalendar extends StatelessWidget {
     return Container(
       decoration: _panel().copyWith(
         gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Colors.white, Color(0xFFF9F7FB)]),
-        boxShadow: const [BoxShadow(color: Color(0xFFDED7EA), offset: Offset(0, 3)), BoxShadow(color: Color(0x19654F88), blurRadius: 12, offset: Offset(0, 5))],
+        boxShadow: const [BoxShadow(color: Color(0xFFDED7EA), offset: Offset(0, 3)), BoxShadow(color: Color(0x1900736E), blurRadius: 12, offset: Offset(0, 5))],
       ),
       padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
       child: Column(children: [
@@ -1036,7 +793,7 @@ class _AttendanceCalendar extends StatelessWidget {
         const SizedBox(height: 10),
         Container(
           padding: const EdgeInsets.symmetric(vertical: 7),
-          decoration: BoxDecoration(color: const Color(0xFFF2EFF7), borderRadius: BorderRadius.circular(8)),
+          decoration: BoxDecoration(color: const Color(0xFFEEF8F6), borderRadius: BorderRadius.circular(8)),
           child: Row(children: [
             for (var i = 0; i < 7; i++)
               Expanded(child: Center(child: Text(weekdays[(i + 1) % 7], style: _caption.copyWith(color: AppColors.primaryDark, fontWeight: FontWeight.w600)))),
@@ -1052,7 +809,7 @@ class _AttendanceCalendar extends StatelessWidget {
         Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 5),
-          decoration: BoxDecoration(color: const Color(0xFFF2EFF7), borderRadius: BorderRadius.circular(10)),
+          decoration: BoxDecoration(color: const Color(0xFFEEF8F6), borderRadius: BorderRadius.circular(10)),
           child: Wrap(
             alignment: WrapAlignment.spaceEvenly,
             spacing: 7,
@@ -1118,9 +875,9 @@ class _AttendanceCalendar extends StatelessWidget {
                 decoration: BoxDecoration(
                   borderRadius: radius,
                   gradient: active ? _violetGradient : null,
-                  color: active ? null : current ? const Color(0xFFF2EFF7) : status != null && status != 'PRESENT' ? _statusTone(status).withValues(alpha: .08) : Colors.transparent,
+                  color: active ? null : current ? const Color(0xFFEEF8F6) : status != null && status != 'PRESENT' ? _statusTone(status).withValues(alpha: .08) : Colors.transparent,
                   border: active ? Border.all(color: Colors.white, width: 1.5) : current ? Border.all(color: AppColors.primary) : null,
-                  boxShadow: active ? const [BoxShadow(color: Color(0x408B71B6), blurRadius: 6, offset: Offset(0, 3))] : null,
+                  boxShadow: active ? const [BoxShadow(color: Color(0x402BB3AC), blurRadius: 6, offset: Offset(0, 3))] : null,
                 ),
                 alignment: Alignment.center,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -1236,7 +993,7 @@ class _HistoryFiltersState extends State<_HistoryFilters> {
                 shape: BoxShape.circle,
                 color: Color(0xFFF4F0F8),
                 border: Border.fromBorderSide(BorderSide(color: Color(0xFFBBA9D0))),
-                boxShadow: [BoxShadow(color: Color(0xFFDED5EA), offset: Offset(0, 4))],
+                boxShadow: [BoxShadow(color: Color(0xFFC4E8E5), offset: Offset(0, 4))],
               ),
               child: IconButton(
                 tooltip: 'Refresh records',
@@ -1704,81 +1461,6 @@ class _RecordsCount extends StatelessWidget {
   }
 }
 
-class _VioletButton extends StatelessWidget {
-  const _VioletButton({
-    required this.label,
-    required this.icon,
-    this.onPressed,
-    this.wide = false,
-    this.busy = false,
-    this.wave = false,
-    this.showArrows = true,
-    this.cornerRadius = 10,
-    this.compact = false,
-  });
-  final String label;
-  final IconData icon;
-  final VoidCallback? onPressed;
-  final bool wide, busy, wave, showArrows;
-  final double cornerRadius;
-  final bool compact;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(cornerRadius);
-    final actionIcon = busy
-        ? const SizedBox(width: 16, height: 16, child: CircularProgressIndicator(
-      strokeWidth: 2, color: Colors.white,
-    ))
-        : Icon(icon, color: Colors.white, size: compact ? 18 : 20);
-    final child = wide
-        ? Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-      actionIcon,
-      const SizedBox(width: 8),
-      Flexible(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(
-        color: Colors.white, fontWeight: FontWeight.w700,
-      ))),
-      if (showArrows) ...[
-        const SizedBox(width: 6),
-        const Icon(Icons.keyboard_double_arrow_right_rounded, color: Colors.white, size: 17),
-      ],
-    ])
-        : actionIcon;
-
-    return Tooltip(
-      message: label,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: onPressed == null ? null : _violetGradient,
-          color: onPressed == null ? const Color(0xFF7E798A) : null,
-          borderRadius: radius,
-          border: Border.all(color: Colors.white),
-          boxShadow: onPressed == null ? null : const [
-            BoxShadow(color: AppColors.primaryDark, offset: Offset(0, 3)),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: radius,
-          child: InkWell(
-            borderRadius: radius,
-            onTap: onPressed,
-            child: ConstrainedBox(
-              constraints: compact
-                  ? const BoxConstraints(minWidth: 38, minHeight: 38)
-                  : const BoxConstraints(minWidth: 44, minHeight: 44),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-                child: wave ? CustomPaint(painter: const _MetricWave(light: true), child: Center(child: child)) : Center(child: child),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _Hex extends StatelessWidget {
   const _Hex({required this.size, required this.color, required this.child});
   final double size;
@@ -1816,53 +1498,6 @@ class _AttendanceHexagon extends CustomClipper<Path> {
   bool shouldReclip(covariant _AttendanceHexagon oldClipper) => false;
 }
 
-class _ChevronBackdrop extends CustomPainter {
-  const _ChevronBackdrop({required this.hero});
-  final bool hero;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    canvas.drawPath(Path()
-      ..moveTo(w * .56, 0)
-      ..lineTo(w * .84, 0)
-      ..lineTo(w, h * .50)
-      ..lineTo(w * .84, h)
-      ..lineTo(w * .56, h)
-      ..lineTo(w * .69, h * .50)
-      ..close(), Paint()..color = hero ? const Color(0x25FFFFFF) : const Color(0x63F2EFF7));
-    canvas.drawPath(Path()
-      ..moveTo(w * .83, 0)
-      ..lineTo(w, 0)
-      ..lineTo(w, h)
-      ..lineTo(w * .83, h)
-      ..lineTo(w * .74, h * .50)
-      ..close(), Paint()..color = hero ? const Color(0x34F2EFF7) : const Color(0xA0F2EFF7));
-  }
-
-  @override
-  bool shouldRepaint(covariant _ChevronBackdrop oldDelegate) =>
-      oldDelegate.hero != hero;
-}
-
-// Decorative wave surfaces for the attendance card only.
-class _AttendanceWave extends CustomPainter {
-  const _AttendanceWave();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height * .49;
-    final bounds = Rect.fromLTWH(0, 0, w, h);
-    final back = Path()..moveTo(w*.30,h)..cubicTo(w*.60,h*.98,w*.77,-h*.02,w*.93,0)..lineTo(w,0)..lineTo(w,h*.70)..cubicTo(w*.81,h*1.22,w*.67,h*.75,w*.30,h)..close();
-    canvas.drawPath(back, Paint()..shader = const LinearGradient(colors:[Color(0x00EAE2F2),Color(0xFFDED7EA),Color(0xFF8B71B6)]).createShader(bounds));
-    final front = Path()..moveTo(w*.34,h)..cubicTo(w*.64,h*.58,w*.77,h*1.18,w,h*.57)..lineTo(w,h*.79)..cubicTo(w*.78,h*1.25,w*.64,h*.76,w*.34,h)..close();
-    canvas.drawPath(front, Paint()..shader = const LinearGradient(colors:[Color(0x00EAE2F2),Color(0xFFC0B2D8),Color(0xFFA995C9)]).createShader(bounds));
-    canvas.drawPath(Path()..moveTo(w*.34,h)..cubicTo(w*.64,h*.58,w*.77,h*1.18,w,h*.57), Paint()..color=Colors.white.withOpacity(.85)..style=PaintingStyle.stroke..strokeWidth=1.4);
-  }
-  @override
-  bool shouldRepaint(covariant _AttendanceWave oldDelegate) => false;
-}
-
 class _MetricWave extends CustomPainter {
   const _MetricWave({this.light = false});
   final bool light;
@@ -1870,82 +1505,9 @@ class _MetricWave extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     final p = Path()..moveTo(0, h * .82)..cubicTo(w * .35, h * .42, w * .55, h * 1.15, w, h * .66)..lineTo(w,h)..lineTo(0,h)..close();
-    canvas.drawPath(p, Paint()..color = light ? const Color(0x33FFFFFF) : const Color(0x66A995C9));
+    canvas.drawPath(p, Paint()..color = light ? const Color(0x33FFFFFF) : const Color(0x667FCFCA));
     canvas.drawPath(Path()..moveTo(0,h*.82)..cubicTo(w*.35,h*.42,w*.55,h*1.15,w,h*.66), Paint()..color=Colors.white.withOpacity(.8)..style=PaintingStyle.stroke..strokeWidth=1);
   }
   @override
   bool shouldRepaint(covariant _MetricWave oldDelegate) => oldDelegate.light != light;
-}
-
-class _AttendanceBadgeArt extends CustomPainter {
-  const _AttendanceBadgeArt();
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.save();
-    canvas.scale(size.width / 100, size.height / 100);
-    final p = Paint();
-    canvas.drawOval(const Rect.fromLTWH(9, 86, 85, 9), p..color = const Color(0x558B71B6)..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4));
-    p.maskFilter = null;
-    // Decorative lavender leaves behind the employee badge.
-    for (final side in [-1.0, 1.0]) {
-      for (int i = 0; i < 2; i++) {
-        final x = 45 + side * 29;
-        final y = 83.0 - i * 9;
-        final leaf = Path()..moveTo(x, y)
-          ..quadraticBezierTo(x + side * 24, y - 2, x + side * 19, y - 24)
-          ..quadraticBezierTo(x - side * 5, y - 19, x, y)..close();
-        canvas.drawPath(leaf, p..shader = const LinearGradient(
-          colors: [Color(0xFFDED7EA), Color(0xFFA995C9)],
-          begin: Alignment.topLeft, end: Alignment.bottomRight,
-        ).createShader(leaf.getBounds()));
-      }
-    }
-    p.shader = null;
-    canvas.save();
-    canvas.translate(45, 48); canvas.rotate(.13); canvas.translate(-45, -48);
-    final board = RRect.fromRectAndRadius(const Rect.fromLTWH(10, 24, 72, 60), const Radius.circular(10));
-    canvas.drawRRect(board.shift(const Offset(3, 4)), p..color = AppColors.primaryDark);
-    canvas.drawRRect(board, p..shader = _violetGradient.createShader(board.outerRect));
-    p.shader = null;
-    canvas.drawRRect(board, Paint()..color = const Color(0x99FFFFFF)..style = PaintingStyle.stroke..strokeWidth = 1);
-    final paper = RRect.fromRectAndRadius(const Rect.fromLTWH(16, 33, 60, 44), const Radius.circular(6));
-    canvas.drawRRect(paper, p..shader = const LinearGradient(colors: [Colors.white, Color(0xFFF2EFF7)], begin: Alignment.topLeft, end: Alignment.bottomRight).createShader(paper.outerRect));
-    p.shader = null;
-    final strap = RRect.fromRectAndRadius(const Rect.fromLTWH(39, 5, 15, 26), const Radius.circular(5));
-    canvas.drawRRect(strap.shift(const Offset(3, 2)), p..color = AppColors.primaryDark);
-    canvas.drawRRect(strap, p..shader = _violetGradient.createShader(strap.outerRect));
-    p.shader = null;
-    canvas.drawRRect(RRect.fromRectAndRadius(const Rect.fromLTWH(43, 20, 7, 8), const Radius.circular(3)), p..color = const Color(0xFFF2EFF7));
-    final clip = RRect.fromRectAndRadius(const Rect.fromLTWH(34, 23, 25, 14), const Radius.circular(5));
-    canvas.drawRRect(clip.shift(const Offset(1, 2)), p..color = AppColors.primaryDark);
-    canvas.drawRRect(clip, p..shader = _violetGradient.createShader(clip.outerRect));
-    p.shader = null;
-    final avatar = RRect.fromRectAndRadius(const Rect.fromLTWH(21, 39, 24, 32), const Radius.circular(5));
-    canvas.drawRRect(avatar, p..color = const Color(0xFFEAE2F2));
-    canvas.drawCircle(const Offset(33, 48), 6, p..shader = _violetGradient.createShader(const Rect.fromLTWH(27, 42, 12, 12)));
-    final shoulders = Path()..moveTo(24, 67)..lineTo(24, 64)..quadraticBezierTo(24, 56, 33, 56)..quadraticBezierTo(42, 56, 42, 64)..lineTo(42, 67)..close();
-    canvas.drawPath(shoulders, p..shader = _violetGradient.createShader(shoulders.getBounds()));
-    p.shader = null;
-    for (int i = 0; i < 3; i++) {
-      final y = 45.0 + i * 8;
-      canvas.drawLine(Offset(50, y), Offset(i == 2 ? 64 : 69, y), Paint()..color = i == 0 ? AppColors.primary : const Color(0xFFC0B2D8)..strokeWidth = 3..strokeCap = StrokeCap.round);
-    }
-    canvas.restore();
-    const c = Offset(76, 73);
-    canvas.drawCircle(c + const Offset(3, 4), 22, p..color = AppColors.primaryDark);
-    canvas.drawCircle(c, 22, p..shader = const LinearGradient(colors: [Colors.white, Color(0xFFD1CBE7)], begin: Alignment.topLeft, end: Alignment.bottomRight).createShader(Rect.fromCircle(center: c, radius: 22)));
-    canvas.drawCircle(c, 18, p..shader = _violetGradient.createShader(Rect.fromCircle(center: c, radius: 18)));
-    p.shader = null;
-    canvas.save(); canvas.translate(c.dx, c.dy);
-    for (int i = 0; i < 12; i++) {
-      canvas.drawLine(const Offset(0, -14), const Offset(0, -11), Paint()..color = Colors.white..strokeWidth = 1.8..strokeCap = StrokeCap.round);
-      canvas.rotate(0.5235987756);
-    }
-    canvas.restore();
-    canvas.drawPath(Path()..moveTo(74, 64)..lineTo(76, 73)..lineTo(85, 67), Paint()..color = Colors.white..strokeWidth = 3..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round..style = PaintingStyle.stroke);
-    canvas.drawCircle(c, 2.5, p..color = Colors.white);
-    canvas.restore();
-  }
-  @override
-  bool shouldRepaint(covariant _AttendanceBadgeArt oldDelegate) => false;
 }

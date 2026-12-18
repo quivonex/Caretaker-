@@ -23,6 +23,61 @@ def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
 
+def team_scope(user, qs, field="caretaker_id"):
+    """A caretaker admin sees only their own caretakers."""
+    if user.role == "CARETAKER_ADMIN":
+        from apps.caretakers.team import team_user_ids
+        return qs.filter(**{f"{field}__in": team_user_ids(user)})
+    return qs
+
+
+# Weights of the performance score (out of 100).
+WEIGHTS = {"completion": 40, "rating": 30, "acceptance": 15, "attendance": 15}
+
+
+def calculate_score(assignments, attendance_records, average_rating):
+    """Performance score 0-100 from four parts:
+
+    completion  - completed jobs out of the jobs the caretaker took
+                  (accepted + completed + cancelled)
+    rating      - average customer rating out of 5
+    acceptance  - jobs accepted out of jobs answered (accepted + rejected)
+    attendance  - present days (half day = 0.5) out of marked days
+
+    A part with no data yet (no ratings, no jobs ...) is left out and the
+    other parts are scaled up, so a new caretaker is not marked Poor just
+    because nobody rated them yet."""
+    taken = assignments.filter(status__in=["ACCEPTED", "COMPLETED", "CANCELLED"]).count()
+    completed = assignments.filter(status="COMPLETED").count()
+    rejected = assignments.filter(status="REJECTED").count()
+    marked = attendance_records.exclude(status="LEAVE").count()
+    present = attendance_records.filter(status="PRESENT").count()
+    half = attendance_records.filter(status="HALF_DAY").count()
+
+    parts = {}
+    if taken:
+        parts["completion"] = completed / taken * 100
+    if average_rating:
+        parts["rating"] = float(average_rating) / 5 * 100
+    if taken + rejected:
+        parts["acceptance"] = taken / (taken + rejected) * 100
+    if marked:
+        parts["attendance"] = (present + half * 0.5) / marked * 100
+
+    weight = sum(WEIGHTS[k] for k in parts)
+    score = sum(parts[k] * WEIGHTS[k] for k in parts) / weight if weight else 0
+    if score >= 90:
+        status_ = "EXCELLENT"
+    elif score >= 75:
+        status_ = "GOOD"
+    elif score >= 50:
+        status_ = "AVERAGE"
+    else:
+        status_ = "POOR"
+    return {"score": score, "status": status_,
+            "parts": {k: round(v, 1) for k, v in parts.items()}}
+
+
 # 1. Generate Performance Report - Admin
 class GeneratePerformanceAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -65,6 +120,12 @@ class GeneratePerformanceAPIView(APIView):
             id=caretaker_id,
             role="CARETAKER"
         )
+        from apps.caretakers.team import in_team
+        if not in_team(request.user, caretaker.id):
+            return Response({
+                "success": False,
+                "message": "This caretaker is not in your team."
+            }, status=status.HTTP_403_FORBIDDEN)
 
         assignments = Assignment.objects.filter(
             caretaker=caretaker,
@@ -108,26 +169,11 @@ class GeneratePerformanceAPIView(APIView):
         average_rating = rating_summary["average"] or Decimal("0")
         total_ratings = rating_summary["total"]
 
-        completion_percentage = (
-            completed_assignments / total_assignments * 100
-            if total_assignments else 0
-        )
-
-        rating_score = float(average_rating) / 5 * 100
-
-        performance_score = (
-            completion_percentage * 0.60 +
-            rating_score * 0.40
-        )
-
-        if performance_score >= 90:
-            performance_status = "EXCELLENT"
-        elif performance_score >= 75:
-            performance_status = "GOOD"
-        elif performance_score >= 50:
-            performance_status = "AVERAGE"
-        else:
-            performance_status = "POOR"
+        perf = calculate_score(
+            assignments, attendance_records,
+            average_rating if total_ratings else None)
+        performance_score = perf["score"]
+        performance_status = perf["status"]
 
         report, created = CaretakerPerformance.objects.update_or_create(
             caretaker=caretaker,
@@ -199,7 +245,7 @@ class AllPerformanceAPIView(APIView):
                 "message": "Only Admin can view all performance reports."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        reports = CaretakerPerformance.objects.filter(is_active=True)
+        reports = team_scope(request.user, CaretakerPerformance.objects.filter(is_active=True))
 
         return Response({
             "success": True,
@@ -325,7 +371,7 @@ class FilterPerformanceByStatusAPIView(APIView):
 
         performance_status = request.query_params.get("status")
 
-        reports = CaretakerPerformance.objects.filter(is_active=True)
+        reports = team_scope(request.user, CaretakerPerformance.objects.filter(is_active=True))
 
         if performance_status:
             reports = reports.filter(
@@ -356,7 +402,7 @@ class FilterPerformanceByDateAPIView(APIView):
         start_date = request.query_params.get("start_date")
         end_date = request.query_params.get("end_date")
 
-        reports = CaretakerPerformance.objects.filter(is_active=True)
+        reports = team_scope(request.user, CaretakerPerformance.objects.filter(is_active=True))
 
         if start_date:
             reports = reports.filter(period_start__gte=start_date)
@@ -427,7 +473,7 @@ class PerformanceDashboardAPIView(APIView):
                 "message": "Only Admin can view performance dashboard."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        reports = CaretakerPerformance.objects.filter(is_active=True)
+        reports = team_scope(request.user, CaretakerPerformance.objects.filter(is_active=True))
 
         summary = reports.aggregate(
             total_reports=Count("id"),

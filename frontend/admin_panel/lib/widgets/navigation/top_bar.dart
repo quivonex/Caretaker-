@@ -120,7 +120,8 @@ class _PageSearch extends StatelessWidget {
         optionsBuilder: (value) {
           final query = value.text.trim().toLowerCase();
           if (query.isEmpty) return const Iterable<NavItem>.empty();
-          return items.where((i) => i.label.toLowerCase().contains(query));
+          return items.where(
+              (i) => i.inMenu && i.label.toLowerCase().contains(query));
         },
         onSelected: (item) {
           if (item.path != selected.path) goTo(context, item.path);

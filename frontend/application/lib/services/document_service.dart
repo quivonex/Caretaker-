@@ -25,6 +25,11 @@ class DocumentService extends BaseService {
   Future<List<DocumentModel>> all() =>
       fetchList(Endpoints.documentsAllList, DocumentModel.fromJson);
 
+  /// Admin: documents of one user (a caretaker of the team).
+  Future<List<DocumentModel>> forUser(int userId) => fetchList(
+      Endpoints.documentsAllList, DocumentModel.fromJson,
+      query: <String, dynamic>{'user_id': userId});
+
   Future<String> delete(int id) =>
       send(Endpoints.documentsDelete, <String, dynamic>{'document_id': id});
 

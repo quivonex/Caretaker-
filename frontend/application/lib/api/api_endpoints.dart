@@ -180,6 +180,14 @@ class Endpoints {
       ApiEndpoint(HttpMethod.post, CaretakersUrls.payoutsCreate);
   static const ApiEndpoint payoutsUpdate =
       ApiEndpoint(HttpMethod.post, CaretakersUrls.payoutsUpdate);
+  static const ApiEndpoint payoutsRequest =
+      ApiEndpoint(HttpMethod.post, CaretakersUrls.payoutsRequest);
+  static const ApiEndpoint payoutsByCaretaker =
+      ApiEndpoint(HttpMethod.post, CaretakersUrls.payoutsByCaretaker);
+  static const ApiEndpoint payoutsRazorpayXPay =
+      ApiEndpoint(HttpMethod.post, CaretakersUrls.payoutsRazorpayXPay);
+  static const ApiEndpoint payoutsRazorpayXStatus =
+      ApiEndpoint(HttpMethod.post, CaretakersUrls.payoutsRazorpayXStatus);
 
   // care-requests
   static const ApiEndpoint careRequestsCreate =
@@ -560,6 +568,8 @@ class Endpoints {
       ApiEndpoint(HttpMethod.post, TeamAdminUrls.team);
   static const ApiEndpoint registrationOtp =
       ApiEndpoint(HttpMethod.post, TeamAdminUrls.registrationOtp);
+  static const ApiEndpoint registrationVerify =
+      ApiEndpoint(HttpMethod.post, TeamAdminUrls.registrationVerify);
   static const ApiEndpoint requestAccept =
       ApiEndpoint(HttpMethod.post, TeamAdminUrls.requestAccept);
   static const ApiEndpoint requestReject =

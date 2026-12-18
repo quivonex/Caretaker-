@@ -10,6 +10,7 @@ import '../../../widgets/common/async_view.dart';
 import '../../../widgets/common/status_chip.dart';
 import '../../../widgets/simple/simple_design.dart' show SimpleCard;
 import '../../shared/context_ext.dart';
+import '../../../widgets/simple/simple_list.dart';
 import 'common.dart';
 
 /// Caretaker admin: attendance of the team with location and live photo.
@@ -31,6 +32,13 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
   bool _withLocation = false;
   List<TeamMember> _team = const [];
   int _version = 0;
+  final _search = TextEditingController();
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -52,6 +60,16 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
     );
   }
 
+  List<AttendanceModel> _shown(List<AttendanceModel> items) {
+    final q = _search.text.trim().toLowerCase();
+    if (q.isEmpty) return items;
+    return items
+        .where((a) => '${a.caretakerName ?? ''} ${a.caretakerEmail} ${a.patientName ?? ''}'
+            .toLowerCase()
+            .contains(q))
+        .toList();
+  }
+
   void _apply(void Function() change) => setState(() {
         change();
         _version++;
@@ -60,52 +78,81 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    // One dropdown with every filter; a search field above it.
+    const statuses = ['PRESENT', 'ABSENT', 'HALF_DAY', 'LEAVE'];
+    final caretakers = widget.caretakerUserId == null ? _team : const <TeamMember>[];
+    final choices = <FilterChoice>[
+      FilterChoice(
+          _range == null
+              ? 'Pick dates...'
+              : '${Fmt.date(apiDate(_range!.start))} - ${Fmt.date(apiDate(_range!.end))}',
+          group: 'Date',
+          icon: Icons.date_range_rounded,
+          selected: _range != null),
+      for (final st in statuses)
+        FilterChoice(Fmt.label(st),
+            group: 'Status', icon: Icons.circle, selected: _status == st),
+      FilterChoice('Only with location',
+          group: 'Location',
+          icon: Icons.location_on_outlined,
+          selected: _withLocation),
+      for (final m in caretakers)
+        FilterChoice(m.name,
+            group: 'Caretaker',
+            icon: Icons.person_outline,
+            selected: _caretaker == m.profile.user),
+    ];
+    final active = <String>[
+      if (_caretaker != null && widget.caretakerUserId == null)
+        _team
+            .where((m) => m.profile.user == _caretaker)
+            .map((m) => m.name)
+            .firstOrNull ??
+            'Caretaker',
+      if (_status != null) Fmt.label(_status),
+      if (_withLocation) 'With location',
+      if (_range != null)
+        '${Fmt.date(apiDate(_range!.start))} - ${Fmt.date(apiDate(_range!.end))}',
+    ];
+    Future<void> pick(int i) async {
+      if (i < 0) {
+        _apply(() {
+          _status = null;
+          _withLocation = false;
+          _range = null;
+          if (widget.caretakerUserId == null) _caretaker = null;
+        });
+        return;
+      }
+      if (i == 0) {
+        final picked = await showDateRangePicker(
+          context: context,
+          firstDate: DateTime(2024),
+          lastDate: DateTime.now().add(const Duration(days: 1)),
+          initialDateRange: _range,
+        );
+        if (picked != null) _apply(() => _range = picked);
+      } else if (i <= statuses.length) {
+        final st = statuses[i - 1];
+        _apply(() => _status = _status == st ? null : st);
+      } else if (i == statuses.length + 1) {
+        _apply(() => _withLocation = !_withLocation);
+      } else {
+        final m = caretakers[i - statuses.length - 2];
+        _apply(() =>
+            _caretaker = _caretaker == m.profile.user ? null : m.profile.user);
+      }
+    }
+
     final filters = Padding(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-      child: Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        children: [
-          if (widget.caretakerUserId == null)
-            DropdownButton<int?>(
-              value: _caretaker,
-              hint: const Text('All caretakers'),
-              underline: const SizedBox.shrink(),
-              items: [
-                const DropdownMenuItem<int?>(value: null, child: Text('All caretakers')),
-                for (final m in _team)
-                  DropdownMenuItem<int?>(value: m.profile.user, child: Text(m.name)),
-              ],
-              onChanged: (v) => _apply(() => _caretaker = v),
-            ),
-          ActionChip(
-            avatar: const Icon(Icons.date_range, size: 18),
-            label: Text(_range == null
-                ? 'Any date'
-                : '${Fmt.date(apiDate(_range!.start))} - ${Fmt.date(apiDate(_range!.end))}'),
-            onPressed: () async {
-              final picked = await showDateRangePicker(
-                context: context,
-                firstDate: DateTime(2024),
-                lastDate: DateTime.now().add(const Duration(days: 1)),
-                initialDateRange: _range,
-              );
-              if (picked != null) _apply(() => _range = picked);
-            },
-          ),
-          for (final s in const ['PRESENT', 'ABSENT', 'HALF_DAY', 'LEAVE'])
-            ChoiceChip(
-              label: Text(Fmt.label(s)),
-              selected: _status == s,
-              onSelected: (on) => _apply(() => _status = on ? s : null),
-            ),
-          FilterChip(
-            label: const Text('With location'),
-            selected: _withLocation,
-            onSelected: (on) => _apply(() => _withLocation = on),
-          ),
-        ],
+      child: FilterSearchBar(
+        controller: _search,
+        onSearch: (_) => setState(() {}),
+        hint: 'Search caretaker or patient',
+        choices: choices,
+        activeLabel: active.isEmpty ? null : active.join(' · '),
+        onPick: pick,
       ),
     );
 
@@ -130,8 +177,9 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
                     AmountTile('Hours', data.totalHours.toStringAsFixed(1)),
                   ]),
                   const SizedBox(height: 12),
-                  if (data.items.isEmpty) const EmptyNote('No attendance for these filters.'),
-                  for (final a in data.items)
+                  if (_shown(data.items).isEmpty)
+                    const EmptyNote('No attendance for these filters.'),
+                  for (final a in _shown(data.items))
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: _Row(a: a, t: t),

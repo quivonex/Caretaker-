@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
 /// Material 3 light theme in the "Fresh Teal" colours: teal primary and
-/// secondary, orange tertiary. Text uses the platform's standard font
-/// (Roboto on Android and web, San Francisco on Apple, Segoe UI on Windows).
+/// secondary, orange tertiary. Text uses Inter, the same simple font as the
+/// mobile app.
 class AppTheme {
   AppTheme._();
 
@@ -52,8 +53,8 @@ class AppTheme {
   );
 
   static ThemeData light() {
-    const heading = TextStyle();
     const body = TextStyle();
+    const heading = body;
     TextStyle s(TextStyle font, double size, FontWeight weight, double height,
             {double tracking = 0, Color color = AppColors.text}) =>
         font.copyWith(
@@ -64,7 +65,7 @@ class AppTheme {
           color: color,
         );
 
-    final textTheme = TextTheme(
+    final textTheme = GoogleFonts.interTextTheme(TextTheme(
       displayLarge: s(heading, 32, FontWeight.w700, 40, tracking: -0.02),
       displayMedium: s(heading, 26, FontWeight.w700, 34, tracking: -0.015),
       displaySmall: s(heading, 24, FontWeight.w600, 32, tracking: -0.01),
@@ -81,11 +82,13 @@ class AppTheme {
       labelMedium: s(body, 12, FontWeight.w500, 16,
           tracking: 0.02, color: AppColors.textMuted),
       labelSmall: s(body, 11, FontWeight.w600, 14, tracking: 0.03),
-    );
+    ));
 
     const radius = 10.0;
     final shape =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
+    // Pill shaped buttons, as in the mobile app.
+    const pill = StadiumBorder();
     OutlineInputBorder input(Color color, [double width = 1]) =>
         OutlineInputBorder(
           borderRadius: BorderRadius.circular(radius),
@@ -156,7 +159,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppColors.border,
           minimumSize: buttonSize,
-          shape: shape,
+          shape: pill,
           textStyle: textTheme.labelLarge,
         ),
       ),
@@ -164,10 +167,9 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.surface,
           foregroundColor: AppColors.primary,
-          elevation: 1,
-          shadowColor: const Color(0x330B3B38),
+          elevation: 0,
           minimumSize: buttonSize,
-          shape: shape,
+          shape: pill,
           textStyle: textTheme.labelLarge,
         ),
       ),
@@ -177,7 +179,7 @@ class AppTheme {
           foregroundColor: AppColors.primary,
           side: const BorderSide(color: AppColors.tonalBorder),
           minimumSize: buttonSize,
-          shape: shape,
+          shape: pill,
           textStyle: textTheme.labelLarge,
         ),
       ),
@@ -325,7 +327,7 @@ class AppTheme {
         shadowColor: const Color(0x33009C95),
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16)),
-        titleTextStyle: heading.copyWith(
+        titleTextStyle: textTheme.titleLarge!.copyWith(
           fontSize: 20,
           fontWeight: FontWeight.w700,
           color: AppColors.text,

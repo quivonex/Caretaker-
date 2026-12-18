@@ -67,10 +67,10 @@ ResourceConfig<ReportModel> reportConfig(BuildContext context) {
   );
 }
 
-const _navy = Color(0xFF22414B);
-const _blue = Color(0xFF587F87);
+const _navy = Color(0xFF0B4F4B);
+const _blue = Color(0xFF2BB3AC);
 const _gold = Color(0xFFB7AA8E);
-const _ice = Color(0xFFF4F7F8);
+const _ice = Color(0xFFF0FAF8);
 
 Future<DateTimeRange?> showReportRangeDialog(
     BuildContext context, {
@@ -121,7 +121,7 @@ Widget _panel({required Widget child}) => Dialog(
   backgroundColor: Colors.white,
   surfaceTintColor: Colors.transparent,
   elevation: 16,
-  shadowColor: const Color(0x6622414B),
+  shadowColor: const Color(0x660B4F4B),
   insetPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 18),
   shape: RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(20),
@@ -138,8 +138,8 @@ Widget _header(BuildContext context, String title, String subtitle,
     IconData icon, {bool light = false, bool busy = false}) => Container(
   decoration: BoxDecoration(
     gradient: LinearGradient(colors: light
-        ? const [Colors.white, Color(0xFFC9D9DD)]
-        : const [_navy, Color(0xFF3E7581)]),
+        ? const [Colors.white, Color(0xFFC4E8E5)]
+        : const [_navy, Color(0xFF009C95)]),
   ),
   child: Stack(children: [
     if (light)
@@ -151,7 +151,7 @@ Widget _header(BuildContext context, String title, String subtitle,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('REPORT MANAGEMENT', style: TextStyle(
-                color: light ? _blue : const Color(0xFFC9D9DD),
+                color: light ? _blue : const Color(0xFFC4E8E5),
                 fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: .7)),
             const SizedBox(height: 5),
             Text(title, style: TextStyle(color: light ? _navy : Colors.white,
@@ -168,7 +168,7 @@ Widget _header(BuildContext context, String title, String subtitle,
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(color: const Color(0xFF4C6F79),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFC9D9DD))),
+              border: Border.all(color: const Color(0xFFC4E8E5))),
           child: Icon(icon, color: Colors.white, size: 28),
         ),
         IconButton(onPressed: busy ? null : () => Navigator.pop(context),
@@ -204,10 +204,10 @@ Widget _primary(String label, IconData icon, VoidCallback? onTap,
     decoration: BoxDecoration(
       gradient: LinearGradient(colors: onTap == null && !busy
           ? const [Color(0xFF899A9F), Color(0xFFAAB6BA)]
-          : const [Color(0xFF3E7581), _navy]),
+          : const [Color(0xFF009C95), _navy]),
       borderRadius: BorderRadius.circular(12),
       border: Border.all(color: _blue, width: 2),
-      boxShadow: const [BoxShadow(color: Color(0x3322414B),
+      boxShadow: const [BoxShadow(color: Color(0x330B4F4B),
           blurRadius: 7, offset: Offset(0, 3))],
     ),
     child: InkWell(

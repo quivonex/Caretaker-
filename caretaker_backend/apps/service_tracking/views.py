@@ -136,6 +136,9 @@ class AllServiceTrackingAPIView(APIView):
         queryset = ServiceTracking.objects.select_related(
             "caretaker", "assignment"
         ).all()
+        if request.user.role == "CARETAKER_ADMIN":
+            from apps.caretakers.team import team_user_ids
+            queryset = queryset.filter(caretaker_id__in=team_user_ids(request.user))
 
         return Response({
             "success": True,

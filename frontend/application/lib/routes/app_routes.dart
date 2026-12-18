@@ -22,7 +22,6 @@ import '../screens/caretaker_admin/service_tracking_screen.dart';
 import '../screens/caretaker_admin/subscriptions_screen.dart';
 import '../screens/common/documents_screen.dart';
 import '../screens/common/notifications_screen.dart';
-import '../screens/customer/addresses_screen.dart';
 import '../screens/customer/care_requests_screen.dart';
 import '../screens/customer/complaints_screen.dart';
 import '../screens/customer/dashboard_screen.dart';
@@ -47,7 +46,6 @@ class AppRoutes {
 
   static const String dashboard = '/';
   static const String profile = '/profile';
-  static const String addresses = '/addresses';
   static const String patients = '/patients';
   static const String services = '/services';
   static const String careRequests = '/care-requests';
@@ -76,7 +74,7 @@ class AppRoutes {
       NavItem(dashboard, 'Home', Icons.home_outlined,
           (_) => const CustomerDashboardScreen(), primary: true,
           selectedIcon: Icons.home_rounded),
-      NavItem(careRequests, 'Caretaker Requests', Icons.assignment_outlined,
+      NavItem(careRequests, 'Requests', Icons.assignment_outlined,
           (_) => const CustomerCareRequestsScreen(), primary: true,
           tabLabel: 'Requests', selectedIcon: Icons.assignment_rounded),
       NavItem(subscriptions, 'Plans', Icons.workspace_premium_outlined,
@@ -101,12 +99,10 @@ class AppRoutes {
           (_) => const CustomerServicesScreen()),
       NavItem(patients, 'Patients', Icons.personal_injury_outlined,
           (_) => const CustomerPatientsScreen()),
-      NavItem(addresses, 'Addresses', Icons.location_on_outlined,
-          (_) => const CustomerAddressesScreen()),
       NavItem(notifications, 'Notifications', Icons.notifications_outlined,
           (_) => const NotificationsScreen()),
       NavItem(documents, 'Documents', Icons.description_outlined,
-          (_) => const DocumentsScreen()),
+          (_) => const DocumentsScreen(), inMenu: false),
     ],
     Roles.caretaker: [
       // Bottom bar
@@ -140,7 +136,7 @@ class AppRoutes {
       NavItem(notifications, 'Notifications', Icons.notifications_outlined,
           (_) => const NotificationsScreen()),
       NavItem(documents, 'Documents', Icons.description_outlined,
-          (_) => const DocumentsScreen()),
+          (_) => const DocumentsScreen(), inMenu: false),
     ],
     Roles.caretakerAdmin: [
       // Bottom bar
@@ -152,13 +148,14 @@ class AppRoutes {
           tabLabel: 'Requests', selectedIcon: Icons.assignment_rounded),
       NavItem(caretakers, 'My Team', Icons.groups_outlined,
           (_) => const TeamScreen(), primary: true,
-          tabLabel: 'Team', selectedIcon: Icons.groups_rounded),
+          tabLabel: 'Team', selectedIcon: Icons.groups_rounded,
+          inMenu: false),
       NavItem(payments, 'Payments', Icons.payments_outlined,
           (_) => const TeamPaymentsScreen(), primary: true,
           selectedIcon: Icons.payments_rounded),
       NavItem(profile, 'Profile', Icons.account_circle_outlined,
           (_) => const TeamAdminProfileScreen(), primary: true,
-          selectedIcon: Icons.account_circle_rounded),
+          selectedIcon: Icons.account_circle_rounded, inMenu: false),
       // Menu
       NavItem(assignments, 'Team Work Status', Icons.timeline,
           (_) => const TeamWorkScreen()),
@@ -170,8 +167,9 @@ class AppRoutes {
           (_) => const AdminEquipmentScreen()),
       NavItem(complaints, 'Complaints', Icons.report_problem_outlined,
           (_) => const AdminComplaintsScreen()),
+      // Caretaker payouts are in Payments > To caretakers.
       NavItem(payouts, 'Caretaker Payouts', Icons.account_balance_wallet_outlined,
-          (_) => const AdminPayoutsScreen()),
+          (_) => const AdminPayoutsScreen(), inMenu: false),
       NavItem(customers, 'Customers', Icons.people_outline,
           (_) => const AdminCustomersScreen()),
       NavItem(ratings, 'Ratings', Icons.star_outline,
@@ -187,7 +185,7 @@ class AppRoutes {
       NavItem(notifications, 'Notifications', Icons.notifications_outlined,
           (_) => const NotificationsScreen()),
       NavItem(documents, 'Documents', Icons.description_outlined,
-          (_) => const DocumentsScreen()),
+          (_) => const DocumentsScreen(), inMenu: false),
       NavItem(reports, 'Reports', Icons.bar_chart,
           (_) => const AdminReportsScreen()),
     ],

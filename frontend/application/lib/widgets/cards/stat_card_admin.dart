@@ -29,7 +29,7 @@ class StatCard extends StatelessWidget {
     color.toARGB32(
     )
     ) {
-      0xFF0063A2 => const Color(0xFF22414B),
+      0xFF0063A2 => const Color(0xFF0B4F4B),
       0xFF3784E8 => const Color(0xFF487486),
       0xFFF06A5F => const Color(0xFFA7716D),
       0xFF12987A => const Color(0xFF295351),
@@ -241,8 +241,8 @@ class BreakdownCard extends StatelessWidget {
     );
     const palette = [
       AppColors.primary,
-      Color(0xFF6E9FB1),
-      Color(0xFF3C6E6C),
+      Color(0xFF5CC4BE),
+      Color(0xFF00807A),
       Color(0xFFB69E76),
       Color(0xFFC3908C)
     ];
@@ -266,8 +266,8 @@ class BreakdownCard extends StatelessWidget {
 
     const tones = [
       AppColors.primary,
-      Color(0xFF6E9FB1),
-      Color(0xFF3C6E6C),
+      Color(0xFF5CC4BE),
+      Color(0xFF00807A),
       Color(0xFFC3908C),
       Color(0xFF88704E),
       AppColors.primary,

@@ -361,17 +361,93 @@ class _AppFormState extends State<AppForm> {
 
   InputDecoration _decoration(FormFieldSpec field, {Widget? suffix}) =>
       InputDecoration(
-        labelText: _notification ? null : (field.required ? '${field.label} *' : field.label),
-        hintText: _notification ? (field.name == 'message' ? 'Type your message here...' : field.label) : null,
+        hintText: _notification
+            ? (field.name == 'message' ? 'Type your message here...' : field.label)
+            : _hint(field),
         filled: _notification ? true : null,
         fillColor: _notification ? Colors.white : null,
-        border: _notification ? OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFDFD9E9))) : null,
+        border: _notification ? OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFD3E8E5))) : null,
         helperText: field.helper,
         helperMaxLines: 3,
         errorText: _serverErrors[field.name],
         errorMaxLines: 4,
         suffixIcon: suffix,
       );
+
+  String _hint(FormFieldSpec field) {
+    final label = field.label.toLowerCase();
+    return switch (field.type) {
+      FieldType.dropdown => 'Select $label',
+      FieldType.date => 'Select date',
+      FieldType.time => 'Select time',
+      FieldType.dateTime => 'Select date and time',
+      _ => 'Enter $label',
+    };
+  }
+
+  /// Teal icon for a field, picked from its name and type.
+  IconData _iconFor(FormFieldSpec field) {
+    final n = field.name.toLowerCase();
+    bool has(String part) => n.contains(part);
+    if (has('patient')) return Icons.person_rounded;
+    if (has('condition') || has('medical') || has('health')) {
+      return Icons.monitor_heart_outlined;
+    }
+    if (has('service') || has('category') || has('plan')) {
+      return Icons.medical_services_rounded;
+    }
+    if (has('address') || has('location') || has('city')) {
+      return Icons.home_rounded;
+    }
+    if (has('email')) return Icons.mail_outline_rounded;
+    if (has('phone') || has('mobile')) return Icons.call_outlined;
+    if (has('amount') || has('price') || has('fee')) {
+      return Icons.currency_rupee_rounded;
+    }
+    if (has('name')) return Icons.person_outline_rounded;
+    return switch (field.type) {
+      FieldType.date || FieldType.dateTime => Icons.calendar_month_rounded,
+      FieldType.time => Icons.schedule_rounded,
+      FieldType.file || FieldType.image => Icons.upload_file_rounded,
+      FieldType.multiline || FieldType.tags => Icons.notes_rounded,
+      FieldType.dropdown => Icons.list_alt_rounded,
+      FieldType.password => Icons.lock_outline_rounded,
+      _ => Icons.edit_note_rounded,
+    };
+  }
+
+  /// A field with a teal icon on the left and its label above it.
+  Widget _labelled(FormFieldSpec field) {
+    if (field.type == FieldType.toggle) return _build(field);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 30, right: 12),
+          child: Icon(_iconFor(field), color: AppColors.primary, size: 24),
+        ),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: field.label),
+                  if (field.required)
+                    const TextSpan(
+                        text: ' *',
+                        style: TextStyle(color: AppColors.danger)),
+                ]),
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+              const SizedBox(height: 6),
+              _build(field),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
 
   Widget _build(FormFieldSpec field) {
     switch (field.type) {
@@ -433,6 +509,8 @@ class _AppFormState extends State<AppForm> {
           obscureText: field.type == FieldType.password,
           minLines: multi ? 3 : 1,
           maxLines: multi ? 6 : 1,
+          inputFormatters: field.formatters,
+          maxLength: field.maxLength,
           keyboardType: switch (field.type) {
             FieldType.email => TextInputType.emailAddress,
             FieldType.phone => TextInputType.phone,
@@ -463,7 +541,7 @@ class _AppFormState extends State<AppForm> {
     final items = <Option>[
       ...loaded,
       if (value != null && !loaded.any((o) => o.value == value))
-        Option(value, '#$value'),
+        Option(value, 'Selected'),
     ];
     return DropdownButtonFormField<Object>(
       key: ValueKey<String>(
@@ -536,12 +614,12 @@ class _AppFormState extends State<AppForm> {
       'Sent On': Fmt.dateTime(_sentAt!.toIso8601String()) ?? '-',
     };
     return PopScope<String>(canPop: false, onPopInvokedWithResult: (didPop, result) { if (!didPop) Navigator.pop(context, _successMessage); }, child: Scaffold(
-      backgroundColor: const Color(0xFFF5F3F8),
+      backgroundColor: const Color(0xFFF0FAF8),
       appBar: PageAppBar('Notification Sent'),
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
         const SizedBox(height: 24),
         Center(child: Stack(clipBehavior: Clip.none, children: [
-          Container(width: 132, height: 132, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFEBE6F2)), child: const Icon(Icons.send_rounded, size: 76, color: AppColors.primary)),
+          Container(width: 132, height: 132, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFDDF3F1)), child: const Icon(Icons.send_rounded, size: 76, color: AppColors.primary)),
           const Positioned(right: 0, bottom: 0, child: CircleAvatar(backgroundColor: Color(0xFF55926B), child: Icon(Icons.check, color: Colors.white))),
         ])),
         const SizedBox(height: 24),
@@ -576,8 +654,8 @@ class _AppFormState extends State<AppForm> {
   }
 
   Widget _editAssignmentSheet(BuildContext context) {
-    const navy = Color(0xFF22414B);
-    const blue = Color(0xFF326370);
+    const navy = Color(0xFF0B4F4B);
+    const blue = Color(0xFF00807A);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return PopScope(
       canPop: !_busy,
@@ -627,7 +705,7 @@ class _AppFormState extends State<AppForm> {
                     Expanded(flex: 2, child: OutlinedButton(
                         style: OutlinedButton.styleFrom(foregroundColor: navy,
                             minimumSize: const Size(0, 48),
-                            side: const BorderSide(color: Color(0xFFADC4CA)),
+                            side: const BorderSide(color: Color(0xFFC4E8E5)),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                         onPressed: _busy ? null : () => Navigator.pop(context),
                         child: const Text('Cancel'))),
@@ -659,8 +737,8 @@ class _AppFormState extends State<AppForm> {
     );
   }
 
-  static const _careNavy = Color(0xFF22414B);
-  static const _careBlue = Color(0xFF326370);
+  static const _careNavy = Color(0xFF0B4F4B);
+  static const _careBlue = Color(0xFF00807A);
   static const _careIce = Color(0xFFF0F5F6);
   static const _careGold = Color(0xFFB7AA8E);
 
@@ -699,8 +777,8 @@ class _AppFormState extends State<AppForm> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFC9D9DD)),
-        boxShadow: const [BoxShadow(color: Color(0x2022414B), blurRadius: 12, offset: Offset(0, 5))],
+        border: Border.all(color: const Color(0xFFC4E8E5)),
+        boxShadow: const [BoxShadow(color: Color(0x200B4F4B), blurRadius: 12, offset: Offset(0, 5))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(17),
@@ -763,8 +841,8 @@ class _AppFormState extends State<AppForm> {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(colors: [Colors.white, Color(0xFFE1EBED)]),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFADC4CA)),
-                      boxShadow: const [BoxShadow(color: Color(0x2622414B), blurRadius: 14, offset: Offset(0, 6))],
+                      border: Border.all(color: const Color(0xFFC4E8E5)),
+                      boxShadow: const [BoxShadow(color: Color(0x260B4F4B), blurRadius: 14, offset: Offset(0, 6))],
                     ),
                     child: Row(children: [
                       _caretakerIcon(Icons.medical_services_outlined, size: 64),
@@ -787,7 +865,7 @@ class _AppFormState extends State<AppForm> {
               )),
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: const BoxDecoration(color: _careIce, boxShadow: [BoxShadow(color: Color(0x1422414B), blurRadius: 10, offset: Offset(0, -3))]),
+                decoration: const BoxDecoration(color: _careIce, boxShadow: [BoxShadow(color: Color(0x140B4F4B), blurRadius: 10, offset: Offset(0, -3))]),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (_error != null) ...[
                     ConstrainedBox(constraints: const BoxConstraints(maxHeight: 90), child: SingleChildScrollView(child: Text(_error!, style: const TextStyle(color: AppColors.danger)))),
@@ -795,7 +873,7 @@ class _AppFormState extends State<AppForm> {
                   ],
                   Container(
                     padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(color: _careBlue, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x3322414B), blurRadius: 10, offset: Offset(0, 4))]),
+                    decoration: BoxDecoration(color: _careBlue, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x330B4F4B), blurRadius: 10, offset: Offset(0, 4))]),
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26)),
@@ -829,7 +907,7 @@ class _AppFormState extends State<AppForm> {
       canPop: !_busy,
       child: Scaffold(
         // Going back is ignored while the form is being sent.
-        backgroundColor: _notification ? const Color(0xFFF5F3F8) : null,
+        backgroundColor: _notification ? const Color(0xFFF0FAF8) : null,
         appBar: PageAppBar(widget.title),
         body: SafeArea(
           child: Form(
@@ -841,13 +919,13 @@ class _AppFormState extends State<AppForm> {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                     child: _notification ? Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFE6E2EE))),
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFE0ECEA))),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final field in widget.fields) _notificationField(field)]),
                     ) : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (final field in widget.fields) ...[
-                          _build(field),
+                          _labelled(field),
                           const SizedBox(height: 16),
                         ],
                       ],
@@ -877,10 +955,10 @@ class _AppFormState extends State<AppForm> {
                             gradient: const LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Color(0xFF326370), Color(0xFF22414B)],
+                              colors: [Color(0xFF00807A), Color(0xFF0B4F4B)],
                             ),
                             boxShadow: const [
-                              BoxShadow(color: Color(0x338B71B6), blurRadius: 12, offset: Offset(0, 5)),
+                              BoxShadow(color: Color(0x332BB3AC), blurRadius: 12, offset: Offset(0, 5)),
                             ],
                             borderRadius: BorderRadius.circular(16),
                           ),

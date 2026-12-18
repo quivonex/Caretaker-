@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../../models/care_requests/care_request_model.dart';
+import '../../models/payments/payment_model.dart';
 import '../../models/request/assignment_requests.dart';
 import '../../models/request/care_request_requests.dart';
 import '../../utils/constants.dart';
@@ -72,6 +73,40 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
   final isAdmin = context.isAdmin;
   final isCustomer = context.isCustomer;
 
+  // Money received for each request, filled when the list loads.
+  final paidByRequest = <int, double>{};
+  Loader<CareRequestModel> withPayments(Loader<CareRequestModel> load) =>
+      () async {
+        final requests = await load();
+        var payments = const <PaymentModel>[];
+        try {
+          payments = await services.payments.all();
+        } catch (_) {
+          // The list still shows without payment totals.
+        }
+        paidByRequest.clear();
+        for (final p in payments) {
+          final id = p.careRequestId ?? p.careRequest;
+          if (id == null || p.status != 'SUCCESS') continue;
+          paidByRequest[id] =
+              (paidByRequest[id] ?? 0) + (double.tryParse(p.amount) ?? 0);
+        }
+        return requests;
+      };
+  double paidFor(CareRequestModel r) => paidByRequest[r.id] ?? 0;
+  double? dueFor(CareRequestModel r) {
+    final total = double.tryParse(r.estimatedAmount ?? '');
+    if (total == null) return null;
+    final due = total - paidFor(r);
+    return due < 0 ? 0 : due;
+  }
+
+  String caretakersText(CareRequestModel r) => r.caretakers.isEmpty
+      ? 'Not assigned yet'
+      : r.caretakers
+          .map((c) => '${c.name} (${Fmt.label(c.status)})')
+          .join(', ');
+
   Future<bool> changeStatus(
           BuildContext context, CareRequestModel r, String status,
           {List<FormFieldSpec> fields = const []}) =>
@@ -91,7 +126,7 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
   return ResourceConfig<CareRequestModel>(
     title: isCustomer ? 'My Care Requests' : 'Care Requests',
     icon: Icons.assignment_outlined,
-    load: isAdmin ? api.all : api.mine,
+    load: isAdmin ? withPayments(api.all) : api.mine,
     emptyMessage: 'No care requests yet.',
     titleOf: (r) => '${r.serviceName} - ${r.patientName}',
     subtitleOf: (r) =>
@@ -99,7 +134,21 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
         '${isAdmin ? '\n${r.customerEmail}' : ''}',
     statusOf: (r) => r.status,
     fields: [
-      InfoField('Customer', (r) => r.customerEmail, column: isAdmin),
+      InfoField('Customer', (r) => r.customerName ?? r.customerEmail,
+          column: isAdmin),
+      if (isAdmin) ...[
+        InfoField('Accepted by (caretaker admin)',
+            (r) => r.handledByName ?? 'Not accepted yet',
+            column: true),
+        InfoField('Caretaker', caretakersText, column: true),
+        InfoField('Amount', (r) => Fmt.money(r.estimatedAmount)),
+        InfoField('Paid', (r) => Fmt.money(paidFor(r).toStringAsFixed(2)),
+            column: true),
+        InfoField('Due', (r) => Fmt.money(dueFor(r)?.toStringAsFixed(2)),
+            column: true),
+        InfoField('Accepted on', (r) => Fmt.dateTime(r.handledAt)),
+        InfoField('Customer phone', (r) => r.customerPhone),
+      ],
       InfoField('Patient', (r) => r.patientName),
       InfoField('Service', (r) => r.serviceName),
       InfoField('Address', (r) => r.addressDetails),
@@ -111,7 +160,8 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
       InfoField('Requirements', (r) => r.additionalRequirements),
       InfoField('Admin notes', (r) => r.adminNotes),
       InfoField('Rejection reason', (r) => r.rejectionReason),
-      InfoField('Created', (r) => Fmt.dateTime(r.createdAt), column: true),
+      InfoField('Created', (r) => Fmt.dateTime(r.createdAt),
+          column: !isAdmin),
     ],
     extra: (context, r) => CareStatusTimeline(status: r.status),
     actions: [
@@ -229,12 +279,14 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
     filters: !isAdmin
         ? const []
         : [
-            choiceFilter('Status', Choices.careRequestStatus, api.byStatus),
-            dateRangeFilter('Created between', api.byDate),
+            choiceFilter('Status', Choices.careRequestStatus,
+                (status) => withPayments(() => api.byStatus(status))()),
+            dateRangeFilter('Created between',
+                (from, to) => withPayments(() => api.byDate(from, to))()),
             valueFilter(
               'Server search',
               const FormFieldSpec('search', 'Search text', required: true),
-              (value) => api.search('$value'),
+              (value) => withPayments(() => api.search('$value'))(),
             ),
           ],
   );

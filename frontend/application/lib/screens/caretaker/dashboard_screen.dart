@@ -7,20 +7,27 @@ import '../../models/ratings/rating_model.dart';
 import '../../services/app_services.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
-import '../../widgets/cards/dashboard_view.dart';
-import '../../widgets/cards/stat_card.dart';
+import '../../widgets/common/async_view.dart';
 import '../../widgets/navigation/nav_item.dart';
-import '../../widgets/simple/simple_design.dart'
-    show SimpleCard, SimpleSectionTitle;
+import '../../widgets/simple/showcase_dashboard.dart';
 import '../shared/context_ext.dart';
-import 'jobs_screen.dart';
+import 'start_service_screen.dart';
 
-/// Caretaker home: new requests to answer, today's work, money and rating.
+class _Data {
+  const _Data(this.jobs, this.attendance, this.pay, this.ratings);
+  final List<AssignmentModel> jobs;
+  final List<AttendanceModel> attendance;
+  final PayoutSummary pay;
+  final List<RatingModel> ratings;
+}
+
+/// Caretaker home in the showcase style: header with today's numbers,
+/// today's shift with check in, new job request, today's schedule,
+/// earnings and rating, quick actions.
 class CaretakerDashboardScreen extends StatelessWidget {
   const CaretakerDashboardScreen({super.key});
 
-  Future<DashboardData> _load(AppServices s) async {
-    // One failing list (e.g. no ratings yet) must not break the home page.
+  static Future<_Data> _load(AppServices s) async {
     Future<T> safe<T>(Future<T> f, T fallback) async {
       try {
         return await f;
@@ -28,8 +35,9 @@ class CaretakerDashboardScreen extends StatelessWidget {
         return fallback;
       }
     }
-    final results = await Future.wait<dynamic>([
-      s.assignments.mine(),
+
+    final r = await Future.wait<dynamic>([
+      safe(s.assignments.mine(), const <AssignmentModel>[]),
       safe(s.attendance.mine(), const <AttendanceModel>[]),
       safe(
           s.payouts.mine(),
@@ -41,127 +49,158 @@ class CaretakerDashboardScreen extends StatelessWidget {
               items: [])),
       safe(s.ratings.receivedByMe(), const <RatingModel>[]),
     ]);
-    final jobs = results[0] as List<AssignmentModel>;
-    final attendance = results[1] as List<AttendanceModel>;
-    final pay = results[2] as PayoutSummary;
-    final ratings = results[3] as List<RatingModel>;
-
-    final newJobs = jobs.where((j) => j.status == 'ASSIGNED').toList();
-    final avg = ratings.isEmpty
-        ? null
-        : ratings.map((r) => r.rating).reduce((a, b) => a + b) / ratings.length;
-
-    return DashboardData(
-      highlight: newJobs.isNotEmpty
-          ? Stat('${newJobs.length} new request(s)',
-              'Open Jobs to accept or reject.', Icons.notification_important_outlined,
-              path: '/assignments')
-          : null,
-      top: [_QuickActions(newJobs: newJobs.length)],
-      stats: [
-        Stat('New requests', '${newJobs.length}', Icons.fiber_new_outlined,
-            path: '/assignments'),
-        Stat('Accepted', '${jobs.where((j) => j.status == 'ACCEPTED').length}',
-            Icons.assignment_turned_in_outlined,
-            path: '/assignments'),
-        Stat('Completed',
-            '${jobs.where((j) => j.status == 'COMPLETED').length}',
-            Icons.task_alt_outlined,
-            path: '/assignments'),
-        Stat('Days present',
-            '${attendance.where((a) => a.status == 'PRESENT').length}',
-            Icons.event_available_outlined,
-            path: '/attendance'),
-        Stat('Payment pending', Fmt.money(pay.pendingAmount) ?? '-',
-            Icons.hourglass_bottom_outlined,
-            path: '/payouts'),
-        Stat('Paid to you', Fmt.money(pay.paidAmount) ?? '-',
-            Icons.account_balance_wallet_outlined,
-            path: '/payouts'),
-        Stat('My rating',
-            avg == null ? '-' : '${avg.toStringAsFixed(1)} / 5',
-            Icons.star_outline,
-            path: '/ratings'),
-        Stat('Reviews', '${ratings.length}', Icons.reviews_outlined,
-            path: '/ratings'),
-      ],
-      extra: [
-        if (newJobs.isNotEmpty) ...[
-          const SimpleSectionTitle('New requests'),
-          for (final j in newJobs.take(3))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Builder(
-                builder: (context) => JobCard(
-                  job: j,
-                  reload: () async => switchTab(context, '/'),
-                ),
-              ),
-            ),
-        ],
-      ],
+    return _Data(
+      r[0] as List<AssignmentModel>,
+      r[1] as List<AttendanceModel>,
+      r[2] as PayoutSummary,
+      r[3] as List<RatingModel>,
     );
   }
+
+  static String _clock(String? raw) {
+    final d = DateTime.tryParse(raw ?? '');
+    if (d != null) {
+      final l = d.toLocal();
+      return '${Fmt.two(l.hour)}:${Fmt.two(l.minute)}';
+    }
+    return Fmt.time(raw) ?? '-';
+  }
+
+  static const _running = {'ON_THE_WAY', 'REACHED', 'IN_PROGRESS'};
 
   @override
   Widget build(BuildContext context) {
     final services = context.services;
-    return DashboardView(
-      chip: 'Caretaker',
-      title: 'Your work today',
+    return AsyncView<_Data>(
       load: () => _load(services),
-    );
-  }
-}
+      builder: (context, d, reload) {
+        final newJobs = d.jobs.where((j) => j.status == 'ASSIGNED').toList();
+        final accepted = d.jobs.where((j) => j.status == 'ACCEPTED').toList();
+        final completed = d.jobs.where((j) => j.status == 'COMPLETED').length;
+        final avg = d.ratings.isEmpty
+            ? 0.0
+            : d.ratings.map((r) => r.rating).reduce((a, b) => a + b) /
+                d.ratings.length;
 
-class _QuickActions extends StatelessWidget {
-  const _QuickActions({required this.newJobs});
+        final now = DateTime.now();
+        final today = Fmt.apiDate(now);
+        final todayRecord = d.attendance
+            .where((a) => a.attendanceDate.startsWith(today))
+            .firstOrNull;
+        final checkedIn = (todayRecord?.checkIn ?? '').isNotEmpty;
+        final checkedOut = (todayRecord?.checkOut ?? '').isNotEmpty;
+        double n(String v) => double.tryParse(v) ?? 0;
 
-  final int newJobs;
+        // Today's visits: accepted jobs for today, else all running jobs.
+        final todays = accepted
+            .where((j) => (j.preferredDate ?? '').startsWith(today))
+            .toList();
+        final schedule = (todays.isNotEmpty ? todays : accepted)
+          ..sort((a, b) =>
+              (a.preferredTime ?? '').compareTo(b.preferredTime ?? ''));
 
-  @override
-  Widget build(BuildContext context) {
-    final actions = <(IconData, String, String)>[
-      (Icons.badge_outlined, newJobs > 0 ? 'Jobs ($newJobs new)' : 'My jobs',
-          '/assignments'),
-      (Icons.how_to_reg_outlined, 'Mark attendance', '/attendance'),
-      (Icons.account_balance_wallet_outlined, 'My payments', '/payouts'),
-      (Icons.report_problem_outlined, 'Raise complaint', '/complaints'),
-    ];
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        const SimpleSectionTitle('Quick actions'),
-        LayoutBuilder(builder: (context, c) {
-          const gap = 10.0;
-          final width = (c.maxWidth - gap) / 2;
-          return Wrap(
-            spacing: gap,
-            runSpacing: gap,
-            children: [
-              for (final a in actions)
-                SizedBox(
-                  width: width,
-                  child: SimpleCard(
-                    onTap: () => goTo(context, a.$3),
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 14, vertical: 16),
-                    child: Row(
-                      children: [
-                        Icon(a.$1, color: AppColors.primary, size: 22),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(a.$2,
-                              style: Theme.of(context).textTheme.labelLarge),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
+        String when(AssignmentModel j) {
+          final time = Fmt.time(j.preferredTime);
+          final date = (j.preferredDate ?? '').startsWith(today)
+              ? 'Today'
+              : Fmt.date(j.preferredDate);
+          return [date, time].whereType<String>().join(', ');
+        }
+
+        return ShowPage(
+          onRefresh: reload,
+          header: ShowHeroHeader(
+            subtitle: 'Caretaker',
+            stats: [
+              HeroStat(Icons.assignment_outlined, 'Today',
+                  '${schedule.length} Jobs',
+                  path: '/assignments'),
+              HeroStat(Icons.check_circle_rounded, 'Completed',
+                  '$completed Jobs',
+                  color: AppColors.success, path: '/assignments'),
+              HeroStat(Icons.star_rounded, 'Rating',
+                  d.ratings.isEmpty ? '-' : avg.toStringAsFixed(1),
+                  color: AppColors.orangeAccent, path: '/ratings'),
+              HeroStat(Icons.currency_rupee_rounded, 'Earnings',
+                  rupees(n(d.pay.paidAmount)),
+                  color: AppColors.orangeAccent, path: '/payouts'),
             ],
-          );
-        }),
-      ],
+          ),
+          children: [
+            const SizedBox(height: 14),
+            ShiftCard(
+              title: "Today's Shift",
+              line: checkedOut
+                  ? 'Done for today (${_clock(todayRecord?.checkIn)} - ${_clock(todayRecord?.checkOut)})'
+                  : checkedIn
+                      ? 'Checked in at ${_clock(todayRecord?.checkIn)}'
+                      : 'Not checked in yet',
+              done: checkedOut,
+              button: checkedOut ? null : (checkedIn ? 'Check Out' : 'Check In'),
+              onPressed: () => switchTab(context, '/attendance'),
+              secondary: accepted.isEmpty || checkedOut ? null : 'Start service',
+              onSecondary: () async {
+                if (await StartServicePage.open(context)) await reload();
+              },
+            ),
+            if (newJobs.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              HighlightBanner(
+                icon: Icons.campaign_rounded,
+                title: newJobs.length == 1
+                    ? 'New Job Request'
+                    : '${newJobs.length} New Job Requests',
+                lines: [
+                  'Patient: ${newJobs.first.patientName ?? '-'}',
+                  'Service: ${newJobs.first.serviceName ?? '-'}',
+                ],
+                onTap: () => switchTab(context, '/assignments'),
+              ),
+            ],
+            ShowTitle(todays.isNotEmpty ? "Today's Schedule" : 'My Schedule',
+                path: '/assignments'),
+            ScheduleCard(
+              [
+                for (final j in schedule.take(4))
+                  ScheduleItem(
+                    when(j).isEmpty ? 'Time not set' : when(j),
+                    j.patientName ?? j.serviceName ?? 'Patient',
+                    _running.contains(j.workStatus) ? 'Ongoing' : 'Upcoming',
+                    _running.contains(j.workStatus)
+                        ? AppColors.success
+                        : AppColors.info,
+                    onTap: () => switchTab(context, '/assignments'),
+                  ),
+              ],
+              empty: 'No accepted jobs right now',
+            ),
+            const SizedBox(height: 12),
+            MiniStatRow([
+              HeroStat(Icons.account_balance_wallet_outlined, 'To receive',
+                  rupees(n(d.pay.pendingAmount)),
+                  color: AppColors.success, path: '/payouts'),
+              HeroStat(Icons.star_rounded, 'Your Rating',
+                  d.ratings.isEmpty ? '-' : avg.toStringAsFixed(1),
+                  color: AppColors.orangeAccent, path: '/ratings'),
+            ]),
+            const ShowTitle('Quick Actions', link: null),
+            const QuickActionsGrid([
+              QuickItem(Icons.badge_outlined, 'My Jobs', AppColors.primary,
+                  path: '/assignments'),
+              QuickItem(Icons.how_to_reg_outlined, 'Attendance',
+                  AppColors.info, path: '/attendance'),
+              QuickItem(Icons.timeline_rounded, 'Tracking', AppColors.success,
+                  path: '/service-tracking'),
+              QuickItem(Icons.account_balance_wallet_outlined, 'Payments',
+                  AppColors.orangeAccent, path: '/payouts'),
+              QuickItem(Icons.schedule_rounded, 'Availability',
+                  AppColors.primary, path: '/availability'),
+              QuickItem(Icons.star_outline_rounded, 'Ratings',
+                  AppColors.orangeAccent, path: '/ratings'),
+            ]),
+          ],
+        );
+      },
     );
   }
 }

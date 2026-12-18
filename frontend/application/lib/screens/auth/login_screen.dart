@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../api/api_exception.dart';
-import '../../config/app_config.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/validators.dart';
 import '../../widgets/buttons/primary_button.dart';
@@ -137,8 +136,8 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final message = _error ?? AppScope.of(context).session.notice;
     return AuthLayout(
-      title: 'Welcome Back',
-      subtitle: 'Sign in to continue your care journey',
+      title: 'Welcome Back!',
+      subtitle: 'Login to continue',
       cardTitle: 'Account Login',
       cardSubtitle: 'Enter your account credentials',
       children: [
@@ -149,6 +148,7 @@ class _LoginScreenState extends State<LoginScreen> {
               AppTextField(
                 controller: _email,
                 label: 'Email Address',
+                showLabel: false,
                 icon: Icons.mail_outline,
                 keyboardType: TextInputType.emailAddress,
                 validator: (v) => Validators.email((v ?? '').trim()),
@@ -157,6 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
               AppTextField(
                 controller: _password,
                 label: 'Password',
+                showLabel: false,
                 icon: Icons.lock_outline,
                 password: true,
                 validator: (v) =>
@@ -170,7 +171,7 @@ class _LoginScreenState extends State<LoginScreen> {
           alignment: Alignment.centerRight,
           child: TextButton(
             onPressed: () => _push(const ForgotPasswordScreen()),
-            child: const Text('Forgot password?'),
+            child: const Text('Forgot Password?'),
           ),
         ),
         if (message != null) ...[
@@ -199,9 +200,24 @@ class _LoginScreenState extends State<LoginScreen> {
           const SizedBox(height: 12),
         ],
         const SizedBox(height: 9),
-        PrimaryButton(label: 'Sign In', busy: _busy, onPressed: _login),
-        const SizedBox(height: 8),
-        TextButton.icon(
+        PrimaryButton(label: 'Login', busy: _busy, onPressed: _login),
+        const SizedBox(height: 16),
+        const Row(
+          children: [
+            Expanded(child: Divider()),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Text('OR',
+                  style: TextStyle(
+                      color: AppColors.textMuted,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w600)),
+            ),
+            Expanded(child: Divider()),
+          ],
+        ),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
           onPressed: _busy ? null : _otpLogin,
           icon: const Icon(Icons.mark_email_read_outlined, size: 18),
           label: const Text('Login with OTP on email'),
@@ -209,31 +225,21 @@ class _LoginScreenState extends State<LoginScreen> {
       ],
       footer: [
         if (widget.allowRegistration) ...[
-          const SizedBox(height: 17),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-            decoration: BoxDecoration(
-              color: const Color(0xFFD1DEE1).withValues(alpha: 0.55),
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: const Color(0xFFCADADE)),
-            ),
-            child: Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 4,
-              children: [
-                const Text('New here?',
-                    style: TextStyle(color: AppColors.textMuted)),
-                TextButton(
-                  onPressed: () => _push(const RegisterScreen()),
-                  style: TextButton.styleFrom(
-                      foregroundColor: AppColors.primaryDark,
-                      visualDensity: VisualDensity.compact),
-                  child: const Text('Create customer account',
-                      style: TextStyle(fontWeight: FontWeight.w800)),
-                ),
-              ],
-            ),
+          const SizedBox(height: 18),
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              const Text("Don't have an account?",
+                  style: TextStyle(color: AppColors.textMuted)),
+              TextButton(
+                onPressed: () => _push(const RegisterScreen()),
+                style: TextButton.styleFrom(
+                    visualDensity: VisualDensity.compact),
+                child: const Text('Register',
+                    style: TextStyle(fontWeight: FontWeight.w700)),
+              ),
+            ],
           ),
         ],
         const SizedBox(height: 12),

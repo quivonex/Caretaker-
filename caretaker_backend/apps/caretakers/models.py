@@ -146,6 +146,13 @@ class CaretakerPayout(models.Model):
     description = models.CharField(max_length=255, blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="PENDING")
     payment_reference = models.CharField(max_length=150, blank=True)
+    # Caretaker asked the admin for this payment.
+    requested_at = models.DateTimeField(null=True, blank=True)
+    # How it was paid: UPI (QR / UPI app), BANK, CASH, RAZORPAYX.
+    payment_method = models.CharField(max_length=20, blank=True)
+    # RazorpayX payout id and its last status (queued, processing, processed ...).
+    razorpay_payout_id = models.CharField(max_length=60, blank=True)
+    gateway_status = models.CharField(max_length=30, blank=True)
     paid_at = models.DateTimeField(null=True, blank=True)
     paid_by = models.ForeignKey(
         settings.AUTH_USER_MODEL,

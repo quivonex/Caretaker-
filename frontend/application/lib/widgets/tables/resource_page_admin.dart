@@ -291,24 +291,40 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
         ),
         ] else ...[
         if (_config.filters.isNotEmpty) ...[
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            clipBehavior: Clip.none,
-            child: Row(
-              children: [
-                FilterPill(
-                    label: 'All',
-                    selected: _filter == null,
-                    onTap: _clearFilter),
-                for (final filter in _config.filters)
-                  FilterPill(
-                      label: filter.label,
-                      icon: widget.performanceDesign ? _performanceIcon(filter.label) : null,
-                      selected: _filter == filter.label,
-                      onTap: () => _applyFilter(filter)),
-              ],
-            ),
-          ),
+          widget.performanceDesign
+              ? SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  clipBehavior: Clip.none,
+                  child: Row(
+                    children: [
+                      FilterPill(
+                          label: 'All',
+                          selected: _filter == null,
+                          onTap: _clearFilter),
+                      for (final filter in _config.filters)
+                        FilterPill(
+                            label: filter.label,
+                            icon: _performanceIcon(filter.label),
+                            selected: _filter == filter.label,
+                            onTap: () => _applyFilter(filter)),
+                    ],
+                  ),
+                )
+              : UnderlineTabs(
+                  labels: [
+                    'All',
+                    for (final filter in _config.filters) filter.label,
+                  ],
+                  selected: _filter ?? 'All',
+                  onSelected: (label) {
+                    if (label == 'All') {
+                      _clearFilter();
+                    } else {
+                      _applyFilter(_config.filters
+                          .firstWhere((f) => f.label == label));
+                    }
+                  },
+                ),
           const SizedBox(height: 14),
         ],
         if (widget.performanceDesign) _performanceSearch() else TextField(
@@ -354,8 +370,8 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
     );
   }
 
-  static const _navy = Color(0xFF22414B);
-  static const _blue = Color(0xFF587F87);
+  static const _navy = Color(0xFF0B4F4B);
+  static const _blue = Color(0xFF2BB3AC);
   IconData? _performanceIcon(String label) {
     switch (label) {
       case 'Status': return Icons.keyboard_arrow_down_rounded;
@@ -369,7 +385,7 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: _blue, width: 1.5),
-      boxShadow: const [BoxShadow(color: Color(0x4022414B), blurRadius: 14, offset: Offset(0, 6))],
+      boxShadow: const [BoxShadow(color: Color(0x400B4F4B), blurRadius: 14, offset: Offset(0, 6))],
     ),
     child: ClipRRect(
       borderRadius: BorderRadius.circular(18),
@@ -394,7 +410,7 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
     decoration: BoxDecoration(
       gradient: const LinearGradient(colors: [Color(0xFF346A75), _navy]),
       borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue, width: 2),
-      boxShadow: const [BoxShadow(color: Color(0x4022414B), blurRadius: 8, offset: Offset(0, 4))],
+      boxShadow: const [BoxShadow(color: Color(0x400B4F4B), blurRadius: 8, offset: Offset(0, 4))],
     ),
     padding: const EdgeInsets.all(2),
     child: Material(color: Colors.transparent, child: InkWell(onTap: onTap, borderRadius: BorderRadius.circular(9), child: Container(
@@ -405,7 +421,7 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
   );
 
   Widget _performanceSearch() => Container(
-    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _blue), boxShadow: const [BoxShadow(color: Color(0x2222414B), blurRadius: 6, offset: Offset(0, 3))]),
+    decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _blue), boxShadow: const [BoxShadow(color: Color(0x220B4F4B), blurRadius: 6, offset: Offset(0, 3))]),
     child: TextField(controller: _search, onChanged: (_) => setState(() => _visible = _pageSize), decoration: InputDecoration(
       hintText: 'Search performance...', prefixIcon: const Icon(Icons.search_rounded, color: _navy),
       border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none,
@@ -420,7 +436,7 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
   );
 
   Widget _performanceError(String error) => Container(
-    padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFDBE4E6)), boxShadow: const [BoxShadow(color: Color(0x1822414B), blurRadius: 10, offset: Offset(0, 4))]),
+    padding: const EdgeInsets.all(20), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0xFFDBE4E6)), boxShadow: const [BoxShadow(color: Color(0x180B4F4B), blurRadius: 10, offset: Offset(0, 4))]),
     child: Column(children: [const Icon(Icons.cloud_off_rounded, size: 44, color: _blue), const SizedBox(height: 12), const Text('Performance could not load', textAlign: TextAlign.center, style: TextStyle(color: _navy, fontWeight: FontWeight.w700, fontSize: 16)), const SizedBox(height: 8), Text(error, textAlign: TextAlign.center), const SizedBox(height: 14), _performanceButton('Try again', Icons.refresh_rounded, _reload)]),
   );
 

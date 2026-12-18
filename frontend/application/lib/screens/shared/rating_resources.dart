@@ -106,7 +106,6 @@ ResourceConfig<RatingModel> ratingConfig(BuildContext context) {
       InfoField('Customer', (r) => r.customerEmail, column: isAdmin),
       InfoField('Caretaker', (r) => r.caretakerEmail, column: true),
       if (!context.isCaretaker)
-        InfoField('Assignment', (r) => '#${r.assignment}', column: true),
       InfoField('Review', (r) => r.review, column: true),
       InfoField('Admin response', (r) => r.adminResponse),
       InfoField('Created', (r) => Fmt.dateTime(r.createdAt)),

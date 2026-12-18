@@ -53,7 +53,7 @@ class IdentityCard extends StatelessWidget {
                             decoration: const BoxDecoration(
                               color: Colors.white,
                               shape: BoxShape.circle,
-                              boxShadow: [BoxShadow(color: Color(0x3322414B), blurRadius: 12, offset: Offset(0, 4))],
+                              boxShadow: [BoxShadow(color: Color(0x330B4F4B), blurRadius: 12, offset: Offset(0, 4))],
                             ),
                             child: ClipOval(
                               child: ColoredBox(

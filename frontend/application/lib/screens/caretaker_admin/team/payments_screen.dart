@@ -1,15 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../../models/payouts/payout_model.dart';
 import '../../../models/team/team_models.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/helpers.dart';
 import '../../../widgets/common/async_view.dart';
 import '../../../widgets/common/status_chip.dart';
 import '../../../widgets/simple/simple_design.dart' show SimpleCard;
-import '../../../widgets/tables/resource_page.dart';
 import '../../shared/context_ext.dart';
-import '../../shared/payout_resources.dart';
+import '../../shared/payout_pay.dart';
 import 'common.dart';
 
 /// Caretaker admin payments:
@@ -34,7 +32,7 @@ class TeamPaymentsScreen extends StatelessWidget {
           Expanded(
             child: TabBarView(children: [
               const _CustomerPayments(),
-              ResourcePage<PayoutModel>(config: payoutConfig(context)),
+              const TeamPayoutsView(),
             ]),
           ),
         ],

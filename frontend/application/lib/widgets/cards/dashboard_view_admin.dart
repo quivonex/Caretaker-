@@ -29,7 +29,7 @@ class DashboardView extends StatelessWidget {
     Color(0xFFC7D7DB)
     ),
     (
-    Color(0xFF6E9FB1),
+    Color(0xFF5CC4BE),
     Color(0xFFE5F0F3)
     ),
     (
@@ -37,7 +37,7 @@ class DashboardView extends StatelessWidget {
     Color(0xFFF4E8E7)
     ),
     (
-    Color(0xFF3C6E6C),
+    Color(0xFF00807A),
     Color(0xFFE0EBEA)
     ),
   ];
@@ -127,7 +127,7 @@ class DashboardView extends StatelessWidget {
             vertical: 6
         ),
         decoration: BoxDecoration(
-            color: const Color(0xFFF7FAFB),
+            color: const Color(0xFFF0FAF8),
             borderRadius: BorderRadius.circular(
                 11
             )
@@ -180,7 +180,7 @@ class DashboardView extends StatelessWidget {
                       ),
                       icon: const Icon(
                           Icons.refresh_rounded,
-                          color: Color(0xFF326370),
+                          color: Color(0xFF00807A),
                           size: 20
                       )
                   )

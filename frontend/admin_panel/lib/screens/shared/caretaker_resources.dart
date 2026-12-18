@@ -1,11 +1,14 @@
-import 'package:caretaker_admin_panel/services/caretaker_service.dart';
 import 'package:flutter/material.dart';
 
+import '../../models/administrators/administrator_model.dart';
+import '../../models/assignments/assignment_model.dart';
 import '../../models/caretakers/caretaker_model.dart';
+import '../../models/ratings/rating_model.dart';
 import '../../models/request/caretaker_requests.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../utils/validators.dart';
+import '../../widgets/cards/list_block.dart';
 import '../../widgets/cards/profile_photo.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/dialogs.dart';
@@ -55,16 +58,68 @@ List<FormFieldSpec> caretakerProfileFields(
   ];
 }
 
+String _jobTitle(AssignmentModel a) {
+  final text = [a.serviceName, a.patientName]
+      .whereType<String>()
+      .where((v) => v.isNotEmpty)
+      .join(' - ');
+  return text.isEmpty ? 'Care request #${a.careRequestId}' : text;
+}
+
 String caretakerName(CaretakerModel c) =>
     c.userName.isEmpty ? c.userEmail : c.userName;
 
 ResourceConfig<CaretakerModel> caretakerConfig(BuildContext context) {
-  final api = context.services.caretakers;
+  final services = context.services;
+  final api = services.caretakers;
   final lookup = context.lookup;
+
+  // Ratings, jobs and the owning caretaker admin, keyed by email.
+  final ratings = <String, List<int>>{};
+  final jobs = <String, List<AssignmentModel>>{};
+  final admins = <String, String>{};
+  String key(String? email) => (email ?? '').trim().toLowerCase();
+  Loader<CaretakerModel> withDetails(Loader<CaretakerModel> load) => () async {
+        final results = await Future.wait<dynamic>([
+          load(),
+          services.ratings.all().catchError((Object _) => <RatingModel>[]),
+          services.assignments.all()
+              .catchError((Object _) => <AssignmentModel>[]),
+          services.administrators.administrators()
+              .catchError((Object _) => <AdministratorModel>[]),
+        ]);
+        ratings.clear();
+        jobs.clear();
+        admins.clear();
+        for (final r in results[1] as List<RatingModel>) {
+          ratings.putIfAbsent(key(r.caretakerEmail), () => []).add(r.rating);
+        }
+        for (final a in results[2] as List<AssignmentModel>) {
+          jobs.putIfAbsent(key(a.caretakerEmail), () => []).add(a);
+        }
+        for (final a in results[3] as List<AdministratorModel>) {
+          final name = '${a.firstName} ${a.lastName}'.trim();
+          admins[key(a.email)] = name.isEmpty ? a.email : name;
+        }
+        return results[0] as List<CaretakerModel>;
+      };
+  String ratingOf(CaretakerModel c) {
+    final list = ratings[key(c.userEmail)] ?? const <int>[];
+    if (list.isEmpty) return 'No ratings yet';
+    final avg = list.reduce((a, b) => a + b) / list.length;
+    return '★ ${avg.toStringAsFixed(1)} (${list.length})';
+  }
+
+  String? adminOf(CaretakerModel c) => c.createdByEmail == null
+      ? null
+      : admins[key(c.createdByEmail)] ?? c.createdByEmail;
+  List<AssignmentModel> jobsOf(CaretakerModel c) =>
+      jobs[key(c.userEmail)] ?? const [];
+
   return ResourceConfig<CaretakerModel>(
     title: 'Caretakers',
     icon: Icons.medical_services_outlined,
-    load: api.caretakers,
+    load: withDetails(api.caretakers),
     emptyMessage: 'No caretaker profiles.',
     titleOf: caretakerName,
     subtitleOf: (c) =>
@@ -73,7 +128,15 @@ ResourceConfig<CaretakerModel> caretakerConfig(BuildContext context) {
     fields: [
       InfoField('Employee code', (c) => c.employeeCode, column: true),
       InfoField('Email', (c) => c.userEmail, column: true),
-      InfoField('Active', (c) => Fmt.yesNo(c.isActive), column: true),
+      InfoField('Caretaker admin', (c) => adminOf(c) ?? 'Not set',
+          column: true),
+      InfoField('Rating', ratingOf, column: true),
+      InfoField('Jobs', (c) {
+        final list = jobsOf(c);
+        final done = list.where((a) => a.status == 'COMPLETED').length;
+        return '${list.length} ($done completed)';
+      }, column: true),
+      InfoField('Active', (c) => Fmt.yesNo(c.isActive)),
       InfoField('Gender', (c) => c.gender),
       InfoField('Date of birth', (c) => Fmt.date(c.dateOfBirth)),
       InfoField('Qualification', (c) => c.qualification),
@@ -94,7 +157,25 @@ ResourceConfig<CaretakerModel> caretakerConfig(BuildContext context) {
       InfoField('Emergency number', (c) => c.emergencyContactNumber),
       InfoField('Joined', (c) => Fmt.date(c.joiningDate)),
     ],
-    extra: (context, c) => ProfilePhoto(path: c.profilePhoto),
+    extra: (context, c) => ListBlocks([
+      ProfilePhoto(path: c.profilePhoto),
+      ListBlock(
+        title: 'Requests handled',
+        icon: Icons.assignment_ind_outlined,
+        empty: 'No request has been sent to this caretaker yet.',
+        rows: [
+          for (final a in jobsOf(c))
+            ListBlockRow(
+              _jobTitle(a),
+              subtitle: 'Customer: ${a.customerName ?? '-'}'
+                  ' - Sent ${Fmt.date(a.assignedAt) ?? '-'}'
+                  '${a.workStatus == null ? '' : ' - Work: ${Fmt.label(a.workStatus)}'}',
+              status: a.status,
+              icon: Icons.assignment_outlined,
+            ),
+        ],
+      ),
+    ]),
     actions: [
       ItemAction(
         label: 'Edit',
@@ -202,15 +283,15 @@ ResourceConfig<CaretakerModel> caretakerConfig(BuildContext context) {
       valueFilter(
         'Server search',
         const FormFieldSpec('search', 'Search text', required: true),
-        (value) => api.search('$value'),
+        (value) => withDetails(() => api.search('$value'))(),
       ),
       ListFilter<CaretakerModel>('Location', (context) async {
         final values =
             await promptValues(context, 'Location', lookup.locationFields());
         if (values == null || values.isEmpty) return null;
-        return () => api.filterByLocation({
+        return withDetails(() => api.filterByLocation({
               for (final entry in values.entries) '${entry.key}_id': entry.value,
-            });
+            }));
       }),
     ],
   );

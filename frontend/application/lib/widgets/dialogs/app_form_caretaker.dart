@@ -103,7 +103,7 @@ class CaretakerProfileColors {
   static const Color tonal = Color(0xFFF1EDF5);
   static const Color tonalBorder = Color(0xFFDCD3E5);
   static const Color background = Color(0xFFF3F1F6);
-  static const Color surface = Color(0xFFFCFBFD);
+  static const Color surface = Color(0xFFF7FCFB);
   static const Color fieldFill = Color(0xFFF7F4F9);
   static const Color border = Color(0xFFE3DDE9);
   static const Color accentBorder = Color(0xFFA592B9);
@@ -1034,6 +1034,8 @@ class _AppFormState extends State<AppForm> {
               (!widget.profileStyle || !_visiblePasswords.contains(field.name)),
           minLines: multi ? 3 : 1,
           maxLines: multi ? 6 : 1,
+          inputFormatters: field.formatters,
+          maxLength: field.maxLength,
           keyboardType: switch (field.type) {
             FieldType.email => TextInputType.emailAddress,
             FieldType.phone => TextInputType.phone,
@@ -1329,7 +1331,7 @@ class _AppFormState extends State<AppForm> {
           position: PopupMenuPosition.under,
           offset: const Offset(0, 5),
           constraints: const BoxConstraints(minWidth: 190, maxWidth: 244),
-          color: const Color(0xFFFCFBFD),
+          color: const Color(0xFFF7FCFB),
           surfaceTintColor: Colors.transparent,
           elevation: 7,
           shape: RoundedRectangleBorder(
@@ -2204,7 +2206,7 @@ class _AppFormState extends State<AppForm> {
           gradient: const LinearGradient(
             begin: Alignment.bottomLeft,
             end: Alignment.topRight,
-            colors: [Color(0xFF8B71B6), Color(0xFF6D8AA8), Color(0xFF6F8D9A)],
+            colors: [Color(0xFF2BB3AC), Color(0xFF6D8AA8), Color(0xFF6F8D9A)],
           ),
           child: Row(
             children: [
@@ -2873,7 +2875,7 @@ class _CheckInBackdrop extends CustomPainter {
       ..lineTo(400, 155)
       ..lineTo(0, 155)
       ..close();
-    canvas.drawPath(wave, Paint()..color = const Color(0xFFDED5EA));
+    canvas.drawPath(wave, Paint()..color = const Color(0xFFC4E8E5));
     final lowerWave = Path()
       ..moveTo(0, 117)
       ..cubicTo(99, 79, 199, 154, 301, 132)

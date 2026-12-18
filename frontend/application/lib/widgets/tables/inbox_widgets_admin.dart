@@ -384,7 +384,7 @@ class _InboxArtwork extends CustomPainter {
     ).createShader(backdrop);
     canvas.drawOval(backdrop, paint);
     paint.shader = null;
-    paint.color = const Color(0x29396C77);
+    paint.color = const Color(0x29009C95);
     canvas.drawOval(const Rect.fromLTWH(29, 89, 107, 11), paint);
 
     final flap = Path()
@@ -400,7 +400,7 @@ class _InboxArtwork extends CustomPainter {
       const Rect.fromLTWH(52, 26, 64, 56),
       const Radius.circular(7),
     );
-    paint.color = const Color(0xFFF6F9FA);
+    paint.color = const Color(0xFFF0FAF8);
     canvas.drawRRect(note, paint);
     paint.color = const Color(0xFF57838D);
     paint.strokeWidth = 2.5;
@@ -421,12 +421,12 @@ class _InboxArtwork extends CustomPainter {
     paint.shader = const LinearGradient(
       begin: Alignment.topLeft,
       end: Alignment.bottomRight,
-      colors: [Color(0xFFADC4CA), Color(0xFF386B76)],
+      colors: [Color(0xFFC4E8E5), Color(0xFF386B76)],
     ).createShader(const Rect.fromLTWH(36, 55, 96, 38));
     canvas.drawPath(envelope, paint);
     paint.shader = null;
 
-    paint.color = const Color(0xFF326370);
+    paint.color = const Color(0xFF00807A);
     paint.strokeWidth = 2.8;
     canvas.drawLine(const Offset(124, 23), const Offset(128, 14), paint);
     canvas.drawLine(const Offset(133, 29), const Offset(141, 23), paint);
@@ -541,7 +541,7 @@ class InboxCard extends StatelessWidget {
     );
 
     return Card(
-      color: read ? Colors.white : const Color(0xFFE7EDEF),
+      color: read ? Colors.white : const Color(0xFFDDF3F1),
       surfaceTintColor: Colors.transparent,
       shadowColor: const Color(0x38284D58),
       elevation: 2,

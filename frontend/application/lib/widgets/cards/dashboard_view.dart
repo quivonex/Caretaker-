@@ -14,6 +14,7 @@ class DashboardData {
     this.breakdowns = const <BreakdownCard>[],
     this.extra = const <Widget>[],
     this.top = const <Widget>[],
+    this.layout,
   });
 
   final List<Stat> stats;
@@ -23,6 +24,10 @@ class DashboardData {
 
   /// Shown right after the greeting (simple design only), e.g. quick actions.
   final List<Widget> top;
+
+  /// The role's own home layout, shown under the greeting instead of the
+  /// default banner, actions and overview (simple design only).
+  final List<Widget>? layout;
 }
 
 /// Dashboard page; see [useCaretakerDesign] for which design is shown.
@@ -32,15 +37,32 @@ class DashboardView extends StatelessWidget {
     required this.load,
     required this.chip,
     required this.title,
+    this.banner,
+    this.bannerAction,
+    this.onBannerAction,
   });
 
   final Future<DashboardData> Function() load;
   final String chip;
   final String title;
 
+  /// Text of the teal home banner (simple design only).
+  final String? banner;
+
+  /// White button on the home banner (simple design only).
+  final String? bannerAction;
+  final void Function(BuildContext context)? onBannerAction;
+
   @override
   Widget build(BuildContext context) => useSimpleDesign
-      ? simple.DashboardView(load: load, chip: chip, title: title)
+      ? simple.DashboardView(
+          load: load,
+          chip: chip,
+          title: title,
+          banner: banner ?? 'Compassionate\nCare Always',
+          bannerAction: bannerAction,
+          onBannerAction: onBannerAction,
+        )
       : useCaretakerDesign(context)
       ? caretaker.DashboardView(load: load, chip: chip, title: title)
       : admin.DashboardView(load: load, chip: chip, title: title);

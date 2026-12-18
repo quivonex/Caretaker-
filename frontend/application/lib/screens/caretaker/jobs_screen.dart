@@ -39,7 +39,9 @@ class CaretakerJobsScreen extends StatelessWidget {
             Material(
               color: AppColors.surface,
               child: TabBar(
-                isScrollable: false,
+                // Scrolls so long labels like "Completed (12)" are not cut.
+                isScrollable: true,
+                tabAlignment: TabAlignment.start,
                 tabs: [
                   for (final t in _tabs)
                     Tab(
@@ -205,10 +207,39 @@ class JobCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Container(
+                width: 60,
+                height: 60,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.tonal,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  (j.patientName ?? '?').trim().isEmpty
+                      ? '?'
+                      : j.patientName!.trim()[0].toUpperCase(),
+                  style: t.headlineSmall?.copyWith(
+                      color: AppColors.primary, fontWeight: FontWeight.w700),
+                ),
+              ),
+              const SizedBox(width: 12),
               Expanded(
-                child: Text(j.serviceName ?? 'Request #${j.careRequestId}',
-                    style: t.titleMedium),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(j.patientName ?? 'Patient',
+                        style: t.titleMedium
+                            ?.copyWith(fontWeight: FontWeight.w700)),
+                    Text(j.serviceName ?? 'Request #${j.careRequestId}',
+                        style: t.bodyMedium),
+                    if (j.takenByOther)
+                      Text('Accepted by another caretaker',
+                          style: t.bodySmall),
+                  ],
+                ),
               ),
               if (j.takenByOther)
                 const _Tag('Accepted', AppColors.textMuted)
@@ -216,14 +247,6 @@ class JobCard extends StatelessWidget {
                 StatusChip(j.status),
             ],
           ),
-          if (j.takenByOther)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text('Accepted by another caretaker',
-                  style: t.bodySmall),
-            ),
-          row(Icons.person_outline,
-              'Patient: ${j.patientName ?? '-'}'),
           row(Icons.healing_outlined, j.medicalCondition),
           row(
               Icons.event_outlined,

@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+
 import '../../utils/json.dart';
 import '../../utils/validators.dart';
 
@@ -39,7 +41,13 @@ class FormFieldSpec {
     this.dependsOn,
     this.validator,
     this.helper,
+    this.formatters,
+    this.maxLength,
   });
+
+  /// Formats text while typing (e.g. IFSC in capitals).
+  final List<TextInputFormatter>? formatters;
+  final int? maxLength;
 
   final String name;
   final String label;

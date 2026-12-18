@@ -4,7 +4,7 @@ class AppConfig {
   AppConfig._();
 
   static const String baseUrl =
-      String.fromEnvironment('BASE_URL', defaultValue: 'http://192.168.31.100:8000');
+      String.fromEnvironment('BASE_URL', defaultValue: 'http://192.168.31.93:8000');
 
   /// Web push only: Firebase Console > Project settings > Cloud Messaging >
   /// Web Push certificates > Key pair. Override with

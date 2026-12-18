@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
 import '../common/status_chip.dart';
-import 'premium_card.dart';
 
 class RecordCard extends StatelessWidget {
   const RecordCard({
@@ -462,127 +461,107 @@ class RecordCard extends StatelessWidget {
     final textTheme = Theme.of(context).textTheme;
     final description = subtitle;
     final state = status;
+    final done = const {'COMPLETED', 'RESOLVED', 'SUCCESS', 'VERIFIED', 'PAID'}
+        .contains(state);
 
-    return PremiumCard(
-      onTap: onTap,
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
-
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-
-        children: [
-          if (pills.isNotEmpty) ...[
-            Wrap(
-              spacing: 8,
-              runSpacing: 6,
-
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.border),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (var i = 0; i < pills.length; i++)
-                  TonalPill(
-                    pills[i],
-                    dot: i == 0,
-
-                    icon: i == 0
-                        ? null
-                        : Icons.info_outline_rounded,
-
-                    background: i == 0
-                        ? AppColors.tonal
-                        : AppColors.warningBg,
-
-                    foreground: i == 0
-                        ? AppColors.primary
-                        : AppColors.warning,
+                Container(
+                  width: 54,
+                  height: 54,
+                  decoration: BoxDecoration(
+                    color: done ? AppColors.primary : AppColors.tonal,
+                    shape: BoxShape.circle,
                   ),
+                  child: Icon(
+                    done
+                        ? Icons.check_rounded
+                        : Icons.volunteer_activism_outlined,
+                    color: done ? Colors.white : AppColors.primary,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(title,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                                style: textTheme.titleMedium
+                                    ?.copyWith(fontWeight: FontWeight.w700)),
+                          ),
+                          if (state != null && state.isNotEmpty) ...[
+                            const SizedBox(width: 8),
+                            StatusChip(state),
+                          ],
+                        ],
+                      ),
+                      if (description != null && description.isNotEmpty) ...[
+                        const SizedBox(height: 3),
+                        Text(description,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: textTheme.bodySmall),
+                      ],
+                      for (var i = 0; i < pills.length; i++)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: Row(
+                            children: [
+                              Icon(
+                                  i == 0
+                                      ? Icons.calendar_month_outlined
+                                      : Icons.info_outline_rounded,
+                                  size: 14,
+                                  color: AppColors.textMuted),
+                              const SizedBox(width: 6),
+                              Expanded(
+                                child: Text(pills[i],
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: textTheme.bodySmall),
+                              ),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Text('View Details',
+                              style: textTheme.labelLarge
+                                  ?.copyWith(color: AppColors.primary)),
+                          const SizedBox(width: 4),
+                          const Icon(Icons.arrow_forward_rounded,
+                              size: 16, color: AppColors.primary),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
               ],
             ),
-
-            const SizedBox(height: 12),
-          ],
-
-          Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-
-            style: textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
           ),
-
-          if (description != null &&
-              description.isNotEmpty) ...[
-            const SizedBox(height: 6),
-
-            Text(
-              description,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-
-              style: textTheme.bodyMedium?.copyWith(
-                color: AppColors.textMuted,
-              ),
-            ),
-          ],
-
-          const SizedBox(height: 14),
-          const Divider(height: 1),
-          const SizedBox(height: 12),
-
-          Row(
-            children: [
-              CircleAvatar(
-                radius: 20,
-                backgroundColor: AppColors.primaryDark,
-
-                child: Text(
-                  _initials(title),
-
-                  style: textTheme.labelLarge?.copyWith(
-                    color: Colors.white,
-                  ),
-                ),
-              ),
-
-              const SizedBox(width: 10),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment:
-                  CrossAxisAlignment.start,
-
-                  children: [
-                    if (state != null) ...[
-                      StatusChip(state),
-                      const SizedBox(height: 3),
-                    ],
-
-                    if (reference.trim().isNotEmpty)
-                      Text(reference, style: textTheme.bodySmall),
-                  ],
-                ),
-              ),
-
-              const SizedBox(width: 8),
-
-              FilledButton(
-                style: FilledButton.styleFrom(
-                  minimumSize: const Size(0, 40),
-
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                  ),
-
-                  shape: const StadiumBorder(),
-                ),
-
-                onPressed: onTap,
-                child: const Text('View details'),
-              ),
-            ],
-          ),
-        ],
+        ),
       ),
     );
   }

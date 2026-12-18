@@ -38,7 +38,7 @@ def resolve_target(user, data):
         if cr.status in ["CANCELLED", "REJECTED"]:
             raise PaymentTargetError("This care request cannot be paid.")
         return ({"care_request": cr}, care_request_amount(cr),
-                f"Care request #{cr.id}")
+                f"{cr.service.name} - {cr.patient.patient_name}")
 
     if kind == "subscription":
         sub = get_object_or_404(CustomerSubscription, id=ids[kind], customer=user)

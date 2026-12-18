@@ -85,6 +85,15 @@ class Patient(models.Model):
 
     is_primary = models.BooleanField(default=False)
 
+    # Home address of the patient, filled in the patient form.
+    address = models.ForeignKey(
+        "customers.CustomerAddress",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="patients"
+    )
+
     is_active = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(auto_now_add=True)

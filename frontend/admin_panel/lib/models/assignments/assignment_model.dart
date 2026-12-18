@@ -17,6 +17,11 @@ class AssignmentModel extends BaseModel {
     this.respondedAt,
     required this.updatedAt,
     required this.isActive,
+    this.caretakerName,
+    this.patientName,
+    this.serviceName,
+    this.customerName,
+    this.workStatus,
   }) : super(id);
 
   final int careRequest;
@@ -31,6 +36,11 @@ class AssignmentModel extends BaseModel {
   final String? respondedAt;
   final String updatedAt;
   final bool isActive;
+  final String? caretakerName;
+  final String? patientName;
+  final String? serviceName;
+  final String? customerName;
+  final String? workStatus;
 
   factory AssignmentModel.fromJson(Json j) => AssignmentModel(
         id: asInt(j['id']),
@@ -46,5 +56,10 @@ class AssignmentModel extends BaseModel {
         respondedAt: asStringOrNull(j['responded_at']),
         updatedAt: asString(j['updated_at']),
         isActive: asBool(j['is_active']),
+        caretakerName: asStringOrNull(j['caretaker_name']),
+        patientName: asStringOrNull(j['patient_name']),
+        serviceName: asStringOrNull(j['service_name']),
+        customerName: asStringOrNull(j['customer_name']),
+        workStatus: asStringOrNull(j['work_status']),
       );
 }

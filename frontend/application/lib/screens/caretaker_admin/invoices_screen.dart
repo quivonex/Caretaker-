@@ -460,41 +460,6 @@ class _InvoiceBanner extends StatelessWidget {
   }
 }
 
-class _InvoiceFilterButton extends StatelessWidget {
-  const _InvoiceFilterButton({
-    required this.label,
-    required this.icon,
-    required this.selected,
-    required this.onTap,
-    this.iconOnly = false,
-    this.value,
-  });
-
-  final String label;
-  final IconData icon;
-  final bool selected;
-  final VoidCallback onTap;
-  final bool iconOnly;
-  final String? value;
-
-  @override
-  Widget build(BuildContext context) {
-    final button = FilterPill(
-      label: label,
-      icon: icon,
-      selected: selected,
-      onTap: onTap,
-      margin: EdgeInsets.zero,
-      iconOnly: iconOnly,
-    );
-    final content = value == null ? button : Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [button, Text(value!, textAlign: TextAlign.center)],
-    );
-    return iconOnly ? Tooltip(message: label, child: content) : content;
-  }
-}
-
 class _InvoiceIcon extends StatelessWidget {
   const _InvoiceIcon(this.icon, {required this.size});
 
@@ -955,12 +920,12 @@ class _InvoiceDateDialog extends StatefulWidget {
 }
 
 class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
-  static const _purple = Color(0xFF326370);
-  static const _dark = Color(0xFF22414B);
+  static const _purple = Color(0xFF00807A);
+  static const _dark = Color(0xFF0B4F4B);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF477782), _purple, _dark],
+    colors: [Color(0xFF009C95), _purple, _dark],
   );
 
   DateTime? _start;
@@ -1025,7 +990,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF96B3BA)),
+          border: Border.all(color: const Color(0xFF7FCFCA)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1110,7 +1075,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                     child: Text(
                       labels.narrowWeekdays[(firstWeekday + i) % 7],
                       style: const TextStyle(
-                        color: Color(0xFF396C77),
+                        color: Color(0xFF009C95),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1229,7 +1194,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
             borderRadius: BorderRadius.circular(23),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x55326370),
+                color: Color(0x5500807A),
                 blurRadius: 20,
                 offset: Offset(0, 7),
               ),
@@ -1241,7 +1206,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFC3D4D8)],
+                colors: [Colors.white, Color(0xFFC4E8E5)],
               ),
               borderRadius: BorderRadius.circular(23),
               border: Border.all(color: Colors.white, width: 2),
@@ -1322,7 +1287,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF81A3AB)),
+                              side: const BorderSide(color: Color(0xFF7FCFCA)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),

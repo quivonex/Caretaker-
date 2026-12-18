@@ -3,41 +3,42 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 
-/// Light theme: simple and sober. Inter font, white surfaces, thin
-/// borders, no tints or glows.
+/// Light "Fresh Teal" theme in a simple, sober style: Inter text, white
+/// top bar, cards with a hairline border, pill buttons. Colours come from
+/// [AppColors].
 class AppTheme {
   AppTheme._();
 
   static ThemeData light() {
-    final font = GoogleFonts.inter();
-    TextStyle s(double size, FontWeight weight, double height,
-            {double tracking = 0, Color color = AppColors.text}) =>
+    const font = TextStyle();
+    TextStyle s(double size, FontWeight weight, double lineHeight,
+            {double spacing = 0, Color color = AppColors.text}) =>
         font.copyWith(
           fontSize: size,
           fontWeight: weight,
-          height: height / size,
-          letterSpacing: tracking * size,
+          height: lineHeight,
+          letterSpacing: spacing,
           color: color,
         );
 
-    final textTheme = TextTheme(
-      displayLarge: s(32, FontWeight.w700, 40, tracking: -0.02),
-      displayMedium: s(26, FontWeight.w700, 34, tracking: -0.015),
-      displaySmall: s(24, FontWeight.w600, 32, tracking: -0.01),
-      headlineLarge: s(28, FontWeight.w700, 34, tracking: -0.02),
-      headlineMedium: s(24, FontWeight.w700, 32, tracking: -0.015),
-      headlineSmall: s(22, FontWeight.w600, 28, tracking: -0.01),
-      titleLarge: s(18, FontWeight.w600, 24, tracking: -0.005),
-      titleMedium: s(16, FontWeight.w600, 22),
-      titleSmall: s(14, FontWeight.w600, 20),
-      bodyLarge: s(16, FontWeight.w400, 24),
-      bodyMedium: s(14, FontWeight.w400, 20),
-      bodySmall: s(12, FontWeight.w400, 16, color: AppColors.textMuted),
-      labelLarge: s(14, FontWeight.w600, 20, tracking: 0.01),
-      labelMedium: s(12, FontWeight.w500, 16,
-          tracking: 0.02, color: AppColors.textMuted),
-      labelSmall: s(11, FontWeight.w600, 14, tracking: 0.03),
-    );
+    // One calm type scale: bold headings, relaxed 14.5px body text.
+    final textTheme = GoogleFonts.interTextTheme(TextTheme(
+      displayLarge: s(34, FontWeight.w700, 1.15, spacing: -0.6),
+      displayMedium: s(30, FontWeight.w700, 1.15, spacing: -0.5),
+      displaySmall: s(26, FontWeight.w700, 1.2, spacing: -0.4),
+      headlineLarge: s(26, FontWeight.w700, 1.25, spacing: -0.4),
+      headlineMedium: s(23, FontWeight.w700, 1.25, spacing: -0.4),
+      headlineSmall: s(20, FontWeight.w700, 1.3, spacing: -0.3),
+      titleLarge: s(18, FontWeight.w700, 1.3, spacing: -0.2),
+      titleMedium: s(16, FontWeight.w600, 1.35, spacing: -0.1),
+      titleSmall: s(14.5, FontWeight.w600, 1.35),
+      bodyLarge: s(15.5, FontWeight.w400, 1.5),
+      bodyMedium: s(14.5, FontWeight.w400, 1.45),
+      bodySmall: s(13, FontWeight.w400, 1.4, color: AppColors.textMuted),
+      labelLarge: s(15, FontWeight.w600, 1.25),
+      labelMedium: s(13, FontWeight.w500, 1.3, color: AppColors.textMuted),
+      labelSmall: s(12, FontWeight.w500, 1.3, spacing: 0.1),
+    ));
 
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
@@ -61,11 +62,11 @@ class AppTheme {
       error: AppColors.danger,
     );
 
-    final shape =
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+    // Pill buttons everywhere.
+    const shape = StadiumBorder();
     OutlineInputBorder input(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: color, width: width),
         );
 
@@ -74,6 +75,7 @@ class AppTheme {
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
       textTheme: textTheme,
+      primaryTextTheme: textTheme,
       dividerTheme:
           const DividerThemeData(color: AppColors.border, space: 1),
       appBarTheme: AppBarTheme(
@@ -81,8 +83,7 @@ class AppTheme {
         foregroundColor: AppColors.text,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
-        scrolledUnderElevation: 0.5,
-        shadowColor: const Color(0x14000000),
+        scrolledUnderElevation: 0,
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge,
       ),
@@ -92,14 +93,14 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           side: const BorderSide(color: AppColors.border),
         ),
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: AppColors.surface,
-        border: input(Colors.transparent),
+        border: input(AppColors.border),
         enabledBorder: input(AppColors.border),
         focusedBorder: input(AppColors.primary, 2),
         errorBorder: input(AppColors.danger),
@@ -166,11 +167,7 @@ class AppTheme {
         shadowColor: const Color(0x22000000),
         shape:
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        titleTextStyle: GoogleFonts.inter(
-          fontSize: 20,
-          fontWeight: FontWeight.w700,
-          color: AppColors.text,
-        ),
+        titleTextStyle: textTheme.titleLarge,
         contentTextStyle:
             textTheme.bodyMedium?.copyWith(color: AppColors.textMuted),
         actionsPadding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
@@ -178,11 +175,19 @@ class AppTheme {
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: AppColors.tonal,
-        indicatorShape: const StadiumBorder(),
+        indicatorColor: Colors.transparent,
         elevation: 0,
-        height: 64,
-        labelTextStyle: WidgetStatePropertyAll(textTheme.labelMedium),
+        height: 66,
+        iconTheme: WidgetStateProperty.resolveWith((states) => IconThemeData(
+              color: states.contains(WidgetState.selected)
+                  ? AppColors.primary
+                  : AppColors.textMuted,
+            )),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) =>
+            states.contains(WidgetState.selected)
+                ? textTheme.labelMedium?.copyWith(
+                    color: AppColors.primary, fontWeight: FontWeight.w700)
+                : textTheme.labelMedium),
       ),
       progressIndicatorTheme: const ProgressIndicatorThemeData(
         color: AppColors.primary,

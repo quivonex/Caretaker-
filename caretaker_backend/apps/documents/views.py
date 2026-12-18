@@ -88,6 +88,13 @@ class AllDocumentsAPIView(APIView):
             }, status=status.HTTP_403_FORBIDDEN)
 
         documents = Document.objects.filter(is_active=True)
+        # A caretaker admin sees only the documents of their own caretakers.
+        if request.user.role == "CARETAKER_ADMIN":
+            from apps.caretakers.team import team_user_ids
+            documents = documents.filter(user_id__in=team_user_ids(request.user))
+        user_id = request.query_params.get("user_id")
+        if user_id:
+            documents = documents.filter(user_id=user_id)
 
         return Response({
             "success": True,
