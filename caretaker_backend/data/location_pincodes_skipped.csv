@@ -1,0 +1,98 @@
+id,pincode,office_name,locality,office_type,office_type_label,is_delivery,taluka_id,taluka_name,district_id,district_name,state_id,state_name,head_office,division,region,circle,latitude,longitude
+683,121999,NDC Faridabad,NDC Faridabad,PO,Sub office,Yes,,,,,,,,Faridabad Division,DivReportingCircle,Haryana Circle,28.391778,77.302139
+858,122998,NDC DLF QE Complex,NDC DLF QE Complex,PO,Sub office,Yes,,,,,,,,Gurgaon Division,DivReportingCircle,Haryana Circle,28.466057,77.105648
+859,122999,NDC GURGAON,Ndc Gurgaon,PO,Sub office,Yes,,,,,,,,Gurgaon Division,DivReportingCircle,Haryana Circle,28.496716,77.08547
+2493,132035,Padha SO,Padha,PO,Sub office,Yes,,,,,,,,Karnal Division,DivReportingCircle,Haryana Circle,29.57512,76.77929
+2941,134999,NDC Sector 15 Panchkula,NDC Sector 15 Panchkula,PO,Sub office,Yes,,,,,,,,Ambala Division,DivReportingCircle,Haryana Circle,30.685191,76.840253
+11840,201319,NDC NEPZ,Ndc Nepz,PO,Sub office,Yes,,,,,,,,Gautam Buddha Nagar Division office,,Uttar Pradesh Circle,28.535706,77.396879
+11841,201320,NDC Sec-1 Greater Noida,NDC Sec-1 Greater Noida,PO,Sub office,Yes,,,,,,,,Gautam Buddha Nagar Division office,,Uttar Pradesh Circle,28.57419,77.442
+24204,248020,NDC Dehradun,NDC Dehradun,PO,Sub office,Yes,,,,,,,,Dehradun Division,DivReportingCircle,Uttarakhand Circle,30.3248,78.0417
+29218,273011,NDC GORAKHPUR,Ndc Gorakhpur,PO,Sub office,Yes,,,,,,,,Gorakhpur Division,Gorakhpur Region,Uttar Pradesh Circle,26.79,83.38229
+43503,360008,NDC RAJKOT,Ndc Rajkot,PO,Sub office,Yes,,,,,,,,Rajkot Division,Rajkot Region,Gujarat Circle,22.298479,70.799963
+46497,380010,NDC Ellisbridge,NDC Ellisbridge,PO,Sub office,Yes,,,,,,,,Ahmedabad City Division,Ahmedabad HQ Region,Gujarat Circle,23.018508,72.569819
+46498,380011,NDC Maninagar,NDC Maninagar,PO,Sub office,Yes,,,,,,,,Ahmedabad City Division,Ahmedabad HQ Region,Gujarat Circle,22.998855,72.601144
+46499,380012,NDC Naranpura Vistar,NDC Naranpura Vistar,PO,Sub office,Yes,,,,,,,,Ahmedabad City Division,Ahmedabad HQ Region,Gujarat Circle,23.052198,72.555163
+49957,390026,NDC VADODARA,Ndc Vadodara,PO,Sub office,Yes,,,,,,,,Vadodara East Division,Vadodara Region,Gujarat Circle,22.303583,73.197694
+51749,395014,NDC NANPURA,Ndc Nanpura,PO,Sub office,Yes,,,,,,,,Surat Division,Vadodara Region,Gujarat Circle,21.19043,72.81306
+51750,395015,NDC SURAT,Ndc Surat,PO,Sub office,Yes,,,,,,,,Surat Division,Vadodara Region,Gujarat Circle,21.19853,72.8342
+52597,400111,NDC Mumbai GPO,NDC Mumbai,PO,Sub office,Yes,,,,,,,,Mumbai GPO Division,Mumbai Region,Maharashtra Circle,18.939167,72.837555
+52598,400113,Delisle Road PO,Delisle Road,PO,Sub office,Yes,,,,,,,,Mumbai City West Division,Mumbai Region,Maharashtra Circle,,
+52599,400114,NDC DADAR HO,Ndc Dadar,PO,Sub office,Yes,,,,,,,,Mumbai City East Division,Mumbai Region,Maharashtra Circle,19.016028,72.845861
+52600,400118,NDC Mumbai Central,NDC Mumbai Central,PO,Sub office,Yes,,,,,,,,Mumbai City West Division,Mumbai Region,Maharashtra Circle,18.968545,72.822029
+52601,400150,Bandra W eCOM Nodal Delivery Centre,Bandra W eCOM Nodal Delivery Centre,PO,Sub office,Yes,,,,,,,,Mumbai City North Division,Mumbai Region,Maharashtra Circle,19.057157,72.829723
+52602,400153,NDC Azad Nagar,NDC Azad Nagar,PO,Sub office,Yes,,,,,,,,Mumbai City North Division,Mumbai Region,Maharashtra Circle,19.128258,72.832642
+52603,400160,NDC JOGESHWARI EAST,Ndc Jogeshwari East,PO,Sub office,Yes,,,,,,,,Mumbai City North West Division,Mumbai Region,Maharashtra Circle,19.131444,72.850139
+52604,400167,NDC Kandivali West,NDC Kandivali West,PO,Sub office,Yes,,,,,,,,Mumbai City North West Division,Mumbai Region,Maharashtra Circle,19.204004,72.849998
+52605,400171,NDC CHEMBUR HO,Ndc Chembur,PO,Sub office,Yes,,,,,,,,Mumbai City North East Division,Mumbai Region,Maharashtra Circle,19.056889,72.898111
+52606,400183,NDC Tagore Nagar PO,NDC Tagore Nagar,PO,Sub office,Yes,,,,,,,,Mumbai City North East Division,Mumbai Region,Maharashtra Circle,19.114389,72.939778
+52607,400186,NDC Ghatkopar West PO,NDC Ghatkopar West,PO,Sub office,Yes,,,,,,,,Mumbai City North East Division,Mumbai Region,Maharashtra Circle,19.086333,72.908222
+52608,400193,NDC Chakala MIDC,NDC Chakala MIDC,PO,Sub office,Yes,,,,,,,,Mumbai City North Division,Mumbai Region,Maharashtra Circle,19.658886,72.515019
+52609,400201,NDC Kandivali EAST,NDC Kandivali EAST,PO,Sub office,Yes,,,,,,,,Mumbai City North West Division,Mumbai Region,Maharashtra Circle,19.208194,72.869861
+52624,400609,Thane NDC,Thane NDC,PO,Sub office,Yes,,,,,,,,Thane Division,Navi Mumbai Region,Maharashtra Circle,19.19918,72.9794
+52694,401108,Mira Road NDC,Mira Road NDC,PO,Sub office,Yes,,,,,,,,Palghar Division,Navi Mumbai Region,Maharashtra Circle,19.279083,72.856722
+53353,403522,NDC Goa at Alto Porvorim,NDC Goa at Alto Porvorim,PO,Sub office,Yes,,,,,,,,Goa Division,Goa-Panaji Region,Maharashtra Circle,15.529082,73.827078
+53887,411074,NDC Ganeshkhind,NDC Ganeshkhind,PO,Sub office,Yes,,,,,,,,Pune City West Division,Pune Region,Maharashtra Circle,18.554472,73.826889
+53888,411075,NDC Shivajinagar,NDC Shivajinagar,PO,Sub office,Yes,,,,,,,,Pune City West Division,Pune Region,Maharashtra Circle,18.527388,73.850553
+53889,411076,NDC Parvati,NDC Parvati,PO,Sub office,Yes,,,,,,,,Pune City West Division,Pune Region,Maharashtra Circle,18.494028,73.857667
+53890,411077,NDC Chinchwad East,NDC Chinchwad East,PO,Sub office,Yes,,,,,,,,Pune City East Division,Pune Region,Maharashtra Circle,18.6393,73.7963
+53891,411078,NDC Pimpri PF,NDC Pimpri PF,PO,Sub office,Yes,,,,,,,,Pune City East Division,Pune Region,Maharashtra Circle,18.6261,73.81963
+53892,411079,NDC Yerwada,NDC Yerwada,PO,Sub office,Yes,,,,,,,,Pune City East Division,Pune Region,Maharashtra Circle,18.5594,73.8972
+53893,411080,NDC Hadapsar IE,NDC Hadapsar IE,PO,Sub office,Yes,,,,,,,,Pune City East Division,Pune Region,Maharashtra Circle,18.5079,73.9172
+57191,415635,Kondye SO,Kondye,PO,Sub office,Yes,,,,,,,,Ratnagiri Division,Goa-Panaji Region,Maharashtra Circle,16.86195,73.549005
+59069,422014,NDC Nashik,NDC Nashik,PO,Sub office,Yes,,,,,,,,Nasik Division,Navi Mumbai Region,Maharashtra Circle,19.997406,73.784508
+61007,431025,Nodal Delivery Center,Nodal Delivery Center,PO,Sub office,Yes,,,,,,,,Chhatrapati Sambhajinagar Division,Regional Office Aurangabad,Maharashtra Circle,19.890768,75.361271
+62632,440038,NDC Nagpur GPO,NDC Nagpur,PO,Sub office,Yes,,,,,,,,Nagpur City Division,Nagpur Region,Maharashtra Circle,21.1524,79.0693
+62756,441124,Khapari SO,Khapari,PO,Sub office,Yes,,,,,,,,Nagpur Moffusil Division,Nagpur Region,Maharashtra Circle,21.05027,79.05785
+67118,452999,NODEL DELIVERY CENTER INDORE,Nodel Delivery Center Indore,PO,Sub office,Yes,,,,,,,,Indore City Division,Indore Region,Madhya Pradesh Circle,22.707806,75.879167
+67941,457111,Shivgarh S.O,Shivgarh,PO,Sub office,Yes,,,,,,,,Ratlam Division,Indore Region,Madhya Pradesh Circle,23.33,75.03
+69356,462034,Neelbad S.O,Neelbad,PO,Sub office,Yes,,,,,,,,Bhopal Division,DivReportingCircle,Madhya Pradesh Circle,23.193453,77.344433
+69394,462057,Nodal Delivery Centre Arera Hills Bhopal,Nodal Delivery Centre Arera Hills Bhopal,PO,Sub office,Yes,,,,,,,,Bhopal Division,DivReportingCircle,Madhya Pradesh Circle,23.241361,77.426611
+69396,462099,Nodal Delivery Centre Bhopal G.P.O.,Nodal Delivery Centre Bhopal,PO,Sub office,Yes,,,,,,,,Bhopal Division,DivReportingCircle,Madhya Pradesh Circle,23.260472,77.394056
+69409,462116,Nodal Delivery Centre Shahpura Bhopal,Nodal Delivery Centre Shahpura Bhopal,PO,Sub office,Yes,,,,,,,,Bhopal Division,DivReportingCircle,Madhya Pradesh Circle,23.201062,77.425236
+71565,473106,Fatehgarh S.O,Fatehgarh,PO,Sub office,No,,,,,,,,Guna Division,,Madhya Pradesh Circle,24.796905,76.96556
+72626,476338,DHODHAR S.O,Dhodhar,PO,Sub office,Yes,,,,,,,,Morena Division,DivReportingCircle,Madhya Pradesh Circle,25.944354,76.858964
+74688,482007,NDC Jabalpur,NDC Jabalpur,PO,Sub office,Yes,,,,,,,,Jabalpur Division,Jabalpur Region,Madhya Pradesh Circle,23.161436,79.955222
+76740,490004,NDC Bhilai Nagar,NDC Bhilai Nagar,PO,Sub office,Yes,,,,,,,,Durg Division,DivReportingCircle,Chattisgarh Circle,21.18472,81.34125
+79988,495002,NDC Bilaspur,NDC Bilaspur,PO,Sub office,Yes,,,,,,,,Bilaspur Division,DivReportingCircle,Chattisgarh Circle,22.086649,82.144576
+81724,500119,Narsingi SO,Narsingi,PO,Sub office,Yes,,,,,,,,Hyderabad GPO Division,Hyderabad City Region,Telangana Circle,,
+81725,500901,NDC HYDERABAD GPO,Ndc Hyderabad,PO,Sub office,Yes,,,,,,,,Hyderabad GPO Division,Hyderabad City Region,Telangana Circle,17.38788,78.47661
+81726,500903,NDC Secunderabad,NDC Secunderabad,PO,Sub office,Yes,,,,,,,,Secunderabad Division,Hyderabad City Region,Telangana Circle,17.441183,78.495368
+81727,500915,NDC Trimulgherry,NDC Trimulgherry,PO,Sub office,Yes,,,,,,,,Secunderabad Division,Hyderabad City Region,Telangana Circle,17.478341,78.51469
+81728,500918,NDC Sanathnagar,NDC Sanathnagar,PO,Sub office,Yes,,,,,,,,Hyderabad City Division,Hyderabad City Region,Telangana Circle,17.456556,78.447472
+81729,500920,NDC Padmaraonagar,NDC Padmaraonagar,PO,Sub office,Yes,,,,,,,,Secunderabad Division,Hyderabad City Region,Telangana Circle,17.422703,78.505603
+81730,500927,NDC Barkatpura,NDC Barkatpura,PO,Sub office,Yes,,,,,,,,Hyderabad South East Division,Hyderabad City Region,Telangana Circle,17.395,78.494
+81731,500930,NDC Rajendranagar,NDC Rajendranagar,PO,Sub office,Yes,,,,,,,,Hyderabad South East Division,Hyderabad City Region,Telangana Circle,17.324,78.4
+81732,500931,NDC Ibrahim Bagh Lines,NDC Ibrahim Bagh Lines,PO,Sub office,Yes,,,,,,,,Hyderabad City Division,Hyderabad City Region,Telangana Circle,17.5355,78.660833
+81733,500934,NDC Banjarahills,NDC Banjarahills,PO,Sub office,Yes,,,,,,,,Hyderabad City Division,Hyderabad City Region,Telangana Circle,17.417222,78.435889
+81734,500939,NDC Uppal,NDC Uppal,PO,Sub office,Yes,,,,,,,,Hyderabad South East Division,Hyderabad City Region,Telangana Circle,17.402,78.561
+81735,500955,NDC IDA Jeedimetla,NDC IDA Jeedimetla,PO,Sub office,Yes,,,,,,,,Secunderabad Division,Hyderabad City Region,Telangana Circle,17.520803,78.444483
+81736,500958,NDC Kanchanbagh,NDC Kanchanbagh,PO,Sub office,Yes,,,,,,,,Hyderabad South East Division,Hyderabad City Region,Telangana Circle,17.335,78.501
+81737,500962,NDC ECIL,Ndc Ecil,PO,Sub office,Yes,,,,,,,,Secunderabad Division,Hyderabad City Region,Telangana Circle,17.465763,78.570671
+81738,500970,NDC Vanasthalipuram,NDC Vanasthalipuram,PO,Sub office,Yes,,,,,,,,Hyderabad South East Division,Hyderabad City Region,Telangana Circle,17.336,78.569
+81739,500972,NDC Kukatpally,NDC Kukatpally,PO,Sub office,Yes,,,,,,,,Secunderabad Division,Hyderabad City Region,Telangana Circle,17.492446,78.396614
+81740,500984,NDC Kothaguda,NDC Kothaguda,PO,Sub office,Yes,,,,,,,,Hyderabad City Division,Hyderabad City Region,Telangana Circle,17.473917,78.511889
+81741,500989,NDC Chitrapuri Colony,NDC Chitrapuri Colony,PO,Sub office,Yes,,,,,,,,Hyderabad City Division,Hyderabad City Region,Telangana Circle,17.415643,78.370589
+82622,502932,Ramachandrapuram NDC,Ramachandrapuram NDC,PO,Sub office,Yes,,,,,,,,Sangareddy Division,Hyderabad City Region,Telangana Circle,17.49966,78.298189
+83519,504300,BEJJUR SO,Bejjur,PO,Sub office,Yes,,,,,,,,Adilabad Division,Hyderabad Region,Telangana Circle,,
+83673,504314,GADIGUDA SO,Gadiguda,PO,Sub office,Yes,,,,,,,,Adilabad Division,Hyderabad Region,Telangana Circle,,
+90235,517510,Nodal Delivery Center Tirupati,Nodal Delivery Center Tirupati,PO,Sub office,Yes,,,,,,,,Tirupati Division,Kurnool Region,Andhra Pradesh Circle,13.3757,79.25213
+95517,532184,NDC Srikakulam,NDC Srikakulam,PO,Sub office,Yes,,,,,,,,Srikakulam Division,Visakhapatnam Region,Andhra Pradesh Circle,18.406494,83.899395
+107491,590100,PNDC Belagavi HO,PNDC Belagavi,PO,Sub office,Yes,,,,,,,,Belagavi Division,North Karnataka Region,Karnataka Circle,15.852274,74.510668
+108466,600200,Greams Road NDC,Greams Road NDC,PO,Sub office,Yes,,,,,,,,Chennai City Central Division,Chennai City Region,Tamilnadu Circle,13.059531,80.254681
+108467,600201,NDC Stthomasmount HO,NDC Stthomasmount,PO,Sub office,Yes,,,,,,,,Chennai City South Division,Chennai City Region,Tamilnadu Circle,13.001528,80.197333
+108468,600202,TTTI Taramani NDC,TTTI Taramani NDC,PO,Sub office,Yes,,,,,,,,Chennai City South Division,Chennai City Region,Tamilnadu Circle,12.988667,80.257889
+109239,605012,Pondicherry NDC,Pondicherry NDC,PO,Sub office,Yes,,,,,,,,Pondicherry Division,Chennai City Region,Tamilnadu Circle,11.934602,79.833269
+122636,682053,NDC Edapally,NDC Edapally,PO,Sub office,Yes,,,,,,,,Ernakulam Division,Kochi Region,Kerala Circle,10.01907,76.30454
+122725,683051,Nodal Delivery Centre Aluva,Nodal Delivery Centre Aluva,PO,Sub office,Yes,,,,,,,,Alwaye Division,Kochi Region,Kerala Circle,10.092364,76.323524
+123727,688051,Nodal Delivery Centre Alappuzha,Nodal Delivery Centre Alappuzha,PO,Sub office,Yes,,,,,,,,Alleppey Division,Kochi Region,Kerala Circle,9.496734,76.336001
+124373,691051,NDC KOLLAM,Ndc Kollam,PO,Sub office,Yes,,,,,,,,Quilon Division,DivReportingCircle,Kerala Circle,8.887022,76.59004
+126088,712291,NDC Rishra,NDC Rishra,PO,Sub office,Yes,,,,,,,,Hooghly South Division,South Bengal Region,West Bengal Circle,22.722183,88.353636
+130573,733139,Fulbari S.O,Fulbari,PO,Sub office,Yes,,,,,,,,Dakshin Dinajpur Division,North Bengal Region,West Bengal Circle,25.364444,88.603976
+130803,734091,NDC Siliguri,NDC Siliguri,PO,Sub office,Yes,,,,,,,,Darjeeling Division,North Bengal Region,West Bengal Circle,26.73,88.4
+131647,736209,Natabari S.O,Natabari,PO,Sub office,Yes,,,,,,,,Cooch Behar Division,North Bengal Region,West Bengal Circle,26.387458,89.593697
+143176,781041,NDC Guwahati,NDC Guwahati,PO,Sub office,Yes,,,,,,,,Guwahati Division,DivReportingCircle,Assam Circle,,
+149280,794116,HALLIDAYGANJ SO,Hallidayganj,PO,Sub office,Yes,,,,,,,,Meghalaya Division,Shillong HQ Region,North Eastern Circle,25.730736,89.896855
+150067,795160,Tousem SO,Tousem,PO,Sub office,Yes,,,,,,,,Manipur Division,North East - II Region,North Eastern Circle,25.01496,93.37617
+151743,800033,PATNA GPO NDC,Patna Gpo Ndc,PO,Sub office,Yes,,,,,,,,Patna GPO Division,DivReportingCircle,Bihar Circle,25.611219,85.130692
+151746,800036,Bairia SO,Bairia,PO,Sub office,Yes,,,,,,,,Patna Sahib Division,DivReportingCircle,Bihar Circle,25.65,85.12
+153579,805142,MESKAUR SO,Meskaur,PO,Sub office,Yes,,,,,,,,Nawadha Division,East Region Bhagalpur,Bihar Circle,24.850889,85.244107

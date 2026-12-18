@@ -116,6 +116,11 @@ class CaretakerProfileSerializer(serializers.ModelSerializer):
                 {"taluka": "Taluka does not belong to selected district."}
             )
 
+        if village and district and village.district_id != district.id:
+            raise serializers.ValidationError(
+                {"village": "Village does not belong to selected district."}
+            )
+
         if village and taluka and village.taluka_id != taluka.id:
             raise serializers.ValidationError(
                 {"village": "Village does not belong to selected taluka."}

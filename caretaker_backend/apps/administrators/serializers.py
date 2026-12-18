@@ -130,6 +130,13 @@ class UpdateAdministratorSerializer(serializers.Serializer):
 
 
 class AdminRegionAssignmentSerializer(serializers.ModelSerializer):
+    state_name = serializers.CharField(source="state.name", read_only=True)
+    district_name = serializers.CharField(
+        source="district.name", read_only=True, default=None)
+    taluka_name = serializers.CharField(
+        source="taluka.name", read_only=True, default=None)
+    village_name = serializers.CharField(
+        source="village.__str__", read_only=True, default=None)
 
     class Meta:
         model = AdminRegionAssignment
@@ -137,9 +144,13 @@ class AdminRegionAssignmentSerializer(serializers.ModelSerializer):
             "id",
             "administrator",
             "state",
+            "state_name",
             "district",
+            "district_name",
             "taluka",
+            "taluka_name",
             "village",
+            "village_name",
             "assigned_by",
             "is_active",
             "created_at",
@@ -195,11 +206,20 @@ class AdminRegionAssignmentSerializer(serializers.ModelSerializer):
                 })
 
         if village:
-            if not taluka:
+            # Some villages have no taluka; they sit under the district.
+            if not district:
+                raise serializers.ValidationError({
+                    "district": "District is required when selecting village."
+                })
+            if village.district_id != district.id:
+                raise serializers.ValidationError({
+                    "village": "Village does not belong to selected district."
+                })
+            if village.taluka_id and not taluka:
                 raise serializers.ValidationError({
                     "taluka": "Taluka is required when selecting village."
                 })
-            if village.taluka_id != taluka.id:
+            if village.taluka_id != (taluka.id if taluka else None):
                 raise serializers.ValidationError({
                     "village": "Village does not belong to selected taluka."
                 })
