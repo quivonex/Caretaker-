@@ -440,14 +440,28 @@ class VillageListAPIView(LocationBaseAPIView):
 
 
 class PincodeLookupAPIView(LocationBaseAPIView):
-    """POST {pincode} -> its state, district, taluka(s) and every
-    village / post office with that pincode. For address forms."""
+    """Pincode -> everything for an address form.
+
+    POST /api/locations/pincode/lookup/  {"pincode": "411018"}
+    GET  /api/locations/pincode/lookup/?pincode=411018
+
+    state / district / taluka: the one to pre-fill (the most common for
+    this pincode; taluka is null when it has none or there are several).
+    states / districts / talukas: every one the pincode touches
+    (about 1,250 pincodes cross a district border).
+    villages: every village / post office with this pincode."""
+
+    def get(self, request):
+        return self.lookup(request, request.query_params.get("pincode"))
 
     def post(self, request):
+        return self.lookup(request, request.data.get("pincode"))
+
+    def lookup(self, request, pincode):
         if not self.check_read_access(request):
             return self.denied()
 
-        pincode = str(request.data.get("pincode") or "").strip()
+        pincode = str(pincode or "").strip()
         if len(pincode) != 6 or not pincode.isdigit():
             return Response(
                 {"success": False, "message": "Pincode must contain exactly 6 digits."},
@@ -457,6 +471,7 @@ class PincodeLookupAPIView(LocationBaseAPIView):
         villages = list(
             Village.objects.filter(pincode=pincode, is_active=True)
             .select_related("taluka", "district__state")
+            .order_by("name", "id")
         )
         if not villages:
             return Response(
@@ -464,16 +479,34 @@ class PincodeLookupAPIView(LocationBaseAPIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        first = villages[0]
-        district = first.district
+        def most_common(items):
+            counts = {}
+            for item in items:
+                counts[item] = counts.get(item, 0) + 1
+            return max(counts, key=counts.get)
+
+        districts = {v.district_id: v.district for v in villages}
         talukas = {v.taluka_id: v.taluka for v in villages if v.taluka_id}
+        district = districts[most_common([v.district_id for v in villages])]
+        district_talukas = {v.taluka_id for v in villages
+                            if v.district_id == district.id and v.taluka_id}
+        taluka = talukas[district_talukas.pop()] if len(district_talukas) == 1 else None
+        states = {d.state_id: d.state for d in districts.values()}
+
         return Response({
             "success": True,
             "data": {
                 "pincode": pincode,
-                "state": {"id": district.state_id, "name": district.state.name},
+                "state": {"id": district.state_id, "name": district.state.name,
+                          "code": district.state.code},
                 "district": {"id": district.id, "name": district.name},
-                "talukas": [{"id": t.id, "name": t.name} for t in talukas.values()],
+                "taluka": {"id": taluka.id, "name": taluka.name} if taluka else None,
+                "states": [{"id": st.id, "name": st.name} for st in states.values()],
+                "districts": [{"id": d.id, "name": d.name, "state_id": d.state_id}
+                              for d in districts.values()],
+                "talukas": [{"id": t.id, "name": t.name, "district_id": t.district_id}
+                            for t in talukas.values()],
+                "village_count": len(villages),
                 "villages": VillageSerializer(villages, many=True).data,
             }
         })
