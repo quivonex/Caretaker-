@@ -75,3 +75,5 @@ build/
 # Android
 **/android/.gradle/
 **/android/local.properties
+# Report written by import_locations
+caretaker_backend/data/*_skipped.csv

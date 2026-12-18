@@ -9,6 +9,7 @@ from .views import (
     TalukaUpdateAPIView, TalukaDeleteAPIView,
     VillageCreateAPIView, VillageListAPIView, VillageDetailAPIView,
     VillageUpdateAPIView, VillageDeleteAPIView,
+    PincodeLookupAPIView,
 )
 
 urlpatterns = [
@@ -39,4 +40,5 @@ urlpatterns = [
     path("village/detail/", VillageDetailAPIView.as_view()),
     path("village/update/", VillageUpdateAPIView.as_view()),
     path("village/delete/", VillageDeleteAPIView.as_view()),
+    path("pincode/lookup/", PincodeLookupAPIView.as_view()),
 ]
