@@ -9,7 +9,7 @@ class CaretakerApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => RoleApp(
-        title: 'Caretaker ERP',
+        title: 'CareTaker',
         navigation: AppRoutes.byRole,
         allowRegistration: true,
       );

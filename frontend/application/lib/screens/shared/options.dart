@@ -143,21 +143,32 @@ class Lookup {
           Option(t.id, t.name),
       ];
 
-  /// Villages of the chosen taluka; with no taluka, the district's
-  /// villages that have none. A typed 6-digit pincode narrows the list.
+  /// Villages of the chosen taluka (all of them, whatever pincode is
+  /// typed). With a district but no taluka: the pincode's villages in that
+  /// district, else the district's villages that have no taluka. With
+  /// nothing chosen: the typed pincode's villages.
   Future<List<Option>> villages(Json values) async {
     final taluka = asIntOrNull(values['taluka']);
     final district = asIntOrNull(values['district']);
     final pin = '${values['pincode'] ?? ''}'.trim();
     final hasPin = RegExp(r'^\d{6}$').hasMatch(pin);
-    if (taluka == null && district == null && !hasPin) return const [];
-    final list = await services.locations.villages(
-      talukaId: taluka,
-      districtId: taluka == null ? district : null,
-      noTaluka: taluka == null && district != null && !hasPin,
-      pincode: hasPin ? pin : null,
-    );
-    return [for (final v in list) Option(v.id, v.display)];
+    final api = services.locations;
+    List<Option> options(List<VillageModel> list) =>
+        [for (final v in list) Option(v.id, v.display)];
+
+    if (taluka != null) {
+      return options(await api.villages(talukaId: taluka, limit: 2000));
+    }
+    if (district != null) {
+      if (hasPin) {
+        final list = await api.villages(districtId: district, pincode: pin);
+        if (list.isNotEmpty) return options(list);
+      }
+      return options(await api.villages(
+          districtId: district, noTaluka: true, limit: 2000));
+    }
+    if (hasPin) return options(await api.villages(pincode: pin));
+    return const [];
   }
 
   /// Pincode -> state, district, taluka and village of a location form.

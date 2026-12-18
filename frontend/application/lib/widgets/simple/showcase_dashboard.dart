@@ -677,7 +677,10 @@ class _LinePainter extends CustomPainter {
   }
 
   TextPainter _text(String s, double size, Color c) => TextPainter(
-        text: TextSpan(text: s, style: TextStyle(fontSize: size, color: c)),
+        text: TextSpan(
+            text: s,
+            style: TextStyle(
+                fontFamily: 'PlusJakartaSans', fontSize: size, color: c)),
         textDirection: TextDirection.ltr,
       )..layout();
 
@@ -691,10 +694,10 @@ class _LinePainter extends CustomPainter {
     final grid = Paint()
       ..color = AppColors.border
       ..strokeWidth = 1;
-    for (var i = 0; i <= 3; i++) {
-      final y = topPad + h - h * i / 3;
+    for (var i = 0; i <= 4; i++) {
+      final y = topPad + h - h * i / 4;
       canvas.drawLine(Offset(left, y), Offset(left + w, y), grid);
-      final v = maxV * i / 3;
+      final v = maxV * i / 4;
       final tp = _text(
           v == v.roundToDouble() ? v.toInt().toString() : v.toStringAsFixed(1),
           10,

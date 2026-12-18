@@ -110,7 +110,8 @@ class _RoleAppState extends State<RoleApp> {
         theme: AppTheme.light(),
         scrollBehavior: const MaterialScrollBehavior()
             .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
-        builder: (_, child) => PhoneFrame(child: SplashGate(child: child!)),
+        builder: (context, child) => AppTheme.clampTextScale(
+            context, PhoneFrame(child: SplashGate(child: child!))),
         navigatorKey: _navigator,
         scaffoldMessengerKey: PushService.messengerKey,
         onGenerateRoute: _route,
