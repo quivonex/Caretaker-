@@ -191,10 +191,28 @@ class LocationApiTests(TestCase):
         data = res.json()["data"]
         self.assertEqual(data["district"]["name"], "Pune")
         self.assertEqual(data["state"]["name"], "Maharashtra")
-        self.assertEqual(data["talukas"], [{"id": self.haveli.id, "name": "Haveli"}])
+        self.assertEqual(data["taluka"], {"id": self.haveli.id, "name": "Haveli"})
+        self.assertEqual(data["talukas"], [{"id": self.haveli.id, "name": "Haveli",
+                                            "district_id": self.pune.id}])
+        self.assertEqual(data["village_count"], 1)
+        # GET works too
+        res = self.client.get("/api/locations/pincode/lookup/?pincode=411018")
+        self.assertEqual(res.json()["data"]["district"]["name"], "Pune")
         self.assertEqual(data["villages"][0]["label"], "Pimpri (411018)")
         self.assertEqual(self.post("pincode/lookup/", {"pincode": "999999"}).status_code, 404)
+        # Lonavala has no taluka
+        self.assertIsNone(self.post("pincode/lookup/", {"pincode": "410401"}).json()["data"]["taluka"])
         self.assertEqual(self.post("pincode/lookup/", {"pincode": "12"}).status_code, 400)
+
+    def test_pincode_across_two_districts(self):
+        satara = District.objects.create(state=self.pune.state, name="Satara")
+        Village.objects.create(district=satara, name="Border", pincode="411018")
+        Village.objects.create(district=satara, name="Border 2", pincode="411018")
+        data = self.post("pincode/lookup/", {"pincode": "411018"}).json()["data"]
+        self.assertEqual(data["district"]["name"], "Satara")   # most villages
+        self.assertIsNone(data["taluka"])
+        self.assertEqual({d["name"] for d in data["districts"]}, {"Pune", "Satara"})
+        self.assertEqual(data["village_count"], 3)
 
     def test_village_list_filters(self):
         res = self.post("village/list/", {"taluka_id": self.haveli.id}).json()
