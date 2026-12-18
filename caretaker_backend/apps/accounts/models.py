@@ -116,6 +116,12 @@ class EmailOTP(models.Model):
 
     is_verified = models.BooleanField(default=False)
 
+    # Wrong guesses for this OTP. After MAX_ATTEMPTS it stops working
+    # and the user has to ask for a new one.
+    attempts = models.PositiveSmallIntegerField(default=0)
+
+    MAX_ATTEMPTS = 5
+
     class Meta:
         db_table = "email_otps"
         ordering = ["-created_at"]

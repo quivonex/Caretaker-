@@ -1,0 +1,20 @@
+# Backend dependencies. Install with:
+#   python -m venv venv && venv/bin/pip install -r requirements.txt
+Django==6.1.4
+djangorestframework==3.18.3
+djangorestframework_simplejwt==5.5.1
+django-cors-headers==4.9.0
+django-filter==26.2
+python-dotenv==1.2.4
+
+# MySQL driver (needs the MySQL client libraries on the machine)
+mysqlclient==2.3.2
+
+# Payments, push notifications, invoice PDFs, image uploads
+razorpay==2.0.1
+firebase_admin==7.8.0
+reportlab==5.1.3
+pillow==13.0.0
+
+# Production web server
+gunicorn==27.0.1
