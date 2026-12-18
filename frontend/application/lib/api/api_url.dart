@@ -83,6 +83,7 @@ class LocationsUrls {
   static const String villageDetail = '/locations/village/detail/';
   static const String villageUpdate = '/locations/village/update/';
   static const String villageDelete = '/locations/village/delete/';
+  static const String pincodeLookup = '/locations/pincode/lookup/';
 }
 
 /// /api/administrators/

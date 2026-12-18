@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../models/patients/patient_model.dart';
 import '../../models/request/patient_requests.dart';
@@ -16,7 +17,7 @@ import '../shared/options.dart';
 class CustomerPatientsScreen extends StatelessWidget {
   const CustomerPatientsScreen({super.key});
 
-  List<FormFieldSpec> _fields(PatientModel? p) => [
+  List<FormFieldSpec> _fields(PatientModel? p, [Lookup? lookup]) => [
     FormFieldSpec(
       'patient_name',
       'Patient name',
@@ -90,20 +91,24 @@ class CustomerPatientsScreen extends StatelessWidget {
     ),
     FormFieldSpec('landmark', 'Landmark', initial: p?.addressPart('landmark')),
     FormFieldSpec(
-      'city',
-      'City',
-      required: true,
-      initial: p?.addressPart('city'),
-    ),
-    FormFieldSpec('state', 'State', initial: p?.addressPart('state')),
-    FormFieldSpec(
       'pincode',
       'Pincode',
       type: FieldType.phone,
       required: true,
+      maxLength: 6,
+      formatters: [FilteringTextInputFormatter.digitsOnly],
+      helper: 'Type the pincode to fill city and state',
       validator: Validators.pincode,
       initial: p?.addressPart('pincode'),
+      autofill: lookup?.addressFill,
     ),
+    FormFieldSpec(
+      'city',
+      'City / district',
+      required: true,
+      initial: p?.addressPart('city'),
+    ),
+    FormFieldSpec('state', 'State', initial: p?.addressPart('state')),
     if (p == null)
       const FormFieldSpec(
         'is_primary',
@@ -150,7 +155,7 @@ class CustomerPatientsScreen extends StatelessWidget {
             run: (context, p) => showAppForm(
               context,
               title: 'Edit patient',
-              fields: _fields(p),
+              fields: _fields(p, context.lookup),
               onSubmit: (values, _) => api.update(
                 PatientUpdateRequest.fromForm(<String, dynamic>{
                   ...values,
@@ -185,7 +190,7 @@ class CustomerPatientsScreen extends StatelessWidget {
             (context) => showAppForm(
               context,
               title: 'New patient',
-              fields: _fields(null),
+              fields: _fields(null, context.lookup),
               onSubmit: (values, _) =>
                   api.add(PatientCreateRequest.fromForm(values)),
             ),

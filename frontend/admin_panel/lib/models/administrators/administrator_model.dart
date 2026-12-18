@@ -61,7 +61,18 @@ class RegionModel extends BaseModel {
     required this.isActive,
     required this.createdAt,
     required this.updatedAt,
+    this.stateName,
+    this.districtName,
+    this.talukaName,
+    this.villageName,
   }) : super(id);
+
+  final String? stateName;
+  final String? districtName;
+  final String? talukaName;
+
+  /// "Pimpri (411018)".
+  final String? villageName;
 
   final int administrator;
   final int state;
@@ -84,5 +95,9 @@ class RegionModel extends BaseModel {
         isActive: asBool(j['is_active']),
         createdAt: asString(j['created_at']),
         updatedAt: asString(j['updated_at']),
+        stateName: asStringOrNull(j['state_name']),
+        districtName: asStringOrNull(j['district_name']),
+        talukaName: asStringOrNull(j['taluka_name']),
+        villageName: asStringOrNull(j['village_name']),
       );
 }

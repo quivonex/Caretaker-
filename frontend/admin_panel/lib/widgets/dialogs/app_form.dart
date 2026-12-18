@@ -90,6 +90,8 @@ class _AppFormState extends State<AppForm> {
   final Map<String, List<Option>> _options = {};
   final Map<String, String> _optionErrors = {};
   final Map<String, int> _generation = {};
+  final Map<String, AutoFill> _fillNotes = {};
+  int _fillToken = 0;
   Map<String, String> _serverErrors = {};
   String? _error;
   UploadFile? _file;
@@ -145,12 +147,16 @@ class _AppFormState extends State<AppForm> {
     });
     final parent = field.dependsOn;
     final parentValue = parent == null ? null : _values[parent];
-    if (parent != null && parentValue == null) {
+    if (parent != null && parentValue == null && !field.loadWithoutParent) {
       setState(() => _options[field.name] = <Option>[]);
       return;
     }
     try {
-      final options = await field.loadOptions!(Map<String, dynamic>.of(_values));
+      final options = await field.loadOptions!(<String, dynamic>{
+        ..._values,
+        for (final e in _text.entries)
+          if (e.value.text.trim().isNotEmpty) e.key: e.value.text.trim(),
+      });
       // Ignore a late answer for an older parent value.
       if (!mounted || (parent != null && _values[parent] != parentValue)) return;
       setState(() => _options[field.name] = options);
@@ -161,6 +167,60 @@ class _AppFormState extends State<AppForm> {
         _optionErrors[field.name] =
             error is ApiException ? error.message : 'Could not load the list.';
       });
+    }
+  }
+
+  /// Runs the field's autofill and puts its answer into the form.
+  Future<void> _autofill(FormFieldSpec field, String text) async {
+    final token = ++_fillToken;
+    final values = <String, dynamic>{
+      ..._values,
+      for (final e in _text.entries) e.key: e.value.text.trim(),
+    };
+    AutoFill? fill;
+    try {
+      fill = await field.autofill!(text.trim(), values);
+    } catch (error) {
+      fill = AutoFill(
+          message: error is ApiException ? error.message : 'Could not look up.',
+          error: true);
+    }
+    if (!mounted || token != _fillToken) return;
+    final result = fill;
+    setState(() {
+      if (result == null) {
+        _fillNotes.remove(field.name);
+        return;
+      }
+      if (result.message != null) {
+        _fillNotes[field.name] = result;
+      } else {
+        _fillNotes.remove(field.name);
+      }
+      result.options.forEach((name, list) {
+        _options[name] = list;
+        _optionErrors.remove(name);
+        _generation[name] = (_generation[name] ?? 0) + 1;
+      });
+      result.values.forEach((name, value) {
+        final controller = _text[name];
+        if (controller != null) {
+          controller.text = value == null ? '' : '$value';
+        } else {
+          _generation[name] = (_generation[name] ?? 0) + 1;
+        }
+        _values[name] = value;
+      });
+    });
+    // Reload the lists of filled dropdowns (e.g. districts of the new
+    // state) unless the answer brought its own list.
+    for (final f in widget.fields) {
+      if (result != null &&
+          result.values.containsKey(f.name) &&
+          !result.options.containsKey(f.name) &&
+          f.loadOptions != null) {
+        _loadOptions(f);
+      }
     }
   }
 
@@ -343,9 +403,15 @@ class _AppFormState extends State<AppForm> {
   InputDecoration _decoration(FormFieldSpec field, {Widget? suffix}) =>
       InputDecoration(
         labelText: field.required ? '${field.label} *' : field.label,
-        helperText: field.helper,
+        helperText: _fillNotes[field.name] != null &&
+                !_fillNotes[field.name]!.error
+            ? _fillNotes[field.name]!.message
+            : field.helper,
         helperMaxLines: 3,
-        errorText: _serverErrors[field.name],
+        errorText: _serverErrors[field.name] ??
+            (_fillNotes[field.name]?.error == true
+                ? _fillNotes[field.name]!.message
+                : null),
         errorMaxLines: 4,
         suffixIcon: suffix,
       );
@@ -410,6 +476,8 @@ class _AppFormState extends State<AppForm> {
           obscureText: field.type == FieldType.password,
           minLines: multi ? 3 : 1,
           maxLines: multi ? 6 : 1,
+          inputFormatters: field.formatters,
+          maxLength: field.maxLength,
           keyboardType: switch (field.type) {
             FieldType.email => TextInputType.emailAddress,
             FieldType.phone => TextInputType.phone,
@@ -420,6 +488,8 @@ class _AppFormState extends State<AppForm> {
             _ => TextInputType.text,
           },
           decoration: _decoration(field),
+          onChanged:
+              field.autofill == null ? null : (v) => _autofill(field, v),
           validator: (v) => _validate(field, v),
         );
     }
