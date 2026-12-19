@@ -13,7 +13,6 @@ import '../../widgets/cards/availability_card.dart';
 import '../../widgets/cards/premium_card.dart';
 import '../../widgets/common/icon_badge.dart';
 import '../../widgets/dialogs/app_form.dart';
-import '../../widgets/dialogs/app_form_caretaker.dart' as caretaker;
 import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/tables/resource_config.dart';
 import '../../widgets/text_fields/form_field_spec.dart';
@@ -53,19 +52,11 @@ Future<bool> availabilityForm(BuildContext context,
         : api.update(AvailabilityUpdateRequest.fromForm(
         <String, dynamic>{...values, 'availability_id': existing.id}));
   };
-  if (context.isCaretaker) {
-    return caretaker.showAppForm(
-      context,
-      title: existing == null ? 'Add Time Slot' : 'Edit Time Slot',
-      fields: fields,
-      onSubmit: submit,
-      submitLabel: existing == null ? 'Add Slot' : 'Save Changes',
-      availabilityStyle: true,
-    );
-  }
+  // Same simple, compact form for every role.
   return showAppForm(
     context,
     title: existing == null ? 'Add time slot' : 'Edit time slot',
+    submitLabel: existing == null ? 'Add slot' : 'Save changes',
     fields: fields,
     onSubmit: submit,
   );

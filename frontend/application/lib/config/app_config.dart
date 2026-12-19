@@ -19,9 +19,19 @@ class AppConfig {
   /// The backend fails with HTTP 500 for files above 2.5 MB.
   static const int maxUploadBytes = 2500000;
 
-  /// Turns a relative `/media/...` path into a full URL.
+  /// Turns a relative `/media/...` path into a full URL. A full URL that
+  /// points to the server's own local address (localhost, 127.0.0.1 or
+  /// another LAN IP) is moved to [baseUrl], so photos load on the phone.
   static String mediaUrl(String path) {
-    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      final uri = Uri.tryParse(path);
+      final base = Uri.tryParse(baseUrl);
+      if (uri == null || base == null || uri.host == base.host) return path;
+      final local = uri.host == 'localhost' ||
+          RegExp(r'^\d+\.\d+\.\d+\.\d+$').hasMatch(uri.host);
+      if (!local) return path;
+      return '$baseUrl${uri.path}${uri.hasQuery ? '?${uri.query}' : ''}';
+    }
     return '$baseUrl${path.startsWith('/') ? '' : '/'}$path';
   }
 }

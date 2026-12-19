@@ -11,7 +11,8 @@ import '../../utils/helpers.dart';
 import '../../widgets/common/async_view.dart';
 import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/simple/simple_design.dart'
-    show SimpleCard, SimpleSectionTitle;
+    show IconTile, SimpleCard, SimpleSectionTitle;
+import '../../widgets/simple/motion.dart';
 import '../shared/context_ext.dart';
 
 class _Data {
@@ -116,12 +117,23 @@ class CaretakerAttendanceScreen extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
+              StatTiles([
+                StatTileData('Days present', '$present',
+                    icon: Icons.event_available_rounded, color: Accents.green),
+                StatTileData('Hours', hours.toStringAsFixed(1),
+                    icon: Icons.timer_outlined, color: Accents.blue),
+                StatTileData('Jobs today', '${data.jobs.length}',
+                    icon: Icons.work_outline_rounded, color: Accents.violet),
+              ]),
+              const SizedBox(height: 10),
               SimpleCard(
                 color: AppColors.tonal,
+                hover: false,
+                padding: const EdgeInsets.all(12),
                 child: Row(
                   children: [
-                    const Icon(Icons.verified_user_outlined,
-                        color: AppColors.primary),
+                    const IconTile(Icons.verified_user_outlined,
+                        size: 34, color: Accents.teal),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -151,23 +163,51 @@ class CaretakerAttendanceScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          Text(
-                              '${j.serviceName ?? 'Request #${j.careRequestId}'} - ${j.patientName ?? ''}',
-                              style: t.titleSmall),
+                          Row(children: [
+                            IconTile(Icons.personal_injury_outlined,
+                                size: 38,
+                                color: checkedOut
+                                    ? Accents.green
+                                    : checkedIn
+                                        ? Accents.blue
+                                        : Accents.orange),
+                            const SizedBox(width: 10),
+                            Expanded(
+                              child: Text(
+                                  '${j.serviceName ?? 'Request #${j.careRequestId}'} - ${j.patientName ?? ''}',
+                                  style: t.titleSmall),
+                            ),
+                          ]),
                           if (j.visitAddress != null)
                             Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text(j.visitAddress!, style: t.bodySmall),
+                              padding: const EdgeInsets.only(top: 6),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(Icons.place_outlined,
+                                      size: 16, color: Accents.pink),
+                                  const SizedBox(width: 6),
+                                  Expanded(
+                                      child: Text(j.visitAddress!,
+                                          style: t.bodySmall)),
+                                ],
+                              ),
                             ),
                           const SizedBox(height: 10),
                           if (!checkedIn)
-                            FilledButton.icon(
-                              onPressed: () async {
-                                await _checkIn(context, j);
-                                await reload();
-                              },
-                              icon: const Icon(Icons.photo_camera_outlined),
-                              label: const Text('Check in (location + photo)'),
+                            PulseGlow(
+                              color: AppColors.success,
+                              child: FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                    backgroundColor: AppColors.success),
+                                onPressed: () async {
+                                  await _checkIn(context, j);
+                                  await reload();
+                                },
+                                icon: const Icon(Icons.photo_camera_outlined),
+                                label:
+                                    const Text('Check in (location + photo)'),
+                              ),
                             )
                           else if (!checkedOut && rec != null) ...[
                             Text(
@@ -251,10 +291,18 @@ class _RecordTile extends StatelessWidget {
               children: [
                 Text(Fmt.date(r.attendanceDate) ?? r.attendanceDate,
                     style: t.titleSmall),
-                Text(
-                    '${r.patientName ?? ''}  In ${Fmt.time(_clock(r.checkIn)) ?? '-'}'
-                    '  Out ${Fmt.time(_clock(r.checkOut)) ?? '-'}  ${r.workingHours} h',
-                    style: t.bodySmall),
+                const SizedBox(height: 2),
+                Wrap(spacing: 10, runSpacing: 2, children: [
+                  if ((r.patientName ?? '').isNotEmpty)
+                    _meta(t, Icons.personal_injury_outlined, Accents.violet,
+                        r.patientName!),
+                  _meta(t, Icons.login_rounded, Accents.green,
+                      Fmt.time(_clock(r.checkIn)) ?? '-'),
+                  _meta(t, Icons.logout_rounded, Accents.orange,
+                      Fmt.time(_clock(r.checkOut)) ?? '-'),
+                  _meta(t, Icons.timer_outlined, Accents.blue,
+                      '${r.workingHours} h'),
+                ]),
               ],
             ),
           ),
@@ -269,6 +317,13 @@ class _RecordTile extends StatelessWidget {
       ),
     );
   }
+
+  static Widget _meta(TextTheme t, IconData icon, Color color, String text) =>
+      Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, size: 14, color: color),
+        const SizedBox(width: 3),
+        Text(text, style: t.bodySmall),
+      ]);
 
   /// "2026-12-13T10:05:00+05:30" -> "10:05:00" (local clock in the string).
   static String? _clock(String? iso) {

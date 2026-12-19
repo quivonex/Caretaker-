@@ -10,7 +10,6 @@ import '../../utils/helpers.dart';
 import '../../widgets/app_bars/section_header.dart';
 import '../../widgets/cards/premium_card.dart';
 import '../../widgets/dialogs/app_form.dart';
-import '../../widgets/dialogs/app_form_caretaker.dart' as caretaker;
 import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/tables/resource_config.dart';
 import '../../widgets/text_fields/form_field_spec.dart';
@@ -40,16 +39,7 @@ Future<bool> startServiceForm(BuildContext context, {int? assignmentId}) {
   ];
   final FormSubmit submit = (values, _) =>
       services.tracking.start(TrackingStartRequest.fromForm(values));
-  if (context.isCaretaker) {
-    return caretaker.showAppForm(
-      context,
-      title: 'Start Service',
-      submitLabel: 'Start Service',
-      serviceStartStyle: true,
-      fields: fields,
-      onSubmit: submit,
-    );
-  }
+  // Same simple, compact form for every role.
   return showAppForm(
     context,
     title: 'Start service',

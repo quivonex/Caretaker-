@@ -164,22 +164,6 @@ class SearchFilterBar extends StatelessWidget {
     return Icons.tune_rounded;
   }
 
-  Widget _blueIcon(IconData icon, {bool refresh = false}) => Container(
-    width: 38, height: 38,
-    padding: const EdgeInsets.all(3),
-    decoration: BoxDecoration(
-      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: [Color(0xFF2BAE9F), _navy]),
-      borderRadius: BorderRadius.circular(9),
-      border: Border.all(color: const Color(0xFF2BAE9F)),
-    ),
-    child: Container(
-      decoration: BoxDecoration(borderRadius: BorderRadius.circular(6),
-        border: refresh ? Border.all(color: Colors.white) : null),
-      child: Icon(icon, color: Colors.white, size: 20),
-    ),
-  );
-
   @override
   Widget build(BuildContext context) {
     SearchFilterOption? chosen;
@@ -196,17 +180,8 @@ class SearchFilterBar extends StatelessWidget {
         break;
       }
     }
-    final searchBar = Container(
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: _edge),
-        boxShadow: const [BoxShadow(color: Color(0x220A4F49), blurRadius: 8, offset: Offset(0, 3))],
-      ),
-      child: Row(children: [
-        if (options.isNotEmpty) ...[
-          PopupMenuButton<int>(
+    final active = selectedOptions.isNotEmpty;
+    final filterButton = PopupMenuButton<int>(
             tooltip: 'Filter by: $label',
             position: PopupMenuPosition.under,
             constraints: const BoxConstraints(minWidth: 220, maxWidth: 260),
@@ -234,31 +209,53 @@ class SearchFilterBar extends StatelessWidget {
                       Icon(options[i].selected ? Icons.check_rounded : Icons.chevron_right_rounded, color: _blue, size: 17),
                     ]))),
             ],
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              _blueIcon(Icons.filter_alt_outlined),
-              const SizedBox(width: 5),
-              const Icon(Icons.keyboard_arrow_down_rounded, color: _navy, size: 17),
-            ]),
-          ),
-          Container(width: 1, height: 28, margin: const EdgeInsets.symmetric(horizontal: 6), color: const Color(0xFFD3DEDD)),
-        ],
-        if (controller != null) ...[
-          const Icon(Icons.search_rounded, color: _muted, size: 19),
-          const SizedBox(width: 6),
-          Expanded(child: TextField(controller: controller, onChanged: onChanged,
-            textInputAction: TextInputAction.search,
-            style: const TextStyle(color: _navy, fontSize: 13),
-            decoration: InputDecoration(hintText: hintText, hintStyle: const TextStyle(color: _muted, fontSize: 12),
-              isDense: true, filled: false, border: InputBorder.none, enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none, contentPadding: const EdgeInsets.symmetric(vertical: 12)))),
-        ] else const Spacer(),
-        const SizedBox(width: 4),
-        Tooltip(message: refreshTooltip, child: Semantics(button: true, enabled: onRefresh != null,
-          child: Material(color: Colors.transparent,
-            child: InkWell(onTap: onRefresh, borderRadius: BorderRadius.circular(9),
-              child: Opacity(opacity: onRefresh == null ? 0.45 : 1, child: _blueIcon(Icons.refresh_rounded, refresh: true)))))),
-      ]),
+            child: Container(
+              height: 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: active ? AppColors.primary : Colors.white,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                    color: active ? AppColors.primary : AppColors.border),
+              ),
+              child: Icon(Icons.tune_rounded,
+                  size: 20, color: active ? Colors.white : AppColors.primary),
+            ),
+          );
+    final searchField = SizedBox(
+      height: 48,
+      child: TextField(
+        controller: controller,
+        onChanged: onChanged,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: hintText,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+          suffixIcon: onRefresh == null
+              ? null
+              : IconButton(
+                  tooltip: refreshTooltip,
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  onPressed: onRefresh,
+                ),
+        ),
+      ),
     );
+    final searchBar = Row(children: [
+      if (options.isNotEmpty) Expanded(flex: controller == null ? 100 : 15, child: filterButton),
+      if (options.isNotEmpty && controller != null) const SizedBox(width: 8),
+      if (controller != null) Expanded(flex: 85, child: searchField),
+      if (controller == null && onRefresh != null) ...[
+        const SizedBox(width: 8),
+        IconButton.outlined(
+          tooltip: refreshTooltip,
+          onPressed: onRefresh,
+          icon: const Icon(Icons.refresh_rounded),
+        ),
+      ],
+    ]);
     if (selectedOptions.isEmpty) return searchBar;
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../common/status_chip.dart';
+import 'motion.dart';
 import 'simple_design.dart' show IconTile, SimpleCard;
 
 // ---------------------------------------------------------------------------
@@ -115,78 +116,88 @@ class FilterSearchBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        if (controller != null || onSearch != null)
-          TextField(
-            controller: controller,
-            onChanged: onSearch,
-            textInputAction: TextInputAction.search,
-            decoration: InputDecoration(
-              hintText: hint,
-              prefixIcon: const Icon(Icons.search_rounded),
-              suffixIcon: onRefresh == null
-                  ? null
-                  : IconButton(
-                      tooltip: 'Refresh',
-                      icon: const Icon(Icons.refresh_rounded),
-                      onPressed: onRefresh,
-                    ),
-            ),
-          ),
-        if (choices.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Material(
-            color: AppColors.surface,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
-              side: BorderSide(
-                  color: activeLabel == null
-                      ? AppColors.border
-                      : AppColors.primary),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => _openMenu(context),
-              child: Padding(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                child: Row(
-                  children: [
-                    Icon(Icons.filter_list_rounded,
-                        size: 20,
-                        color: activeLabel == null
-                            ? AppColors.textMuted
-                            : AppColors.primary),
-                    const SizedBox(width: 10),
-                    Text('Filter', style: t.bodySmall),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        activeLabel ?? 'All',
+    final hasSearch = controller != null || onSearch != null;
+    final active = activeLabel != null;
+    final filter = Tooltip(
+      message: active ? activeLabel! : 'Filter',
+      child: Material(
+        color: active ? AppColors.primary : AppColors.surface,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+              color: active ? AppColors.primary : AppColors.border),
+        ),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
+          onTap: () => _openMenu(context),
+          child: SizedBox(
+            height: 48,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.tune_rounded,
+                    size: 20,
+                    color: active ? Colors.white : AppColors.primary),
+                if (!hasSearch) ...[
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(activeLabel ?? 'Filter: All',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
-                            color: AppColors.text),
-                      ),
-                    ),
-                    if (activeLabel != null)
-                      InkWell(
-                        onTap: () => onPick?.call(-1),
-                        child: const Padding(
-                          padding: EdgeInsets.all(2),
-                          child: Icon(Icons.close_rounded,
-                              size: 18, color: AppColors.textMuted),
-                        ),
-                      )
-                    else
-                      const Icon(Icons.keyboard_arrow_down_rounded,
-                          color: AppColors.textMuted),
-                  ],
+                            color: active ? Colors.white : AppColors.text)),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    final search = SizedBox(
+      height: 48,
+      child: TextField(
+        controller: controller,
+        onChanged: onSearch,
+        textInputAction: TextInputAction.search,
+        decoration: InputDecoration(
+          hintText: hint,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(vertical: 12),
+          prefixIcon: const Icon(Icons.search_rounded, size: 20),
+          suffixIcon: onRefresh == null
+              ? null
+              : IconButton(
+                  tooltip: 'Refresh',
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  onPressed: onRefresh,
                 ),
-              ),
+        ),
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
+          children: [
+            if (choices.isNotEmpty)
+              Expanded(flex: hasSearch ? 15 : 100, child: filter),
+            if (choices.isNotEmpty && hasSearch) const SizedBox(width: 8),
+            if (hasSearch) Expanded(flex: 85, child: search),
+          ],
+        ),
+        if (active && hasSearch) ...[
+          const SizedBox(height: 8),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: InputChip(
+              visualDensity: VisualDensity.compact,
+              avatar: const Icon(Icons.filter_alt_rounded,
+                  size: 16, color: AppColors.primary),
+              label: Text(activeLabel!),
+              onPressed: () => _openMenu(context),
+              onDeleted: () => onPick?.call(-1),
             ),
           ),
         ],
@@ -207,51 +218,18 @@ class CountItem {
   final Color color;
 }
 
-/// A row of small tiles: "12 Total", "3 Pending" ...
+/// A row of small tiles: "12 Total", "3 Pending" ... Centred text,
+/// colourful tint, hover lift and a fade-in.
 class CountRow extends StatelessWidget {
   const CountRow(this.items, {super.key});
 
   final List<CountItem> items;
 
   @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Row(
-      children: [
-        for (var i = 0; i < items.length; i++) ...[
-          if (i > 0) const SizedBox(width: 8),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(items[i].value,
-                        style: t.titleLarge?.copyWith(
-                            color: items[i].color,
-                            fontWeight: FontWeight.w700)),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(items[i].label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: t.bodySmall),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
+  Widget build(BuildContext context) => StatTiles([
+        for (final i in items)
+          StatTileData(i.label, i.value, color: i.color),
+      ]);
 }
 
 // ---------------------------------------------------------------------------
@@ -287,14 +265,18 @@ class SimpleRecordCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: SimpleCard(
         onTap: onTap,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                IconTile(icon, size: 40),
+                IconTile(icon,
+                    size: 40,
+                    color: (status ?? '').isEmpty
+                        ? null
+                        : AppColors.status(status!.toUpperCase())),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -321,9 +303,9 @@ class SimpleRecordCard extends StatelessWidget {
               ],
             ),
             if (facts.isNotEmpty) ...[
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               const Divider(height: 1),
-              const SizedBox(height: 10),
+              const SizedBox(height: 8),
               Row(
                 children: [
                   for (var i = 0; i < facts.length; i++) ...[
@@ -332,11 +314,22 @@ class SimpleRecordCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(facts[i].key,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: t.labelSmall
-                                  ?.copyWith(color: AppColors.textSubtle)),
+                          Row(
+                            children: [
+                              Icon(iconForLabel(facts[i].key),
+                                  size: 13,
+                                  color: Accents.of(
+                                      iconForLabel(facts[i].key))),
+                              const SizedBox(width: 4),
+                              Expanded(
+                                child: Text(facts[i].key,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: t.labelSmall?.copyWith(
+                                        color: AppColors.textSubtle)),
+                              ),
+                            ],
+                          ),
                           const SizedBox(height: 2),
                           Text(facts[i].value,
                               maxLines: 1,

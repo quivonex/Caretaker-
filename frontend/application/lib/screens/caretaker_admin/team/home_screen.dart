@@ -11,6 +11,7 @@ import '../../../widgets/common/async_view.dart';
 import '../../../utils/helpers.dart';
 import '../../../widgets/simple/advanced_dashboard.dart'
     show Shortcut, ShortcutGrid;
+import '../../../widgets/simple/motion.dart';
 import '../../../widgets/simple/showcase_dashboard.dart';
 import '../../shared/context_ext.dart';
 
@@ -154,13 +155,23 @@ class TeamHomeScreen extends StatelessWidget {
           children: [
             const SizedBox(height: 14),
             SimpleKpiGrid([
-              SimpleKpi('New Requests', '$fresh', path: '/care-requests'),
+              SimpleKpi('New Requests', '$fresh',
+                  path: '/care-requests',
+                  icon: Icons.assignment_late_outlined,
+                  color: Accents.blue),
               SimpleKpi('Active Jobs', '${assigned.length}',
-                  path: '/assignments'),
+                  path: '/assignments',
+                  icon: Icons.work_history_outlined,
+                  color: Accents.teal),
               SimpleKpi('Team Present',
                   '${team.where((m) => m.checkedInToday).length}',
-                  path: '/attendance'),
-              SimpleKpi('Pending Pay', rupees(toPay), path: '/payments'),
+                  path: '/attendance',
+                  icon: Icons.how_to_reg_outlined,
+                  color: Accents.green),
+              SimpleKpi('Pending Pay', rupees(toPay),
+                  path: '/payments',
+                  icon: Icons.account_balance_wallet_outlined,
+                  color: Accents.orange),
             ]),
             const SizedBox(height: 12),
             ActionListCard(

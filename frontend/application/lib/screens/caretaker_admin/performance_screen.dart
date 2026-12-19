@@ -5,10 +5,10 @@ import '../../widgets/tables/resource_page.dart';
 import '../shared/performance_resources.dart';
 import '../shared/simple_cards.dart';
 
-const _careTeal = Color(0xFF00897B);
-const _careTealDark = Color(0xFF00695C);
+const _careTeal = Color(0xFF0B9586);
+const _careTealDark = Color(0xFF0D726A);
 const _careSurface = Color(0xFFF4F9F8);
-const _careBorder = Color(0xFFD6E6E3);
+const _careBorder = Color(0xFFD9E8E5);
 const _careInk = Color(0xFF183035);
 
 /// Caretaker admin: performance reports of the team. "Generate" calculates

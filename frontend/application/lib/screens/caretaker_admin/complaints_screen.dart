@@ -5,6 +5,7 @@ import '../../models/complaints/complaint_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/status_chip.dart';
+import '../../widgets/simple/motion.dart';
 import '../../widgets/simple/simple_list.dart';
 import '../../widgets/simple/simple_design.dart' show IconTile, SimpleCard;
 import '../../widgets/tables/resource_config.dart';
@@ -113,24 +114,18 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
       onRefresh: _reload,
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
-          SimpleCard(
-            padding: EdgeInsets.zero,
-            child: IntrinsicHeight(
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _Count('Open', open, AppColors.warning),
-                  const VerticalDivider(width: 1),
-                  _Count('Urgent', urgent, AppColors.danger),
-                  const VerticalDivider(width: 1),
-                  _Count('Resolved', done, AppColors.success),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 14),
+          StatTiles([
+            StatTileData('Open', '$open',
+                icon: Icons.error_outline_rounded, color: AppColors.warning),
+            StatTileData('Urgent', '$urgent',
+                icon: Icons.priority_high_rounded, color: AppColors.danger),
+            StatTileData('Resolved', '$done',
+                icon: Icons.check_circle_outline_rounded,
+                color: AppColors.success),
+          ]),
+          const SizedBox(height: 10),
           FilterSearchBar(
             controller: _search,
             onSearch: (_) => setState(() {}),
@@ -185,9 +180,10 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const IconTile(
+                          IconTile(
                             Icons.report_problem_outlined,
                             size: 40,
+                            color: AppColors.status(c.status),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -250,35 +246,13 @@ class _AdminComplaintsScreenState extends State<AdminComplaintsScreen> {
   }
 }
 
-class _Count extends StatelessWidget {
-  const _Count(this.label, this.value, this.color);
-
-  final String label;
-  final int value;
-  final Color color;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
-    return Expanded(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 14),
-        child: Column(
-          children: [
-            Text(
-              '$value',
-              style: t.headlineSmall?.copyWith(
-                color: color,
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-            Text(label, style: t.bodySmall),
-          ],
-        ),
-      ),
-    );
-  }
-}
+final _metaColors = <IconData, Color>{
+  Icons.person_outline: Accents.blue,
+  Icons.medical_services_outlined: Accents.teal,
+  Icons.label_outline: Accents.violet,
+  Icons.flag_outlined: Accents.orange,
+  Icons.schedule: Accents.cyan,
+};
 
 class _Meta extends StatelessWidget {
   const _Meta(this.icon, this.text);
@@ -290,7 +264,7 @@ class _Meta extends StatelessWidget {
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 14, color: AppColors.textMuted),
+      Icon(icon, size: 15, color: _metaColors[icon] ?? Accents.of(icon)),
       const SizedBox(width: 4),
       ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 200),

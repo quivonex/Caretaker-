@@ -13,6 +13,9 @@ import '../../widgets/tables/resource_config.dart';
 import '../../widgets/tables/resource_detail.dart';
 import '../shared/context_ext.dart';
 import '../shared/invoice_resources.dart';
+import '../../widgets/simple/motion.dart';
+import '../../widgets/simple/simple_design.dart' show IconTile, SimpleCard;
+import '../../widgets/simple/simple_list.dart' show statusCounts;
 
 class AdminInvoicesScreen extends StatefulWidget {
   const AdminInvoicesScreen({super.key});
@@ -184,46 +187,29 @@ class _AdminInvoicesScreenState extends State<AdminInvoicesScreen> {
   }
 
   Widget _invoiceHeader(int? count) {
+    final items = _items ?? const <InvoiceModel>[];
+    final counts = statusCounts(items.map((i) => i.status));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const _InvoiceBanner(),
-        const SizedBox(height: 14),
+        if (items.isNotEmpty) ...[
+          StatTiles([
+            StatTileData('Total', '${items.length}',
+                icon: Icons.receipt_long_outlined, color: Accents.blue),
+            for (final c in counts.take(2))
+              StatTileData(Fmt.label(c.key), '${c.value}',
+                  color: AppColors.status(c.key.toUpperCase())),
+          ]),
+          const SizedBox(height: 10),
+        ],
         SearchFilterBar(
-          controller: _search, hintText: 'Search invoices…',
+          controller: _search, hintText: 'Search invoices',
           onChanged: (_) => setState(() => _visible = _pageSize), onRefresh: _reload,
           options: [
           if (_config.filters.isNotEmpty) SearchFilterOption(label: 'All', selected: _filter == null, onTap: _clearFilter),
           for (final filter in _config.filters)
             SearchFilterOption(label: filter.label, activeLabel: switch (filter.label) { 'Date range' => _filterValue(filter.label) ?? 'Date', 'Customer' => _filterValue(filter.label) ?? 'Customer', 'Status' when _selectedStatus != null => Fmt.label(_selectedStatus), _ => filter.label }, selected: _filter == filter.label, onTap: () => _applyFilter(filter)),
           ],
-        ),
-        const SizedBox(height: 14),
-        Container(
-          padding: const EdgeInsets.all(7),
-          decoration: BoxDecoration(
-            color: const Color(0xFFF5FAF9),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFA5C0BC)),
-          ),
-          child: Row(
-            children: [
-              const _InvoiceIcon(Icons.receipt_long_outlined, size: 34),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text(
-                  'Invoices',
-                  style: TextStyle(
-                    color: _invoiceInk,
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-              ),
-              if (count != null)
-                TonalPill(count == 1 ? '1 record' : '$count records'),
-            ],
-          ),
         ),
         const SizedBox(height: 12),
       ],
@@ -269,7 +255,7 @@ class _AdminInvoicesScreenState extends State<AdminInvoicesScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.fromLTRB(
                 16,
-                4,
+                12,
                 16,
                 primary == null ? 24 : 96,
               ),
@@ -330,154 +316,6 @@ const _invoiceGradient = LinearGradient(
   colors: [_invoiceNavy, Color(0xFF265C56), _invoiceTeal],
 );
 
-class _InvoiceBanner extends StatelessWidget {
-  const _InvoiceBanner();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: _invoiceGradient,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF86AFAA)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x333D5D59),
-            blurRadius: 12,
-            offset: Offset(0, 5),
-          ),
-        ],
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Invoices',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 27,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-                SizedBox(height: 4),
-                Text(
-                  'View and manage your invoices.',
-                  style: TextStyle(color: Color(0xFFEDF7F5), fontSize: 13),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          ExcludeSemantics(
-            child: SizedBox(
-              width: 76,
-              height: 68,
-              child: Stack(
-                children: [
-                  Positioned(
-                    top: 5,
-                    right: 10,
-                    child: Transform.rotate(
-                      angle: .13,
-                      child: Container(
-                        width: 47,
-                        height: 54,
-                        padding: const EdgeInsets.fromLTRB(9, 11, 7, 8),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(9),
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Colors.white, Color(0xFFD3E5E3)],
-                          ),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x66162E2B),
-                              blurRadius: 8,
-                              offset: Offset(2, 5),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            for (final width in [27.0, 23.0, 15.0])
-                              Container(
-                                width: width,
-                                height: 4,
-                                margin: const EdgeInsets.only(bottom: 4),
-                                decoration: BoxDecoration(
-                                  gradient: _invoiceGradient,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    right: 3,
-                    bottom: 3,
-                    child: Container(
-                      width: 29,
-                      height: 29,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          begin: Alignment.topLeft,
-                          end: Alignment.bottomRight,
-                          colors: [Color(0xFFD3C69E), Color(0xFFB08859)],
-                        ),
-                        border: Border.all(color: const Color(0xFFE7E0C8)),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Color(0x6618312E),
-                            blurRadius: 5,
-                            offset: Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: const Icon(
-                        Icons.currency_rupee_rounded,
-                        color: Colors.white,
-                        size: 16,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _InvoiceIcon extends StatelessWidget {
-  const _InvoiceIcon(this.icon, {required this.size});
-
-  final IconData icon;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: const Color(0xFFE1EDEB),
-      borderRadius: BorderRadius.circular(10),
-    ),
-    child: Icon(icon, color: _invoiceNavy, size: size * .55),
-  );
-}
-
 class _InvoiceCard extends StatelessWidget {
   const _InvoiceCard({required this.invoice, required this.onTap});
 
@@ -487,103 +325,53 @@ class _InvoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final status = invoice.status;
-    final text = Theme.of(context).textTheme;
-    return Card(
-      color: Colors.white,
-      margin: const EdgeInsets.only(bottom: 12),
-      elevation: 1,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(color: Color(0xFFDCE6E5)),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
+    final t = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: SimpleCard(
         onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(13, 13, 13, 8),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  const _InvoiceIcon(Icons.receipt_long_outlined, size: 40),
-                  const SizedBox(width: 9),
-                  Expanded(
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: AlignmentDirectional.centerStart,
-                      child: Text(
-                        invoice.invoiceNumber,
-                        maxLines: 1,
-                        softWrap: false,
-                        style: text.titleMedium?.copyWith(
-                          color: _invoiceInk,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              if (status != null && status.isNotEmpty) ...[
-                const SizedBox(height: 4),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: StatusChip(status),
-                ),
-              ],
-              const SizedBox(height: 11),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 9,
-                ),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFFEAF2F1), Color(0xFFF5FAF9)],
-                  ),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Text(
-                  Fmt.money(invoice.totalAmount) ?? '-',
-                  style: text.titleLarge?.copyWith(
-                    color: _invoiceInk,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              _InvoiceMeta(
-                Icons.calendar_today_outlined,
-                Fmt.date(invoice.invoiceDate) ?? '-',
-              ),
-              const SizedBox(height: 7),
-              _InvoiceMeta(
-                Icons.mail_outline_rounded,
-                Fmt.text(invoice.customerEmail),
-              ),
-              const SizedBox(height: 5),
-              const Divider(height: 1, color: Color(0xFFE5ECEB)),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton(
-                  onPressed: onTap,
-                  style: TextButton.styleFrom(foregroundColor: _invoiceNavy),
-                  child: const Wrap(
-                    spacing: 6,
-                    crossAxisAlignment: WrapCrossAlignment.center,
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                IconTile(Icons.receipt_long_outlined,
+                    size: 40,
+                    color: status == null || status.isEmpty
+                        ? Accents.blue
+                        : AppColors.status(status.toUpperCase())),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'View details',
-                        style: TextStyle(fontWeight: FontWeight.w700),
-                      ),
-                      Icon(Icons.arrow_forward_rounded, size: 17),
+                      Text(invoice.invoiceNumber,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.titleSmall),
+                      Text(Fmt.money(invoice.totalAmount) ?? '-',
+                          style: t.titleMedium?.copyWith(
+                              color: AppColors.text,
+                              fontWeight: FontWeight.w700)),
                     ],
                   ),
                 ),
-              ),
-            ],
-          ),
+                if (status != null && status.isNotEmpty) StatusChip(status),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 14,
+              runSpacing: 4,
+              children: [
+                _InvoiceMeta(Icons.event_rounded, Accents.violet,
+                    Fmt.date(invoice.invoiceDate) ?? '-'),
+                _InvoiceMeta(Icons.alternate_email_rounded, Accents.blue,
+                    Fmt.text(invoice.customerEmail)),
+              ],
+            ),
+          ],
         ),
       ),
     );
@@ -591,19 +379,24 @@ class _InvoiceCard extends StatelessWidget {
 }
 
 class _InvoiceMeta extends StatelessWidget {
-  const _InvoiceMeta(this.icon, this.value);
+  const _InvoiceMeta(this.icon, this.color, this.value);
 
   final IconData icon;
+  final Color color;
   final String value;
 
   @override
   Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
+    mainAxisSize: MainAxisSize.min,
     children: [
-      Icon(icon, size: 17, color: _invoiceTeal),
-      const SizedBox(width: 8),
-      Expanded(
-        child: Text(value, style: const TextStyle(color: Color(0xFF465A57))),
+      Icon(icon, size: 15, color: color),
+      const SizedBox(width: 5),
+      ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 220),
+        child: Text(value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.bodySmall),
       ),
     ],
   );
@@ -616,71 +409,12 @@ class _InvoiceCreateButton extends StatelessWidget {
   final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) {
-    final shape = RoundedRectangleBorder(
-      borderRadius: BorderRadius.circular(13),
-    );
-    return Container(
-      padding: const EdgeInsets.only(bottom: 2),
-      decoration: ShapeDecoration(
-        color: _invoiceInk,
-        shape: shape,
-        shadows: const [
-          BoxShadow(
-            color: Color(0x445E827D),
-            blurRadius: 8,
-            offset: Offset(0, 3),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        shape: shape,
-        clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: BoxDecoration(
-            gradient: _invoiceGradient,
-            borderRadius: BorderRadius.circular(13),
-            border: Border.all(color: Colors.white, width: 2),
-          ),
-          child: InkWell(
-            onTap: onTap,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(3),
-                      decoration: BoxDecoration(
-                        color: const Color(0x33FFFFFF),
-                        borderRadius: BorderRadius.circular(7),
-                        border: Border.all(color: Colors.white54),
-                      ),
-                      child: Icon(action.icon, size: 15, color: Colors.white),
-                    ),
-                    const SizedBox(width: 6),
-                    Flexible(
-                      child: Text(
-                        action.label,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => FloatingActionButton.extended(
+        heroTag: null,
+        onPressed: onTap,
+        icon: Icon(action.icon),
+        label: Text(action.label),
+      );
 }
 
 class _InvoiceFilterDialog extends StatelessWidget {

@@ -6,6 +6,8 @@ import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../api/api_exception.dart';
 import '../../widgets/dialogs/dialogs.dart';
+import '../../widgets/simple/motion.dart';
+import '../../widgets/simple/simple_design.dart' show IconTile;
 import '../../widgets/tables/resource_config.dart';
 import 'context_ext.dart';
 import 'rating_resources.dart';
@@ -106,6 +108,14 @@ ResourceConfig<NotificationModel> notificationConfig(BuildContext context) {
   );
 }
 
+final _labelColors = <IconData, Color>{
+  Icons.person_outline: Accents.blue,
+  Icons.description_outlined: Accents.violet,
+  Icons.chat_bubble_outline: Accents.teal,
+  Icons.local_offer_outlined: Accents.orange,
+  Icons.tag: Accents.pink,
+};
+
 class _SendNotificationDialog extends StatefulWidget {
   const _SendNotificationDialog({
     required this.recipientId,
@@ -122,8 +132,7 @@ class _SendNotificationDialog extends StatefulWidget {
 class _SendNotificationDialogState extends State<_SendNotificationDialog> {
   static const _navy = Color(0xFF0A4F49);
   static const _blue = Color(0xFF0D726A);
-  static const _gold = Color(0xFFB7AA8E);
-  static const _border = Color(0xFFBDD0CD);
+  static const _border = Color(0xFFD9E8E5);
   final _form = GlobalKey<FormState>();
   late final TextEditingController _recipient;
   final _title = TextEditingController();
@@ -209,8 +218,8 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
     padding: const EdgeInsets.only(bottom: 6),
     child: Row(
       children: [
-        Icon(icon, color: _blue, size: 18),
-        const SizedBox(width: 7),
+        IconTile(icon, size: 26, color: _labelColors[icon]),
+        const SizedBox(width: 8),
         Expanded(child: Text(text, style: const TextStyle(
           color: _navy, fontWeight: FontWeight.w700, fontSize: 13,
         ))),
@@ -253,46 +262,31 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
     ],
   );
 
-  Widget _header() => ClipRRect(
-    borderRadius: const BorderRadius.vertical(top: Radius.circular(21)),
-    child: CustomPaint(
-      painter: _SendHeaderPainter(),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(15, 14, 10, 14),
-        child: Row(
-          children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text('CARE CONNECT', style: TextStyle(
-                    color: _blue, fontSize: 10, fontWeight: FontWeight.w800,
-                    letterSpacing: 1,
-                  )),
-                  const SizedBox(height: 6),
-                  const Text('Send Notification', style: TextStyle(
-                    color: _navy, fontSize: 21, fontWeight: FontWeight.w800,
-                  )),
-                  const SizedBox(height: 5),
-                  Container(width: 36, height: 3, color: _gold),
-                  const SizedBox(height: 6),
-                  const Text('Deliver important updates.', style: TextStyle(
-                    color: Color(0xFF657775), fontSize: 11,
-                  )),
-                ],
-              ),
-            ),
-            const SizedBox(width: 12),
-            const Icon(Icons.send_rounded, color: Colors.white, size: 36),
-            IconButton(
-              tooltip: 'Close',
-              visualDensity: VisualDensity.compact,
-              onPressed: _saving ? null : () => Navigator.of(context).pop(),
-              icon: const Icon(Icons.close, color: Colors.white, size: 19),
-            ),
-          ],
+  Widget _header() => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 14, 6, 4),
+    child: Row(
+      children: [
+        const IconTile(Icons.send_rounded, size: 40, color: Accents.blue),
+        const SizedBox(width: 12),
+        const Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Send Notification', style: TextStyle(
+                color: _navy, fontSize: 18, fontWeight: FontWeight.w700,
+              )),
+              Text('Send an update to this user.', style: TextStyle(
+                color: Color(0xFF657775), fontSize: 12,
+              )),
+            ],
+          ),
         ),
-      ),
+        IconButton(
+          tooltip: 'Close',
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          icon: const Icon(Icons.close_rounded, color: _navy, size: 20),
+        ),
+      ],
     ),
   );
 
@@ -345,10 +339,14 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        _field(icon: Icons.person_outline, label: 'Recipient user ID *',
-                            hint: 'Enter recipient user ID', keyName: 'recipient_id',
-                            controller: _recipient, numeric: true, requiredField: true),
-                        const SizedBox(height: 12),
+                        // The user is known when opened from a customer,
+                        // caretaker or request, so the ID is not shown.
+                        if (widget.recipientId == null) ...[
+                          _field(icon: Icons.person_outline, label: 'Recipient user ID *',
+                              hint: 'Enter recipient user ID', keyName: 'recipient_id',
+                              controller: _recipient, numeric: true, requiredField: true),
+                          const SizedBox(height: 12),
+                        ],
                         _field(icon: Icons.description_outlined, label: 'Notification Title *',
                             hint: 'Enter notification title', keyName: 'title',
                             controller: _title, requiredField: true),
@@ -463,30 +461,4 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
       ),
     );
   }
-}
-
-class _SendHeaderPainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..shader = const LinearGradient(
-      colors: [Colors.white, Color(0xFFCCDEDC)],
-    ).createShader(rect));
-    final curve = Path()
-      ..moveTo(size.width * .78, 0)
-      ..quadraticBezierTo(size.width * .62, size.height * .5, size.width * .71, size.height);
-    final panel = Path.from(curve)
-      ..lineTo(size.width, size.height)
-      ..lineTo(size.width, 0)
-      ..close();
-    canvas.drawPath(panel, Paint()..shader = const LinearGradient(
-      colors: [Color(0xFF0B9586), Color(0xFF0A4F49)],
-      begin: Alignment.topLeft, end: Alignment.bottomRight,
-    ).createShader(rect));
-    canvas.drawPath(curve, Paint()..color = const Color(0xFFB7AA8E)
-      ..strokeWidth = 3..style = PaintingStyle.stroke);
-  }
-
-  @override
-  bool shouldRepaint(covariant _SendHeaderPainter oldDelegate) => false;
 }
