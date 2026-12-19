@@ -235,7 +235,7 @@ class _ServiceDetails extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topRight,
             end: Alignment.bottomLeft,
-            colors: [Color(0xFFF2ECF6), Color(0xFFF7F9FC), Colors.white],
+            colors: [Color(0xFFF2ECF6), Color(0xFFF7FCFB), Colors.white],
           ),
           child: Column(
             children: [

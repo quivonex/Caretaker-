@@ -202,9 +202,9 @@ class _AdminInvoicesScreenState extends State<AdminInvoicesScreen> {
         Container(
           padding: const EdgeInsets.all(7),
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
+            color: const Color(0xFFF5FAF9),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFA5AEC0)),
+            border: Border.all(color: const Color(0xFFA5C0BC)),
           ),
           child: Row(
             children: [
@@ -323,11 +323,11 @@ String _invoiceDateLabel(DateTime date) {
   return '${date.day} ${months[date.month - 1]}';
 }
 
-const _invoiceInk = Color(0xFF1B2333);
-const _invoiceNavy = Color(0xFF1C284B);
-const _invoiceTeal = Color(0xFF253766);
+const _invoiceInk = Color(0xFF1B3330);
+const _invoiceNavy = Color(0xFF1E4944);
+const _invoiceTeal = Color(0xFF28635C);
 const _invoiceGradient = LinearGradient(
-  colors: [_invoiceNavy, Color(0xFF23335F), _invoiceTeal],
+  colors: [_invoiceNavy, Color(0xFF265C56), _invoiceTeal],
 );
 
 class _InvoiceBanner extends StatelessWidget {
@@ -339,10 +339,10 @@ class _InvoiceBanner extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: _invoiceGradient,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFF8694AF)),
+        border: Border.all(color: const Color(0xFF86AFAA)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x333D485D),
+            color: Color(0x333D5D59),
             blurRadius: 12,
             offset: Offset(0, 5),
           ),
@@ -366,7 +366,7 @@ class _InvoiceBanner extends StatelessWidget {
                 SizedBox(height: 4),
                 Text(
                   'View and manage your invoices.',
-                  style: TextStyle(color: Color(0xFFEDF1F7), fontSize: 13),
+                  style: TextStyle(color: Color(0xFFEDF7F5), fontSize: 13),
                 ),
               ],
             ),
@@ -392,11 +392,11 @@ class _InvoiceBanner extends StatelessWidget {
                           gradient: const LinearGradient(
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
-                            colors: [Colors.white, Color(0xFFD3D9E5)],
+                            colors: [Colors.white, Color(0xFFD3E5E3)],
                           ),
                           boxShadow: const [
                             BoxShadow(
-                              color: Color(0x6615202F),
+                              color: Color(0x66162E2B),
                               blurRadius: 8,
                               offset: Offset(2, 5),
                             ),
@@ -437,7 +437,7 @@ class _InvoiceBanner extends StatelessWidget {
                         border: Border.all(color: const Color(0xFFE7E0C8)),
                         boxShadow: const [
                           BoxShadow(
-                            color: Color(0x66172332),
+                            color: Color(0x6618312E),
                             blurRadius: 5,
                             offset: Offset(0, 3),
                           ),
@@ -471,7 +471,7 @@ class _InvoiceIcon extends StatelessWidget {
     width: size,
     height: size,
     decoration: BoxDecoration(
-      color: const Color(0xFFE1E5ED),
+      color: const Color(0xFFE1EDEB),
       borderRadius: BorderRadius.circular(10),
     ),
     child: Icon(icon, color: _invoiceNavy, size: size * .55),
@@ -494,7 +494,7 @@ class _InvoiceCard extends StatelessWidget {
       elevation: 1,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(17),
-        side: const BorderSide(color: Color(0xFFDCDFE6)),
+        side: const BorderSide(color: Color(0xFFDCE6E5)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -540,7 +540,7 @@ class _InvoiceCard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   gradient: const LinearGradient(
-                    colors: [Color(0xFFEAEDF2), Color(0xFFF5F7FA)],
+                    colors: [Color(0xFFEAF2F1), Color(0xFFF5FAF9)],
                   ),
                   borderRadius: BorderRadius.circular(11),
                 ),
@@ -563,7 +563,7 @@ class _InvoiceCard extends StatelessWidget {
                 Fmt.text(invoice.customerEmail),
               ),
               const SizedBox(height: 5),
-              const Divider(height: 1, color: Color(0xFFE5E7EC)),
+              const Divider(height: 1, color: Color(0xFFE5ECEB)),
               Align(
                 alignment: Alignment.centerRight,
                 child: TextButton(
@@ -603,7 +603,7 @@ class _InvoiceMeta extends StatelessWidget {
       Icon(icon, size: 17, color: _invoiceTeal),
       const SizedBox(width: 8),
       Expanded(
-        child: Text(value, style: const TextStyle(color: Color(0xFF464D5A))),
+        child: Text(value, style: const TextStyle(color: Color(0xFF465A57))),
       ),
     ],
   );
@@ -627,7 +627,7 @@ class _InvoiceCreateButton extends StatelessWidget {
         shape: shape,
         shadows: const [
           BoxShadow(
-            color: Color(0x445E6A82),
+            color: Color(0x445E827D),
             blurRadius: 8,
             offset: Offset(0, 3),
           ),
@@ -750,7 +750,7 @@ class _InvoiceFilterDialog extends StatelessWidget {
                           Text(
                             subtitle,
                             style: text.bodySmall?.copyWith(
-                              color: const Color(0xFFDEE2E9),
+                              color: const Color(0xFFDEE9E8),
                             ),
                           ),
                         ],
@@ -839,8 +839,8 @@ class _InvoiceStatusOption extends StatelessWidget {
       'GENERATED' => (
       Icons.check_circle_outline_rounded,
       'Successfully generated',
-      const Color(0xFFEBEDF0),
-      const Color(0xFF2E384C),
+      const Color(0xFFEBF0EF),
+      const Color(0xFF2E4C48),
       ),
       'CANCELLED' => (
       Icons.cancel_outlined,
@@ -851,7 +851,7 @@ class _InvoiceStatusOption extends StatelessWidget {
       _ => (
       Icons.receipt_long_outlined,
       '',
-      const Color(0xFFEAECF1),
+      const Color(0xFFEAF1F0),
       _invoiceInk,
       ),
     };
@@ -890,7 +890,7 @@ class _InvoiceStatusOption extends StatelessWidget {
               ? null
               : Text(
             description,
-            style: const TextStyle(color: Color(0xFF5E636C)),
+            style: const TextStyle(color: Color(0xFF5E6C6A)),
           ),
           trailing: Icon(
             selected ? Icons.check_rounded : Icons.chevron_right_rounded,
@@ -920,12 +920,12 @@ class _InvoiceDateDialog extends StatefulWidget {
 }
 
 class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
-  static const _purple = Color(0xFF1E40AF);
-  static const _dark = Color(0xFF1E3A8A);
+  static const _purple = Color(0xFF0D726A);
+  static const _dark = Color(0xFF0A4F49);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF1D4ED8), _purple, _dark],
+    colors: [Color(0xFF0B9586), _purple, _dark],
   );
 
   DateTime? _start;
@@ -990,14 +990,14 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF7891D6)),
+          border: Border.all(color: const Color(0xFF7DD1C7)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               label,
-              style: const TextStyle(fontSize: 11, color: Color(0xFF2B3E72)),
+              style: const TextStyle(fontSize: 11, color: Color(0xFF2F6E67)),
             ),
             const SizedBox(height: 4),
             Text(
@@ -1029,7 +1029,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFFB2BBCD)),
+        border: Border.all(color: const Color(0xFFB2CDC9)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1075,7 +1075,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                     child: Text(
                       labels.narrowWeekdays[(firstWeekday + i) % 7],
                       style: const TextStyle(
-                        color: Color(0xFF1D4ED8),
+                        color: Color(0xFF0B9586),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -1134,7 +1134,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                   bottom: 4,
                   child: DecoratedBox(
                     decoration: BoxDecoration(
-                      color: const Color(0xFFC8CFDD),
+                      color: const Color(0xFFC8DDDA),
                       borderRadius: BorderRadius.horizontal(
                         left: start ? const Radius.circular(20) : Radius.zero,
                         right: end ? const Radius.circular(20) : Radius.zero,
@@ -1161,7 +1161,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: !enabled
-                        ? const Color(0xFF8391AC)
+                        ? const Color(0xFF83ACA7)
                         : endpoint
                         ? Colors.white
                         : inRange || isToday
@@ -1194,7 +1194,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
             borderRadius: BorderRadius.circular(23),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x551E40AF),
+                color: Color(0x550D726A),
                 blurRadius: 20,
                 offset: Offset(0, 7),
               ),
@@ -1206,7 +1206,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFBFDBFE)],
+                colors: [Colors.white, Color(0xFFBFE2DD)],
               ),
               borderRadius: BorderRadius.circular(23),
               border: Border.all(color: Colors.white, width: 2),
@@ -1287,7 +1287,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF7891D6)),
+                              side: const BorderSide(color: Color(0xFF7DD1C7)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),
@@ -1301,7 +1301,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: canApply ? _gradient : null,
-                              color: canApply ? null : const Color(0xFF293C6F),
+                              color: canApply ? null : const Color(0xFF2C6C64),
                               borderRadius: BorderRadius.circular(11),
                             ),
                             child: FilledButton(
@@ -1311,7 +1311,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                                 disabledBackgroundColor: Colors.transparent,
                                 foregroundColor: Colors.white,
                                 disabledForegroundColor: const Color(
-                                  0xFFD2E4F2,
+                                  0xFFD4F0ED,
                                 ),
                                 minimumSize: const Size(0, 44),
                                 padding: const EdgeInsets.symmetric(

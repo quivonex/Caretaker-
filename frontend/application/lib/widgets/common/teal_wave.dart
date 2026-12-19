@@ -53,7 +53,7 @@ class _TealWavePainter extends CustomPainter {
     final rect = Offset.zero & size;
     canvas.drawPath(
       _wave(size, 0.10),
-      Paint()..color = const Color(0x553B82F6),
+      Paint()..color = const Color(0x552BAE9F),
     );
     canvas.drawPath(
       _wave(size, 0),

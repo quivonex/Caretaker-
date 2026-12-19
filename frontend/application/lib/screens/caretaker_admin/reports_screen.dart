@@ -19,8 +19,8 @@ class AdminReportsScreen extends StatefulWidget {
 }
 
 class _AdminReportsScreenState extends State<AdminReportsScreen> {
-  static const _navy = Color(0xFF1E3A8A);
-  static const _blue = Color(0xFF3B82F6);
+  static const _navy = Color(0xFF0A4F49);
+  static const _blue = Color(0xFF2BAE9F);
   static const _gold = Color(0xFFB7AA8E);
   late final ResourceConfig<ReportModel> _config;
   late Loader<ReportModel> _loader;
@@ -102,7 +102,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF344A85), _navy])),
+              decoration: const BoxDecoration(gradient: LinearGradient(colors: [Color(0xFF388178), _navy])),
               child: Row(children: [
                 const Icon(Icons.bar_chart_rounded, color: Colors.white),
                 const SizedBox(width: 12),
@@ -113,8 +113,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
             Flexible(child: SingleChildScrollView(padding: const EdgeInsets.all(14), child: Column(children: [
               for (final v in values)
                 Padding(padding: const EdgeInsets.only(bottom: 8), child: Material(
-                  color: _filter == filter && _value == v ? const Color(0xFFDBEAFE) : const Color(0xFFF1F5F9),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFBFDBFE))),
+                  color: _filter == filter && _value == v ? const Color(0xFFDCEFEC) : const Color(0xFFEDF6F5),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12), side: const BorderSide(color: Color(0xFFBFE2DD))),
                   child: ListTile(
                     leading: Icon(_filter == filter && _value == v ? Icons.check_circle_rounded : Icons.radio_button_unchecked, color: _blue),
                     title: Text(Fmt.label(v), style: const TextStyle(color: _navy, fontWeight: FontWeight.w600)),
@@ -181,20 +181,20 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
   }
 
   Widget _banner() => Container(
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: _blue, width: 2.2), boxShadow: const [BoxShadow(color: Color(0x331E3A8A), blurRadius: 18, offset: Offset(0, 8)), BoxShadow(color: Color(0x181E40AF), blurRadius: 5, offset: Offset(0, 2))]),
+    decoration: BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: _blue, width: 2.2), boxShadow: const [BoxShadow(color: Color(0x330A4F49), blurRadius: 18, offset: Offset(0, 8)), BoxShadow(color: Color(0x180D726A), blurRadius: 5, offset: Offset(0, 2))]),
     child: ClipRRect(borderRadius: BorderRadius.circular(18), child: Stack(children: [
       Positioned.fill(child: CustomPaint(painter: _ReportBannerPainter())),
       Padding(padding: const EdgeInsets.fromLTRB(14, 12, 10, 12), child: Row(children: [
         Expanded(flex: 6, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFB9BFCC))), child: const Text('BUSINESS INSIGHTS', style: TextStyle(color: _navy, fontSize: 10, fontWeight: FontWeight.w800))),
+          Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20), border: Border.all(color: const Color(0xFFB9CCC9))), child: const Text('BUSINESS INSIGHTS', style: TextStyle(color: _navy, fontSize: 10, fontWeight: FontWeight.w800))),
           const SizedBox(height: 6),
           const FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text('Reports', style: TextStyle(color: _navy, fontSize: 26, fontWeight: FontWeight.w800))),
           const SizedBox(height: 4),
           Container(width: 36, height: 3, decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(4))),
           const SizedBox(height: 5),
-          const Text('Analyze, track and manage\nyour business insights.', style: TextStyle(color: Color(0xFF555C69), fontSize: 12, height: 1.3)),
+          const Text('Analyze, track and manage\nyour business insights.', style: TextStyle(color: Color(0xFF556966), fontSize: 12, height: 1.3)),
           const SizedBox(height: 8),
-          Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Color(0x221E3A8A), blurRadius: 6, offset: Offset(0, 3))]), child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
+          Container(padding: const EdgeInsets.all(5), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(10), boxShadow: const [BoxShadow(color: Color(0x220A4F49), blurRadius: 6, offset: Offset(0, 3))]), child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
             const Icon(Icons.bar_chart_rounded, size: 17, color: _navy), const SizedBox(width: 5),
             const Text('Total Reports', style: TextStyle(color: _navy, fontSize: 11, fontWeight: FontWeight.w700)), const SizedBox(width: 7),
             Container(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3), decoration: BoxDecoration(borderRadius: BorderRadius.circular(6), gradient: const LinearGradient(colors: [Color(0xFFE3DBC2), _gold])), child: Text(_total?.toString() ?? '—', style: const TextStyle(color: _navy, fontSize: 16, fontWeight: FontWeight.w800))),
@@ -224,12 +224,12 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       child: Ink(
         decoration: BoxDecoration(
           gradient: const LinearGradient(
-            colors: [Color(0xFF344A85), _navy],
+            colors: [Color(0xFF388178), _navy],
           ),
           borderRadius: BorderRadius.circular(12),
           border: Border.all(color: _blue, width: 1.5),
           boxShadow: const [
-            BoxShadow(color: Color(0x331E3A8A), blurRadius: 7,
+            BoxShadow(color: Color(0x330A4F49), blurRadius: 7,
                 offset: Offset(0, 3)),
           ],
         ),
@@ -262,16 +262,16 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: const Color(0xFFEDF6F5),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFBFDBFE)),
+        border: Border.all(color: const Color(0xFFBFE2DD)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, color: _blue, size: 19),
           const SizedBox(height: 6),
-          Text(label, style: const TextStyle(color: Color(0xFF727884), fontSize: 11)),
+          Text(label, style: const TextStyle(color: Color(0xFF728482), fontSize: 11)),
           const SizedBox(height: 3),
           Text(value, style: const TextStyle(color: _navy, fontSize: 13, fontWeight: FontWeight.w700)),
         ],
@@ -285,8 +285,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(17),
-        border: Border.all(color: const Color(0xFFB9C0CD)),
-        boxShadow: const [BoxShadow(color: Color(0x221E3A8A), blurRadius: 12, offset: Offset(0, 5))],
+        border: Border.all(color: const Color(0xFFB9CDCA)),
+        boxShadow: const [BoxShadow(color: Color(0x220A4F49), blurRadius: 12, offset: Offset(0, 5))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
@@ -296,15 +296,15 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: const BoxDecoration(
-                gradient: LinearGradient(colors: [Color(0xFFF4F6F9), Color(0xFFD9DEE7)]),
-                border: Border(bottom: BorderSide(color: Color(0xFFBFDBFE))),
+                gradient: LinearGradient(colors: [Color(0xFFF4F9F8), Color(0xFFD9E7E5)]),
+                border: Border(bottom: BorderSide(color: Color(0xFFBFE2DD))),
               ),
               child: Row(
                 children: [
                   Container(
                     padding: const EdgeInsets.all(11),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF344A85), _navy]),
+                      gradient: const LinearGradient(colors: [Color(0xFF388178), _navy]),
                       borderRadius: BorderRadius.circular(12),
                       border: Border.all(color: Colors.white),
                     ),
@@ -316,7 +316,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                     children: [
                       Text(item.title, style: const TextStyle(color: _navy, fontSize: 17, fontWeight: FontWeight.w800)),
                       const SizedBox(height: 3),
-                      Text('Report type: ${Fmt.label(item.reportType)}', style: const TextStyle(color: Color(0xFF555C69), fontSize: 12)),
+                      Text('Report type: ${Fmt.label(item.reportType)}', style: const TextStyle(color: Color(0xFF556966), fontSize: 12)),
                     ],
                   )),
                 ],
@@ -336,9 +336,9 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                   ),
                   if (item.dateTo != null) ...[
                     const SizedBox(height: 8),
-                    Align(alignment: Alignment.centerLeft, child: Text('To: ${Fmt.date(item.dateTo) ?? '—'}', style: const TextStyle(color: Color(0xFF555C69), fontSize: 12))),
+                    Align(alignment: Alignment.centerLeft, child: Text('To: ${Fmt.date(item.dateTo) ?? '—'}', style: const TextStyle(color: Color(0xFF556966), fontSize: 12))),
                   ],
-                  const Divider(height: 20, color: Color(0xFFE0E3E9)),
+                  const Divider(height: 20, color: Color(0xFFE0E9E8)),
                   Row(children: [
                     const Spacer(),
                     TextButton.icon(
@@ -371,7 +371,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
       children: [
         _banner(), const SizedBox(height: 16),
         _searchBar(), const SizedBox(height: 15),
-        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFEBEDF2), borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue)), child: Row(children: [const Icon(Icons.bar_chart_rounded, color: _navy), const SizedBox(width: 8), const Expanded(child: Text('Report Records', style: TextStyle(color: _navy, fontWeight: FontWeight.w700))), if (_items != null) Text('${items.length} ${items.length == 1 ? 'record' : 'records'}', style: const TextStyle(color: _navy, fontSize: 12))])),
+        Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFEBF2F1), borderRadius: BorderRadius.circular(12), border: Border.all(color: _blue)), child: Row(children: [const Icon(Icons.bar_chart_rounded, color: _navy), const SizedBox(width: 8), const Expanded(child: Text('Report Records', style: TextStyle(color: _navy, fontWeight: FontWeight.w700))), if (_items != null) Text('${items.length} ${items.length == 1 ? 'record' : 'records'}', style: const TextStyle(color: _navy, fontSize: 12))])),
         const SizedBox(height: 12),
         if (_error != null) StateCard(icon: Icons.wifi_off_rounded, title: 'Reports could not load', message: _error, onAction: _reload, isError: true)
         else if (_items == null) const Padding(padding: EdgeInsets.symmetric(vertical: 40), child: LoadingView())
@@ -386,14 +386,14 @@ class _ReportBannerPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFBFDBFE)]).createShader(rect));
+    canvas.drawRect(rect, Paint()..shader = const LinearGradient(colors: [Colors.white, Color(0xFFBFE2DD)]).createShader(rect));
     final w = size.width, h = size.height;
     final edge = Path()..moveTo(w * .69, 0)..quadraticBezierTo(w * .54, h * .55, w * .60, h);
     final right = Path.from(edge)..lineTo(w, h)..lineTo(w, 0)..close();
-    canvas.drawPath(right, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF465980), Color(0xFF192535)]).createShader(rect));
+    canvas.drawPath(right, Paint()..shader = const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF468078), Color(0xFF1A3431)]).createShader(rect));
     canvas.drawPath(edge, Paint()..color = const Color(0xFFB7AA8E)..style = PaintingStyle.stroke..strokeWidth = 4);
     final wave = Path()..moveTo(w * .49, h)..quadraticBezierTo(w * .77, h * .72, w, h * .84)..lineTo(w, h)..close();
-    canvas.drawPath(wave, Paint()..color = const Color(0xFF526489));
+    canvas.drawPath(wave, Paint()..color = const Color(0xFF528982));
     final shine = Path()..moveTo(w * .72, 0)..lineTo(w * .87, 0)
       ..lineTo(w * .64, h)..lineTo(w * .51, h)..close();
     canvas.save();
@@ -419,21 +419,21 @@ class _ReportArtPainter extends CustomPainter {
     final paper = RRect.fromRectAndRadius(
       const Rect.fromLTWH(12, 12, 76, 99), const Radius.circular(8),
     );
-    canvas.drawRRect(paper.shift(const Offset(7, 4)), Paint()..color = const Color(0xFFA8B1C2));
-    canvas.drawRRect(paper, Paint()..color = const Color(0xFFF7F9FC));
-    canvas.drawRRect(paper, Paint()..color = const Color(0xFFA6AFC2)..style = PaintingStyle.stroke..strokeWidth = 1.5);
+    canvas.drawRRect(paper.shift(const Offset(7, 4)), Paint()..color = const Color(0xFFA8C2BF));
+    canvas.drawRRect(paper, Paint()..color = const Color(0xFFF7FCFB));
+    canvas.drawRRect(paper, Paint()..color = const Color(0xFFA6C2BE)..style = PaintingStyle.stroke..strokeWidth = 1.5);
     for (final entry in [(24.0, 48.0), (34.0, 31.0)]) {
-      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(23, entry.$1, entry.$2, 5), const Radius.circular(2)), Paint()..color = const Color(0xFF97A2B8));
+      canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(23, entry.$1, entry.$2, 5), const Radius.circular(2)), Paint()..color = const Color(0xFF97B8B4));
     }
-    for (final bar in [(24.0, 76.0, 20.0, 0xFF91C4E1), (41.0, 62.0, 34.0, 0xFF2A4FB5), (58.0, 51.0, 45.0, 0xFF01386C)]) {
+    for (final bar in [(24.0, 76.0, 20.0, 0xFF95DDD5), (41.0, 62.0, 34.0, 0xFF31AE9F), (58.0, 51.0, 45.0, 0xFF06675B)]) {
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(bar.$1, bar.$2, 11, bar.$3), const Radius.circular(2)), Paint()..color = Color(bar.$4));
     }
-    canvas.drawLine(const Offset(21, 99), const Offset(75, 99), Paint()..color = const Color(0xFFB2BAC9)..strokeWidth = 1.5);
+    canvas.drawLine(const Offset(21, 99), const Offset(75, 99), Paint()..color = const Color(0xFFB2C9C6)..strokeWidth = 1.5);
     const center = Offset(89, 89);
-    canvas.drawCircle(center, 21, Paint()..color = const Color(0xFF1E3A8A));
+    canvas.drawCircle(center, 21, Paint()..color = const Color(0xFF0A4F49));
     canvas.drawCircle(center, 21, Paint()..color = Colors.white..style = PaintingStyle.stroke..strokeWidth = 2);
     canvas.drawArc(Rect.fromCircle(center: center, radius: 14), -1.57, 4.71, true, Paint()..color = const Color(0xFFB7AA8E));
-    canvas.drawArc(Rect.fromCircle(center: const Offset(86, 86), radius: 14), 3.14, 1.57, true, Paint()..color = const Color(0xFFBFDBFE));
+    canvas.drawArc(Rect.fromCircle(center: const Offset(86, 86), radius: 14), 3.14, 1.57, true, Paint()..color = const Color(0xFFBFE2DD));
     canvas.restore();
   }
 

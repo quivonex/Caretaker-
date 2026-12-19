@@ -280,7 +280,7 @@ class _ServiceIllustration extends CustomPainter {
     canvas.drawCircle(
       const Offset(37, 80),
       4,
-      Paint()..color = const Color(0xFF51648B),
+      Paint()..color = const Color(0xFF518B83),
     );
 
     final pin = Path()
@@ -326,7 +326,7 @@ class _ServiceIllustration extends CustomPainter {
       ..shader = const LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF8193B6), Color(0xFF3C5077)],
+        colors: [Color(0xFF81B6AF), Color(0xFF3C776F)],
       ).createShader(const Rect.fromLTWH(-17, -17, 34, 34));
     canvas.drawCircle(Offset.zero, 17, button);
     final play = Path()

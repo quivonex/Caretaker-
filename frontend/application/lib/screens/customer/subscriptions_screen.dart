@@ -194,7 +194,7 @@ class _PlanCard extends StatelessWidget {
         boxShadow: highlight
             ? const [
                 BoxShadow(
-                    color: Color(0x1A1D4ED8),
+                    color: Color(0x1A0B9586),
                     blurRadius: 16,
                     offset: Offset(0, 6))
               ]

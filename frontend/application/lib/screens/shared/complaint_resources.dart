@@ -234,9 +234,9 @@ class _ComplaintStatusDialog extends StatefulWidget {
 }
 
 class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
-  static const _navy = Color(0xFF1E3A8A);
-  static const _blue = Color(0xFF1E40AF);
-  static const _border = Color(0xFFC2C8D4);
+  static const _navy = Color(0xFF0A4F49);
+  static const _blue = Color(0xFF0D726A);
+  static const _border = Color(0xFFC2D4D2);
   static const _gold = Color(0xFFB7AA8E);
   final _formKey = GlobalKey<FormState>();
   late final TextEditingController _notes;
@@ -300,7 +300,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
         width: 34,
         height: 34,
         decoration: BoxDecoration(
-          color: const Color(0xFFE7EAF1),
+          color: const Color(0xFFE7F1F0),
           borderRadius: BorderRadius.circular(10),
         ),
         child: Icon(icon, color: _blue, size: 19),
@@ -323,7 +323,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
     hintText: hint,
     errorText: error,
     filled: true,
-    fillColor: const Color(0xFFF6F7F9),
+    fillColor: const Color(0xFFF6F9F9),
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
     border: OutlineInputBorder(
       borderRadius: BorderRadius.circular(13),
@@ -345,7 +345,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
       gradient: LinearGradient(
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
-        colors: [Color(0xFF2D3F70), _navy, Color(0xFF172231)],
+        colors: [Color(0xFF306D66), _navy, Color(0xFF18302D)],
       ),
     ),
     child: Row(
@@ -354,7 +354,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
           width: 48,
           height: 48,
           decoration: BoxDecoration(
-            color: const Color(0xFFEBEEF3),
+            color: const Color(0xFFEBF3F2),
             borderRadius: BorderRadius.circular(13),
             border: Border.all(color: Colors.white),
             boxShadow: const [
@@ -370,7 +370,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
             children: [
               const Text(
                 'COMPLAINT MANAGEMENT',
-                style: TextStyle(color: Color(0xFFD4D9E4), fontSize: 10, fontWeight: FontWeight.w700),
+                style: TextStyle(color: Color(0xFFD4E4E2), fontSize: 10, fontWeight: FontWeight.w700),
               ),
               const SizedBox(height: 5),
               const Text(
@@ -380,7 +380,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
               const SizedBox(height: 4),
               const Text(
                 'Manage complaint resolution',
-                style: TextStyle(color: Color(0xFFE5E8EF), fontSize: 12),
+                style: TextStyle(color: Color(0xFFE5EFEE), fontSize: 12),
               ),
               const SizedBox(height: 8),
               Container(width: 42, height: 3, decoration: BoxDecoration(color: _gold, borderRadius: BorderRadius.circular(3))),
@@ -403,7 +403,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
           style: OutlinedButton.styleFrom(
             foregroundColor: _navy,
-            backgroundColor: const Color(0xFFF1F5F9),
+            backgroundColor: const Color(0xFFEDF6F5),
             side: const BorderSide(color: _border),
             minimumSize: const Size(0, 48),
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
@@ -418,9 +418,9 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
           decoration: BoxDecoration(
             gradient: const LinearGradient(colors: [_blue, _navy]),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: const Color(0xFF3B82F6), width: 2),
+            border: Border.all(color: const Color(0xFF2BAE9F), width: 2),
             boxShadow: const [
-              BoxShadow(color: Color(0x401E3A8A), blurRadius: 8, offset: Offset(0, 4)),
+              BoxShadow(color: Color(0x400A4F49), blurRadius: 8, offset: Offset(0, 4)),
             ],
           ),
           child: Padding(
@@ -521,7 +521,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
                         Text(_error!, style: const TextStyle(color: Color(0xFF854F4C))),
                       ],
                       const SizedBox(height: 16),
-                      const Divider(color: Color(0xFFE0E3E9)),
+                      const Divider(color: Color(0xFFE0E9E8)),
                       const SizedBox(height: 8),
                       _actions(),
                     ],

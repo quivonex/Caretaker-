@@ -370,7 +370,7 @@ class AvailabilityStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = available ? const Color(0xFF313C51) : const Color(0xFF80535B);
+    final tone = available ? const Color(0xFF31514D) : const Color(0xFF80535B);
     return DecoratedBox(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(24),
@@ -489,7 +489,7 @@ void showAvailabilitySuccess(ScaffoldMessengerState messenger, String message) {
               colors: [Colors.white, Color(0xFFF5FAF7)],
             ),
             boxShadow: const [
-              BoxShadow(color: Color(0x252D3647), blurRadius: 12, offset: Offset(0, 5)),
+              BoxShadow(color: Color(0x252D4744), blurRadius: 12, offset: Offset(0, 5)),
             ],
           ),
           child: ClipRRect(

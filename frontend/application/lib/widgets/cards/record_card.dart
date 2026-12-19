@@ -25,11 +25,11 @@ class RecordCard extends StatelessWidget {
   // Enable only for Admin Requests page.
   final bool modernSplit;
 
-  static const _navy = Color(0xFF212F57);
-  static const _teal = Color(0xFF2A3D71);
+  static const _navy = Color(0xFF24544F);
+  static const _teal = Color(0xFF2E6D66);
   static const _orange = Color(0xFFB9906E);
-  static const _darkText = Color(0xFF1E2739);
-  static const _mutedText = Color(0xFF626875);
+  static const _darkText = Color(0xFF1E3935);
+  static const _mutedText = Color(0xFF627572);
 
   static String _initials(String value) {
     final parts = value
@@ -69,11 +69,11 @@ class RecordCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 3),
 
       decoration: BoxDecoration(
-        color: const Color(0xFFC1C6D0),
+        color: const Color(0xFFC1D0CE),
         borderRadius: radius,
         boxShadow: const [
           BoxShadow(
-            color: Color(0x26212F57),
+            color: Color(0x2624544F),
             blurRadius: 12,
             offset: Offset(0, 5),
           ),
@@ -102,7 +102,7 @@ class RecordCard extends StatelessWidget {
                     begin: Alignment.centerLeft,
                     end: Alignment.centerRight,
                     colors: [
-                      Color(0xFF1F2E41),
+                      Color(0xFF213F3C),
                       _navy,
                       _teal,
                     ],
@@ -214,8 +214,8 @@ class RecordCard extends StatelessWidget {
                                 begin: Alignment.topLeft,
                                 end: Alignment.bottomRight,
                                 colors: [
-                                  Color(0xFFF3F4F7),
-                                  Color(0xFFD7DBE3),
+                                  Color(0xFFF3F7F6),
+                                  Color(0xFFD7E3E1),
                                 ],
                               ),
 
@@ -224,7 +224,7 @@ class RecordCard extends StatelessWidget {
 
                               border: Border.all(
                                 color:
-                                const Color(0xFFC3C9D4),
+                                const Color(0xFFC3D4D2),
                               ),
                             ),
 
@@ -304,7 +304,7 @@ class RecordCard extends StatelessWidget {
                       const Divider(
                         height: 1,
                         thickness: 1,
-                        color: Color(0xFFE1E3E7),
+                        color: Color(0xFFE1E7E6),
                       ),
 
                       // =====================================
@@ -329,7 +329,7 @@ class RecordCard extends StatelessWidget {
 
                             style: TextButton.styleFrom(
                               foregroundColor:
-                              const Color(0xFF263767),
+                              const Color(0xFF29645D),
 
                               minimumSize: const Size(0, 44),
 

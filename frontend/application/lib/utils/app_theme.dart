@@ -3,17 +3,15 @@ import 'package:flutter/services.dart';
 
 import 'app_colors.dart';
 
-/// Light "Monolithic Minimalist & Slate" theme (royal blue, slate black,
-/// cool gray) at store-app quality: the bundled Plus Jakarta
-/// Sans font (no download on first start), a Material 3 type scale tuned
-/// for phones, white top bar, hairline cards, pill buttons and consistent
-/// dialogs, sheets, chips, menus and pickers. Colours come from [AppColors].
-
+/// Light "CareTaker Teal & Green" theme from the design images: bundled
+/// Roboto font (no download on first start), teal header, white cards with
+/// a thin border and 16px corners, pill buttons, and matching dialogs,
+/// sheets, chips, menus and pickers. Colours come from [AppColors].
 class AppTheme {
   AppTheme._();
 
   /// Bundled font family (see pubspec.yaml).
-  static const String fontFamily = 'Inter';
+  static const String fontFamily = 'Roboto';
 
   /// Largest text size the system setting may ask for before layouts break.
   static const double maxTextScale = 1.2;
@@ -43,23 +41,24 @@ class AppTheme {
           color: color,
         );
 
-    // Store-app type scale: clear bold headings, 14.5px body, 12px captions.
+    // Roboto type scale of the design images: medium-weight headings,
+    // 15px body, 12.5px captions.
     final textTheme = TextTheme(
-      displayLarge: s(34, FontWeight.w800, 1.15, spacing: -0.8),
-      displayMedium: s(30, FontWeight.w800, 1.15, spacing: -0.6),
-      displaySmall: s(26, FontWeight.w700, 1.2, spacing: -0.5),
-      headlineLarge: s(26, FontWeight.w700, 1.25, spacing: -0.5),
-      headlineMedium: s(22, FontWeight.w700, 1.25, spacing: -0.4),
-      headlineSmall: s(20, FontWeight.w700, 1.3, spacing: -0.3),
-      titleLarge: s(18, FontWeight.w700, 1.3, spacing: -0.2),
-      titleMedium: s(16, FontWeight.w600, 1.35, spacing: -0.1),
-      titleSmall: s(14.5, FontWeight.w600, 1.35),
-      bodyLarge: s(15.5, FontWeight.w400, 1.5),
-      bodyMedium: s(14.5, FontWeight.w400, 1.45),
-      bodySmall: s(12.5, FontWeight.w500, 1.4, color: AppColors.textMuted),
-      labelLarge: s(15, FontWeight.w700, 1.25, spacing: 0.1),
-      labelMedium: s(12.5, FontWeight.w600, 1.3, color: AppColors.textMuted),
-      labelSmall: s(11.5, FontWeight.w600, 1.3, spacing: 0.2),
+      displayLarge: s(34, FontWeight.w700, 1.15, spacing: -0.5),
+      displayMedium: s(30, FontWeight.w700, 1.15, spacing: -0.4),
+      displaySmall: s(26, FontWeight.w500, 1.2, spacing: -0.2),
+      headlineLarge: s(26, FontWeight.w500, 1.25, spacing: -0.2),
+      headlineMedium: s(23, FontWeight.w500, 1.25, spacing: -0.2),
+      headlineSmall: s(21, FontWeight.w500, 1.3, spacing: -0.1),
+      titleLarge: s(19, FontWeight.w500, 1.3),
+      titleMedium: s(16.5, FontWeight.w500, 1.35),
+      titleSmall: s(15, FontWeight.w500, 1.35),
+      bodyLarge: s(16, FontWeight.w400, 1.5, spacing: 0.15),
+      bodyMedium: s(15, FontWeight.w400, 1.45, spacing: 0.1),
+      bodySmall: s(13, FontWeight.w400, 1.4, color: AppColors.textMuted),
+      labelLarge: s(15.5, FontWeight.w500, 1.25, spacing: 0.1),
+      labelMedium: s(13, FontWeight.w500, 1.3, color: AppColors.textMuted),
+      labelSmall: s(12, FontWeight.w500, 1.3, spacing: 0.2),
     );
 
     final scheme = ColorScheme.fromSeed(
@@ -71,8 +70,8 @@ class AppTheme {
       onPrimaryContainer: AppColors.primaryDark,
       secondary: AppColors.tealDark,
       onSecondary: Colors.white,
-      secondaryContainer: const Color(0xFFEFF0F1),
-      onSecondaryContainer: const Color(0xFF2A2F38),
+      secondaryContainer: const Color(0xFFEFF1F1),
+      onSecondaryContainer: const Color(0xFF2A3836),
       tertiary: AppColors.orangeAccent,
       onTertiary: AppColors.text,
       tertiaryContainer: const Color(0xFFF1EEE9),
@@ -84,12 +83,11 @@ class AppTheme {
       error: AppColors.danger,
     );
 
-    // Minimal, geometric buttons (slightly rounded rectangles).
-    final shape =
-        RoundedRectangleBorder(borderRadius: BorderRadius.circular(10));
+    // Pill buttons, as in the design images.
+    const shape = StadiumBorder();
     OutlineInputBorder input(Color color, [double width = 1]) =>
         OutlineInputBorder(
-          borderRadius: BorderRadius.circular(10),
+          borderRadius: BorderRadius.circular(12),
           borderSide: BorderSide(color: color, width: width),
         );
 
@@ -129,7 +127,7 @@ class AppTheme {
         elevation: 3,
         textStyle: textTheme.bodyMedium,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: AppColors.border),
         ),
       ),
@@ -213,7 +211,7 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           side: const BorderSide(color: AppColors.border),
         ),
       ),
@@ -236,7 +234,7 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: AppColors.primary,
           foregroundColor: Colors.white,
-          minimumSize: const Size(64, 48),
+          minimumSize: const Size(64, 50),
           shape: shape,
           textStyle: textTheme.labelLarge,
         ),
@@ -246,7 +244,7 @@ class AppTheme {
           backgroundColor: AppColors.surface,
           foregroundColor: AppColors.primaryDark,
           side: const BorderSide(color: AppColors.tonalBorder),
-          minimumSize: const Size(64, 48),
+          minimumSize: const Size(64, 50),
           shape: shape,
           textStyle: textTheme.labelLarge,
         ),

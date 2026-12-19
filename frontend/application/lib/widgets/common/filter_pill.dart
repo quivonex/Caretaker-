@@ -21,8 +21,8 @@ class FilterPill extends StatelessWidget {
   final bool iconOnly;
   final EdgeInsetsGeometry margin;
 
-  static const _dark = Color(0xFF1E3A8A);
-  static const _border = Color(0xFF3B82F6);
+  static const _dark = Color(0xFF0A4F49);
+  static const _border = Color(0xFF2BAE9F);
 
   @override
   Widget build(BuildContext context) {
@@ -48,8 +48,8 @@ class FilterPill extends StatelessWidget {
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
               colors: selected
-                  ? const [Color(0xFF3B82F6), Color(0xFF283A6B), Color(0xFF1E2E42)]
-                  : const [Colors.white, Color(0xFFEFF1F4), Color(0xFFBFDBFE)],
+                  ? const [Color(0xFF2BAE9F), Color(0xFF2B6861), Color(0xFF20403C)]
+                  : const [Colors.white, Color(0xFFEFF4F3), Color(0xFFBFE2DD)],
             ),
             border: Border.all(color: _border, width: 2),
             boxShadow: [
@@ -147,10 +147,10 @@ class SearchFilterBar extends StatelessWidget {
   final List<SearchFilterOption> options;
   final String? activeLabel;
 
-  static const _navy = Color(0xFF1E3A8A);
-  static const _blue = Color(0xFF1E40AF);
-  static const _edge = Color(0xFFA6AFC1);
-  static const _muted = Color(0xFF787E8B);
+  static const _navy = Color(0xFF0A4F49);
+  static const _blue = Color(0xFF0D726A);
+  static const _edge = Color(0xFFA6C1BD);
+  static const _muted = Color(0xFF788B88);
 
   static IconData _iconFor(String label) {
     final l = label.toLowerCase();
@@ -169,9 +169,9 @@ class SearchFilterBar extends StatelessWidget {
     padding: const EdgeInsets.all(3),
     decoration: BoxDecoration(
       gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-        colors: [Color(0xFF3B82F6), _navy]),
+        colors: [Color(0xFF2BAE9F), _navy]),
       borderRadius: BorderRadius.circular(9),
-      border: Border.all(color: const Color(0xFF3B82F6)),
+      border: Border.all(color: const Color(0xFF2BAE9F)),
     ),
     child: Container(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(6),
@@ -202,7 +202,7 @@ class SearchFilterBar extends StatelessWidget {
         color: Colors.white,
         borderRadius: BorderRadius.circular(13),
         border: Border.all(color: _edge),
-        boxShadow: const [BoxShadow(color: Color(0x221E3A8A), blurRadius: 8, offset: Offset(0, 3))],
+        boxShadow: const [BoxShadow(color: Color(0x220A4F49), blurRadius: 8, offset: Offset(0, 3))],
       ),
       child: Row(children: [
         if (options.isNotEmpty) ...[
@@ -221,7 +221,7 @@ class SearchFilterBar extends StatelessWidget {
               for (var i = 0; i < options.length; i++)
                 PopupMenuItem<int>(value: i, enabled: options[i].onTap != null, padding: const EdgeInsets.symmetric(horizontal: 6),
                   child: Container(padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 10),
-                    decoration: BoxDecoration(color: options[i].selected ? const Color(0xFFEBEEF3) : Colors.white, borderRadius: BorderRadius.circular(8)),
+                    decoration: BoxDecoration(color: options[i].selected ? const Color(0xFFEBF3F2) : Colors.white, borderRadius: BorderRadius.circular(8)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(options[i].icon ?? _iconFor(options[i].label), color: _blue, size: 18),
                       const SizedBox(width: 9),
@@ -240,7 +240,7 @@ class SearchFilterBar extends StatelessWidget {
               const Icon(Icons.keyboard_arrow_down_rounded, color: _navy, size: 17),
             ]),
           ),
-          Container(width: 1, height: 28, margin: const EdgeInsets.symmetric(horizontal: 6), color: const Color(0xFFD3D7DE)),
+          Container(width: 1, height: 28, margin: const EdgeInsets.symmetric(horizontal: 6), color: const Color(0xFFD3DEDD)),
         ],
         if (controller != null) ...[
           const Icon(Icons.search_rounded, color: _muted, size: 19),
@@ -286,7 +286,7 @@ class SearchFilterBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(9),
-        border: Border.all(color: const Color(0xFFC8CDD6)),
+        border: Border.all(color: const Color(0xFFC8D6D4)),
       ),
       child: Row(children: [
         Container(width: 3, height: 24, decoration: BoxDecoration(

@@ -103,133 +103,111 @@ class CustomerDashboardScreen extends StatelessWidget {
         return ShowPage(
           onRefresh: reload,
           header: ShowHeroHeader(
-            subtitle: 'Your Health, Our Priority',
+            subtitle: '',
             cta: 'Get Care Now',
             onCta: newRequest,
-            picture: const CareHomePicture(),
           ),
           children: [
-            const SizedBox(height: 4),
-            ShowTitle('Your Care Request Progress',
-                link: tracked == null ? null : 'View all',
-                path: '/care-requests'),
+            const SizedBox(height: 14),
             ShowCard(
               onTap: tracked == null
                   ? newRequest
                   : () => switchTab(context, '/care-requests'),
-              child: tracked == null
-                  ? Row(
-                      children: [
-                        const Icon(Icons.add_circle_outline_rounded,
-                            color: AppColors.primary),
-                        const SizedBox(width: 10),
-                        Expanded(
-                          child: Text(
-                              'No request yet. Tap "Get Care Now" to book care.',
-                              style: t.bodyMedium),
-                        ),
-                      ],
-                    )
-                  : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text(tracked.serviceName,
-                            style: t.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w800)),
-                        Text(
-                            'For ${tracked.patientName} - '
-                            '${Fmt.date(tracked.preferredDate) ?? '-'}',
-                            style: t.bodySmall),
-                        const SizedBox(height: 14),
-                        ProgressStepper(
-                            steps: _steps, current: _stepOf(tracked.status)),
-                      ],
-                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text('Your Care Progress',
+                      style: t.titleLarge?.copyWith(color: AppColors.text)),
+                  if (tracked == null) ...[
+                    const SizedBox(height: 6),
+                    Text('No request yet. Tap "Get Care Now" to book care.',
+                        style: t.bodyMedium),
+                  ] else ...[
+                    Text(
+                        '${tracked.serviceName} for ${tracked.patientName} - '
+                        '${Fmt.date(tracked.preferredDate) ?? '-'}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: t.bodySmall),
+                    const SizedBox(height: 14),
+                    ProgressStepper(
+                        steps: _steps, current: _stepOf(tracked.status)),
+                  ],
+                ],
+              ),
             ),
-            ShowTitle('Active Care Plan',
-                link: activePlan == null ? 'View plans' : 'View Details',
-                path: '/subscriptions'),
+            const SizedBox(height: 12),
             ShowCard(
               onTap: () => switchTab(context, '/subscriptions'),
               child: Row(
                 children: [
-                  Container(
-                    width: 62,
-                    height: 62,
-                    decoration: BoxDecoration(
-                      color: AppColors.tonal,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(
-                        activePlan == null
-                            ? Icons.workspace_premium_outlined
-                            : Icons.elderly_rounded,
-                        size: 34,
-                        color: AppColors.primaryDark),
-                  ),
-                  const SizedBox(width: 14),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(activePlan?.planName ?? 'No active plan',
-                            style: t.titleSmall
-                                ?.copyWith(fontWeight: FontWeight.w800)),
+                        Text('Active Care Plan',
+                            style:
+                                t.titleLarge?.copyWith(color: AppColors.text)),
                         const SizedBox(height: 2),
                         Text(
                             activePlan == null
-                                ? 'Save more with a monthly care plan.'
-                                : 'Valid till: ${Fmt.date(activePlan.endDate) ?? '-'}',
-                            style: t.bodySmall),
-                        if (activePlan != null) ...[
-                          const SizedBox(height: 6),
-                          const ShowPill('Active',
-                              color: AppColors.success, outlined: false),
-                        ],
+                                ? 'No active plan - see monthly plans'
+                                : '${activePlan.planName} - till ${Fmt.date(activePlan.endDate) ?? '-'}',
+                            style: t.bodyMedium
+                                ?.copyWith(color: AppColors.text)),
                       ],
                     ),
                   ),
+                  if (activePlan != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: AppColors.primaryDark,
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: const Text('Active',
+                          style: TextStyle(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w500)),
+                    )
+                  else
+                    const Icon(Icons.chevron_right_rounded,
+                        color: AppColors.text),
                 ],
               ),
             ),
-            const ShowTitle('Payment Summary', path: '/payments'),
-            Row(
-              children: [
-                Expanded(
-                  child: MoneyTile(
-                    Icons.currency_rupee_rounded,
-                    AppColors.orangeAccent,
-                    paid.isEmpty ? '-' : rupees(lastPaid),
-                    'Last Payment',
-                    onTap: () => switchTab(context, '/payments'),
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: MoneyTile(
-                    Icons.event_note_rounded,
-                    AppColors.info,
-                    pending.isEmpty ? 'No dues' : rupees(_sum(pending)),
-                    pending.isEmpty ? 'Next Due' : '${pending.length} to pay',
-                    onTap: () => switchTab(context, '/payments'),
-                  ),
-                ),
-              ],
-            ),
+            const SizedBox(height: 12),
+            if (pending.isNotEmpty)
+              AmountDueCard(
+                amount: rupees(_sum(pending)),
+                caption: pending.length == 1
+                    ? null
+                    : '${pending.length} payments to make',
+                onPay: () => switchTab(context, '/payments'),
+              )
+            else
+              MoneyTile(
+                Icons.currency_rupee_rounded,
+                AppColors.success,
+                paid.isEmpty ? 'No dues' : rupees(lastPaid),
+                paid.isEmpty ? 'Nothing to pay' : 'Last payment - no dues',
+                onTap: () => switchTab(context, '/payments'),
+              ),
             const ShowTitle('Quick Actions', link: null),
-            const QuickActionsGrid([
-              QuickItem(Icons.groups_rounded, 'Patients', AppColors.primary,
-                  path: '/patients'),
-              QuickItem(Icons.favorite_rounded, 'Services', AppColors.info,
-                  path: '/services'),
-              QuickItem(Icons.medical_services_rounded, 'Equipment',
-                  AppColors.primary, path: '/equipment'),
-              QuickItem(Icons.receipt_long_rounded, 'Invoices',
-                  AppColors.info, path: '/invoices'),
-              QuickItem(Icons.star_rounded, 'Ratings', AppColors.orangeAccent,
-                  path: '/ratings'),
-              QuickItem(Icons.support_agent_rounded, 'Complaints',
-                  AppColors.primaryDark, path: '/complaints'),
+            const QuickActionsGrid(columns: 2, [
+              QuickItem(Icons.person_add_alt_outlined, 'Add Patient',
+                  AppColors.text, path: '/patients'),
+              QuickItem(Icons.medical_services_outlined, 'Instruments',
+                  AppColors.text, path: '/equipment'),
+              QuickItem(Icons.description_outlined, 'Invoices',
+                  AppColors.text, path: '/invoices'),
+              QuickItem(Icons.report_problem_outlined, 'Complaints',
+                  AppColors.text, path: '/complaints'),
+              QuickItem(Icons.volunteer_activism_outlined, 'Services',
+                  AppColors.text, path: '/services'),
+              QuickItem(Icons.star_outline_rounded, 'Rate Care',
+                  AppColors.text, path: '/ratings'),
             ]),
             if (latest.isNotEmpty) ...[
               const ShowTitle('My Requests', path: '/care-requests'),

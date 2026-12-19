@@ -120,10 +120,10 @@ class _SendNotificationDialog extends StatefulWidget {
 }
 
 class _SendNotificationDialogState extends State<_SendNotificationDialog> {
-  static const _navy = Color(0xFF1E3A8A);
-  static const _blue = Color(0xFF1E40AF);
+  static const _navy = Color(0xFF0A4F49);
+  static const _blue = Color(0xFF0D726A);
   static const _gold = Color(0xFFB7AA8E);
-  static const _border = Color(0xFFBDC3D0);
+  static const _border = Color(0xFFBDD0CD);
   final _form = GlobalKey<FormState>();
   late final TextEditingController _recipient;
   final _title = TextEditingController();
@@ -189,9 +189,9 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
     hintText: hint,
     errorText: _errors[key],
     errorMaxLines: 3,
-    hintStyle: const TextStyle(color: Color(0xFF868C97), fontSize: 13),
+    hintStyle: const TextStyle(color: Color(0xFF869795), fontSize: 13),
     filled: true,
-    fillColor: const Color(0xFFF6F7F9),
+    fillColor: const Color(0xFFF6F9F9),
     isDense: true,
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
@@ -277,7 +277,7 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
                   Container(width: 36, height: 3, color: _gold),
                   const SizedBox(height: 6),
                   const Text('Deliver important updates.', style: TextStyle(
-                    color: Color(0xFF656B77), fontSize: 11,
+                    color: Color(0xFF657775), fontSize: 11,
                   )),
                 ],
               ),
@@ -358,7 +358,7 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
                             controller: _message, multiline: true, requiredField: true),
                         Align(alignment: Alignment.centerRight, child: Text(
                           '${_message.text.characters.length} characters',
-                          style: const TextStyle(color: Color(0xFF868C97), fontSize: 11),
+                          style: const TextStyle(color: Color(0xFF869795), fontSize: 11),
                         )),
                         const SizedBox(height: 12),
                         LayoutBuilder(builder: (context, constraints) {
@@ -383,7 +383,7 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
                           Expanded(child: OutlinedButton(
                             onPressed: _saving ? null : () => Navigator.of(context).pop(),
                             style: OutlinedButton.styleFrom(foregroundColor: _navy,
-                                backgroundColor: const Color(0xFFF1F3F6),
+                                backgroundColor: const Color(0xFFF1F6F5),
                                 side: const BorderSide(color: _border),
                                 minimumSize: const Size(0, 44),
                                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
@@ -395,8 +395,8 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
                             decoration: BoxDecoration(
                               gradient: const LinearGradient(colors: [_blue, _navy]),
                               borderRadius: BorderRadius.circular(13),
-                              border: Border.all(color: const Color(0xFF3B82F6), width: 2),
-                              boxShadow: const [BoxShadow(color: Color(0x331E3A8A),
+                              border: Border.all(color: const Color(0xFF2BAE9F), width: 2),
+                              boxShadow: const [BoxShadow(color: Color(0x330A4F49),
                                   blurRadius: 6, offset: Offset(0, 3))],
                             ),
                             child: Material(
@@ -470,7 +470,7 @@ class _SendHeaderPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
     canvas.drawRect(rect, Paint()..shader = const LinearGradient(
-      colors: [Colors.white, Color(0xFFCCD2DE)],
+      colors: [Colors.white, Color(0xFFCCDEDC)],
     ).createShader(rect));
     final curve = Path()
       ..moveTo(size.width * .78, 0)
@@ -480,7 +480,7 @@ class _SendHeaderPainter extends CustomPainter {
       ..lineTo(size.width, 0)
       ..close();
     canvas.drawPath(panel, Paint()..shader = const LinearGradient(
-      colors: [Color(0xFF1D4ED8), Color(0xFF1E3A8A)],
+      colors: [Color(0xFF0B9586), Color(0xFF0A4F49)],
       begin: Alignment.topLeft, end: Alignment.bottomRight,
     ).createShader(rect));
     canvas.drawPath(curve, Paint()..color = const Color(0xFFB7AA8E)

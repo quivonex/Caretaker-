@@ -78,7 +78,7 @@ class BrandWordmark extends StatelessWidget {
         TextSpan(
             text: 'Taker',
             style: TextStyle(
-                color: onDark ? const Color(0xFF587CE0) : AppColors.secondary)),
+                color: onDark ? const Color(0xFF5FD9CB) : AppColors.secondary)),
       ]),
       style: style,
       maxLines: 1,

@@ -14,13 +14,13 @@ import '../../widgets/tables/resource_detail.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/common/filter_pill.dart';
 
-const _purple = Color(0xFF1E40AF);
-const _dark = Color(0xFF1E3A8A);
-const _lavender = Color(0xFFBFDBFE);
+const _purple = Color(0xFF0D726A);
+const _dark = Color(0xFF0A4F49);
+const _lavender = Color(0xFFBFE2DD);
 const _gradient = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
-  colors: [Color(0xFF1D4ED8), _purple, _dark],
+  colors: [Color(0xFF0B9586), _purple, _dark],
 );
 
 class AdminAttendanceScreen extends StatefulWidget {
@@ -319,7 +319,7 @@ class _AttendanceSection extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFF99A5BC)),
+        border: Border.all(color: const Color(0xFF99BCB7)),
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -373,8 +373,8 @@ class _AttendanceSection extends StatelessWidget {
                     decoration: BoxDecoration(
                       gradient: const LinearGradient(
                         colors: [
-                          Color(0xFFDBEAFE),
-                          Color(0xFFB7BFD0),
+                          Color(0xFFDCEFEC),
+                          Color(0xFFB7D0CD),
                         ],
                       ),
                       borderRadius: BorderRadius.circular(20),
@@ -411,16 +411,16 @@ class _AttendanceHero extends StatelessWidget {
         gradient: _gradient,
         borderRadius: BorderRadius.circular(21),
         boxShadow: const [
-          BoxShadow(color: Color(0x501E3A8A), blurRadius: 13, offset: Offset(0, 6)),
+          BoxShadow(color: Color(0x500A4F49), blurRadius: 13, offset: Offset(0, 6)),
         ],
       ),
       child: Container(
         decoration: BoxDecoration(
-          gradient: const LinearGradient(colors: [Colors.white, Color(0xFFDEE2E9)], begin: Alignment.topLeft, end: Alignment.bottomRight),
+          gradient: const LinearGradient(colors: [Colors.white, Color(0xFFDEE9E8)], begin: Alignment.topLeft, end: Alignment.bottomRight),
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: Colors.white, width: 2),
           boxShadow: const [
-            BoxShadow(color: Color(0x241E3A8A), blurRadius: 12, offset: Offset(0, 5)),
+            BoxShadow(color: Color(0x240A4F49), blurRadius: 12, offset: Offset(0, 5)),
           ],
         ),
         clipBehavior: Clip.antiAlias,
@@ -439,7 +439,7 @@ class _AttendanceHero extends StatelessWidget {
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 5),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFD9DDE6),
+                          color: const Color(0xFFD9E6E4),
                           borderRadius: BorderRadius.circular(20),
                         ),
                         child: const Text('CARETAKER MANAGEMENT', style: TextStyle(color: _purple, fontSize: 9, fontWeight: FontWeight.w700)),
@@ -456,7 +456,7 @@ class _AttendanceHero extends StatelessWidget {
                       Row(children: [
                         Container(width: 52, height: 4, decoration: BoxDecoration(gradient: _gradient, borderRadius: BorderRadius.circular(4))),
                         const SizedBox(width: 4),
-                        Container(width: 20, height: 4, decoration: BoxDecoration(color: const Color(0xFF8D9AB3), borderRadius: BorderRadius.circular(4))),
+                        Container(width: 20, height: 4, decoration: BoxDecoration(color: const Color(0xFF8DB3AE), borderRadius: BorderRadius.circular(4))),
                       ]),
                     ],
                   ),
@@ -467,7 +467,7 @@ class _AttendanceHero extends StatelessWidget {
                 child: ClipPath(
                   clipper: _AngledAttendanceClipper(),
                   child: Container(
-                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1D4ED8), _purple, _dark])),
+                    decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF0B9586), _purple, _dark])),
                     padding: const EdgeInsets.fromLTRB(22, 12, 8, 12),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
@@ -475,13 +475,13 @@ class _AttendanceHero extends StatelessWidget {
                         Container(
                           width: 54,
                           height: 54,
-                          decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFF0F2F5), Color(0xFFBFDBFE)], begin: Alignment.topLeft, end: Alignment.bottomRight), border: Border.all(color: Colors.white, width: 2), boxShadow: const [BoxShadow(color: Color(0x661D2C40), blurRadius: 6, offset: Offset(0, 4))]),
+                          decoration: BoxDecoration(shape: BoxShape.circle, gradient: const LinearGradient(colors: [Color(0xFFF0F5F4), Color(0xFFBFE2DD)], begin: Alignment.topLeft, end: Alignment.bottomRight), border: Border.all(color: Colors.white, width: 2), boxShadow: const [BoxShadow(color: Color(0x661F3E3B), blurRadius: 6, offset: Offset(0, 4))]),
                           child: const Icon(Icons.event_available_outlined, color: _purple, size: 29),
                         ),
                         const SizedBox(height: 8),
                         FittedBox(fit: BoxFit.scaleDown, child: Text(total?.toString() ?? '—', style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800))),
                         const SizedBox(height: 3),
-                        const FittedBox(fit: BoxFit.scaleDown, child: Text('TOTAL RECORDS', style: TextStyle(color: Color(0xFFDADEE6), fontSize: 9, fontWeight: FontWeight.w600))),
+                        const FittedBox(fit: BoxFit.scaleDown, child: Text('TOTAL RECORDS', style: TextStyle(color: Color(0xFFDAE6E4), fontSize: 9, fontWeight: FontWeight.w600))),
                       ],
                     ),
                   ),
@@ -522,7 +522,7 @@ class _AttendanceEmpty extends StatelessWidget {
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: const Color(0xFFA4AFC4)),
+      border: Border.all(color: const Color(0xFFA4C4C0)),
     ),
     child: Row(children: [
       Container(width: 38, height: 38, decoration: BoxDecoration(color: _lavender, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.event_available_outlined, color: _purple, size: 22)),
@@ -546,7 +546,7 @@ class _AttendanceRecord extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15), side: BorderSide(color: accent.withValues(alpha: .25))),
       elevation: 2,
-      shadowColor: const Color(0x301E3A8A),
+      shadowColor: const Color(0x300A4F49),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
@@ -590,7 +590,7 @@ class _AttendanceValue extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(9),
-    decoration: BoxDecoration(color: const Color(0xFFE7E9EE), borderRadius: BorderRadius.circular(9)),
+    decoration: BoxDecoration(color: const Color(0xFFE7EEED), borderRadius: BorderRadius.circular(9)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(label, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
       const SizedBox(height: 4),
@@ -617,12 +617,12 @@ class _AttendanceDateDialog extends StatefulWidget {
 
 class _AttendanceDateDialogState
     extends State<_AttendanceDateDialog> {
-  static const _purple = Color(0xFF1E40AF);
-  static const _dark = Color(0xFF1E3A8A);
+  static const _purple = Color(0xFF0D726A);
+  static const _dark = Color(0xFF0A4F49);
   static const _gradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF1D4ED8), _purple, _dark],
+    colors: [Color(0xFF0B9586), _purple, _dark],
   );
 
   late DateTime _selected;
@@ -675,7 +675,7 @@ class _AttendanceDateDialogState
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(11),
-          border: Border.all(color: const Color(0xFF7891D6)),
+          border: Border.all(color: const Color(0xFF7DD1C7)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -684,7 +684,7 @@ class _AttendanceDateDialogState
               label,
               style: const TextStyle(
                 fontSize: 11,
-                color: Color(0xFF2B3E72),
+                color: Color(0xFF2F6E67),
               ),
             ),
             const SizedBox(height: 4),
@@ -721,7 +721,7 @@ class _AttendanceDateDialogState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFFB2BBCD)),
+        border: Border.all(color: const Color(0xFFB2CDC9)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -765,7 +765,7 @@ class _AttendanceDateDialogState
                     child: Text(
                       labels.narrowWeekdays[(firstWeekday + i) % 7],
                       style: const TextStyle(
-                        color: Color(0xFF1D4ED8),
+                        color: Color(0xFF0B9586),
                         fontSize: 11,
                         fontWeight: FontWeight.w700,
                       ),
@@ -830,7 +830,7 @@ class _AttendanceDateDialogState
                         ? FontWeight.w700
                         : FontWeight.w500,
                     color: !enabled
-                        ? const Color(0xFF8391AC)
+                        ? const Color(0xFF83ACA7)
                         : endpoint
                         ? Colors.white
                         : isToday
@@ -862,7 +862,7 @@ class _AttendanceDateDialogState
             borderRadius: BorderRadius.circular(23),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x551E40AF),
+                color: Color(0x550D726A),
                 blurRadius: 20,
                 offset: Offset(0, 7),
               ),
@@ -874,7 +874,7 @@ class _AttendanceDateDialogState
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFBFDBFE)],
+                colors: [Colors.white, Color(0xFFBFE2DD)],
               ),
               borderRadius: BorderRadius.circular(23),
               border: Border.all(color: Colors.white, width: 2),
@@ -953,7 +953,7 @@ class _AttendanceDateDialogState
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF7891D6)),
+                              side: const BorderSide(color: Color(0xFF7DD1C7)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),
@@ -967,7 +967,7 @@ class _AttendanceDateDialogState
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: canApply ? _gradient : null,
-                              color: canApply ? null : const Color(0xFF293C6F),
+                              color: canApply ? null : const Color(0xFF2C6C64),
                               borderRadius: BorderRadius.circular(11),
                             ),
                             child: FilledButton(
@@ -976,7 +976,7 @@ class _AttendanceDateDialogState
                                 backgroundColor: Colors.transparent,
                                 disabledBackgroundColor: Colors.transparent,
                                 foregroundColor: Colors.white,
-                                disabledForegroundColor: const Color(0xFFDCE0E8),
+                                disabledForegroundColor: const Color(0xFFDCE8E6),
                                 minimumSize: const Size(0, 44),
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
                                 elevation: 0,
@@ -1042,7 +1042,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(11),
-        border: Border.all(color: const Color(0xFF94A0B9)),
+        border: Border.all(color: const Color(0xFF94B9B4)),
       ),
       child: Row(
         children: [
@@ -1096,7 +1096,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
                         color: _month == i + 1 ? null : Colors.white,
                         gradient: _month == i + 1 ? _gradient : null,
                         borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0xFF94A0B9)),
+                        border: Border.all(color: const Color(0xFF94B9B4)),
                       ),
                       child: Center(
                         child: Padding(
@@ -1137,7 +1137,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
             borderRadius: BorderRadius.circular(23),
             boxShadow: const [
               BoxShadow(
-                color: Color(0x551E40AF),
+                color: Color(0x550D726A),
                 blurRadius: 20,
                 offset: Offset(0, 7),
               ),
@@ -1149,7 +1149,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFBFDBFE)],
+                colors: [Colors.white, Color(0xFFBFE2DD)],
               ),
               borderRadius: BorderRadius.circular(23),
               border: Border.all(color: Colors.white, width: 2),
@@ -1224,7 +1224,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
                               foregroundColor: _dark,
                               backgroundColor: Colors.white,
                               minimumSize: const Size(0, 44),
-                              side: const BorderSide(color: Color(0xFF7891D6)),
+                              side: const BorderSide(color: Color(0xFF7DD1C7)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(11),
                               ),
@@ -1238,7 +1238,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               gradient: canApply ? _gradient : null,
-                              color: canApply ? null : const Color(0xFF293C6F),
+                              color: canApply ? null : const Color(0xFF2C6C64),
                               borderRadius: BorderRadius.circular(11),
                             ),
                             child: FilledButton(
@@ -1247,7 +1247,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
                                 backgroundColor: Colors.transparent,
                                 disabledBackgroundColor: Colors.transparent,
                                 foregroundColor: Colors.white,
-                                disabledForegroundColor: const Color(0xFFDCE0E8),
+                                disabledForegroundColor: const Color(0xFFDCE8E6),
                                 minimumSize: const Size(0, 44),
                                 padding: const EdgeInsets.symmetric(horizontal: 8),
                                 elevation: 0,
@@ -1299,7 +1299,7 @@ class _AttendanceYearDialogState extends State<_AttendanceYearDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      backgroundColor: const Color(0xFFE8EAEF),
+      backgroundColor: const Color(0xFFE8EFEE),
       title: const Text('Select year'),
       content: Form(
         key: _formKey,
@@ -1381,7 +1381,7 @@ class _AttendanceCaretakerDialogState extends State<_AttendanceCaretakerDialog> 
               gradient: const LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Colors.white, Color(0xFFDBEAFE), Color(0xFFBFDBFE)],
+                colors: [Colors.white, Color(0xFFDCEFEC), Color(0xFFBFE2DD)],
               ),
               borderRadius: radius,
               border: Border.all(color: Colors.white, width: 2),
@@ -1510,7 +1510,7 @@ class _AttendanceCaretakerDialogState extends State<_AttendanceCaretakerDialog> 
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(11),
                                       side: BorderSide(
-                                        color: selected ? _purple : const Color(0xFFC1C9D8),
+                                        color: selected ? _purple : const Color(0xFFC1D8D5),
                                       ),
                                     ),
                                     child: ListTile(
@@ -1555,7 +1555,7 @@ class _AttendanceCaretakerDialogState extends State<_AttendanceCaretakerDialog> 
                           decoration: BoxDecoration(
                             gradient: _selected == null
                                 ? const LinearGradient(
-                              colors: [Color(0xFF2E427A), Color(0xFF263869)],
+                              colors: [Color(0xFF32766E), Color(0xFF29665F)],
                             )
                                 : _gradient,
                             borderRadius: BorderRadius.circular(11),
@@ -1568,7 +1568,7 @@ class _AttendanceCaretakerDialogState extends State<_AttendanceCaretakerDialog> 
                               backgroundColor: Colors.transparent,
                               foregroundColor: Colors.white,
                               disabledBackgroundColor: Colors.transparent,
-                              disabledForegroundColor: const Color(0xFFDBEAFE),
+                              disabledForegroundColor: const Color(0xFFDCEFEC),
                               elevation: 0,
                               minimumSize: const Size(0, 44),
                               shape: RoundedRectangleBorder(

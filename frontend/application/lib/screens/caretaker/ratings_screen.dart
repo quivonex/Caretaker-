@@ -225,7 +225,7 @@ class _RatingEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: const Color(0xFFF7F9FC), borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.tonalBorder)),
+    decoration: BoxDecoration(color: const Color(0xFFF7FCFB), borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.tonalBorder)),
     child: Row(children: [
       Container(width: 54, height: 54, decoration: const BoxDecoration(shape: BoxShape.circle, color: AppColors.tonal), child: Icon(icon, size: 30, color: AppColors.primary)),
       const SizedBox(width: 13),

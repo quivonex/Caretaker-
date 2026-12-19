@@ -82,15 +82,15 @@ class CareStatusTimeline extends StatelessWidget {
     );
   }
   Widget _activity(int current) {
-    const navy = Color(0xFF262F40);
-    const teal = Color(0xFF243461);
+    const navy = Color(0xFF26403D);
+    const teal = Color(0xFF275E58);
     final created = Fmt.dateTime(createdAt);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFF1F5F9)]),
+        gradient: const LinearGradient(colors: [Colors.white, Color(0xFFEDF6F5)]),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFDEE2E9)),
+        border: Border.all(color: const Color(0xFFDEE9E8)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -130,17 +130,17 @@ class CareStatusTimeline extends StatelessWidget {
                             Expanded(child: Container(
                               width: 2,
                               color: i == 0 ? Colors.transparent : i <= current
-                                  ? const Color(0xFF36435D) : const Color(0xFFC4C7CD),
+                                  ? const Color(0xFF365D58) : const Color(0xFFC4CDCC),
                             )),
                             Icon(
                               i <= current ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-                              color: i <= current ? const Color(0xFF36435D) : const Color(0xFF757982),
+                              color: i <= current ? const Color(0xFF365D58) : const Color(0xFF758280),
                               size: 19,
                             ),
                             Expanded(child: Container(
                               width: 2,
                               color: i == _steps.length - 1 ? Colors.transparent : i < current
-                                  ? const Color(0xFF36435D) : const Color(0xFFC4C7CD),
+                                  ? const Color(0xFF365D58) : const Color(0xFFC4CDCC),
                             )),
                           ],
                         ),
@@ -163,9 +163,9 @@ class CareStatusTimeline extends StatelessWidget {
                               ),
                               if (i == current)
                                 const Text('Current status',
-                                    style: TextStyle(color: Color(0xFF2A3345), fontSize: 11)),
+                                    style: TextStyle(color: Color(0xFF2A4541), fontSize: 11)),
                               if (i == 0 && created != null && created.isNotEmpty && created != '-')
-                                Text(created, style: const TextStyle(color: Color(0xFF575D6A), fontSize: 11)),
+                                Text(created, style: const TextStyle(color: Color(0xFF576A67), fontSize: 11)),
                             ],
                           ),
                         ),

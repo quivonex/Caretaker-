@@ -77,7 +77,7 @@ class _DeleteNotificationsSheet extends StatelessWidget {
       child: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight,
-              colors: [Colors.white, Color(0xFFE6E9EE)]),
+              colors: [Colors.white, Color(0xFFE6EEED)]),
         ),
         child: Stack(
           children: [
@@ -91,7 +91,7 @@ class _DeleteNotificationsSheet extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Center(child: Container(width: 40, height: 5,
-                        decoration: BoxDecoration(color: const Color(0xFF71809F), borderRadius: BorderRadius.circular(10)))),
+                        decoration: BoxDecoration(color: const Color(0xFF719F99), borderRadius: BorderRadius.circular(10)))),
                     const SizedBox(height: 18),
                     const Center(child: _DeleteIllustration()),
                     const SizedBox(height: 16),
@@ -157,7 +157,7 @@ class _DeleteWavePainter extends CustomPainter {
       ..quadraticBezierTo(size.width * .2, size.height - 65, size.width * .45, size.height - 18)
       ..quadraticBezierTo(size.width * .7, size.height + 8, size.width, size.height - 38)
       ..lineTo(size.width, size.height)..lineTo(0, size.height)..close();
-    canvas.drawPath(path, Paint()..color = const Color(0xFFB1BACD).withValues(alpha: .45));
+    canvas.drawPath(path, Paint()..color = const Color(0xFFB1CDC9).withValues(alpha: .45));
   }
   @override
   bool shouldRepaint(covariant _DeleteWavePainter oldDelegate) => false;
