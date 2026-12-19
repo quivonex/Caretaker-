@@ -6,6 +6,8 @@ import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../common/app_scope.dart';
 import 'advanced_dashboard.dart' show dashGo;
+import 'motion.dart';
+import 'simple_design.dart' show IconTile;
 
 /// Dashboard pieces in the "CareTaker showcase" style: a teal hero header
 /// with overlapping stat cards, KPI cards with trends, a line chart, a donut,
@@ -41,15 +43,19 @@ class ShowCard extends StatelessWidget {
   final Color color;
 
   @override
-  Widget build(BuildContext context) => Container(
-        decoration: showCardDecoration(color: color),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(_radius),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: onTap,
-            child: Padding(padding: padding, child: child),
+  Widget build(BuildContext context) => HoverLift(
+        radius: _radius,
+        press: onTap != null,
+        child: Container(
+          decoration: showCardDecoration(color: color),
+          child: Material(
+            color: Colors.transparent,
+            borderRadius: BorderRadius.circular(_radius),
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: onTap,
+              child: Padding(padding: padding, child: child),
+            ),
           ),
         ),
       );
@@ -336,7 +342,7 @@ class ShowHeroHeader extends StatelessWidget {
               children: [
                 for (var i = 0; i < stats.length; i++) ...[
                   if (i > 0) const SizedBox(width: 8),
-                  Expanded(child: _HeroStatChip(stats[i])),
+                  Expanded(child: FadeInUp(delay: i, child: _HeroStatChip(stats[i]))),
                 ],
               ],
             ),
@@ -362,7 +368,10 @@ class _HeroStatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
-    return Material(
+    return HoverLift(
+      radius: 12,
+      accent: Colors.black,
+      child: Material(
       color: Colors.white.withValues(alpha: 0.16),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
@@ -393,6 +402,7 @@ class _HeroStatChip extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }
@@ -1111,16 +1121,25 @@ class ShiftCard extends StatelessWidget {
           ),
           if (button != null) ...[
             const SizedBox(height: 12),
-            FilledButton(
-              onPressed: onPressed,
-              style: FilledButton.styleFrom(
-                backgroundColor: AppColors.success,
-                minimumSize: const Size.fromHeight(52),
-                shape: const StadiumBorder(),
+            PulseGlow(
+              active: onPressed != null && !done,
+              color: AppColors.success,
+              child: HoverLift(
+                radius: 26,
+                accent: AppColors.success,
+                child: FilledButton.icon(
+                  onPressed: onPressed,
+                  icon: const Icon(Icons.fingerprint_rounded, size: 22),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.success,
+                    minimumSize: const Size.fromHeight(52),
+                    shape: const StadiumBorder(),
+                  ),
+                  label: Text(button!,
+                      style: const TextStyle(
+                          fontSize: 18, fontWeight: FontWeight.w500)),
+                ),
               ),
-              child: Text(button!,
-                  style: const TextStyle(
-                      fontSize: 19, fontWeight: FontWeight.w400)),
             ),
           ],
           const SizedBox(height: 8),
@@ -1441,14 +1460,16 @@ class MiniStatRow extends StatelessWidget {
         for (var i = 0; i < items.length; i++) ...[
           if (i > 0) const SizedBox(width: 10),
           Expanded(
-            child: ShowCard(
+            child: FadeInUp(
+              delay: i,
+              child: ShowCard(
               padding: const EdgeInsets.all(14),
               onTap: items[i].path == null
                   ? null
                   : () => dashGo(context, items[i].path),
               child: Row(
                 children: [
-                  Icon(items[i].icon, color: items[i].color, size: 30),
+                  IconTile(items[i].icon, size: 40, color: items[i].color),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Column(
@@ -1471,6 +1492,7 @@ class MiniStatRow extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
             ),
           ),
         ],
@@ -1586,30 +1608,55 @@ class QuickActionsGrid extends StatelessWidget {
             spacing: 10,
             runSpacing: 10,
             children: [
-              for (final q in items)
+              for (var i = 0; i < items.length; i++)
                 SizedBox(
                   width: w,
-                  child: ShowCard(
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    onTap: q.onTap ?? () => dashGo(context, q.path),
-                    child: Column(
-                      children: [
-                        Icon(q.icon, color: q.color, size: 26),
-                        const SizedBox(height: 6),
-                        Text(q.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: AppColors.text)),
-                      ],
-                    ),
+                  child: FadeInUp(
+                    delay: i,
+                    child: _QuickTile(items[i]),
                   ),
                 ),
             ],
           );
         },
+      );
+}
+
+class _QuickTile extends StatelessWidget {
+  const _QuickTile(this.q);
+  final QuickItem q;
+
+  @override
+  Widget build(BuildContext context) => HoverLift(
+        radius: _radius,
+        accent: q.color,
+        child: Material(
+          color: Color.alphaBlend(q.color.withValues(alpha: .06), Colors.white),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(_radius),
+            side: BorderSide(color: q.color.withValues(alpha: .2)),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: q.onTap ?? () => dashGo(context, q.path),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+              child: Column(
+                children: [
+                  IconTile(q.icon, size: 40, color: q.color),
+                  const SizedBox(height: 6),
+                  Text(q.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.text)),
+                ],
+              ),
+            ),
+          ),
+        ),
       );
 }
 
@@ -1723,10 +1770,12 @@ class AmountDueCard extends StatelessWidget {
 }
 
 class SimpleKpi {
-  const SimpleKpi(this.label, this.value, {this.path});
+  const SimpleKpi(this.label, this.value, {this.path, this.icon, this.color});
   final String label;
   final String value;
   final String? path;
+  final IconData? icon;
+  final Color? color;
 }
 
 /// 2 x 2 white cards: label on top, big number below.
@@ -1736,7 +1785,6 @@ class SimpleKpiGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = Theme.of(context).textTheme;
     return LayoutBuilder(
       builder: (context, c) {
         final cols = c.maxWidth >= 720 ? 4 : 2;
@@ -1745,36 +1793,83 @@ class SimpleKpiGrid extends StatelessWidget {
           spacing: 10,
           runSpacing: 10,
           children: [
-            for (final k in items)
+            for (var i = 0; i < items.length; i++)
               SizedBox(
                 width: w,
-                child: ShowCard(
-                  onTap: k.path == null ? null : () => dashGo(context, k.path),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(k.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: t.bodyMedium?.copyWith(
-                              color: AppColors.text,
-                              fontWeight: FontWeight.w500)),
-                      const SizedBox(height: 6),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        alignment: Alignment.centerLeft,
-                        child: Text(k.value,
-                            style: t.headlineMedium?.copyWith(
-                                color: AppColors.text,
-                                fontWeight: FontWeight.w400)),
-                      ),
-                    ],
-                  ),
+                child: FadeInUp(
+                  delay: i,
+                  child: _KpiTile(items[i],
+                      color: items[i].color ??
+                          Accents.all[i % Accents.all.length]),
                 ),
               ),
           ],
         );
       },
+    );
+  }
+}
+
+class _KpiTile extends StatelessWidget {
+  const _KpiTile(this.k, {required this.color});
+  final SimpleKpi k;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return HoverLift(
+      radius: _radius,
+      accent: color,
+      press: k.path != null,
+      child: Material(
+        color: Color.alphaBlend(color.withValues(alpha: .06), Colors.white),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(_radius),
+          side: BorderSide(color: color.withValues(alpha: .22)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: k.path == null ? null : () => dashGo(context, k.path),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
+            child: Row(
+              children: [
+                IconTile(k.icon ?? Icons.insights_rounded, color: color),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      TweenAnimationBuilder<double>(
+                        tween: Tween(
+                            begin: 0, end: double.tryParse(k.value) ?? -1),
+                        duration: const Duration(milliseconds: 700),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, v, _) => FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: Alignment.centerLeft,
+                          child: Text(
+                              v < 0 ? k.value : v.round().toString(),
+                              style: t.headlineSmall?.copyWith(
+                                  color: color,
+                                  fontWeight: FontWeight.w700)),
+                        ),
+                      ),
+                      Text(k.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: t.bodySmall?.copyWith(
+                              color: AppColors.textMuted,
+                              fontWeight: FontWeight.w500)),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

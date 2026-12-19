@@ -10,6 +10,7 @@ import '../../../widgets/common/async_view.dart';
 import '../../../widgets/common/status_chip.dart';
 import '../../../widgets/simple/simple_design.dart' show SimpleCard;
 import '../../shared/context_ext.dart';
+import '../../../widgets/simple/motion.dart';
 import '../../../widgets/simple/simple_list.dart';
 import 'common.dart';
 
@@ -174,7 +175,7 @@ class _TeamAttendanceScreenState extends State<TeamAttendanceScreen> {
                     const SizedBox(width: 8),
                     AmountTile('Absent', '${data.absent}', color: AppColors.danger),
                     const SizedBox(width: 8),
-                    AmountTile('Hours', data.totalHours.toStringAsFixed(1)),
+                    AmountTile('Hours', data.totalHours.toStringAsFixed(1), color: Accents.blue),
                   ]),
                   const SizedBox(height: 12),
                   if (_shown(data.items).isEmpty)
@@ -237,12 +238,25 @@ class _Row extends StatelessWidget {
               children: [
                 Text('${a.caretakerName ?? a.caretakerEmail} - ${Fmt.date(a.attendanceDate) ?? a.attendanceDate}',
                     style: t.titleSmall),
-                Text(
-                    '${a.patientName ?? ''}  In ${Fmt.dateTime(a.checkIn) ?? '-'}'
-                    '  Out ${Fmt.dateTime(a.checkOut) ?? '-'}  ${a.workingHours} h',
-                    style: t.bodySmall),
+                const SizedBox(height: 2),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 2,
+                  children: [
+                    if ((a.patientName ?? '').isNotEmpty)
+                      _Meta(Icons.personal_injury_outlined, Accents.violet,
+                          a.patientName!),
+                    _Meta(Icons.login_rounded, Accents.green,
+                        'In ${Fmt.dateTime(a.checkIn) ?? '-'}'),
+                    _Meta(Icons.logout_rounded, Accents.orange,
+                        'Out ${Fmt.dateTime(a.checkOut) ?? '-'}'),
+                    _Meta(Icons.timer_outlined, Accents.blue,
+                        '${a.workingHours} h'),
+                  ],
+                ),
                 if (a.checkInLocation != null)
-                  Text('Location: ${a.checkInLocation}', style: t.bodySmall),
+                  _Meta(Icons.place_outlined, Accents.pink,
+                      '${a.checkInLocation}'),
               ],
             ),
           ),
@@ -261,4 +275,29 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+class _Meta extends StatelessWidget {
+  const _Meta(this.icon, this.color, this.text);
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.only(top: 2),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, size: 14, color: color),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(text,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.bodySmall),
+            ),
+          ],
+        ),
+      );
 }

@@ -11,6 +11,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/async_view.dart';
 import '../../widgets/navigation/nav_item.dart';
+import '../../widgets/simple/motion.dart';
 import '../../widgets/simple/showcase_dashboard.dart';
 import '../shared/care_request_resources.dart';
 import '../shared/context_ext.dart';
@@ -108,8 +109,9 @@ class CustomerDashboardScreen extends StatelessWidget {
             onCta: newRequest,
           ),
           children: [
-            const SizedBox(height: 14),
+            const SizedBox(height: 10),
             ShowCard(
+              padding: const EdgeInsets.all(14),
               onTap: tracked == null
                   ? newRequest
                   : () => switchTab(context, '/care-requests'),
@@ -129,15 +131,16 @@ class CustomerDashboardScreen extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: t.bodySmall),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 10),
                     ProgressStepper(
                         steps: _steps, current: _stepOf(tracked.status)),
                   ],
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             ShowCard(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               onTap: () => switchTab(context, '/subscriptions'),
               child: Row(
                 children: [
@@ -177,7 +180,7 @@ class CustomerDashboardScreen extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             if (pending.isNotEmpty)
               AmountDueCard(
                 amount: rupees(_sum(pending)),
@@ -197,17 +200,17 @@ class CustomerDashboardScreen extends StatelessWidget {
             const ShowTitle('Quick Actions', link: null),
             const QuickActionsGrid(columns: 2, [
               QuickItem(Icons.person_add_alt_outlined, 'Add Patient',
-                  AppColors.text, path: '/patients'),
+                  Accents.blue, path: '/patients'),
               QuickItem(Icons.medical_services_outlined, 'Instruments',
-                  AppColors.text, path: '/equipment'),
+                  Accents.teal, path: '/equipment'),
               QuickItem(Icons.description_outlined, 'Invoices',
-                  AppColors.text, path: '/invoices'),
+                  Accents.violet, path: '/invoices'),
               QuickItem(Icons.report_problem_outlined, 'Complaints',
-                  AppColors.text, path: '/complaints'),
+                  Accents.orange, path: '/complaints'),
               QuickItem(Icons.volunteer_activism_outlined, 'Services',
-                  AppColors.text, path: '/services'),
+                  Accents.pink, path: '/services'),
               QuickItem(Icons.star_outline_rounded, 'Rate Care',
-                  AppColors.text, path: '/ratings'),
+                  Accents.amber, path: '/ratings'),
             ]),
             if (latest.isNotEmpty) ...[
               const ShowTitle('My Requests', path: '/care-requests'),

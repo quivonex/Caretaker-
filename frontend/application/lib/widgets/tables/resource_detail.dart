@@ -6,11 +6,10 @@ import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../app_bars/page_header.dart';
-import '../app_bars/section_header.dart';
-import '../cards/identity_card.dart';
-import '../cards/info_card.dart';
 import '../common/app_scope.dart';
 import '../common/status_chip.dart';
+import '../simple/motion.dart';
+import '../simple/simple_design.dart' show IconTile, SimpleCard;
 import 'resource_config.dart';
 
 /// Details of one record with the actions allowed for it.
@@ -436,32 +435,182 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                     ]
                   : null) ??
               [
-                IdentityCard(
-                  avatar: Icon(config.icon, size: 42, color: AppColors.primary),
+                _SimpleDetailHeader(
+                  icon: config.icon,
                   title: config.titleOf(item),
                   subtitle: subtitle,
-                  badge: status == null ? null : StatusChip(status),
+                  status: status,
                 ),
-                const SectionHeader('Details'),
-                InfoCard(
-                  rows: [
-                    for (final field in config.fields)
-                      MapEntry(field.label, Fmt.text(field.value(item))),
-                  ],
-                ),
+                const SizedBox(height: 10),
+                _SimpleDetailRows(rows: [
+                  for (final field in config.fields)
+                    MapEntry(field.label, Fmt.text(field.value(item))),
+                ]),
                 if (config.extra != null) ...[
                   const SizedBox(height: 10),
                   config.extra!(context, item),
                 ],
+                if (actions.length > 2) ...[
+                  const SizedBox(height: 14),
+                  for (var i = 0; i < actions.length; i++)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: _SimpleActionRow(
+                        action: actions[i],
+                        color: actions[i].danger
+                            ? AppColors.danger
+                            : Accents.all[i % Accents.all.length],
+                        onTap: () => _run(context, actions[i]),
+                      ),
+                    ),
+                ],
               ],
         ),
       ),
-      bottomNavigationBar: actions.isEmpty
+      bottomNavigationBar: actions.isEmpty || actions.length > 2
           ? null
           : _actionBar(context, actions),
     );
   }
 }
+
+/// Simple header of a detail page: coloured icon, title, subtitle, status.
+class _SimpleDetailHeader extends StatelessWidget {
+  const _SimpleDetailHeader({
+    required this.icon,
+    required this.title,
+    this.subtitle,
+    this.status,
+  });
+
+  final IconData icon;
+  final String title;
+  final String? subtitle;
+  final String? status;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
+    return SimpleCard(
+      padding: const EdgeInsets.all(14),
+      child: Row(
+        children: [
+          IconTile(icon,
+              size: 48,
+              color: status == null
+                  ? null
+                  : AppColors.status(status!.toUpperCase())),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.titleMedium?.copyWith(fontWeight: FontWeight.w600)),
+                if ((subtitle ?? '').isNotEmpty)
+                  Text(subtitle!,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall),
+              ],
+            ),
+          ),
+          if (status != null) ...[
+            const SizedBox(width: 8),
+            StatusChip(status!),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// "label  value" rows with a small coloured icon for each.
+class _SimpleDetailRows extends StatelessWidget {
+  const _SimpleDetailRows({required this.rows});
+
+  final List<MapEntry<String, String>> rows;
+
+  @override
+  Widget build(BuildContext context) {
+    if (rows.isEmpty) return const SizedBox.shrink();
+    final t = Theme.of(context).textTheme;
+    return SimpleCard(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+      child: Column(
+        children: [
+          for (var i = 0; i < rows.length; i++) ...[
+            if (i > 0) const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 9),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconTile(iconForLabel(rows[i].key),
+                      size: 28, color: Accents.all[i % Accents.all.length]),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    flex: 4,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 5),
+                      child: Text(rows[i].key, style: t.bodySmall),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    flex: 6,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text(rows[i].value,
+                          style: t.bodyMedium?.copyWith(
+                              color: AppColors.text,
+                              fontWeight: FontWeight.w500)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// One action shown as a row (icon, label, chevron) on simple detail pages.
+class _SimpleActionRow extends StatelessWidget {
+  const _SimpleActionRow({
+    required this.action,
+    required this.color,
+    required this.onTap,
+  });
+
+  final ItemAction action;
+  final Color color;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => SimpleCard(
+        onTap: onTap,
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        child: Row(
+          children: [
+            IconTile(action.icon, size: 36, color: color),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(action.label,
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      color: action.danger ? AppColors.danger : AppColors.text)),
+            ),
+            const Icon(Icons.chevron_right_rounded,
+                color: AppColors.textSubtle),
+          ],
+        ),
+      );
+}
+
 
 class _CareRequestDetails extends StatefulWidget {
   const _CareRequestDetails({required this.request});

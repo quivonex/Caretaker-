@@ -8,8 +8,28 @@ import '../../models/service_tracking/service_tracking_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/status_chip.dart';
-import '../../widgets/simple/simple_design.dart' show SimpleCard;
+import '../../widgets/simple/motion.dart';
+import '../../widgets/simple/simple_design.dart' show IconTile, SimpleCard;
 import '../../widgets/simple/simple_list.dart';
+
+final _miniIcons = <String, IconData>{
+  'Jobs done': Icons.task_alt_rounded,
+  'Rating': Icons.star_rounded,
+  'Days': Icons.calendar_month_rounded,
+  'Hours': Icons.timer_outlined,
+  'Type': Icons.category_outlined,
+  'From': Icons.event_rounded,
+  'Amount': Icons.currency_rupee_rounded,
+};
+const _miniColors = <String, Color>{
+  'Jobs done': Accents.green,
+  'Rating': Accents.amber,
+  'Days': Accents.blue,
+  'Hours': Accents.violet,
+  'Type': Accents.pink,
+  'From': Accents.cyan,
+  'Amount': Accents.orange,
+};
 
 /// Card builders used by the simple list screens.
 class SimpleCards {
@@ -88,8 +108,17 @@ class SimpleCards {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(label,
-                style: t.labelSmall?.copyWith(color: AppColors.textSubtle)),
+            Row(children: [
+              Icon(_miniIcons[label] ?? iconForLabel(label),
+                  size: 13, color: _miniColors[label] ?? Accents.teal),
+              const SizedBox(width: 3),
+              Flexible(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.labelSmall?.copyWith(color: AppColors.textSubtle)),
+              ),
+            ]),
             const SizedBox(height: 2),
             Text(value,
                 style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
@@ -157,7 +186,7 @@ class SimpleCards {
   static Widget _meta(TextTheme t, IconData icon, String text) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 14, color: AppColors.textSubtle),
+          Icon(icon, size: 14, color: Accents.of(icon)),
           const SizedBox(width: 4),
           Text(text, style: t.bodySmall),
         ],
@@ -200,7 +229,7 @@ class SimpleCards {
                           ?.copyWith(fontWeight: FontWeight.w600)),
                   Row(children: [
                     const Icon(Icons.schedule_rounded,
-                        size: 14, color: AppColors.textSubtle),
+                        size: 14, color: Accents.blue),
                     const SizedBox(width: 4),
                     Text(
                         '${Fmt.time(a.startTime) ?? a.startTime} - ${Fmt.time(a.endTime) ?? a.endTime}',
@@ -271,15 +300,7 @@ class SimpleCards {
           children: [
             Row(
               children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: AppColors.tonal,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(icon, color: AppColors.primary),
-                ),
+                IconTile(icon, size: 46, color: AppColors.status(e.status)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(

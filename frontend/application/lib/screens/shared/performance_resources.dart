@@ -3,10 +3,13 @@ import 'package:flutter/material.dart';
 import '../../api/api_exception.dart';
 import '../../models/performance/performance_model.dart';
 import '../../models/request/performance_requests.dart';
+import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../utils/json.dart';
 import '../../widgets/dialogs/dialogs.dart';
+import '../../widgets/simple/motion.dart';
+import '../../widgets/simple/simple_design.dart' show IconTile;
 import '../../widgets/tables/resource_config.dart';
 import '../../widgets/text_fields/form_field_spec.dart';
 import 'context_ext.dart';
@@ -112,7 +115,6 @@ ResourceConfig<PerformanceModel> performanceConfig(
 
 const _remarksNavy = Color(0xFF0A4F49);
 const _remarksBlue = Color(0xFF0D726A);
-const _remarksGold = Color(0xFFB7AA8E);
 
 Future<bool> _showRemarksDialog(
     BuildContext context,
@@ -190,44 +192,27 @@ class _RemarksDialogState extends State<_RemarksDialog> {
   }
 
   Widget _field(String key, String label, String hint, IconData icon, Color color) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(15),
-        border: Border.all(color: const Color(0xFFBFE2DD)),
-        boxShadow: const [BoxShadow(color: Color(0x160A4F49), blurRadius: 8, offset: Offset(0, 3))],
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          Container(
-            width: 32, height: 32,
-            decoration: BoxDecoration(color: color.withValues(alpha: .10), borderRadius: BorderRadius.circular(9)),
-            child: Icon(icon, color: color, size: 19),
-          ),
-          const SizedBox(width: 9),
-          Expanded(child: Text(label, style: const TextStyle(color: _remarksNavy, fontSize: 14, fontWeight: FontWeight.w700))),
-        ]),
-        const SizedBox(height: 8),
-        TextField(
-          controller: _controllers[key], enabled: !_busy,
-          minLines: 2, maxLines: 4,
-          keyboardType: TextInputType.multiline,
-          textInputAction: TextInputAction.newline,
-          style: const TextStyle(fontSize: 14, color: _remarksNavy),
-          onChanged: (_) { if (_fieldErrors.containsKey(key)) setState(() => _fieldErrors.remove(key)); },
-          decoration: InputDecoration(
-            hintText: hint, hintStyle: const TextStyle(fontSize: 13, color: Color(0xFF6F827F)),
-            errorText: _fieldErrors[key], errorMaxLines: 3,
-            filled: true, fillColor: const Color(0xFFEDF6F5),
-            contentPadding: const EdgeInsets.all(11),
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFDEE8E7))),
-            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: Color(0xFFDEE8E7))),
-            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: _remarksBlue, width: 1.5)),
-          ),
-        ),
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Row(children: [
+        IconTile(icon, size: 26, color: color),
+        const SizedBox(width: 8),
+        Expanded(child: Text(label, style: const TextStyle(color: AppColors.text, fontSize: 14, fontWeight: FontWeight.w600))),
       ]),
-    );
+      const SizedBox(height: 6),
+      TextField(
+        controller: _controllers[key], enabled: !_busy,
+        minLines: 2, maxLines: 4,
+        keyboardType: TextInputType.multiline,
+        textInputAction: TextInputAction.newline,
+        onChanged: (_) { if (_fieldErrors.containsKey(key)) setState(() => _fieldErrors.remove(key)); },
+        decoration: InputDecoration(
+          hintText: hint,
+          errorText: _fieldErrors[key], errorMaxLines: 3,
+          isDense: true,
+          contentPadding: const EdgeInsets.all(12),
+        ),
+      ),
+    ]);
   }
 
   @override
@@ -248,11 +233,11 @@ class _RemarksDialogState extends State<_RemarksDialog> {
               Padding(
                 padding: const EdgeInsets.all(14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  _field('strengths', 'Strengths', 'Highlight positive performance...', Icons.thumb_up_alt_outlined, const Color(0xFF38625C)),
+                  _field('strengths', 'Strengths', 'Highlight positive performance...', Icons.thumb_up_alt_outlined, Accents.green),
                   const SizedBox(height: 10),
-                  _field('improvement_areas', 'Improvement areas', 'Identify areas for improvement...', Icons.trending_up_rounded, const Color(0xFF867150)),
+                  _field('improvement_areas', 'Improvement areas', 'Identify areas for improvement...', Icons.trending_up_rounded, Accents.orange),
                   const SizedBox(height: 10),
-                  _field('admin_remarks', 'Admin remarks', 'Add additional observations...', Icons.chat_bubble_outline_rounded, _remarksBlue),
+                  _field('admin_remarks', 'Admin remarks', 'Add additional observations...', Icons.chat_bubble_outline_rounded, Accents.blue),
                   if (_error != null) ...[
                     const SizedBox(height: 10),
                     Text(_error!, style: const TextStyle(color: Color(0xFF844D48), fontSize: 13)),
@@ -261,24 +246,15 @@ class _RemarksDialogState extends State<_RemarksDialog> {
                   Row(children: [
                     Expanded(child: OutlinedButton(
                       onPressed: _busy ? null : () => Navigator.of(context).pop(),
-                      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48), foregroundColor: _remarksNavy, side: const BorderSide(color: _remarksBlue), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                      style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
                       child: const Text('Cancel'),
                     )),
                     const SizedBox(width: 10),
-                    Expanded(flex: 2, child: Container(
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                        gradient: const LinearGradient(colors: [Color(0xFF388279), _remarksNavy]),
-                        borderRadius: BorderRadius.circular(13),
-                        border: Border.all(color: const Color(0xFF2BAE9F), width: 1.5),
-                        boxShadow: const [BoxShadow(color: Color(0x400A4F49), blurRadius: 8, offset: Offset(0, 4))],
-                      ),
-                      child: FilledButton.icon(
-                        onPressed: _busy ? null : _save,
-                        style: FilledButton.styleFrom(backgroundColor: Colors.transparent, disabledBackgroundColor: Colors.transparent, foregroundColor: Colors.white, disabledForegroundColor: Colors.white70, minimumSize: const Size(0, 42), padding: const EdgeInsets.symmetric(horizontal: 6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10), side: const BorderSide(color: Colors.white))),
-                        icon: _busy ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.save_outlined, size: 18),
-                        label: Text(_busy ? 'Saving...' : 'Save Changes', textAlign: TextAlign.center),
-                      ),
+                    Expanded(flex: 2, child: FilledButton.icon(
+                      onPressed: _busy ? null : _save,
+                      style: FilledButton.styleFrom(minimumSize: const Size(0, 48)),
+                      icon: _busy ? const SizedBox(width: 17, height: 17, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.save_outlined, size: 18),
+                      label: Text(_busy ? 'Saving...' : 'Save Changes', textAlign: TextAlign.center),
                     )),
                   ]),
                 ]),
@@ -295,56 +271,19 @@ class _RemarksHeader extends StatelessWidget {
   const _RemarksHeader();
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(gradient: LinearGradient(colors: [Colors.white, Color(0xFFE1EDEB)])),
-      child: Stack(children: [
-        const Positioned.fill(child: CustomPaint(painter: _RemarksSplitPainter())),
-        Padding(
-          padding: const EdgeInsets.all(16),
-          child: Row(children: [
-              const Expanded(flex: 7, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('PERFORMANCE REVIEW', style: TextStyle(color: _remarksBlue, fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: .3)),
-                SizedBox(height: 6),
-                Text('Edit Remarks', style: TextStyle(color: _remarksNavy, fontSize: 23, fontWeight: FontWeight.w800)),
-                SizedBox(height: 5),
-                SizedBox(width: 36, height: 3, child: ColoredBox(color: _remarksGold)),
-                SizedBox(height: 7),
-                Text('Share constructive feedback to improve care quality.', style: TextStyle(color: Color(0xFF586A68), fontSize: 12, height: 1.35)),
-              ])),
-          const SizedBox(width: 10),
-          Expanded(flex: 3, child: ExcludeSemantics(child: SizedBox(height: 100, child: FittedBox(child: SizedBox(width: 86, height: 100, child: Stack(children: [
-            Positioned(left: 7, top: 13, right: 8, bottom: 6, child: Container(
-              padding: const EdgeInsets.fromLTRB(9, 14, 9, 8),
-              decoration: BoxDecoration(gradient: const LinearGradient(colors: [Colors.white, Color(0xFFBFE2DD)]), borderRadius: BorderRadius.circular(10), border: Border.all(color: const Color(0xFF9CBCB8), width: 2), boxShadow: const [BoxShadow(color: Color(0x660E1B1A), blurRadius: 8, offset: Offset(3, 5))]),
-              child: Column(mainAxisAlignment: MainAxisAlignment.spaceAround, children: [
-                for (var i = 0; i < 3; i++) Row(children: [const Icon(Icons.check_box_rounded, size: 15, color: _remarksBlue), const SizedBox(width: 4), Expanded(child: Container(height: 4, decoration: BoxDecoration(color: const Color(0xFFA0BAB7), borderRadius: BorderRadius.circular(3))))]),
-              ]),
-            )),
-            Positioned(left: 23, right: 23, top: 7, height: 14, child: Container(decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFE3DBC2), _remarksGold, Color(0xFF827053)]), borderRadius: BorderRadius.circular(5)))),
-            Positioned(right: 0, bottom: 0, child: Container(width: 32, height: 32, decoration: BoxDecoration(color: _remarksBlue, shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 2)), child: const Icon(Icons.edit_rounded, color: Colors.white, size: 17))),
-          ]))))),
-          )]),
-        ),
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 14, 8, 0),
+        child: Row(children: [
+          const IconTile(Icons.rate_review_outlined, size: 40, color: Accents.violet),
+          const SizedBox(width: 12),
+          const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text('Edit Remarks', style: TextStyle(color: AppColors.text, fontSize: 18, fontWeight: FontWeight.w700)),
+            Text('Feedback to improve care quality', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+          ])),
+          IconButton(tooltip: 'Close', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
+        ]),
+      );
 }
-
-class _RemarksSplitPainter extends CustomPainter {
-  const _RemarksSplitPainter();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width, h = size.height;
-    final edge = Path()..moveTo(w * .73, 0)..quadraticBezierTo(w * .59, h * .50, w * .65, h);
-    final area = Path.from(edge)..lineTo(w, h)..lineTo(w, 0)..close();
-    canvas.drawPath(area, Paint()..shader = const LinearGradient(begin: Alignment.topRight, end: Alignment.bottomLeft, colors: [Color(0xFF3D7D74), _remarksNavy, Color(0xFF162B28)]).createShader(Offset.zero & size));
-    canvas.drawPath(edge, Paint()..color = _remarksGold..style = PaintingStyle.stroke..strokeWidth = 3);
-  }
-  @override
-  bool shouldRepaint(covariant _RemarksSplitPainter oldDelegate) => false;
-}
-
 
 // Design B: only the Generate action uses this dialog.
 Future<bool> _showGenerateReportDialog(
@@ -485,55 +424,39 @@ class _GenerateReportDialogState extends State<_GenerateReportDialog> {
     }
   }
 
-  Widget _step(String number, String label) => Row(children: [
-    Container(
-      width: 35, height: 35,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [Color(0xFF388178), _remarksNavy]),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: Colors.white, width: 1.2),
-        boxShadow: const [BoxShadow(color: Color(0x300A4F49), blurRadius: 7, offset: Offset(0, 3))],
-      ),
-      child: Text(number, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 13)),
-    ),
-    const SizedBox(width: 10),
-    Expanded(child: Text(label, style: const TextStyle(color: _remarksNavy, fontWeight: FontWeight.w800, fontSize: 15))),
-  ]);
-
   Widget _input({required String label, required String keyName,
     required IconData icon, required IconData trailing, required String? value,
-    required VoidCallback onTap}) {
+    required Color color, required VoidCallback onTap}) {
     final error = _errors[keyName];
     return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
-          gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Colors.white, Color(0xFFEEF4F3)]),
-          border: Border.all(color: error == null ? const Color(0xFFC5D6D4) : const Color(0xFF844D48), width: 1.2),
-          boxShadow: const [BoxShadow(color: Color(0x180A4F49), blurRadius: 7, offset: Offset(0, 3))],
+      Material(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+              color: error == null ? AppColors.border : AppColors.danger),
         ),
-        child: Material(color: Colors.transparent, borderRadius: BorderRadius.circular(14), child: InkWell(
-          borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(12),
           onTap: _busy ? null : onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 13),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 9),
             child: Row(children: [
-              Container(width: 35, height: 35, decoration: BoxDecoration(color: const Color(0xFFE1ECEB), borderRadius: BorderRadius.circular(9)), child: Icon(icon, color: _remarksBlue, size: 20)),
+              IconTile(icon, size: 34, color: color),
               const SizedBox(width: 10),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(label, style: const TextStyle(color: Color(0xFF566B68), fontWeight: FontWeight.w600, fontSize: 12)),
-                const SizedBox(height: 3),
+                Text(label, style: const TextStyle(color: AppColors.textMuted, fontWeight: FontWeight.w500, fontSize: 12)),
+                const SizedBox(height: 1),
                 Text(value ?? (keyName == 'caretaker_id' ? 'Select caretaker' : 'Select date'),
-                    maxLines: 2, overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: value == null ? const Color(0xFF6F827F) : _remarksNavy, fontWeight: value == null ? FontWeight.w400 : FontWeight.w700, fontSize: 14)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: value == null ? AppColors.textSubtle : AppColors.text, fontWeight: value == null ? FontWeight.w400 : FontWeight.w600, fontSize: 14)),
               ])),
-              Icon(trailing, color: _remarksBlue, size: 20),
+              Icon(trailing, color: AppColors.textSubtle, size: 20),
             ]),
           ),
-        )),
+        ),
       ),
-      if (error != null) Padding(padding: const EdgeInsets.only(left: 6, top: 5), child: Text(error, style: const TextStyle(color: Color(0xFF844D48), fontSize: 12))),
+      if (error != null) Padding(padding: const EdgeInsets.only(left: 6, top: 4), child: Text(error, style: const TextStyle(color: AppColors.danger, fontSize: 12))),
     ]);
   }
 
@@ -545,69 +468,40 @@ class _GenerateReportDialogState extends State<_GenerateReportDialog> {
       child: Dialog(
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
         backgroundColor: Colors.white,
-        elevation: 16,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(23)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         clipBehavior: Clip.antiAlias,
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 440),
+          constraints: const BoxConstraints(maxWidth: 420),
           child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Container(
-                padding: const EdgeInsets.fromLTRB(16, 18, 8, 16),
-                decoration: const BoxDecoration(
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF32665F), _remarksNavy, Color(0xFF1A3330)]),
-                ),
-                child: Column(children: [
-                  Row(children: [
-                    Container(width: 51, height: 51, decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Colors.white, Color(0xFFE2EDEC)]),
-                      borderRadius: BorderRadius.circular(13), border: Border.all(color: Colors.white),
-                      boxShadow: const [BoxShadow(color: Color(0x66132624), blurRadius: 10, offset: Offset(0, 5))],
-                    ), child: const Icon(Icons.insert_chart_outlined_rounded, size: 29, color: _remarksBlue)),
-                    const SizedBox(width: 12),
-                    const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('Generate Report', style: TextStyle(color: Colors.white, fontSize: 22, fontWeight: FontWeight.w800)),
-                      SizedBox(height: 4),
-                      Text('Performance evaluation', style: TextStyle(color: Color(0xFFD1E2E0), fontSize: 12)),
-                    ])),
-                    IconButton(tooltip: 'Close', onPressed: _busy ? null : () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Colors.white)),
-                  ]),
-                  const SizedBox(height: 13),
-                  Container(height: 2, margin: const EdgeInsets.only(right: 8), decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), gradient: const LinearGradient(colors: [Color(0xFF827256), Color(0xFFE2D8BF), _remarksGold]))),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(16),
-                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  _step('01', 'Choose caretaker'),
-                  const SizedBox(height: 10),
-                  _input(label: 'Caretaker *', keyName: 'caretaker_id', icon: Icons.person_outline_rounded, trailing: Icons.keyboard_arrow_down_rounded, value: _caretaker?.label, onTap: _pickCaretaker),
-                  const SizedBox(height: 20),
-                  _step('02', 'Select date range'),
-                  const SizedBox(height: 10),
-                  _input(label: 'From Date *', keyName: 'period_start', icon: Icons.calendar_today_outlined, trailing: Icons.date_range_rounded, value: _from == null ? null : local.formatMediumDate(_from!), onTap: () => _pickDate(true)),
-                  const SizedBox(height: 11),
-                  _input(label: 'To Date *', keyName: 'period_end', icon: Icons.event_outlined, trailing: Icons.date_range_rounded, value: _to == null ? null : local.formatMediumDate(_to!), onTap: () => _pickDate(false)),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(_error!, style: const TextStyle(color: Color(0xFF844D48), fontSize: 13)),
-                  ],
-                  const SizedBox(height: 21),
-                  Container(
-                    padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Color(0xFF388178), _remarksNavy]),
-                      borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xFF2BAE9F), width: 1.5),
-                      boxShadow: const [BoxShadow(color: Color(0x400A4F49), blurRadius: 10, offset: Offset(0, 5))],
-                    ),
-                    child: FilledButton.icon(
-                      onPressed: _busy ? null : _generate,
-                      style: FilledButton.styleFrom(backgroundColor: Colors.transparent, disabledBackgroundColor: Colors.transparent, foregroundColor: Colors.white, disabledForegroundColor: Colors.white70, minimumSize: const Size(0, 46), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11), side: const BorderSide(color: Colors.white, width: 1.2))),
-                      icon: _busy ? const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.insights_rounded, size: 22),
-                      label: Text(_busy ? 'Generating...' : 'Generate Report', style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700)),
-                    ),
-                  ),
-                ]),
+              Row(children: [
+                const IconTile(Icons.insights_rounded, size: 40, color: Accents.violet),
+                const SizedBox(width: 12),
+                const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text('Generate Report', style: TextStyle(color: AppColors.text, fontSize: 18, fontWeight: FontWeight.w700)),
+                  Text('Pick a caretaker and the dates', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
+                ])),
+                IconButton(tooltip: 'Close', onPressed: _busy ? null : () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
+              ]),
+              const SizedBox(height: 14),
+              _input(label: 'Caretaker *', keyName: 'caretaker_id', icon: Icons.person_outline_rounded, color: Accents.blue, trailing: Icons.keyboard_arrow_down_rounded, value: _caretaker?.label, onTap: _pickCaretaker),
+              const SizedBox(height: 10),
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Expanded(child: _input(label: 'From *', keyName: 'period_start', icon: Icons.event_rounded, color: Accents.green, trailing: Icons.expand_more_rounded, value: _from == null ? null : local.formatMediumDate(_from!), onTap: () => _pickDate(true))),
+                const SizedBox(width: 8),
+                Expanded(child: _input(label: 'To *', keyName: 'period_end', icon: Icons.event_available_rounded, color: Accents.orange, trailing: Icons.expand_more_rounded, value: _to == null ? null : local.formatMediumDate(_to!), onTap: () => _pickDate(false))),
+              ]),
+              if (_error != null) ...[
+                const SizedBox(height: 10),
+                Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 13)),
+              ],
+              const SizedBox(height: 16),
+              FilledButton.icon(
+                onPressed: _busy ? null : _generate,
+                style: FilledButton.styleFrom(minimumSize: const Size.fromHeight(48)),
+                icon: _busy ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white)) : const Icon(Icons.insights_rounded, size: 20),
+                label: Text(_busy ? 'Generating...' : 'Generate Report'),
               ),
             ]),
           ),

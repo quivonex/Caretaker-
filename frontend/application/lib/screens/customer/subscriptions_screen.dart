@@ -4,7 +4,8 @@ import '../../models/subscriptions/subscription_models.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/async_view.dart';
-import '../../widgets/simple/simple_design.dart' show SimpleSectionTitle;
+import '../../widgets/simple/motion.dart';
+import '../../widgets/simple/simple_design.dart' show IconTile, SimpleSectionTitle;
 import '../../widgets/simple/simple_list.dart';
 import '../../widgets/tables/resource_detail.dart';
 import '../shared/context_ext.dart';
@@ -183,13 +184,19 @@ class _PlanCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final highlight = popular || active;
-    return Container(
-      margin: const EdgeInsets.only(bottom: 14),
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: FadeInUp(child: HoverLift(
+      radius: 16,
+      press: false,
+      child: Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-            color: highlight ? AppColors.primary : AppColors.border,
+            color: highlight
+                ? AppColors.primary
+                : AppColors.border.withValues(alpha: .8),
             width: highlight ? 1.6 : 1),
         boxShadow: highlight
             ? const [
@@ -224,6 +231,9 @@ class _PlanCard extends StatelessWidget {
               children: [
                 Row(
                   children: [
+                    IconTile(Icons.workspace_premium_outlined,
+                        size: 36, color: Accents.forText(plan.name)),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(plan.name,
                           style: t.titleMedium
@@ -304,6 +314,8 @@ class _PlanCard extends StatelessWidget {
           ),
         ],
       ),
+    ),
+    )),
     );
   }
 }

@@ -121,6 +121,7 @@ class CustomerPatientsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final api = context.services.patients;
     return ResourcePage<PatientModel>(
+      showCounts: false,
       config: ResourceConfig<PatientModel>(
         title: 'Patients',
         icon: Icons.personal_injury_outlined,

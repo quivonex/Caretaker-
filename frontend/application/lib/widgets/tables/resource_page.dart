@@ -61,9 +61,13 @@ class ResourcePage<T extends BaseModel> extends StatelessWidget {
     this.inlineFiltersBuilder,
     this.emptyBuilder,
     this.recordBuilder,
+    this.showCounts = true,
   });
 
   final ResourceConfig<T> config;
+
+  /// Count tiles above the list ("Total", ...).
+  final bool showCounts;
   final bool performanceDesign;
   final Map<String, FutureOr<List<T>> Function(List<T>)> inlineFilters;
   final ResourceListHeaderBuilder? headerBuilder;
@@ -74,7 +78,10 @@ class ResourcePage<T extends BaseModel> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => config.inbox != null
       ? admin.ResourcePage<T>(config: config)
-      : SimpleResourcePage<T>(config: config, recordBuilder: recordBuilder);
+      : SimpleResourcePage<T>(
+          config: config,
+          recordBuilder: recordBuilder,
+          showCounts: showCounts);
 }
 
 /// A [ResourcePage] opened as its own route.

@@ -5,7 +5,8 @@ import '../../../utils/app_colors.dart';
 import '../../../utils/helpers.dart';
 import '../../../widgets/common/async_view.dart';
 import '../../../widgets/common/status_chip.dart';
-import '../../../widgets/simple/simple_design.dart' show SimpleCard;
+import '../../../widgets/simple/motion.dart';
+import '../../../widgets/simple/simple_design.dart' show IconTile, SimpleCard;
 import '../../shared/context_ext.dart';
 import '../../../widgets/simple/simple_list.dart';
 import 'common.dart';
@@ -58,6 +59,21 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.all(16),
             children: [
+              StatTiles([
+                StatTileData('Waiting',
+                    '${all.where((a) => a.status == 'ASSIGNED').length}',
+                    icon: Icons.hourglass_top_rounded, color: Accents.orange,
+                    onTap: () => setState(() => _status = 'ASSIGNED')),
+                StatTileData('Ongoing',
+                    '${all.where((a) => a.status == 'ACCEPTED').length}',
+                    icon: Icons.directions_run_rounded, color: Accents.blue,
+                    onTap: () => setState(() => _status = 'ACCEPTED')),
+                StatTileData('Completed',
+                    '${all.where((a) => a.status == 'COMPLETED').length}',
+                    icon: Icons.task_alt_rounded, color: Accents.green,
+                    onTap: () => setState(() => _status = 'COMPLETED')),
+              ]),
+              const SizedBox(height: 10),
               FilterSearchBar(
                 controller: _search,
                 onSearch: (_) => setState(() {}),
@@ -83,6 +99,9 @@ class _TeamWorkScreenState extends State<TeamWorkScreen> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         Row(children: [
+                          IconTile(Icons.engineering_outlined,
+                              size: 38, color: AppColors.status(a.status)),
+                          const SizedBox(width: 10),
                           Expanded(
                             child: Text(a.caretakerName ?? a.caretakerEmail,
                                 style: t.titleSmall),

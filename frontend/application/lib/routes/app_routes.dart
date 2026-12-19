@@ -85,7 +85,7 @@ class AppRoutes {
           selectedIcon: Icons.payments_rounded),
       NavItem(profile, 'Profile', Icons.account_circle_outlined,
           (_) => const CustomerProfileScreen(), primary: true,
-          selectedIcon: Icons.account_circle_rounded),
+          selectedIcon: Icons.account_circle_rounded, inMenu: false),
       // Menu
       NavItem(equipment, 'Instruments', Icons.medical_services_outlined,
           (_) => const CustomerEquipmentScreen()),
@@ -121,7 +121,7 @@ class AppRoutes {
           tabLabel: 'Payments'),
       NavItem(profile, 'Profile', Icons.account_circle_outlined,
           (_) => const CaretakerMyProfileScreen(), primary: true,
-          selectedIcon: Icons.account_circle_rounded),
+          selectedIcon: Icons.account_circle_rounded, inMenu: false),
       // Menu
       NavItem(ratings, 'My Ratings', Icons.star_outline,
           (_) => const CaretakerRatingsThemedScreen()),

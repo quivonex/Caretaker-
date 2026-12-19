@@ -3,6 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../utils/app_colors.dart';
 import '../../../widgets/dialogs/dialogs.dart';
+import '../../../widgets/simple/motion.dart';
 
 /// Small helpers shared by the caretaker admin screens.
 
@@ -21,7 +22,7 @@ class InfoLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, size: 16, color: AppColors.textMuted),
+          Icon(icon, size: 16, color: Accents.of(icon)),
           const SizedBox(width: 8),
           Expanded(child: Text(text!, style: Theme.of(context).textTheme.bodyMedium)),
         ],
@@ -61,29 +62,39 @@ class AmountTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    final c = color == AppColors.text ? AppColors.primary : color;
     return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.border),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(label, style: t.bodySmall),
-            const SizedBox(height: 4),
-            // Shrinks long amounts instead of cutting them ("₹ 50...").
-            FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(value,
-                  maxLines: 1,
-                  style: t.titleMedium
-                      ?.copyWith(color: color, fontWeight: FontWeight.w700)),
+      child: FadeInUp(
+        child: HoverLift(
+          radius: 12,
+          accent: c,
+          press: false,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+            decoration: BoxDecoration(
+              color: Color.alphaBlend(c.withValues(alpha: .07), Colors.white),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: c.withValues(alpha: .22)),
             ),
-          ],
+            child: Column(
+              children: [
+                // Shrinks long amounts instead of cutting them ("₹ 50...").
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(value,
+                      maxLines: 1,
+                      style: t.titleMedium
+                          ?.copyWith(color: c, fontWeight: FontWeight.w700)),
+                ),
+                const SizedBox(height: 2),
+                Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: t.bodySmall?.copyWith(fontSize: 12)),
+              ],
+            ),
+          ),
         ),
       ),
     );
