@@ -6,10 +6,10 @@ import '../../models/request/assignment_requests.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/async_view.dart';
-import '../../widgets/common/status_chip.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/navigation/nav_item.dart';
+import '../../widgets/simple/showcase_dashboard.dart' show NavigateCallRow;
 import '../../widgets/simple/simple_design.dart' show SimpleCard;
 import '../../widgets/text_fields/form_field_spec.dart';
 import '../shared/context_ext.dart';
@@ -111,7 +111,12 @@ class JobCard extends StatelessWidget {
   final AssignmentModel job;
   final Future<void> Function() reload;
 
-  Future<void> _respond(BuildContext context, bool accept) async {
+  Future<void> _respond(BuildContext context, bool accept) =>
+      respond(context, job, accept, reload);
+
+  /// Accept (with a confirm) or reject (with a reason) a new job.
+  static Future<void> respond(BuildContext context, AssignmentModel job,
+      bool accept, Future<void> Function() reload) async {
     final api = context.services.assignments;
     final ok = accept
         ? await confirmAndRun(context,
@@ -172,7 +177,17 @@ class JobCard extends StatelessWidget {
     if (ok && context.mounted) await reload();
   }
 
-  Future<void> _open(BuildContext context, Uri uri) async {
+  /// Opens Google Maps with directions to [address].
+  static Future<void> navigate(BuildContext context, String address) =>
+      openUri(context,
+          Uri.https('www.google.com', '/maps/search/',
+              {'api': '1', 'query': address}));
+
+  /// Opens the phone dialer.
+  static Future<void> call(BuildContext context, String phone) =>
+      openUri(context, Uri(scheme: 'tel', path: phone));
+
+  static Future<void> openUri(BuildContext context, Uri uri) async {
     var opened = false;
     try {
       opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
@@ -188,19 +203,27 @@ class JobCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final j = job;
-    Widget row(IconData icon, String? text) => text == null || text.isEmpty
-        ? const SizedBox.shrink()
-        : Padding(
-            padding: const EdgeInsets.only(top: 6),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(icon, size: 16, color: AppColors.textMuted),
-                const SizedBox(width: 8),
-                Expanded(child: Text(text, style: t.bodyMedium)),
-              ],
-            ),
-          );
+    Widget labelled(String label, String? value) =>
+        value == null || value.isEmpty
+            ? const SizedBox.shrink()
+            : Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(
+                        text: '$label ',
+                        style: const TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: value),
+                  ]),
+                  style: t.bodyMedium?.copyWith(color: AppColors.text),
+                ),
+              );
+    final time = [
+      Fmt.date(j.preferredDate),
+      if (j.preferredTime != null) Fmt.time(j.preferredTime),
+    ].whereType<String>().join(', ');
+    final open = !const {'COMPLETED', 'REJECTED', 'CANCELLED'}
+        .contains(j.status);
 
     return SimpleCard(
       child: Column(
@@ -209,58 +232,49 @@ class JobCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 60,
-                height: 60,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: AppColors.tonal,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  (j.patientName ?? '?').trim().isEmpty
-                      ? '?'
-                      : j.patientName!.trim()[0].toUpperCase(),
-                  style: t.headlineSmall?.copyWith(
-                      color: AppColors.primary, fontWeight: FontWeight.w700),
-                ),
-              ),
-              const SizedBox(width: 12),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(j.patientName ?? 'Patient',
-                        style: t.titleMedium
-                            ?.copyWith(fontWeight: FontWeight.w700)),
-                    Text(j.serviceName ?? 'Request #${j.careRequestId}',
-                        style: t.bodyMedium),
-                    if (j.takenByOther)
-                      Text('Accepted by another caretaker',
-                          style: t.bodySmall),
-                  ],
+                child: Text.rich(
+                  TextSpan(children: [
+                    const TextSpan(text: 'Patient '),
+                    TextSpan(text: j.patientName ?? '-'),
+                  ]),
+                  style: t.titleMedium?.copyWith(
+                      color: AppColors.text, fontWeight: FontWeight.w500),
                 ),
               ),
+              const SizedBox(width: 8),
               if (j.takenByOther)
-                const _Tag('Accepted', AppColors.textMuted)
+                const _Tag('Taken', AppColors.textMuted)
               else
-                StatusChip(j.status),
+                _StatusTag(j.status),
             ],
           ),
-          row(Icons.healing_outlined, j.medicalCondition),
-          row(
-              Icons.event_outlined,
-              '${Fmt.date(j.preferredDate) ?? '-'}'
-              '${j.preferredTime == null ? '' : ' at ${Fmt.time(j.preferredTime)}'}'
-              '${j.durationDays == null ? '' : ' - ${j.durationDays} day(s)'}'),
-          row(Icons.location_on_outlined, j.visitAddress),
-          row(Icons.call_outlined,
-              j.customerName == null ? null : '${j.customerName}  ${j.customerPhone ?? ''}'),
-          row(Icons.sticky_note_2_outlined,
-              j.adminNotes == null ? null : 'Admin: ${j.adminNotes}'),
+          if (j.takenByOther)
+            Text('Accepted by another caretaker', style: t.bodySmall),
+          labelled('Service', j.serviceName),
+          labelled('Time:', time.isEmpty ? null : time),
+          labelled('Duration:',
+              j.durationDays == null ? null : '${j.durationDays} day(s)'),
+          labelled('Address:', j.visitAddress),
+          labelled('Condition:', j.medicalCondition),
+          labelled('Family:', j.customerName),
+          labelled('Admin note:', j.adminNotes),
           if (j.status == 'ACCEPTED' || j.status == 'COMPLETED')
-            row(Icons.timeline, 'Work: ${j.workStatusLabel ?? 'Not started'}'
+            labelled('Work:',
+                '${j.workStatusLabel ?? 'Not started'}'
                 '${(j.workNotes ?? '').isEmpty ? '' : ' - ${j.workNotes}'}'),
+          if (open && !j.takenByOther &&
+              (j.visitAddress != null || (j.customerPhone ?? '').isNotEmpty)) ...[
+            const SizedBox(height: 12),
+            NavigateCallRow(
+              onNavigate: j.visitAddress == null
+                  ? null
+                  : () => navigate(context, j.visitAddress!),
+              onCall: (j.customerPhone ?? '').isEmpty
+                  ? null
+                  : () => call(context, j.customerPhone!),
+            ),
+          ],
           const SizedBox(height: 12),
           if (j.canRespond)
             Row(
@@ -297,22 +311,6 @@ class JobCard extends StatelessWidget {
                   icon: const Icon(Icons.how_to_reg_outlined, size: 18),
                   label: const Text('Mark attendance'),
                 ),
-                if (j.visitAddress != null)
-                  OutlinedButton.icon(
-                    onPressed: () => _open(
-                        context,
-                        Uri.https('www.google.com', '/maps/search/',
-                            {'api': '1', 'query': j.visitAddress!})),
-                    icon: const Icon(Icons.directions_outlined, size: 18),
-                    label: const Text('Directions'),
-                  ),
-                if ((j.customerPhone ?? '').isNotEmpty)
-                  OutlinedButton.icon(
-                    onPressed: () =>
-                        _open(context, Uri(scheme: 'tel', path: j.customerPhone)),
-                    icon: const Icon(Icons.call_outlined, size: 18),
-                    label: const Text('Call'),
-                  ),
               ],
             ),
         ],
@@ -341,4 +339,41 @@ class _Tag extends StatelessWidget {
                 .labelMedium
                 ?.copyWith(color: color)),
       );
+}
+
+/// Filled status pill of the design: Accepted (green, tick), New / Pending
+/// (orange, calendar).
+class _StatusTag extends StatelessWidget {
+  const _StatusTag(this.status);
+  final String status;
+
+  @override
+  Widget build(BuildContext context) {
+    final (label, color, icon) = switch (status) {
+      'ASSIGNED' => ('New', AppColors.warning, Icons.event_outlined),
+      'ACCEPTED' => ('Accepted', AppColors.success, Icons.check_circle),
+      'COMPLETED' => ('Completed', AppColors.primaryDark, Icons.task_alt),
+      'REJECTED' => ('Rejected', AppColors.danger, Icons.cancel_outlined),
+      _ => (Fmt.label(status), AppColors.warning, Icons.event_outlined),
+    };
+    return Container(
+      padding: const EdgeInsets.fromLTRB(10, 3, 6, 3),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(label,
+              style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w500)),
+          const SizedBox(width: 4),
+          Icon(icon, size: 15, color: Colors.white),
+        ],
+      ),
+    );
+  }
 }

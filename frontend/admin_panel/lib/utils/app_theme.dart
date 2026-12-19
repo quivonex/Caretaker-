@@ -23,7 +23,7 @@ class AppTheme {
     secondary: AppColors.secondaryDark,
     onSecondary: Colors.white,
     secondaryContainer: AppColors.secondaryContainer,
-    onSecondaryContainer: Color(0xFF0B4F4B),
+    onSecondaryContainer: Color(0xFF0A4F49),
     tertiary: AppColors.accentDark,
     onTertiary: Colors.white,
     tertiaryContainer: AppColors.accentContainer,
@@ -35,20 +35,20 @@ class AppTheme {
     surface: AppColors.surface,
     onSurface: AppColors.text,
     onSurfaceVariant: AppColors.textMuted,
-    surfaceDim: Color(0xFFD5E6E3),
+    surfaceDim: Color(0xFFD5E6E4),
     surfaceBright: Colors.white,
     surfaceContainerLowest: Colors.white,
     surfaceContainerLow: Color(0xFFF6FBFA),
-    surfaceContainer: Color(0xFFEEF7F5),
-    surfaceContainerHigh: Color(0xFFE7F2F0),
-    surfaceContainerHighest: Color(0xFFE0EDEA),
-    outline: Color(0xFF7D8D8A),
+    surfaceContainer: Color(0xFFEEF7F6),
+    surfaceContainerHigh: Color(0xFFE7F2F1),
+    surfaceContainerHighest: Color(0xFFE0EDEB),
+    outline: Color(0xFF788A87),
     outlineVariant: AppColors.border,
-    shadow: Color(0xFF0B3B38),
-    scrim: Color(0xFF082220),
-    inverseSurface: Color(0xFF1B3331),
-    onInverseSurface: Color(0xFFEAF6F4),
-    inversePrimary: Color(0xFF7FDAD3),
+    shadow: Color(0xFF0D3934),
+    scrim: Color(0xFF09211E),
+    inverseSurface: Color(0xFF1B3330),
+    onInverseSurface: Color(0xFFEBF5F4),
+    inversePrimary: Color(0xFF7EDBD0),
     surfaceTint: AppColors.primary,
   );
 
@@ -65,7 +65,7 @@ class AppTheme {
           color: color,
         );
 
-    final textTheme = GoogleFonts.interTextTheme(TextTheme(
+    final textTheme = GoogleFonts.robotoTextTheme(TextTheme(
       displayLarge: s(heading, 32, FontWeight.w700, 40, tracking: -0.02),
       displayMedium: s(heading, 26, FontWeight.w700, 34, tracking: -0.015),
       displaySmall: s(heading, 24, FontWeight.w600, 32, tracking: -0.01),
@@ -87,7 +87,7 @@ class AppTheme {
     const radius = 10.0;
     final shape =
         RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius));
-    // Pill shaped buttons, as in the mobile app.
+    // Pill buttons, as in the design images.
     const pill = StadiumBorder();
     OutlineInputBorder input(Color color, [double width = 1]) =>
         OutlineInputBorder(
@@ -112,7 +112,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         scrolledUnderElevation: 0.5,
-        shadowColor: const Color(0x1A009C95),
+        shadowColor: const Color(0x1A0B9586),
         centerTitle: false,
         titleTextStyle: textTheme.titleLarge,
         iconTheme: const IconThemeData(color: AppColors.primary),
@@ -209,7 +209,7 @@ class AppTheme {
         side: const BorderSide(color: AppColors.border),
         labelStyle: textTheme.labelLarge?.copyWith(color: AppColors.text),
         secondaryLabelStyle:
-            textTheme.labelLarge?.copyWith(color: const Color(0xFF0B4F4B)),
+            textTheme.labelLarge?.copyWith(color: const Color(0xFF0A4F49)),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
       ),
@@ -221,7 +221,7 @@ class AppTheme {
                   : AppColors.surface),
           foregroundColor: WidgetStateProperty.resolveWith((states) =>
               states.contains(WidgetState.selected)
-                  ? const Color(0xFF0B4F4B)
+                  ? const Color(0xFF0A4F49)
                   : AppColors.textMuted),
           side: const WidgetStatePropertyAll(
               BorderSide(color: AppColors.tonalBorder)),
@@ -324,7 +324,7 @@ class AppTheme {
         backgroundColor: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 12,
-        shadowColor: const Color(0x33009C95),
+        shadowColor: const Color(0x330B9586),
         shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16)),
         titleTextStyle: textTheme.titleLarge!.copyWith(
@@ -353,7 +353,7 @@ class AppTheme {
         color: AppColors.surface,
         surfaceTintColor: Colors.transparent,
         elevation: 6,
-        shadowColor: const Color(0x330B3B38),
+        shadowColor: const Color(0x330D3934),
         textStyle: textTheme.bodyMedium,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       ),

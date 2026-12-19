@@ -50,7 +50,7 @@ BoxDecoration _surface({Color color = Colors.white, Color border = AppColors.ton
   borderRadius: BorderRadius.circular(radius),
   border: Border.all(color: border),
   boxShadow: [BoxShadow(color: shadow, offset: const Offset(0, 4)),
-    const BoxShadow(color: Color(0x142BB3AC), blurRadius: 12, offset: Offset(0, 6))],
+    const BoxShadow(color: Color(0x142BAE9F), blurRadius: 12, offset: Offset(0, 6))],
 );
 
 class _PerformanceHeader extends StatefulWidget {
@@ -100,7 +100,7 @@ class _PerformanceHeaderState extends State<_PerformanceHeader> {
         Container(width: 48, height: 48, decoration: const BoxDecoration(
             shape: BoxShape.circle, color: Color(0xFFF4F0F8),
             border: Border.fromBorderSide(BorderSide(color: Color(0xFFBBA9D0))),
-            boxShadow: [BoxShadow(color: Color(0xFFC4E8E5), offset: Offset(0, 4))]),
+            boxShadow: [BoxShadow(color: Color(0xFFBFE2DD), offset: Offset(0, 4))]),
             child: IconButton(tooltip: 'Refresh', onPressed: _refreshing ? null : _refresh,
                 icon: _refreshing ? const SizedBox(width: 21, height: 21, child: CircularProgressIndicator(strokeWidth: 2)) :
                 const Icon(Icons.refresh_rounded, color: _violet, size: 25))),
@@ -280,7 +280,7 @@ class _PerformanceRecord extends StatelessWidget {
         OutlinedButton(
           onPressed: open,
           style: OutlinedButton.styleFrom(
-              backgroundColor: const Color(0xFFF0FAF8), foregroundColor: _purple,
+              backgroundColor: const Color(0xFFEDF6F5), foregroundColor: _purple,
               side: const BorderSide(color: Color(0xFFC7BAD4), width: 1.2),
               minimumSize: const Size(0, 40),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
@@ -337,7 +337,7 @@ class _SegmentedWorkOverview extends StatelessWidget {
     const Text('Work overview', style: TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: Color(0xFF362D3E))),
     const SizedBox(height: 12),
     _MetricPanel(title: 'ASSIGNMENTS', icon: Icons.assignment_outlined, color: const Color(0xFF846C9E), tint: const Color(0xFFE6DFEE), rows: [MapEntry('Total', '${report.totalAssignments}'), MapEntry('Completed', '${report.completedAssignments}'), MapEntry('Cancelled', '${report.cancelledAssignments}')]),
-    _MetricPanel(title: 'ATTENDANCE', icon: Icons.access_time_rounded, color: const Color(0xFF7390A0), tint: const Color(0xFFE7EFF3), rows: [MapEntry('Attendance days', '${report.totalAttendanceDays}'), MapEntry('Working hours', report.totalWorkingHours)]),
+    _MetricPanel(title: 'ATTENDANCE', icon: Icons.access_time_rounded, color: const Color(0xFF73A09A), tint: const Color(0xFFE7F3F1), rows: [MapEntry('Attendance days', '${report.totalAttendanceDays}'), MapEntry('Working hours', report.totalWorkingHours)]),
     _MetricPanel(title: 'RATINGS', icon: Icons.star_border_rounded, color: const Color(0xFF857254), tint: const Color(0xFFE8E3D6), rows: [MapEntry('Average rating', report.averageRating), MapEntry('Total ratings', '${report.totalRatings}')]),
   ]);
 }
@@ -351,7 +351,7 @@ class _MetricPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     margin: const EdgeInsets.only(bottom: 13),
-    decoration: BoxDecoration(color: const Color(0xFFFCFCFD), borderRadius: BorderRadius.circular(17), border: Border.all(color: color.withValues(alpha: .55), width: 1.5), boxShadow: [BoxShadow(color: color.withValues(alpha: .13), offset: const Offset(0,4))]),
+    decoration: BoxDecoration(color: const Color(0xFFFCFDFD), borderRadius: BorderRadius.circular(17), border: Border.all(color: color.withValues(alpha: .55), width: 1.5), boxShadow: [BoxShadow(color: color.withValues(alpha: .13), offset: const Offset(0,4))]),
     child: ClipRRect(borderRadius: BorderRadius.circular(16), child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Container(width: 84, color: tint, padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         Container(width: 54, height: 54, padding: const EdgeInsets.all(6), decoration: const BoxDecoration(color: Color(0x99FFFFFF), shape: BoxShape.circle), child: Container(decoration: BoxDecoration(color: tint, shape: BoxShape.circle, border: Border.all(color: Colors.white)), child: Icon(icon, color: color, size: 25))),

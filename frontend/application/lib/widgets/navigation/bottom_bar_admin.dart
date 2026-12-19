@@ -15,7 +15,7 @@ class BottomBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
-  static const Color _idle = Color(0xFF274B56);
+  static const Color _idle = Color(0xFF255852);
 
   @override
   Widget build(BuildContext context) {
@@ -54,9 +54,9 @@ class BottomBar extends StatelessWidget {
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
               colors: [
-                Color(0xFF0B4F4B),
-                Color(0xFF376975),
-                Color(0xFF00807A),
+                Color(0xFF0A4F49),
+                Color(0xFF347870),
+                Color(0xFF0D726A),
               ],
             ),
 
@@ -98,8 +98,8 @@ class BottomBar extends StatelessWidget {
                 end: Alignment.bottomRight,
                 colors: [
                   Colors.white,
-                  Color(0xFFDDE6E9),
-                  Color(0xFFC4E8E5),
+                  Color(0xFFDDE9E7),
+                  Color(0xFFBFE2DD),
                 ],
                 stops: [
                   0.0,
@@ -231,7 +231,7 @@ class _NavTile extends StatelessWidget {
                         begin: Alignment.topLeft,
                         end: Alignment.bottomRight,
                         colors: [
-                          Color(0xFF477781),
+                          Color(0xFF478179),
                           AppColors.primary,
                           AppColors.primaryDark,
                         ],
@@ -241,13 +241,13 @@ class _NavTile extends StatelessWidget {
                         end: Alignment.bottomRight,
                         colors: [
                           Colors.white,
-                          Color(0xFFC8D8DD),
+                          Color(0xFFC8DDDA),
                         ],
                       ),
 
                       border: Border.all(
                         color: selected
-                            ? const Color(0xFFB8CDD2)
+                            ? const Color(0xFFB8D2CF)
                             : Colors.white,
 
                         width: 1.2,
@@ -332,8 +332,8 @@ class _NavTile extends StatelessWidget {
                       gradient: selected
                           ? const LinearGradient(
                         colors: [
-                          Color(0xFF0B4F4B),
-                          Color(0xFF477781),
+                          Color(0xFF0A4F49),
+                          Color(0xFF478179),
                         ],
                       )
                           : null,

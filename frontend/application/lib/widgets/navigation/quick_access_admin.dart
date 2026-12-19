@@ -6,16 +6,16 @@ import 'nav_item.dart';
 
 const String quickAccessLogout = 'logout';
 
-const Color _drawerBackground = Color(0xFFF4F8F9);
+const Color _drawerBackground = Color(0xFFF4F9F8);
 
 const List<(Color, Color)> _menuColors = [
-  (Color(0xFFDAE4E6), AppColors.primary),
+  (Color(0xFFDAE6E4), AppColors.primary),
   (Color(0xFFF3EEE5), AppColors.orangeAccent),
-  (Color(0xFFD8E3E6), Color(0xFF2A535D)),
+  (Color(0xFFD8E6E4), Color(0xFF285F59)),
   (Color(0xFFF7ECF0), Color(0xFFA45A6A)),
-  (Color(0xFFE8EFEF), AppColors.tealDark),
-  (Color(0xFFDBE5E8), Color(0xFF305E6A)),
-  (Color(0xFFE9F2F5), Color(0xFF3F7C8A)),
+  (Color(0xFFE8EFEE), AppColors.tealDark),
+  (Color(0xFFDBE8E6), Color(0xFF2D6C65)),
+  (Color(0xFFEAF4F3), Color(0xFF3C8D84)),
 ];
 
 // =====================================================
@@ -205,10 +205,10 @@ class _PremiumDrawerHeader extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF1B333A),
+            Color(0xFF1D3835),
             AppColors.primaryDark,
             AppColors.primary,
-            Color(0xFF4D7C86),
+            Color(0xFF4D867E),
           ],
         ),
       ),
@@ -281,7 +281,7 @@ class _PremiumDrawerHeader extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                color: Color(0xFFDAE4E6),
+                                color: Color(0xFFDAE6E4),
                                 fontSize: 13,
                                 fontWeight: FontWeight.w500,
                               ),
@@ -401,8 +401,8 @@ class _PremiumMenuTile extends StatelessWidget {
               gradient: selected
                   ? const LinearGradient(
                 colors: [
-                  Color(0xFFC4D5DA),
-                  Color(0xFFACC3C9),
+                  Color(0xFFC4DAD7),
+                  Color(0xFFACC9C5),
                 ],
               )
                   : null,
@@ -483,7 +483,7 @@ class _HeaderWavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final backPaint = Paint()
-      ..color = const Color(0xFFB6CBD0);
+      ..color = const Color(0xFFB6D0CD);
 
     final backPath = Path()
       ..moveTo(0, size.height * 0.65)
@@ -535,7 +535,7 @@ class _BottomWavePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final lightPaint = Paint()
-      ..color = const Color(0xFFBED1D5);
+      ..color = const Color(0xFFBED5D2);
 
     final lightPath = Path()
       ..moveTo(0, size.height * 0.25)
@@ -558,7 +558,7 @@ class _BottomWavePainter extends CustomPainter {
         colors: [
           AppColors.primaryDark,
           AppColors.primary,
-          Color(0xFF4D7C86),
+          Color(0xFF4D867E),
         ],
       ).createShader(
         Rect.fromLTWH(

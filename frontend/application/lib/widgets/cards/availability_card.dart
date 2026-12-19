@@ -489,7 +489,7 @@ void showAvailabilitySuccess(ScaffoldMessengerState messenger, String message) {
               colors: [Colors.white, Color(0xFFF5FAF7)],
             ),
             boxShadow: const [
-              BoxShadow(color: Color(0x252D473A), blurRadius: 12, offset: Offset(0, 5)),
+              BoxShadow(color: Color(0x252D4744), blurRadius: 12, offset: Offset(0, 5)),
             ],
           ),
           child: ClipRRect(

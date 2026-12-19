@@ -29,10 +29,10 @@ class StatCard extends StatelessWidget {
     color.toARGB32(
     )
     ) {
-      0xFF0063A2 => const Color(0xFF0B4F4B),
-      0xFF3784E8 => const Color(0xFF487486),
+      0xFF089A89 => const Color(0xFF0A4F49),
+      0xFF40DFCD => const Color(0xFF48867E),
       0xFFF06A5F => const Color(0xFFA7716D),
-      0xFF12987A => const Color(0xFF295351),
+      0xFF149687 => const Color(0xFF29534D),
       _ => Color.lerp(
           color,
           Colors.black,
@@ -241,8 +241,8 @@ class BreakdownCard extends StatelessWidget {
     );
     const palette = [
       AppColors.primary,
-      Color(0xFF5CC4BE),
-      Color(0xFF00807A),
+      Color(0xFF59C6B9),
+      Color(0xFF0D726A),
       Color(0xFFB69E76),
       Color(0xFFC3908C)
     ];
@@ -266,8 +266,8 @@ class BreakdownCard extends StatelessWidget {
 
     const tones = [
       AppColors.primary,
-      Color(0xFF5CC4BE),
-      Color(0xFF00807A),
+      Color(0xFF59C6B9),
+      Color(0xFF0D726A),
       Color(0xFFC3908C),
       Color(0xFF88704E),
       AppColors.primary,
@@ -967,7 +967,7 @@ class _EmptyAnalyticsPainter extends CustomPainter {
         size.height / 60
     );
     final p = Paint(
-    )..color = const Color(0xFFCEDCDF);
+    )..color = const Color(0xFFCEDFDD);
     void tile(
         double x,
         double y,

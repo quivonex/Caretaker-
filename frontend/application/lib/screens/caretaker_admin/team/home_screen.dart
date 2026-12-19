@@ -60,16 +60,6 @@ class TeamHomeScreen extends StatelessWidget {
 
   static double _n(String? v) => double.tryParse(v ?? '') ?? 0;
 
-  static int _inWindow(Iterable<String> dates, int fromDaysAgo, int toDaysAgo) {
-    final now = DateTime.now();
-    final from = now.subtract(Duration(days: fromDaysAgo));
-    final to = now.subtract(Duration(days: toDaysAgo));
-    return dates.where((raw) {
-      final d = DateTime.tryParse(raw)?.toLocal();
-      return d != null && d.isAfter(from) && !d.isAfter(to);
-    }).length;
-  }
-
   static String? _assignedTo(CareRequestModel r) {
     final list = r.caretakers;
     if (list.isEmpty) return null;
@@ -97,13 +87,8 @@ class TeamHomeScreen extends StatelessWidget {
         final off = team.length - onDuty - available;
 
         final dates = d.requests.map((r) => r.createdAt).toList();
-        final last30 = _inWindow(dates, 30, 0);
-        final prev30 = _inWindow(dates, 60, 30);
         const working = {'ASSIGNED', 'IN_PROGRESS'};
         final assigned = d.requests.where((r) => working.contains(r.status));
-        final assignedNow = _inWindow(assigned.map((r) => r.createdAt), 30, 0);
-        final assignedBefore = _inWindow(assigned.map((r) => r.createdAt), 60, 30);
-        final revenue = _n(d.money?.paidAmount);
         final toPay = _n(d.payouts?.pendingAmount);
 
         final latest = [...d.requests]
@@ -143,42 +128,58 @@ class TeamHomeScreen extends StatelessWidget {
                 'Instrument request', e.equipmentName, e.createdAt),
         ]..sort((a, b) => b.when.compareTo(a.when));
 
+        final fresh = d.requests
+            .where((x) =>
+                !x.acceptedByOther &&
+                !x.acceptedByMe &&
+                (x.status == 'PENDING' || x.status == 'REVIEWING'))
+            .length;
+        final toAssign = d.requests
+            .where((x) =>
+                x.acceptedByMe &&
+                x.caretakers.isEmpty &&
+                !const {'COMPLETED', 'CANCELLED', 'REJECTED'}
+                    .contains(x.status))
+            .length;
+        final openComplaints = d.complaints
+            .where((c) =>
+                !const {'RESOLVED', 'CLOSED', 'REJECTED'}.contains(c.status))
+            .length;
+        final newInstruments =
+            d.instruments.where((e) => e.status == 'PENDING').length;
+
         return ShowPage(
           onRefresh: reload,
-          header: ShowHeroHeader(
-            subtitle: 'Caretaker Admin',
-            stats: [
-              HeroStat(Icons.groups_rounded, 'Team', '${team.length}',
-                  path: '/caretakers'),
-              HeroStat(Icons.how_to_reg_rounded, 'Present',
-                  '${team.where((m) => m.checkedInToday).length}',
-                  color: AppColors.success, path: '/attendance'),
-              HeroStat(Icons.work_history_rounded, 'On duty', '$onDuty',
-                  color: AppColors.info, path: '/assignments'),
-              HeroStat(Icons.currency_rupee_rounded, 'To pay', rupees(toPay),
-                  color: AppColors.warning, path: '/payments'),
-            ],
-          ),
+          header: const ShowHeroHeader(subtitle: '', badge: 'Team Admin'),
           children: [
             const SizedBox(height: 14),
-            TrendKpiGrid([
-              TrendKpi(Icons.assignment_rounded, 'Total Requests',
-                  '${d.requests.length}',
-                  color: AppColors.primary,
-                  change: changeOf(last30, prev30),
-                  path: '/care-requests'),
-              TrendKpi(Icons.groups_rounded, 'Active Caretakers',
-                  '${team.length}',
-                  color: AppColors.info, path: '/caretakers'),
-              TrendKpi(Icons.check_rounded, 'Assigned Jobs',
-                  '${assigned.length}',
-                  color: AppColors.success,
-                  change: changeOf(assignedNow, assignedBefore),
+            SimpleKpiGrid([
+              SimpleKpi('New Requests', '$fresh', path: '/care-requests'),
+              SimpleKpi('Active Jobs', '${assigned.length}',
                   path: '/assignments'),
-              TrendKpi(Icons.currency_rupee_rounded, 'Revenue',
-                  rupees(revenue),
-                  color: AppColors.orangeAccent, path: '/payments'),
+              SimpleKpi('Team Present',
+                  '${team.where((m) => m.checkedInToday).length}',
+                  path: '/attendance'),
+              SimpleKpi('Pending Pay', rupees(toPay), path: '/payments'),
             ]),
+            const SizedBox(height: 12),
+            ActionListCard(
+              title: 'Needs Your Action',
+              rows: [
+                ActionRow(Icons.person_add_alt_1_rounded, AppColors.danger,
+                    'Assign caretaker',
+                    count: toAssign, path: '/care-requests'),
+                ActionRow(Icons.warning_rounded, AppColors.danger,
+                    'Open complaints',
+                    count: openComplaints, path: '/complaints'),
+                ActionRow(Icons.schedule_rounded, AppColors.warning,
+                    'Pending payouts',
+                    count: d.payouts?.requestedCount ?? 0, path: '/payments'),
+                ActionRow(Icons.medical_services_rounded, AppColors.info,
+                    'Instrument requests',
+                    count: newInstruments, path: '/equipment'),
+              ],
+            ),
             const SizedBox(height: 16),
             LineTrendCard(title: 'Care Requests Trend', dates: dates),
             const ShowTitle('Caretaker Availability',
@@ -188,7 +189,7 @@ class TeamHomeScreen extends StatelessWidget {
               path: '/attendance',
               parts: [
                 DonutPart('Available', available, AppColors.primary),
-                DonutPart('On Duty', onDuty, const Color(0xFF8FD3B6)),
+                DonutPart('On Duty', onDuty, const Color(0xFF8DD5CD)),
                 DonutPart('Not checked in', off, AppColors.orangeAccent),
               ],
             ),

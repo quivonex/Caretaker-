@@ -34,9 +34,9 @@ class BottomBar extends StatelessWidget {
             borderRadius: BorderRadius.circular(21),
             border: Border.all(color: const Color(0xFFBAA9D0), width: 1.2),
             boxShadow: const [
-              BoxShadow(color: Color(0xFF2BB3AC), offset: Offset(0, 3)),
+              BoxShadow(color: Color(0xFF2BAE9F), offset: Offset(0, 3)),
               BoxShadow(
-                color: Color(0x332BB3AC),
+                color: Color(0x332BAE9F),
                 blurRadius: 8,
                 offset: Offset(0, 3),
               ),
@@ -99,8 +99,8 @@ class _Destination extends StatelessWidget {
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
           onTap: onTap,
-          splashColor: const Color(0x222BB3AC),
-          highlightColor: const Color(0x112BB3AC),
+          splashColor: const Color(0x222BAE9F),
+          highlightColor: const Color(0x112BAE9F),
           child: Center(
             heightFactor: 1,
             child: ConstrainedBox(
@@ -118,8 +118,8 @@ class _Destination extends StatelessWidget {
                     end: Alignment.bottomRight,
                     colors: [
                       Color(0xFFB295CA),
-                      Color(0xFF2BB3AC),
-                      Color(0xFF00736E),
+                      Color(0xFF2BAE9F),
+                      Color(0xFF0D726A),
                     ],
                   )
                       : null,
@@ -130,7 +130,7 @@ class _Destination extends StatelessWidget {
                   boxShadow: selected
                       ? const [
                     BoxShadow(
-                      color: Color(0x662BB3AC),
+                      color: Color(0x662BAE9F),
                       blurRadius: 7,
                       offset: Offset(0, 2),
                     ),
@@ -200,7 +200,7 @@ class _FooterWaves extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width;
     final h = size.height;
-    final paint = Paint()..color = const Color(0x142BB3AC);
+    final paint = Paint()..color = const Color(0x142BAE9F);
     canvas.drawPath(Path()..moveTo(0, 0)..lineTo(w * .257, 0)..quadraticBezierTo(w * .114, h * .087, 0, h * .507)..close(), paint);
     canvas.drawPath(Path()..moveTo(w, h)..lineTo(w * .729, h)..quadraticBezierTo(w * .943, h * .84, w, h * .348)..close(), paint);
   }

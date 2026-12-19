@@ -684,12 +684,12 @@ class _AppFormState extends State<AppForm> {
       'Sent On': Fmt.dateTime(_sentAt!.toIso8601String()) ?? '-',
     };
     return PopScope<String>(canPop: false, onPopInvokedWithResult: (didPop, result) { if (!didPop) Navigator.pop(context, _successMessage); }, child: Scaffold(
-      backgroundColor: const Color(0xFFF0FAF8),
+      backgroundColor: const Color(0xFFEDF6F5),
       appBar: PageAppBar('Notification Sent'),
       body: SafeArea(child: ListView(padding: const EdgeInsets.all(20), children: [
         const SizedBox(height: 24),
         Center(child: Stack(clipBehavior: Clip.none, children: [
-          Container(width: 132, height: 132, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFDDF3F1)), child: const Icon(Icons.send_rounded, size: 76, color: AppColors.primary)),
+          Container(width: 132, height: 132, decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0xFFDCEFEC)), child: const Icon(Icons.send_rounded, size: 76, color: AppColors.primary)),
           const Positioned(right: 0, bottom: 0, child: CircleAvatar(backgroundColor: Color(0xFF55926B), child: Icon(Icons.check, color: Colors.white))),
         ])),
         const SizedBox(height: 24),
@@ -698,7 +698,7 @@ class _AppFormState extends State<AppForm> {
         const Text('Your message has been sent to the selected recipient.', textAlign: TextAlign.center),
         const SizedBox(height: 24),
         Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(22)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFEFF4F5), borderRadius: BorderRadius.circular(12)), child: const Text('Notification Details', style: TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w800, fontSize: 17))),
+          Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: const Color(0xFFEFF5F4), borderRadius: BorderRadius.circular(12)), child: const Text('Notification Details', style: TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w800, fontSize: 17))),
           for (final entry in details.entries) ...[
             Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Text(entry.key, style: const TextStyle(fontWeight: FontWeight.w600))), const SizedBox(width: 12), Expanded(child: Text(entry.value, textAlign: TextAlign.end))])),
             const Divider(height: 1),
@@ -724,8 +724,8 @@ class _AppFormState extends State<AppForm> {
   }
 
   Widget _editAssignmentSheet(BuildContext context) {
-    const navy = Color(0xFF0B4F4B);
-    const blue = Color(0xFF00807A);
+    const navy = Color(0xFF0A4F49);
+    const blue = Color(0xFF0D726A);
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     return PopScope(
       canPop: !_busy,
@@ -743,7 +743,7 @@ class _AppFormState extends State<AppForm> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(child: Container(width: 40, height: 4,
-                      decoration: BoxDecoration(color: const Color(0xFFADB8BB),
+                      decoration: BoxDecoration(color: const Color(0xFFADBBB9),
                           borderRadius: BorderRadius.circular(8)))),
                   const SizedBox(height: 16),
                   Row(children: [
@@ -759,7 +759,7 @@ class _AppFormState extends State<AppForm> {
                           Text(widget.title, style: const TextStyle(color: navy,
                               fontSize: 19, fontWeight: FontWeight.w700)),
                           const Text('Update assignment information',
-                              style: TextStyle(color: Color(0xFF6D7B7E), fontSize: 12)),
+                              style: TextStyle(color: Color(0xFF6D7E7C), fontSize: 12)),
                         ])),
                   ]),
                   const SizedBox(height: 24),
@@ -775,7 +775,7 @@ class _AppFormState extends State<AppForm> {
                     Expanded(flex: 2, child: OutlinedButton(
                         style: OutlinedButton.styleFrom(foregroundColor: navy,
                             minimumSize: const Size(0, 48),
-                            side: const BorderSide(color: Color(0xFFC4E8E5)),
+                            side: const BorderSide(color: Color(0xFFBFE2DD)),
                             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                         onPressed: _busy ? null : () => Navigator.pop(context),
                         child: const Text('Cancel'))),
@@ -807,9 +807,9 @@ class _AppFormState extends State<AppForm> {
     );
   }
 
-  static const _careNavy = Color(0xFF0B4F4B);
-  static const _careBlue = Color(0xFF00807A);
-  static const _careIce = Color(0xFFF0F5F6);
+  static const _careNavy = Color(0xFF0A4F49);
+  static const _careBlue = Color(0xFF0D726A);
+  static const _careIce = Color(0xFFF0F6F5);
   static const _careGold = Color(0xFFB7AA8E);
 
   int _caretakerGroup(FormFieldSpec field) {
@@ -847,8 +847,8 @@ class _AppFormState extends State<AppForm> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFC4E8E5)),
-        boxShadow: const [BoxShadow(color: Color(0x200B4F4B), blurRadius: 12, offset: Offset(0, 5))],
+        border: Border.all(color: const Color(0xFFBFE2DD)),
+        boxShadow: const [BoxShadow(color: Color(0x200A4F49), blurRadius: 12, offset: Offset(0, 5))],
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(17),
@@ -861,7 +861,7 @@ class _AppFormState extends State<AppForm> {
               }),
               child: Ink(
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(colors: [Colors.white, expanded ? const Color(0xFFD5E3E6) : _careIce]),
+                  gradient: LinearGradient(colors: [Colors.white, expanded ? const Color(0xFFD5E6E4) : _careIce]),
                   border: const Border(left: BorderSide(color: _careGold, width: 5)),
                 ),
                 child: Padding(
@@ -909,10 +909,10 @@ class _AppFormState extends State<AppForm> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      gradient: const LinearGradient(colors: [Colors.white, Color(0xFFE1EBED)]),
+                      gradient: const LinearGradient(colors: [Colors.white, Color(0xFFE1EDEB)]),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFFC4E8E5)),
-                      boxShadow: const [BoxShadow(color: Color(0x260B4F4B), blurRadius: 14, offset: Offset(0, 6))],
+                      border: Border.all(color: const Color(0xFFBFE2DD)),
+                      boxShadow: const [BoxShadow(color: Color(0x260A4F49), blurRadius: 14, offset: Offset(0, 6))],
                     ),
                     child: Row(children: [
                       _caretakerIcon(Icons.medical_services_outlined, size: 64),
@@ -922,7 +922,7 @@ class _AppFormState extends State<AppForm> {
                         const SizedBox(height: 5),
                         Text(_caretakerSummary('name', 'Edit caretaker'), style: const TextStyle(color: _careNavy, fontWeight: FontWeight.w800, fontSize: 19)),
                         const SizedBox(height: 4),
-                        Text(_caretakerSummary('qualification', 'Update profile information'), style: const TextStyle(color: Color(0xFF56666A), fontSize: 13)),
+                        Text(_caretakerSummary('qualification', 'Update profile information'), style: const TextStyle(color: Color(0xFF566A67), fontSize: 13)),
                         const SizedBox(height: 8),
                         Container(width: 44, height: 3, decoration: BoxDecoration(color: _careGold, borderRadius: BorderRadius.circular(3))),
                       ])),
@@ -935,7 +935,7 @@ class _AppFormState extends State<AppForm> {
               )),
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
-                decoration: const BoxDecoration(color: _careIce, boxShadow: [BoxShadow(color: Color(0x140B4F4B), blurRadius: 10, offset: Offset(0, -3))]),
+                decoration: const BoxDecoration(color: _careIce, boxShadow: [BoxShadow(color: Color(0x140A4F49), blurRadius: 10, offset: Offset(0, -3))]),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   if (_error != null) ...[
                     ConstrainedBox(constraints: const BoxConstraints(maxHeight: 90), child: SingleChildScrollView(child: Text(_error!, style: const TextStyle(color: AppColors.danger)))),
@@ -943,7 +943,7 @@ class _AppFormState extends State<AppForm> {
                   ],
                   Container(
                     padding: const EdgeInsets.all(2),
-                    decoration: BoxDecoration(color: _careBlue, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x330B4F4B), blurRadius: 10, offset: Offset(0, 4))]),
+                    decoration: BoxDecoration(color: _careBlue, borderRadius: BorderRadius.circular(28), boxShadow: const [BoxShadow(color: Color(0x330A4F49), blurRadius: 10, offset: Offset(0, 4))]),
                     child: Container(
                       padding: const EdgeInsets.all(2),
                       decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(26)),
@@ -977,7 +977,7 @@ class _AppFormState extends State<AppForm> {
       canPop: !_busy,
       child: Scaffold(
         // Going back is ignored while the form is being sent.
-        backgroundColor: _notification ? const Color(0xFFF0FAF8) : null,
+        backgroundColor: _notification ? const Color(0xFFEDF6F5) : null,
         appBar: PageAppBar(widget.title),
         body: SafeArea(
           child: Form(
@@ -989,7 +989,7 @@ class _AppFormState extends State<AppForm> {
                     padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
                     child: _notification ? Container(
                       padding: const EdgeInsets.all(18),
-                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFE0ECEA))),
+                      decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFD9E8E5))),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final field in widget.fields) _notificationField(field)]),
                     ) : Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1025,10 +1025,10 @@ class _AppFormState extends State<AppForm> {
                             gradient: const LinearGradient(
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
-                              colors: [Color(0xFF00807A), Color(0xFF0B4F4B)],
+                              colors: [Color(0xFF0D726A), Color(0xFF0A4F49)],
                             ),
                             boxShadow: const [
-                              BoxShadow(color: Color(0x332BB3AC), blurRadius: 12, offset: Offset(0, 5)),
+                              BoxShadow(color: Color(0x332BAE9F), blurRadius: 12, offset: Offset(0, 5)),
                             ],
                             borderRadius: BorderRadius.circular(16),
                           ),

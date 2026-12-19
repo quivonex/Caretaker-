@@ -125,11 +125,11 @@ class _LiveCalendarPainter extends CustomPainter {
     }
 
     circle(44, 45, 41, const Color(0xFFF1EEF6));
-    roundedRect(12, 19, 61, 57, 12, const Color(0xFF2BB3AC));
+    roundedRect(12, 19, 61, 57, 12, const Color(0xFF2BAE9F));
     roundedRect(17, 34, 51, 37, 5, Colors.white);
 
     final ringPaint = Paint()
-      ..color = const Color(0xFF00736E)
+      ..color = const Color(0xFF0D726A)
       ..strokeWidth = 6
       ..strokeCap = StrokeCap.round;
     canvas.drawLine(const Offset(27, 13), const Offset(27, 25), ringPaint);
@@ -142,7 +142,7 @@ class _LiveCalendarPainter extends CustomPainter {
     }
 
     circle(68, 67, 18.5, Colors.white);
-    circle(68, 67, 15.5, const Color(0xFF00736E));
+    circle(68, 67, 15.5, const Color(0xFF0D726A));
     final play = Path()
       ..moveTo(63, 59)
       ..lineTo(76, 67)

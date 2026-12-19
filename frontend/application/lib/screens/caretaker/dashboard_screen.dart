@@ -11,6 +11,7 @@ import '../../widgets/common/async_view.dart';
 import '../../widgets/navigation/nav_item.dart';
 import '../../widgets/simple/showcase_dashboard.dart';
 import '../shared/context_ext.dart';
+import 'jobs_screen.dart';
 import 'start_service_screen.dart';
 
 class _Data {
@@ -110,13 +111,13 @@ class CaretakerDashboardScreen extends StatelessWidget {
         return ShowPage(
           onRefresh: reload,
           header: ShowHeroHeader(
-            subtitle: 'Caretaker',
+            subtitle: '',
             stats: [
               HeroStat(Icons.assignment_outlined, 'Today',
-                  '${schedule.length} Jobs',
+                  '${schedule.length}',
                   path: '/assignments'),
               HeroStat(Icons.check_circle_rounded, 'Completed',
-                  '$completed Jobs',
+                  '$completed',
                   color: AppColors.success, path: '/assignments'),
               HeroStat(Icons.star_rounded, 'Rating',
                   d.ratings.isEmpty ? '-' : avg.toStringAsFixed(1),
@@ -134,7 +135,7 @@ class CaretakerDashboardScreen extends StatelessWidget {
                   ? 'Done for today (${_clock(todayRecord?.checkIn)} - ${_clock(todayRecord?.checkOut)})'
                   : checkedIn
                       ? 'Checked in at ${_clock(todayRecord?.checkIn)}'
-                      : 'Not checked in yet',
+                      : 'Uses GPS and live selfie',
               done: checkedOut,
               button: checkedOut ? null : (checkedIn ? 'Check Out' : 'Check In'),
               onPressed: () => switchTab(context, '/attendance'),
@@ -145,35 +146,69 @@ class CaretakerDashboardScreen extends StatelessWidget {
             ),
             if (newJobs.isNotEmpty) ...[
               const SizedBox(height: 12),
-              HighlightBanner(
-                icon: Icons.campaign_rounded,
+              JobRequestCard(
                 title: newJobs.length == 1
                     ? 'New Job Request'
                     : '${newJobs.length} New Job Requests',
                 lines: [
-                  'Patient: ${newJobs.first.patientName ?? '-'}',
-                  'Service: ${newJobs.first.serviceName ?? '-'}',
+                  'Patient ${newJobs.first.patientName ?? '-'}',
+                  'Service ${newJobs.first.serviceName ?? '-'}',
+                  if (when(newJobs.first).isNotEmpty) when(newJobs.first),
                 ],
                 onTap: () => switchTab(context, '/assignments'),
+                onAccept: () =>
+                    JobCard.respond(context, newJobs.first, true, reload),
+                onReject: () =>
+                    JobCard.respond(context, newJobs.first, false, reload),
               ),
             ],
-            ShowTitle(todays.isNotEmpty ? "Today's Schedule" : 'My Schedule',
-                path: '/assignments'),
-            ScheduleCard(
-              [
-                for (final j in schedule.take(4))
-                  ScheduleItem(
-                    when(j).isEmpty ? 'Time not set' : when(j),
-                    j.patientName ?? j.serviceName ?? 'Patient',
-                    _running.contains(j.workStatus) ? 'Ongoing' : 'Upcoming',
-                    _running.contains(j.workStatus)
-                        ? AppColors.success
-                        : AppColors.info,
-                    onTap: () => switchTab(context, '/assignments'),
-                  ),
+            const SizedBox(height: 12),
+            if (schedule.isEmpty)
+              const ScheduleCard([], empty: 'No accepted jobs right now')
+            else ...[
+              NextVisitCard(
+                time: Fmt.time(schedule.first.preferredTime) ??
+                    (when(schedule.first).isEmpty
+                        ? 'Time not set'
+                        : when(schedule.first)),
+                title: [
+                  schedule.first.patientName,
+                  schedule.first.serviceName,
+                  if (!(schedule.first.preferredDate ?? '').startsWith(today))
+                    Fmt.date(schedule.first.preferredDate),
+                ].whereType<String>().join(' - '),
+                label: _running.contains(schedule.first.workStatus)
+                    ? 'Ongoing'
+                    : 'Upcoming',
+                labelColor: _running.contains(schedule.first.workStatus)
+                    ? AppColors.success
+                    : AppColors.info,
+                onTap: () => switchTab(context, '/assignments'),
+                onNavigate: schedule.first.visitAddress == null
+                    ? null
+                    : () => JobCard.navigate(
+                        context, schedule.first.visitAddress!),
+                onCall: (schedule.first.customerPhone ?? '').isEmpty
+                    ? null
+                    : () =>
+                        JobCard.call(context, schedule.first.customerPhone!),
+              ),
+              if (schedule.length > 1) ...[
+                ShowTitle('Later', path: '/assignments'),
+                ScheduleCard([
+                  for (final j in schedule.skip(1).take(3))
+                    ScheduleItem(
+                      when(j).isEmpty ? 'Time not set' : when(j),
+                      j.patientName ?? j.serviceName ?? 'Patient',
+                      _running.contains(j.workStatus) ? 'Ongoing' : 'Upcoming',
+                      _running.contains(j.workStatus)
+                          ? AppColors.success
+                          : AppColors.info,
+                      onTap: () => switchTab(context, '/assignments'),
+                    ),
+                ]),
               ],
-              empty: 'No accepted jobs right now',
-            ),
+            ],
             const SizedBox(height: 12),
             MiniStatRow([
               HeroStat(Icons.account_balance_wallet_outlined, 'To receive',

@@ -671,7 +671,7 @@ class CompactPageHeader extends StatelessWidget implements PreferredSizeWidget {
           boxShadow: const [
             BoxShadow(color: AppColors.primary, offset: Offset(0, 3)),
             BoxShadow(
-              color: Color(0x332BB3AC),
+              color: Color(0x332BAE9F),
               blurRadius: 8,
               offset: Offset(0, 3),
             ),
@@ -798,7 +798,7 @@ class _HeaderControl extends StatelessWidget {
         child: Material(
           color: Colors.transparent,
           elevation: isBackButton ? 2 : 0,
-          shadowColor: isBackButton ? const Color(0x442BB3AC) : null,
+          shadowColor: isBackButton ? const Color(0x442BAE9F) : null,
           borderRadius: radius,
           clipBehavior: Clip.antiAlias,
           child: Ink(

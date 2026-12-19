@@ -43,7 +43,7 @@ class InboxHero extends StatelessWidget {
         border: Border.all(color: const Color(0xFFDFDAEB), width: 1.2),
         boxShadow: const [
           BoxShadow(
-              color: Color(0x182BB3AC), blurRadius: 18, offset: Offset(0, 8)),
+              color: Color(0x182BAE9F), blurRadius: 18, offset: Offset(0, 8)),
         ],
       ),
       child: Column(

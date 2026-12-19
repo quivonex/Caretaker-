@@ -2206,7 +2206,7 @@ class _AppFormState extends State<AppForm> {
           gradient: const LinearGradient(
             begin: Alignment.bottomLeft,
             end: Alignment.topRight,
-            colors: [Color(0xFF2BB3AC), Color(0xFF6D8AA8), Color(0xFF6F8D9A)],
+            colors: [Color(0xFF2BAE9F), Color(0xFF6DA8A0), Color(0xFF6F9A94)],
           ),
           child: Row(
             children: [
@@ -2875,7 +2875,7 @@ class _CheckInBackdrop extends CustomPainter {
       ..lineTo(400, 155)
       ..lineTo(0, 155)
       ..close();
-    canvas.drawPath(wave, Paint()..color = const Color(0xFFC4E8E5));
+    canvas.drawPath(wave, Paint()..color = const Color(0xFFBFE2DD));
     final lowerWave = Path()
       ..moveTo(0, 117)
       ..cubicTo(99, 79, 199, 154, 301, 132)

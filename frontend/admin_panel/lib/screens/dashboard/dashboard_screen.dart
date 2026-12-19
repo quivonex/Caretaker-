@@ -346,7 +346,7 @@ class DashboardScreen extends StatelessWidget {
           path: '/caretakers',
           parts: [
             DonutPart('Available', available, AppColors.primary),
-            DonutPart('On Duty', onDuty, const Color(0xFF8FD3B6)),
+            DonutPart('On Duty', onDuty, const Color(0xFF8DD5CD)),
             DonutPart('Inactive', inactive, AppColors.accent),
           ],
         ),

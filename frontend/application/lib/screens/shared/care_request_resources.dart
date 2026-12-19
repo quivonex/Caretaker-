@@ -291,8 +291,8 @@ class _AssignCaretakerDialog extends StatefulWidget {
 }
 
 class _AssignCaretakerDialogState extends State<_AssignCaretakerDialog> {
-  static const _navy = Color(0xFF264852);
-  static const _teal = Color(0xFF244D51);
+  static const _navy = Color(0xFF24544F);
+  static const _teal = Color(0xFF22534D);
 
   final _notes = TextEditingController();
   late Future<List<Option>> _caretakers;
@@ -524,8 +524,8 @@ class _ChangeCareRequestStatusSheet extends StatefulWidget {
 
 class _ChangeCareRequestStatusSheetState
     extends State<_ChangeCareRequestStatusSheet> {
-  static const _navy = Color(0xFF264852);
-  static const _teal = Color(0xFF244D51);
+  static const _navy = Color(0xFF24544F);
+  static const _teal = Color(0xFF22534D);
   static const _orange = Color(0xFF856146);
 
   final _formKey = GlobalKey<FormState>();
@@ -770,7 +770,7 @@ class _CareStatusSheet extends StatelessWidget {
     'REVIEWING': (Icons.search_rounded, AppColors.primaryDark),
     'APPROVED': (Icons.verified_outlined, AppColors.success),
     'ASSIGNED': (Icons.person_outline_rounded, AppColors.primaryDark),
-    'IN_PROGRESS': (Icons.timelapse_rounded, Color(0xFF6295AE)),
+    'IN_PROGRESS': (Icons.timelapse_rounded, Color(0xFF62AEA4)),
     'COMPLETED': (Icons.done_all_rounded, AppColors.success),
     'CANCELLED': (Icons.remove_circle_outline, AppColors.textMuted),
     'REJECTED': (Icons.cancel_outlined, AppColors.danger),

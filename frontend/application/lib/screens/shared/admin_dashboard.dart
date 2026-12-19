@@ -133,9 +133,9 @@ class _RecentRequestsEmpty extends StatelessWidget {
         borderRadius: BorderRadius.circular(20),
         gradient: const LinearGradient(
           colors: [
-            Color(0xFF5D8891),
-            Color(0xFF00807A),
-            Color(0xFF0B4F4B),
+            Color(0xFF5D918A),
+            Color(0xFF0D726A),
+            Color(0xFF0A4F49),
           ],
         ),
         boxShadow: [
@@ -157,12 +157,12 @@ class _RecentRequestsEmpty extends StatelessWidget {
             end: Alignment.bottomRight,
             colors: [
               Colors.white,
-              Color(0xFFDDF3F1),
-              Color(0xFFC4E8E5),
+              Color(0xFFDCEFEC),
+              Color(0xFFBFE2DD),
             ],
           ),
           border: Border.all(
-            color: const Color(0xFF7FCFCA),
+            color: const Color(0xFF7DD1C7),
             width: 1.5,
           ),
         ),
@@ -207,8 +207,8 @@ class _RecentRequestsEmpty extends StatelessWidget {
                             borderRadius: BorderRadius.circular(30),
                             gradient: const LinearGradient(
                               colors: [
-                                Color(0xFFDDF3F1),
-                                Color(0xFFB8CCD1),
+                                Color(0xFFDCEFEC),
+                                Color(0xFFB8D1CE),
                               ],
                             ),
                             border: Border.all(
@@ -328,17 +328,17 @@ class _RecentRequestCard extends StatelessWidget {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: [
-                      Color(0xFF264852),
-                      Color(0xFF30666B),
+                      Color(0xFF24544F),
+                      Color(0xFF2E6D66),
                     ],
                   ),
                   border: Border.all(
-                    color: const Color(0xFF94BABE),
+                    color: const Color(0xFF94BEB8),
                     width: 1.2,
                   ),
                   boxShadow: const [
                     BoxShadow(
-                      color: Color(0x332A5A5F),
+                      color: Color(0x3327625B),
                       blurRadius: 7,
                       offset: Offset(0, 3),
                     ),
@@ -369,7 +369,7 @@ class _RecentRequestCard extends StatelessWidget {
                     Text(
                       request.serviceName,
                       style: const TextStyle(
-                        color: Color(0xFF1E3439),
+                        color: Color(0xFF1E3935),
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                         height: 1.3,
@@ -379,7 +379,7 @@ class _RecentRequestCard extends StatelessWidget {
                     Text(
                       request.patientName,
                       style: const TextStyle(
-                        color: Color(0xFF627175),
+                        color: Color(0xFF627572),
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -404,7 +404,7 @@ class _RecentRequestCard extends StatelessWidget {
           const Divider(
             height: 1,
             thickness: 1,
-            color: Color(0xFFC6D4D6),
+            color: Color(0xFFC6D6D4),
           ),
 
           const SizedBox(height: 10),
@@ -414,7 +414,7 @@ class _RecentRequestCard extends StatelessWidget {
               const Icon(
                 Icons.mail_outline_rounded,
                 size: 17,
-                color: Color(0xFF627175),
+                color: Color(0xFF627572),
               ),
 
               const SizedBox(width: 7),
@@ -424,7 +424,7 @@ class _RecentRequestCard extends StatelessWidget {
                   request.customerEmail,
                   style: const TextStyle(
                     fontSize: 12,
-                    color: Color(0xFF58676A),
+                    color: Color(0xFF586A68),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -434,7 +434,7 @@ class _RecentRequestCard extends StatelessWidget {
 
               const Icon(
                 Icons.chevron_right_rounded,
-                color: Color(0xFF2D5E64),
+                color: Color(0xFF2A6760),
                 size: 25,
               ),
             ],
@@ -471,14 +471,14 @@ class _RequestSurface extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFFCCDDDE),
-            Color(0xFF799DA1),
-            Color(0xFF2D5E64),
+            Color(0xFFCCDEDC),
+            Color(0xFF79A19C),
+            Color(0xFF2A6760),
           ],
         ),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x262A5A5F),
+            color: Color(0x2627625B),
             blurRadius: 12,
             spreadRadius: 0.5,
             offset: Offset(0, 5),
@@ -502,8 +502,8 @@ class _RequestSurface extends StatelessWidget {
               stops: [0.0, 0.48, 1.0],
               colors: [
                 Color(0xFFFFFFFF),
-                Color(0xFFF0FAF8),
-                Color(0xFFCEDDDE),
+                Color(0xFFEDF6F5),
+                Color(0xFFCEDEDC),
               ],
             ),
 
@@ -516,8 +516,8 @@ class _RequestSurface extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             borderRadius: BorderRadius.circular(16),
-            splashColor: const Color(0x2230666B),
-            highlightColor: const Color(0x1130666B),
+            splashColor: const Color(0x222E6D66),
+            highlightColor: const Color(0x112E6D66),
 
             child: Container(
               constraints: BoxConstraints(
@@ -544,11 +544,11 @@ class _ClipboardPainter extends CustomPainter {
     void rect(double x, double y, double w, double h, double r, Color c) {
       canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x,y,w,h), Radius.circular(r)), Paint()..color=c);
     }
-    rect(24, 23, 43, 62, 8, const Color(0xFF487882));
-    rect(17, 18, 43, 62, 7, const Color(0xFF29565A));
+    rect(24, 23, 43, 62, 8, const Color(0xFF48827A));
+    rect(17, 18, 43, 62, 7, const Color(0xFF275C56));
     rect(19, 20, 39, 58, 6, Colors.white);
     rect(29, 13, 19, 11, 4, AppColors.primary);
-    final line = Paint()..color=const Color(0xFF7FCFCA)..strokeWidth=3..strokeCap=StrokeCap.round;
+    final line = Paint()..color=const Color(0xFF7DD1C7)..strokeWidth=3..strokeCap=StrokeCap.round;
     for (final y in [36.0, 46.0, 56.0]) {
       canvas.drawLine(Offset(26,y), Offset(y == 56 ? 43 : 51,y), line);
     }
@@ -580,9 +580,9 @@ class _PremiumRequestWavePainter extends CustomPainter {
         begin: Alignment.topLeft,
         end: Alignment.bottomRight,
         colors: [
-          Color(0xFFC4E8E5),
-          Color(0xFF5D8891),
-          Color(0xFF00807A),
+          Color(0xFFBFE2DD),
+          Color(0xFF5D918A),
+          Color(0xFF0D726A),
         ],
       ).createShader(rect);
 
@@ -597,7 +597,7 @@ class _PremiumRequestWavePainter extends CustomPainter {
 
     final secondPaint = Paint()
       ..isAntiAlias = true
-      ..color = const Color(0xFFAAC2C8).withValues(alpha: 0.58);
+      ..color = const Color(0xFFAAC8C4).withValues(alpha: 0.58);
 
     final secondPath = Path()
       ..moveTo(w * 0.70, 0)
@@ -612,8 +612,8 @@ class _PremiumRequestWavePainter extends CustomPainter {
       ..isAntiAlias = true
       ..shader = LinearGradient(
         colors: [
-          const Color(0xFFC7D7DB).withValues(alpha: 0.70),
-          const Color(0xFF009C95).withValues(alpha: 0.38),
+          const Color(0xFFC7DBD8).withValues(alpha: 0.70),
+          const Color(0xFF0B9586).withValues(alpha: 0.38),
         ],
       ).createShader(rect);
 

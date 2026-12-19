@@ -30,7 +30,7 @@ class HeroCard extends StatelessWidget {
   Widget _buildReferenceBanner(double width) {
     final unit = (width / 460).clamp(0.60, 1.45).toDouble();
     final corner = BorderRadius.circular(21 * unit);
-    const cyan = Color(0xFF69B2B8);
+    const cyan = Color(0xFF65BCB2);
     final titleStyle = TextStyle(
       fontSize: 28.5 * unit,
       color: Colors.white,
@@ -53,20 +53,20 @@ class HeroCard extends StatelessWidget {
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color(0xFF192D33),
-            Color(0xFF285358),
-            Color(0xFF4C8E93),
+            Color(0xFF193330),
+            Color(0xFF265A54),
+            Color(0xFF4C938A),
           ],
         ),
-        border: Border.all(color: const Color(0xFFCFE7EA)),
+        border: Border.all(color: const Color(0xFFD0E9E6)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF193136).withValues(alpha: 0.48),
+            color: const Color(0xFF1A3532).withValues(alpha: 0.48),
             blurRadius: 10 * unit,
             offset: Offset(0, 7 * unit),
           ),
           BoxShadow(
-            color: const Color(0xFF428D93).withValues(alpha: 0.30),
+            color: const Color(0xFF3E978D).withValues(alpha: 0.30),
             blurRadius: 22 * unit,
             spreadRadius: 1 * unit,
             offset: Offset(0, 4 * unit),
@@ -128,9 +128,9 @@ class HeroCard extends StatelessWidget {
                     children: [
                       DecoratedBox(
                         decoration: BoxDecoration(
-                          color: const Color(0x208EC2C8),
+                          color: const Color(0x208EC8C0),
                           borderRadius: BorderRadius.circular(30),
-                          border: Border.all(color: const Color(0x999BBDC3)),
+                          border: Border.all(color: const Color(0x999BC3BE)),
                         ),
                         child: Padding(
                           padding: EdgeInsets.symmetric(
@@ -205,7 +205,7 @@ class HeroCard extends StatelessWidget {
                         children: [
                           Icon(
                             Icons.person_rounded,
-                            color: const Color(0xFFD6EAED),
+                            color: const Color(0xFFD7ECE9),
                             size: 17.5 * unit,
                           ),
                           SizedBox(width: 7 * unit),
@@ -213,7 +213,7 @@ class HeroCard extends StatelessWidget {
                             child: Text(
                               message,
                               style: TextStyle(
-                                color: const Color(0xFFF6FAFB),
+                                color: const Color(0xFFF6FBFA),
                                 fontWeight: FontWeight.w600,
                                 fontSize: 12.8 * unit,
                                 height: 1.24,
@@ -238,7 +238,7 @@ class HeroCard extends StatelessWidget {
                       child: DecoratedBox(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18 * unit),
-                          border: Border.all(color: const Color(0x7985BFC4)),
+                          border: Border.all(color: const Color(0x7985C4BC)),
                         ),
                       ),
                     ),
@@ -260,14 +260,14 @@ class HeroCard extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            Color(0xFF182E35),
-            Color(0xFF366874),
+            Color(0xFF193431),
+            Color(0xFF33776F),
           ],
         ),
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF213F48).withValues(alpha: 0.40),
+            color: const Color(0xFF1F4A45).withValues(alpha: 0.40),
             blurRadius: 22,
             spreadRadius: 1,
             offset: const Offset(0, 8),
@@ -378,7 +378,7 @@ class HeroCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(20),
                     border: Border.all(
-                      color: const Color(0xFF9CB7BE),
+                      color: const Color(0xFF9CBEB9),
                       width: 2,
                     ),
                   ),
@@ -418,10 +418,10 @@ class _SmoothBannerPainter extends CustomPainter {
         begin: Alignment.centerLeft,
         end: Alignment.centerRight,
         colors: [
-          Color(0xFF1C353D),
-          Color(0xFF274B56),
-          Color(0xFF336571),
-          Color(0xFF009C95),
+          Color(0xFF1E3B38),
+          Color(0xFF255852),
+          Color(0xFF30746C),
+          Color(0xFF0B9586),
         ],
         stops: [0.0, 0.48, 0.76, 1.0],
       ).createShader(rect);
@@ -462,7 +462,7 @@ class _HealthcareIllustration extends StatelessWidget {
                 height: 108,
                 decoration: const BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Color(0xFF94B1B8),
+                  color: Color(0xFF94B8B3),
                 ),
               ),
 
@@ -472,7 +472,7 @@ class _HealthcareIllustration extends StatelessWidget {
                 right: 4,
                 child: Icon(
                   Icons.add_rounded,
-                  color: Color(0xFF366874),
+                  color: Color(0xFF33776F),
                   size: 19,
                 ),
               ),
@@ -487,7 +487,7 @@ class _HealthcareIllustration extends StatelessWidget {
                     width: 76,
                     height: 100,
                     decoration: BoxDecoration(
-                      color: const Color(0xFF467680),
+                      color: const Color(0xFF468078),
                       borderRadius: BorderRadius.circular(13),
                     ),
                   ),
@@ -526,7 +526,7 @@ class _HealthcareIllustration extends StatelessWidget {
                         width: 34,
                         height: 34,
                         decoration: const BoxDecoration(
-                          color: Color(0xFFCEDCDF),
+                          color: Color(0xFFCEDFDD),
                           shape: BoxShape.circle,
                         ),
                         child: const Icon(
@@ -556,7 +556,7 @@ class _HealthcareIllustration extends StatelessWidget {
                                 child: Container(
                                   height: 4,
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFA0BAC0),
+                                    color: const Color(0xFFA0C0BC),
                                     borderRadius:
                                     BorderRadius.circular(5),
                                   ),
@@ -578,7 +578,7 @@ class _HealthcareIllustration extends StatelessWidget {
                   width: 36,
                   height: 14,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF467680),
+                    color: const Color(0xFF468078),
                     borderRadius: BorderRadius.circular(5),
                   ),
                 ),
@@ -663,9 +663,9 @@ class _ReferenceBannerPainter extends CustomPainter {
           end: Alignment.bottomRight,
           stops: [0, 0.56, 1],
           colors: [
-            Color(0xFF1B3138),
-            Color(0xFF2D535A),
-            Color(0xFF2F6368),
+            Color(0xFF1B3834),
+            Color(0xFF2D5A54),
+            Color(0xFF2C6B63),
           ],
         ).createShader(frame),
     );
@@ -678,7 +678,7 @@ class _ReferenceBannerPainter extends CustomPainter {
       normalized,
       Paint()
         ..shader = const RadialGradient(
-          colors: [Color(0xA2439194), Color(0x35428F93), Color(0x00428F93)],
+          colors: [Color(0xA23F988E), Color(0x353E978D), Color(0x003E978D)],
           stops: [0, 0.52, 1],
         ).createShader(const Rect.fromLTWH(0.40, 0.29, 0.88, 1.05)),
     );
@@ -724,7 +724,7 @@ class _ReferenceBannerPainter extends CustomPainter {
       topSweep,
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0x00428E92), Color(0xFF3D8084)],
+          colors: [Color(0x003E968C), Color(0xFF39887F)],
         ).createShader(const Rect.fromLTRB(0.69, 0, 1, 0.34)),
     );
 
@@ -739,7 +739,7 @@ class _ReferenceBannerPainter extends CustomPainter {
       wave,
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0xFF5CA2A7), Color(0xFF40888E), Color(0x1539787E)],
+          colors: [Color(0xFF5CA79D), Color(0xFF3D9187), Color(0x15368178)],
         ).createShader(const Rect.fromLTRB(0, 0.81, 0.70, 1)),
     );
 

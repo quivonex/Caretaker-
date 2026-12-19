@@ -168,7 +168,7 @@ class _AppShellState extends State<AppShell> {
     return Tooltip(
       message: 'Back',
       child: Material(
-        color: const Color(0xFFCEDCDF),
+        color: const Color(0xFFCEDFDD),
 
 // Asymmetric rounded background
         borderRadius: const BorderRadius.only(
@@ -229,7 +229,7 @@ class _AppShellState extends State<AppShell> {
             widget.title,
             maxLines: 1,
             style: TextStyle(
-              color: referenceHome ? const Color(0xFF376773) : AppColors.primary,
+              color: referenceHome ? const Color(0xFF34766F) : AppColors.primary,
               fontSize: referenceHome
                   ? (compact ? 12.0 : 13.0)
                   : (compact ? 11.0 : 12.0),
@@ -242,7 +242,7 @@ class _AppShellState extends State<AppShell> {
             'My Dashboard',
             maxLines: 1,
             style: TextStyle(
-              color: referenceHome ? const Color(0xFF1E3339) : AppColors.text,
+              color: referenceHome ? const Color(0xFF1E3935) : AppColors.text,
               fontSize: referenceHome
                   ? (compact ? 17.0 : 20.0)
                   : (compact ? 15.0 : 18.0),
@@ -284,13 +284,13 @@ class _AppShellState extends State<AppShell> {
             end: Alignment.bottomRight,
             colors: referenceColors ?? (useGradient
                 ? const [
-              Color(0xFF3A717A),
-              Color(0xFF2D5C64),
-              Color(0xFF203C43),
+              Color(0xFF377D75),
+              Color(0xFF2A6760),
+              Color(0xFF22413E),
             ]
                 : const [
               Colors.white,
-              Color(0xFFE2ECED),
+              Color(0xFFE2EDEC),
             ]),
           ),
 
@@ -330,7 +330,7 @@ class _AppShellState extends State<AppShell> {
                     color: useGradient
                         ? Colors.white
                         : referenceColors != null
-                        ? const Color(0xFF396470)
+                        ? const Color(0xFF397069)
                         : AppColors.primaryDark,
                   ),
                 ),
@@ -390,8 +390,8 @@ class _AppShellState extends State<AppShell> {
             borderRadius: BorderRadius.circular(24),
             gradient: LinearGradient(
               colors: referenceHome
-                  ? const [Color(0xFF38737D), Color(0xFF3B7C83)]
-                  : const [Color(0xFF294E56), Color(0xFF3B7C82)],
+                  ? const [Color(0xFF358077), Color(0xFF37877D)]
+                  : const [Color(0xFF275852), Color(0xFF37867D)],
             ),
 
             boxShadow: [
@@ -426,8 +426,8 @@ class _AppShellState extends State<AppShell> {
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                     colors: referenceHome
-                        ? const [Color(0xFFFEFEFE), Color(0xFFEAF3F4), Color(0xFFBED8DC)]
-                        : const [Colors.white, Color(0xFFE8F1F2), Color(0xFFB6D1D4)],
+                        ? const [Color(0xFFFEFEFE), Color(0xFFEAF4F3), Color(0xFFBEDCD8)]
+                        : const [Colors.white, Color(0xFFE8F2F1), Color(0xFFB6D4D0)],
                   ),
 
                   borderRadius: BorderRadius.circular(24),
@@ -494,7 +494,7 @@ class _AppShellState extends State<AppShell> {
                           icon: Icons.menu_rounded,
                           filled: true,
                           referenceColors: referenceHome
-                              ? const [Color(0xFF3D7381), Color(0xFF2C535E), Color(0xFF1E353C)]
+                              ? const [Color(0xFF39857C), Color(0xFF29615A), Color(0xFF1E3C38)]
                               : null,
                           size: actionSize,
                           onTap: _quickAccess,
@@ -538,7 +538,7 @@ class _AppShellState extends State<AppShell> {
                                 ? Icons.notifications_rounded
                                 : Icons.notifications_outlined,
                             referenceColors: referenceHome
-                                ? const [Color(0xFFFFFFFF), Color(0xFFE8F1F3)]
+                                ? const [Color(0xFFFFFFFF), Color(0xFFE8F3F2)]
                                 : null,
                             showUnread: referenceHome,
                             size: actionSize,
@@ -561,7 +561,7 @@ class _AppShellState extends State<AppShell> {
                           icon: Icons.person_rounded,
                           filled: true,
                           referenceColors: referenceHome
-                              ? const [Color(0xFF3D8088), Color(0xFF2E5F67), Color(0xFF214046)]
+                              ? const [Color(0xFF3A8B82), Color(0xFF2B6A62), Color(0xFF1F4843)]
                               : null,
                           size: actionSize,
                           onTap: () {

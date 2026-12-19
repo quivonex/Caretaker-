@@ -93,7 +93,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                         ? 'Manage assignment'
                         : 'More actions',
                     style: const TextStyle(
-                      color: Color(0xFF0B4F4B),
+                      color: Color(0xFF0A4F49),
                       fontSize: 19,
                       fontWeight: FontWeight.w800,
                     ),
@@ -105,7 +105,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                       width: 44,
                       height: 3,
                       decoration: BoxDecoration(
-                        color: const Color(0xFF00807A),
+                        color: const Color(0xFF0D726A),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -149,14 +149,14 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
 
   Widget _moreActionCard(BuildContext sheet, ItemAction<T> action) {
     final danger = action.danger;
-    final foreground = danger ? AppColors.danger : const Color(0xFF0B4F4B);
+    final foreground = danger ? AppColors.danger : const Color(0xFF0A4F49);
     final radius = BorderRadius.circular(14);
     return Material(
-      color: danger ? const Color(0xFFFBF7F7) : const Color(0xFFF4F8F9),
+      color: danger ? const Color(0xFFFBF7F7) : const Color(0xFFF4F9F8),
       shape: RoundedRectangleBorder(
         borderRadius: radius,
         side: BorderSide(
-          color: danger ? const Color(0xFFE4D5D5) : const Color(0xFFC4E8E5),
+          color: danger ? const Color(0xFFE4D5D5) : const Color(0xFFBFE2DD),
         ),
       ),
       clipBehavior: Clip.antiAlias,
@@ -188,11 +188,11 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                   gradient: const LinearGradient(
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
-                    colors: [Color(0xFF2BB3AC), Color(0xFF0B4F4B)],
+                    colors: [Color(0xFF2BAE9F), Color(0xFF0A4F49)],
                   ),
                   borderRadius: BorderRadius.circular(11),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x220B4F4B),
+                    BoxShadow(color: Color(0x220A4F49),
                         blurRadius: 6, offset: Offset(0, 3)),
                   ],
                 ),
@@ -254,13 +254,13 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
       ) {
     return AppBar(
       toolbarHeight: 64,
-      leading: const BackButton(color: Color(0xFF265055)),
+      leading: const BackButton(color: Color(0xFF245751)),
       titleSpacing: 0,
       title: const Row(
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: Color(0xFF285559),
+              color: Color(0xFF265B55),
               borderRadius: BorderRadius.all(Radius.circular(9)),
             ),
             child: Padding(
@@ -283,7 +283,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Color(0xFF265055),
+                    color: Color(0xFF245751),
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
                   ),
@@ -293,7 +293,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: Color(0xFF263A40),
+                    color: Color(0xFF26403D),
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -303,14 +303,14 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
           ),
         ],
       ),
-      backgroundColor: const Color(0xFFEFF5F6),
+      backgroundColor: const Color(0xFFEFF6F5),
       surfaceTintColor: Colors.transparent,
       actions: [
         if (actions.length > 1)
           IconButton(
             tooltip: 'More actions',
             onPressed: () => _showMore(context, actions.skip(1).toList()),
-            icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF265055)),
+            icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF245751)),
           ),
         const SizedBox(width: 6),
       ],
@@ -322,7 +322,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
       side: BorderSide(color: Color(0xFFB9A371), width: 2),
     );
     return ColoredBox(
-      color: const Color(0xFFF4F8F8),
+      color: const Color(0xFFF4F8F7),
       child: SafeArea(
         top: false,
         minimum: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -340,7 +340,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
                   gradient: LinearGradient(
                     colors: action.danger
                         ? const [Color(0xFF875A5A), Color(0xFF664444)]
-                        : const [Color(0xFF2F6368), Color(0xFF1E3D43)],
+                        : const [Color(0xFF2C6B63), Color(0xFF20413D)],
                   ),
                 ),
                 child: SizedBox(
@@ -400,7 +400,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
         actions.insert(0, actions.removeAt(preferred));
       }
       return Scaffold(
-        backgroundColor: const Color(0xFFF4F8F8),
+        backgroundColor: const Color(0xFFF4F8F7),
         appBar: _careHeader(context, actions),
         body: SafeArea(
           top: false,
@@ -475,9 +475,9 @@ class _CareRequestDetails extends StatefulWidget {
 class _CareRequestDetailsState extends State<_CareRequestDetails> {
   int _selected = 0;
 
-  static const _navy = Color(0xFF263A40);
-  static const _teal = Color(0xFF29585C);
-  static const _muted = Color(0xFF505E62);
+  static const _navy = Color(0xFF26403D);
+  static const _teal = Color(0xFF275E58);
+  static const _muted = Color(0xFF506260);
 
   String _visitTime(BuildContext context, String? value) {
     final match = RegExp(r'^(\d{1,2}):(\d{2})').firstMatch(value?.trim() ?? '');
@@ -554,7 +554,7 @@ class _CareRequestDetailsState extends State<_CareRequestDetails> {
                       backgroundColor: Colors.white,
                       child: CircleAvatar(
                         radius: 27,
-                        backgroundColor: Color(0xFFE2EBEC),
+                        backgroundColor: Color(0xFFE2ECEB),
                         child: Icon(
                           Icons.person_rounded,
                           color: _teal,
@@ -644,11 +644,11 @@ class _CareRequestDetailsState extends State<_CareRequestDetails> {
                     EdgeInsets.symmetric(horizontal: 2, vertical: 8),
                   ),
                   side: const WidgetStatePropertyAll(
-                    BorderSide(color: Color(0xFFE2EAEB)),
+                    BorderSide(color: Color(0xFFE2EBEA)),
                   ),
                   backgroundColor: WidgetStateProperty.resolveWith(
                         (states) => states.contains(WidgetState.selected)
-                        ? const Color(0xFF244C50)
+                        ? const Color(0xFF22524D)
                         : Colors.white,
                   ),
                   foregroundColor: WidgetStateProperty.resolveWith(
@@ -726,14 +726,14 @@ class _CareRequestDetailsState extends State<_CareRequestDetails> {
                   icon: Icons.medical_services_outlined,
                   gold: true,
                 ),
-                const Divider(height: 1, color: Color(0xFFE2E8EA)),
+                const Divider(height: 1, color: Color(0xFFE2EAE9)),
                 _CareDetailRow(
                   label: 'Injury Details',
                   value: Fmt.text(request.injuryDetails),
                   icon: Icons.healing_outlined,
                   gold: true,
                 ),
-                const Divider(height: 1, color: Color(0xFFE2E8EA)),
+                const Divider(height: 1, color: Color(0xFFE2EAE9)),
                 _CareDetailRow(
                   label: 'Requirements',
                   value: Fmt.text(request.additionalRequirements),
@@ -808,13 +808,13 @@ class _CareDetailCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Colors.white, Color(0xFFF0FAF8)],
+          colors: [Colors.white, Color(0xFFEDF6F5)],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2EAEC)),
+        border: Border.all(color: const Color(0xFFE2ECEB)),
         boxShadow: const [
           BoxShadow(
-            color: Color(0x19284F56),
+            color: Color(0x19265852),
             blurRadius: 12,
             offset: Offset(0, 3),
           ),
@@ -836,7 +836,7 @@ class _CareDetailCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: gold
                               ? const Color(0xFFC4AB7D)
-                              : const Color(0xFF285559),
+                              : const Color(0xFF265B55),
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: Icon(
@@ -850,7 +850,7 @@ class _CareDetailCard extends StatelessWidget {
                         child: Text(
                           heading!,
                           style: const TextStyle(
-                            color: Color(0xFF263A40),
+                            color: Color(0xFF26403D),
                             fontSize: 16,
                             fontWeight: FontWeight.w800,
                           ),
@@ -887,7 +887,7 @@ class _CareDetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final tone = gold ? const Color(0xFFF3EEE5) : const Color(0xFFEDF3F4);
+    final tone = gold ? const Color(0xFFF3EEE5) : const Color(0xFFEDF4F3);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 6),
       decoration: BoxDecoration(
@@ -906,7 +906,7 @@ class _CareDetailRow extends StatelessWidget {
             child: Icon(
               icon,
               size: 19,
-              color: gold ? const Color(0xFF705533) : const Color(0xFF29585C),
+              color: gold ? const Color(0xFF705533) : const Color(0xFF275E58),
             ),
           ),
           const SizedBox(width: 7),
@@ -914,11 +914,11 @@ class _CareDetailRow extends StatelessWidget {
             child: LayoutBuilder(
               builder: (context, constraints) {
                 const labelStyle = TextStyle(
-                  color: Color(0xFF505E62),
+                  color: Color(0xFF506260),
                   fontSize: 12,
                 );
                 final valueStyle = TextStyle(
-                  color: const Color(0xFF263A40),
+                  color: const Color(0xFF26403D),
                   fontWeight: shaded ? FontWeight.w800 : FontWeight.w600,
                 );
                 if (!shaded &&
@@ -976,7 +976,7 @@ class _CareDetailWave extends CustomPainter {
       panel,
       Paint()
         ..shader = const LinearGradient(
-          colors: [Color(0xFF357176), Color(0xFF1F3C41)],
+          colors: [Color(0xFF327971), Color(0xFF213F3C)],
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
         ).createShader(Offset.zero & size),
@@ -1020,17 +1020,17 @@ class _CareRequestActivity extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final current = _steps.indexOf(status.trim().toUpperCase());
-    const navy = Color(0xFF263A40);
-    const teal = Color(0xFF29585C);
+    const navy = Color(0xFF26403D);
+    const teal = Color(0xFF275E58);
     final created = Fmt.dateTime(createdAt);
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
-          colors: [Colors.white, Color(0xFFF0FAF8)],
+          colors: [Colors.white, Color(0xFFEDF6F5)],
         ),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFDEE7E9)),
+        border: Border.all(color: const Color(0xFFDEE9E8)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1083,7 +1083,7 @@ class _CareRequestActivity extends StatelessWidget {
                                     ? Colors.transparent
                                     : i <= current
                                     ? const Color(0xFF365D58)
-                                    : const Color(0xFFC4CBCD),
+                                    : const Color(0xFFC4CDCC),
                               ),
                             ),
                             Icon(
@@ -1092,7 +1092,7 @@ class _CareRequestActivity extends StatelessWidget {
                                   : Icons.radio_button_unchecked,
                               color: i <= current
                                   ? const Color(0xFF365D58)
-                                  : const Color(0xFF757F82),
+                                  : const Color(0xFF758280),
                               size: 19,
                             ),
                             Expanded(
@@ -1102,7 +1102,7 @@ class _CareRequestActivity extends StatelessWidget {
                                     ? Colors.transparent
                                     : i < current
                                     ? const Color(0xFF365D58)
-                                    : const Color(0xFFC4CBCD),
+                                    : const Color(0xFFC4CDCC),
                               ),
                             ),
                           ],
@@ -1141,7 +1141,7 @@ class _CareRequestActivity extends StatelessWidget {
                                 Text(
                                   created,
                                   style: const TextStyle(
-                                    color: Color(0xFF57666A),
+                                    color: Color(0xFF576A67),
                                     fontSize: 11,
                                   ),
                                 ),

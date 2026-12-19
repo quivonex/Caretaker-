@@ -15,7 +15,7 @@ class PhoneFrame extends StatelessWidget {
     final height = (media.size.height - 32).clamp(320.0, 880.0).toDouble();
     const width = 412.0;
     return ColoredBox(
-      color: const Color(0xFF121719),
+      color: const Color(0xFF121918),
       child: Center(
         child: ClipRRect(
           borderRadius: BorderRadius.circular(32),

@@ -26,18 +26,18 @@ class DashboardView extends StatelessWidget {
   ) > _tones = [
     (
     AppColors.primary,
-    Color(0xFFC7D7DB)
+    Color(0xFFC7DBD8)
     ),
     (
-    Color(0xFF5CC4BE),
-    Color(0xFFE5F0F3)
+    Color(0xFF59C6B9),
+    Color(0xFFE6F2F1)
     ),
     (
     Color(0xFFC3908C),
     Color(0xFFF4E8E7)
     ),
     (
-    Color(0xFF00807A),
+    Color(0xFF0D726A),
     Color(0xFFE0EBEA)
     ),
   ];
@@ -113,8 +113,8 @@ class DashboardView extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
             colors: [
-              Color(0xFF254752),
-              Color(0xFFC4D5DA)
+              Color(0xFF23544E),
+              Color(0xFFC4DAD7)
             ]
         ),
         borderRadius: BorderRadius.circular(
@@ -127,7 +127,7 @@ class DashboardView extends StatelessWidget {
             vertical: 6
         ),
         decoration: BoxDecoration(
-            color: const Color(0xFFF0FAF8),
+            color: const Color(0xFFEDF6F5),
             borderRadius: BorderRadius.circular(
                 11
             )
@@ -138,7 +138,7 @@ class DashboardView extends StatelessWidget {
                   width: 35,
                   height: 34,
                   decoration: BoxDecoration(
-                      color: const Color(0xFFC8D8DD),
+                      color: const Color(0xFFC8DDDA),
                       borderRadius: BorderRadius.circular(
                           10
                       )
@@ -146,7 +146,7 @@ class DashboardView extends StatelessWidget {
                   child: Icon(
                       icon,
                       size: 20,
-                      color: const Color(0xFF254752)
+                      color: const Color(0xFF23544E)
                   )
               ),
               const SizedBox(
@@ -158,14 +158,14 @@ class DashboardView extends StatelessWidget {
                       style: const TextStyle(
                           fontSize: 19,
                           fontWeight: FontWeight.w800,
-                          color: Color(0xFF182D34)
+                          color: Color(0xFF193330)
                       )
                   )
               ),
               if (
               onRefresh != null
               ) Material(
-                  color: const Color(0xFFDCE6E8),
+                  color: const Color(0xFFDCE8E6),
                   shape: const CircleBorder(
                   ),
                   child: IconButton(
@@ -180,7 +180,7 @@ class DashboardView extends StatelessWidget {
                       ),
                       icon: const Icon(
                           Icons.refresh_rounded,
-                          color: Color(0xFF00807A),
+                          color: Color(0xFF0D726A),
                           size: 20
                       )
                   )
