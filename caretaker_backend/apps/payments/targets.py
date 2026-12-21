@@ -14,8 +14,21 @@ class PaymentTargetError(Exception):
 
 
 def care_request_amount(care_request):
+    """Home care: service price x days. Care center: the center's daily
+    rate x days (or monthly rate x months for a MONTHLY booking)."""
     days = max(int(getattr(care_request, "duration_days", 1) or 1), 1)
+    if getattr(care_request, "care_location", "HOME") == "CENTER" and care_request.care_center_id:
+        amount = care_request.care_center.stay_amount(days, care_request.care_basis)
+        if amount is not None:
+            return amount
     return (care_request.service.price * Decimal(days)).quantize(Decimal("0.01"))
+
+
+def equipment_amount(eq):
+    """Catalog price for an instrument request, else the admin's quote."""
+    if eq.total_amount is not None:
+        return eq.total_amount
+    return eq.quoted_amount
 
 
 def resolve_target(user, data):
@@ -39,7 +52,7 @@ def resolve_target(user, data):
             raise PaymentTargetError("This care request cannot be paid.")
         return ({"care_request": cr}, care_request_amount(cr),
                 f"{cr.service.name} - {cr.patient.patient_name}")
-
+    
     if kind == "subscription":
         sub = get_object_or_404(CustomerSubscription, id=ids[kind], customer=user)
         if sub.status != "PENDING":
@@ -48,10 +61,23 @@ def resolve_target(user, data):
                 f"Subscription: {sub.plan.name}")
 
     eq = get_object_or_404(EquipmentRequest, id=ids[kind], customer=user)
-    if eq.status not in ["APPROVED", "DELIVERED"] or not eq.quoted_amount:
+    amount = equipment_amount(eq)
+    if eq.status not in ["APPROVED", "DELIVERED"] or not amount:
         raise PaymentTargetError(
             "This instrument request can be paid after the admin approves "
             "it and sets the amount."
         )
-    return ({"equipment_request": eq}, eq.quoted_amount,
+    return ({"equipment_request": eq}, amount,
             f"Instrument: {eq.equipment_name}")
+
+
+def upi_payee(target):
+    """The caretaker admin who receives a care / catalog-instrument
+    payment directly (UPI), or None when the platform collects it."""
+    cr = target.get("care_request")
+    if cr is not None:
+        return cr.handled_by
+    eq = target.get("equipment_request")
+    if eq is not None and eq.item_id:
+        return eq.item.owner
+    return None

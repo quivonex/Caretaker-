@@ -59,13 +59,13 @@ class CreateCaretakerAPIView(CaretakerBaseAPIView):
         if not self.is_admin(request):
             return self.denied()
 
-        serializer = CaretakerProfileSerializer(data=request.data)
+        serializer = CaretakerProfileSerializer(data=request.data, context={"request": request})
         if serializer.is_valid():
             profile = serializer.save()
             return Response({
                 "success": True,
                 "message": "Caretaker profile created successfully.",
-                "data": CaretakerProfileSerializer(profile).data
+                "data": CaretakerProfileSerializer(profile, context={"request": request}).data
             }, status=status.HTTP_201_CREATED)
 
         return Response({
@@ -141,7 +141,7 @@ class CreateCaretakerAccountAPIView(CaretakerBaseAPIView):
             if "profile_photo" in request.FILES:
                 profile_data["profile_photo"] = request.FILES["profile_photo"]
 
-            profile = CaretakerProfileSerializer(data=profile_data)
+            profile = CaretakerProfileSerializer(data=profile_data, context={"request": request})
             if not profile.is_valid():
                 # Undo the user created above.
                 transaction.set_rollback(True)
@@ -156,12 +156,21 @@ class CreateCaretakerAccountAPIView(CaretakerBaseAPIView):
         return Response({
             "success": True,
             "message": "Caretaker account created successfully.",
-            "data": CaretakerProfileSerializer(saved).data
+            "data": CaretakerProfileSerializer(saved, context={"request": request}).data
         }, status=status.HTTP_201_CREATED)
 
 
 class CaretakerListAPIView(CaretakerBaseAPIView):
-    # Customer App / Caretaker App / Admin Panel / Super Admin Panel
+    """Customer App / Caretaker App / Admin Panel / Super Admin Panel.
+
+    Optional filters (query string on GET, body on POST):
+    search, gender, min_age, max_age, verification_status, is_addicted,
+    has_police_certificate, min_experience, language, skill,
+    state_id, district_id, taluka_id, village_id."""
+
+    def get(self, request):
+        return self.post(request)
+
     def post(self, request):
         if not self.can_read(request):
             return self.denied()
@@ -169,14 +178,79 @@ class CaretakerListAPIView(CaretakerBaseAPIView):
         # A caretaker admin sees only the caretakers they added.
         queryset = self.scoped(
             request, CaretakerProfile.objects.filter(is_active=True)
-        )
-        serializer = CaretakerProfileSerializer(queryset, many=True)
+        ).select_related("user")
+        queryset = filter_caretakers(queryset, request)
+        serializer = CaretakerProfileSerializer(queryset, many=True, context={"request": request})
 
         return Response({
             "success": True,
             "count": queryset.count(),
             "data": serializer.data
         })
+
+
+def _param(request, key):
+    value = request.query_params.get(key)
+    if value in (None, "") and hasattr(request.data, "get"):
+        value = request.data.get(key)
+    return None if value in (None, "") else str(value).strip()
+
+
+def _truthy(value):
+    return str(value).lower() in ("1", "true", "yes", "y")
+
+
+def filter_caretakers(queryset, request):
+    from datetime import date
+
+    search = _param(request, "search")
+    if search:
+        queryset = queryset.filter(
+            Q(user__first_name__icontains=search)
+            | Q(user__last_name__icontains=search)
+            | Q(user__email__icontains=search)
+            | Q(user__phone__icontains=search)
+            | Q(employee_code__icontains=search)
+        )
+    gender = _param(request, "gender")
+    if gender:
+        queryset = queryset.filter(gender=gender.upper())
+    status_ = _param(request, "verification_status")
+    if status_:
+        queryset = queryset.filter(verification_status=status_.upper())
+    addicted = _param(request, "is_addicted")
+    if addicted is not None:
+        queryset = queryset.filter(is_addicted=_truthy(addicted))
+    has_cert = _param(request, "has_police_certificate")
+    if has_cert is not None:
+        empty = Q(police_certificate="") | Q(police_certificate__isnull=True)
+        queryset = queryset.exclude(empty) if _truthy(has_cert) else queryset.filter(empty)
+    for key, field in (("language", "languages__icontains"), ("skill", "skills__icontains"),
+                       ("state_id", "state_id"), ("district_id", "district_id"),
+                       ("taluka_id", "taluka_id"), ("village_id", "village_id")):
+        value = _param(request, key)
+        if value:
+            queryset = queryset.filter(**{field: value})
+    min_exp = _param(request, "min_experience")
+    if min_exp and min_exp.isdigit():
+        queryset = queryset.filter(experience_years__gte=int(min_exp))
+
+    today = date.today()
+
+    def years_ago(years):
+        try:
+            return today.replace(year=today.year - years)
+        except ValueError:  # 29 Feb
+            return today.replace(year=today.year - years, day=28)
+
+    min_age = _param(request, "min_age")
+    if min_age and min_age.isdigit():
+        queryset = queryset.filter(date_of_birth__lte=years_ago(int(min_age)))
+    max_age = _param(request, "max_age")
+    if max_age and max_age.isdigit():
+        # born after (today - (max_age + 1) years)
+        queryset = queryset.filter(date_of_birth__gt=years_ago(int(max_age) + 1))
+    return queryset
 
 
 class CaretakerDetailAPIView(CaretakerBaseAPIView):
@@ -194,7 +268,7 @@ class CaretakerDetailAPIView(CaretakerBaseAPIView):
 
         return Response({
             "success": True,
-            "data": CaretakerProfileSerializer(profile).data
+            "data": CaretakerProfileSerializer(profile, context={"request": request}).data
         })
 
 
@@ -215,8 +289,7 @@ class UpdateCaretakerAPIView(CaretakerBaseAPIView):
         data.pop("caretaker_id", None)
 
         serializer = CaretakerProfileSerializer(
-            profile, data=data, partial=True
-        )
+            profile, data=data, partial=True, context={"request": request})
 
         if serializer.is_valid():
             serializer.save()
@@ -270,7 +343,7 @@ class MyCaretakerProfileAPIView(CaretakerBaseAPIView):
 
         return Response({
             "success": True,
-            "data": CaretakerProfileSerializer(profile).data
+            "data": CaretakerProfileSerializer(profile, context={"request": request}).data
         })
 
 
@@ -297,8 +370,7 @@ class UpdateMyCaretakerProfileAPIView(CaretakerBaseAPIView):
             data.pop(field, None)
 
         serializer = CaretakerProfileSerializer(
-            profile, data=data, partial=True
-        )
+            profile, data=data, partial=True, context={"request": request})
 
         if serializer.is_valid():
             # Name and mobile number live on the user account.
@@ -359,7 +431,7 @@ class CaretakerSearchAPIView(CaretakerBaseAPIView):
         return Response({
             "success": True,
             "count": queryset.count(),
-            "data": CaretakerProfileSerializer(queryset, many=True).data
+            "data": CaretakerProfileSerializer(queryset, many=True, context={"request": request}).data
         })
 
 
@@ -390,7 +462,7 @@ class CaretakerLocationFilterAPIView(CaretakerBaseAPIView):
         return Response({
             "success": True,
             "count": queryset.count(),
-            "data": CaretakerProfileSerializer(queryset, many=True).data
+            "data": CaretakerProfileSerializer(queryset, many=True, context={"request": request}).data
         })
 
 

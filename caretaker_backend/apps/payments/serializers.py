@@ -37,6 +37,20 @@ class PaymentSerializer(serializers.ModelSerializer):
         read_only=True,
         allow_null=True
     )
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
+    paid_to_name = serializers.SerializerMethodField()
+    commission = serializers.SerializerMethodField()
+
+    def get_paid_to_name(self, obj):
+        u = obj.paid_to
+        return (u.get_full_name() or u.email) if u else None
+
+    def get_commission(self, obj):
+        c = getattr(obj, "commission", None) if hasattr(obj, "commission") else None
+        if not c:
+            return None
+        return {"id": c.id, "percent": str(c.percent), "amount": str(c.amount),
+                "status": c.status, "status_label": c.get_status_display()}
 
     class Meta:
         model = Payment
@@ -58,6 +72,12 @@ class PaymentSerializer(serializers.ModelSerializer):
             "amount",
             "payment_method",
             "status",
+            "status_label",
+            "paid_to",
+            "paid_to_name",
+            "utr_number",
+            "payment_screenshot",
+            "commission",
             "transaction_id",
             "gateway_order_id",
             "gateway_payment_id",
@@ -81,6 +101,9 @@ class PaymentSerializer(serializers.ModelSerializer):
             "equipment_request",
             "amount",
             "status",
+            "paid_to",
+            "utr_number",
+            "payment_screenshot",
             "transaction_id",
             "gateway_order_id",
             "verification_reference",

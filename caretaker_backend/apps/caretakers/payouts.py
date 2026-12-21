@@ -34,6 +34,8 @@ class CaretakerPayoutSerializer(serializers.ModelSerializer):
     caretaker_upi_id = serializers.SerializerMethodField()
     caretaker_bank = serializers.SerializerMethodField()
     upi_link = serializers.SerializerMethodField()
+    caretaker_upi_qr = serializers.SerializerMethodField()
+    status_label = serializers.CharField(source="get_status_display", read_only=True)
 
     class Meta:
         model = CaretakerPayout
@@ -43,7 +45,8 @@ class CaretakerPayoutSerializer(serializers.ModelSerializer):
             "amount", "description", "status", "payment_reference",
             "payment_method", "requested_at", "razorpay_payout_id",
             "gateway_status", "caretaker_upi_id", "caretaker_bank",
-            "upi_link", "paid_at", "created_at", "updated_at",
+            "upi_link", "caretaker_upi_qr", "status_label",
+            "paid_at", "created_at", "updated_at",
         ]
 
     def _profile(self, obj):
@@ -63,6 +66,14 @@ class CaretakerPayoutSerializer(serializers.ModelSerializer):
             "account_number": p.bank_account_number,
             "ifsc": p.bank_ifsc,
         }
+
+    def get_caretaker_upi_qr(self, obj):
+        p = self._profile(obj)
+        if not p or not p.upi_qr:
+            return None
+        request = self.context.get("request")
+        url = p.upi_qr.url
+        return request.build_absolute_uri(url) if request else url
 
     def get_upi_link(self, obj):
         """upi://pay link; shown as a QR code that any UPI app can scan."""
@@ -142,7 +153,7 @@ class MyPayoutsAPIView(APIView):
         return Response({
             "success": True,
             "summary": summary(qs),
-            "data": CaretakerPayoutSerializer(qs.select_related("assignment__care_request__patient"), many=True).data,
+            "data": CaretakerPayoutSerializer(qs.select_related("assignment__care_request__patient"), many=True, context={"request": request}).data,
         })
 
 
@@ -163,7 +174,7 @@ class AllPayoutsAPIView(APIView):
         return Response({
             "success": True,
             "summary": summary(qs),
-            "data": CaretakerPayoutSerializer(qs, many=True).data,
+            "data": CaretakerPayoutSerializer(qs, many=True, context={"request": request}).data,
         })
 
 
@@ -190,7 +201,7 @@ class CreatePayoutAPIView(APIView):
             description=request.data.get("description", "") or "Payout",
         )
         return Response({"success": True, "message": "Payout added.",
-                         "data": CaretakerPayoutSerializer(payout).data},
+                         "data": CaretakerPayoutSerializer(payout, context={"request": request}).data},
                         status=status.HTTP_201_CREATED)
 
 
@@ -229,7 +240,7 @@ class UpdatePayoutAPIView(APIView):
         if new_status == "PAID":
             notify_paid(payout)
         return Response({"success": True, "message": "Payout updated.",
-                         "data": CaretakerPayoutSerializer(payout).data})
+                         "data": CaretakerPayoutSerializer(payout, context={"request": request}).data})
 
 
 def notify_paid(payout):
@@ -405,7 +416,7 @@ class RazorpayXPayAPIView(APIView):
         return Response({"success": True,
                          "message": "Payment sent." if payout.status == "PAID"
                          else f"Payment is {payout.gateway_status}. It will show Paid once processed.",
-                         "data": CaretakerPayoutSerializer(payout).data})
+                         "data": CaretakerPayoutSerializer(payout, context={"request": request}).data})
 
 
 class RazorpayXStatusAPIView(APIView):
@@ -420,11 +431,11 @@ class RazorpayXStatusAPIView(APIView):
             return _fail("This payment was not sent with RazorpayX.")
         if payout.status == "PAID":
             return Response({"success": True, "message": "Already paid.",
-                             "data": CaretakerPayoutSerializer(payout).data})
+                             "data": CaretakerPayoutSerializer(payout, context={"request": request}).data})
         try:
             data = _razorpayx("GET", f"/payouts/{payout.razorpay_payout_id}")
         except Exception as exc:
             return _fail(f"RazorpayX: {exc}")
         _apply_gateway_status(payout, data)
         return Response({"success": True, "message": f"Status: {payout.gateway_status}",
-                         "data": CaretakerPayoutSerializer(payout).data})
+                         "data": CaretakerPayoutSerializer(payout, context={"request": request}).data})

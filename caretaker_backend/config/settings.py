@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "apps.service_tracking",
     "apps.ai_assistant",
     "apps.equipment",
+    "apps.centers",
     
 
     'rest_framework_simplejwt.token_blacklist',

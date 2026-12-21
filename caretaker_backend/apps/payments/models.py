@@ -125,6 +125,19 @@ class Payment(models.Model):
         null=True
     )
 
+    # UPI payment straight to the caretaker admin (care / instruments).
+    paid_to = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="received_payments",
+    )
+    # UTR / UPI reference number the customer typed after paying.
+    utr_number = models.CharField(max_length=50, blank=True, default="")
+    payment_screenshot = models.ImageField(
+        upload_to="payments/screenshots/%Y/%m/", null=True, blank=True)
+
     is_active = models.BooleanField(default=True)
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -136,3 +149,92 @@ class Payment(models.Model):
 
     def __str__(self):
         return f"Payment #{self.id} - {self.customer.email}"
+
+
+class CommissionSetting(models.Model):
+    """Super admin's commission percentages (single row, id=1)."""
+
+    care_commission_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, default=2)
+    equipment_sell_commission_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, default=2)
+    equipment_rent_commission_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, default=2)
+    updated_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="+")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "commission_settings"
+
+    @classmethod
+    def current(cls):
+        obj, _ = cls.objects.get_or_create(pk=1)
+        return obj
+
+    def percent_for(self, source):
+        return {
+            "CARE": self.care_commission_percent,
+            "EQUIPMENT_SELL": self.equipment_sell_commission_percent,
+            "EQUIPMENT_RENT": self.equipment_rent_commission_percent,
+        }[source]
+
+
+class Commission(models.Model):
+    """What a caretaker admin owes the super admin for a customer payment
+    they received (care center booking, instrument sale or rent). Created
+    automatically when that payment is confirmed; paid via Razorpay."""
+
+    SOURCE_CHOICES = [
+        ("CARE", "Care center booking"),
+        ("EQUIPMENT_SELL", "Instrument sale"),
+        ("EQUIPMENT_RENT", "Instrument rent"),
+    ]
+    STATUS_CHOICES = [
+        ("DUE", "Due"),
+        ("PAID", "Paid"),
+        ("WAIVED", "Waived"),
+    ]
+
+    payer = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="commissions",
+    )
+    source = models.CharField(max_length=20, choices=SOURCE_CHOICES)
+    payment = models.OneToOneField(
+        Payment, on_delete=models.PROTECT, related_name="commission")
+    care_request = models.ForeignKey(
+        "care_requests.CareRequest", on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="commissions")
+    equipment_request = models.ForeignKey(
+        "equipment.EquipmentRequest", on_delete=models.SET_NULL,
+        null=True, blank=True, related_name="commissions")
+    base_amount = models.DecimalField(max_digits=10, decimal_places=2)
+    percent = models.DecimalField(max_digits=5, decimal_places=2)
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="DUE")
+
+    # Razorpay order that pays this (one order can pay several commissions).
+    gateway_order_id = models.CharField(max_length=100, blank=True, db_index=True)
+    gateway_payment_id = models.CharField(max_length=150, blank=True)
+    paid_at = models.DateTimeField(null=True, blank=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "commissions"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Commission #{self.id} - {self.payer.email} - {self.amount}"
+
+    @property
+    def reference(self):
+        if self.care_request_id:
+            return f"Care request #{self.care_request_id}"
+        if self.equipment_request_id:
+            return f"Instrument {self.equipment_request.request_number}"
+        return f"Payment #{self.payment_id}"

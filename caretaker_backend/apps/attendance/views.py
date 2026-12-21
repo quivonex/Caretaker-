@@ -489,3 +489,117 @@ class TeamAttendanceAPIView(APIView):
             },
             "data": rows,
         })
+
+
+# ---------- Day-by-day attendance of one booking (weekly / monthly care) ----------
+def _booking_days(care_request, until=None):
+    from datetime import timedelta
+    start = care_request.preferred_date
+    days = max(int(care_request.duration_days or 1), 1)
+    last = start + timedelta(days=days - 1)
+    if until is not None and until < last:
+        last = until
+    day = start
+    while day <= last:
+        yield day
+        day += timedelta(days=1)
+
+
+def _can_see_assignment(user, assignment):
+    if user.role == "CARETAKER":
+        return assignment.caretaker_id == user.id
+    if user.role == "CUSTOMER":
+        return assignment.care_request.customer_id == user.id
+    if user.role == "CARETAKER_ADMIN":
+        from apps.caretakers.team import in_team
+        return (assignment.care_request.handled_by_id == user.id
+                or in_team(user, assignment.caretaker_id))
+    return user.role == "SUPER_ADMIN"
+
+
+class AssignmentAttendanceAPIView(APIView):
+    """GET ?assignment_id= : one row per day of the booking, from the
+    start date to the end date (or today, whichever is first).
+    Days with no check-in are ABSENT once they are over, NOT_MARKED today."""
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        assignment = get_object_or_404(
+            Assignment.objects.select_related("care_request"),
+            id=request.query_params.get("assignment_id") or request.data.get("assignment_id"))
+        if not _can_see_assignment(request.user, assignment):
+            return Response({"success": False, "message": "Not allowed."},
+                            status=status.HTTP_403_FORBIDDEN)
+        today = timezone.localdate()
+        records = {a.attendance_date: a for a in Attendance.objects.filter(assignment=assignment)}
+        rows = []
+        for day in _booking_days(assignment.care_request, until=today):
+            rec = records.get(day)
+            if rec:
+                st = rec.status
+            else:
+                st = "NOT_MARKED" if day == today else "ABSENT"
+            rows.append({
+                "date": day,
+                "status": st,
+                "attendance_id": rec.id if rec else None,
+                "check_in_time": timezone.localtime(rec.check_in).strftime("%H:%M")
+                if rec and rec.check_in else None,
+                "check_out_time": timezone.localtime(rec.check_out).strftime("%H:%M")
+                if rec and rec.check_out else None,
+                "working_hours": str(rec.working_hours) if rec else "0.00",
+                "remarks": rec.remarks if rec else None,
+            })
+        cr = assignment.care_request
+        return Response({
+            "success": True,
+            "assignment_id": assignment.id,
+            "care_basis": cr.care_basis,
+            "start_date": cr.preferred_date,
+            "total_days": cr.duration_days,
+            "summary": {
+                "present": sum(r["status"] == "PRESENT" for r in rows),
+                "half_day": sum(r["status"] == "HALF_DAY" for r in rows),
+                "leave": sum(r["status"] == "LEAVE" for r in rows),
+                "absent": sum(r["status"] == "ABSENT" for r in rows),
+            },
+            "data": rows,
+        })
+
+    post = get
+
+
+class MarkAttendanceDayAPIView(APIView):
+    """Caretaker admin: mark one day of a booking by hand
+    {assignment_id, date YYYY-MM-DD, status PRESENT|ABSENT|HALF_DAY|LEAVE, remarks}."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if not is_admin(request.user):
+            return Response({"success": False, "message": "Only Admin."},
+                            status=status.HTTP_403_FORBIDDEN)
+        from django.utils.dateparse import parse_date
+        assignment = get_object_or_404(
+            Assignment.objects.select_related("care_request"),
+            id=request.data.get("assignment_id"))
+        if not _can_see_assignment(request.user, assignment):
+            return Response({"success": False, "message": "Not your team's booking."},
+                            status=status.HTTP_403_FORBIDDEN)
+        day = parse_date(str(request.data.get("date") or ""))
+        new_status = str(request.data.get("status") or "").upper()
+        valid = [c[0] for c in Attendance.STATUS_CHOICES]
+        if not day or new_status not in valid:
+            return Response({"success": False,
+                             "message": "date (YYYY-MM-DD) and a valid status are required.",
+                             "valid_statuses": valid}, status=status.HTTP_400_BAD_REQUEST)
+        if day > timezone.localdate() or day not in set(_booking_days(assignment.care_request)):
+            return Response({"success": False,
+                             "message": "Date is outside this booking or in the future."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        rec, _ = Attendance.objects.update_or_create(
+            caretaker_id=assignment.caretaker_id, assignment=assignment,
+            attendance_date=day,
+            defaults={"status": new_status,
+                      "remarks": request.data.get("remarks") or f"Marked by {request.user.email}"})
+        return Response({"success": True, "message": "Attendance saved.",
+                         "data": AttendanceSerializer(rec, context={"request": request}).data})

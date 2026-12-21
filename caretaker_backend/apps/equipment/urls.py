@@ -1,6 +1,10 @@
 from django.urls import path
 
 from .views import (
+    CreateEquipmentItemAPIView,
+    DeleteEquipmentItemAPIView,
+    EquipmentItemListAPIView,
+    UpdateEquipmentItemAPIView,
     AllEquipmentRequestsAPIView,
     CancelEquipmentRequestAPIView,
     CreateEquipmentRequestAPIView,
@@ -16,4 +20,8 @@ urlpatterns = [
     path("detail/", EquipmentRequestDetailAPIView.as_view()),
     path("cancel/", CancelEquipmentRequestAPIView.as_view()),
     path("update-status/", UpdateEquipmentRequestStatusAPIView.as_view()),
+    path("items/list/", EquipmentItemListAPIView.as_view()),
+    path("items/create/", CreateEquipmentItemAPIView.as_view()),
+    path("items/update/", UpdateEquipmentItemAPIView.as_view()),
+    path("items/delete/", DeleteEquipmentItemAPIView.as_view()),
 ]

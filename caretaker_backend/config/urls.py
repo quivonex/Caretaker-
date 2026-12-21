@@ -65,6 +65,7 @@ path("api/performance/", include("apps.performance.urls")),
 
 path("api/complaints/", include("apps.complaints.urls")),
 path("api/equipment/", include("apps.equipment.urls")),
+path("api/centers/", include("apps.centers.urls")),
 
 path("api/notifications/", include("apps.notifications.urls")),
 

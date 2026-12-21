@@ -43,7 +43,9 @@ class Patient(models.Model):
 
     patient_name = models.CharField(max_length=150)
 
-    date_of_birth = models.DateField()
+    # Either date_of_birth or age is filled in the patient form.
+    date_of_birth = models.DateField(null=True, blank=True)
+    age = models.PositiveIntegerField(null=True, blank=True)
 
     gender = models.CharField(
         max_length=10,
@@ -83,6 +85,11 @@ class Patient(models.Model):
         null=True
     )
 
+    # The patient's own doctor.
+    doctor_name = models.CharField(max_length=150, blank=True)
+    doctor_phone = models.CharField(max_length=15, blank=True)
+    doctor_hospital = models.CharField(max_length=200, blank=True)
+
     is_primary = models.BooleanField(default=False)
 
     # Home address of the patient, filled in the patient form.
@@ -102,6 +109,16 @@ class Patient(models.Model):
     class Meta:
         db_table = "patients"
         ordering = ["-created_at"]
+
+    @property
+    def current_age(self):
+        """Age in years: from date_of_birth when known, else the typed age."""
+        if self.date_of_birth:
+            from datetime import date
+            today = date.today()
+            dob = self.date_of_birth
+            return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
+        return self.age
 
     def __str__(self):
         return self.patient_name

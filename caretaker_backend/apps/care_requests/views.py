@@ -45,12 +45,18 @@ class CreateCareRequestAPIView(CareRequestBaseAPIView):
         )
 
         if serializer.is_valid():
-            care_request = serializer.save(customer=request.user)
+            extra = {}
+            center = serializer.validated_data.get("care_center")
+            if center is not None:
+                # A center booking goes straight to that center's admin.
+                extra["handled_by"] = center.owner
+            care_request = serializer.save(customer=request.user, **extra)
 
             return Response({
                 "success": True,
                 "message": "Care request created successfully.",
-                "data": CareRequestSerializer(care_request).data
+                "data": CareRequestSerializer(
+                    care_request, context={"request": request}).data
             }, status=status.HTTP_201_CREATED)
 
         return Response({
@@ -72,7 +78,7 @@ class MyCareRequestsAPIView(CareRequestBaseAPIView):
         return Response({
             "success": True,
             "count": queryset.count(),
-            "data": CareRequestSerializer(queryset, many=True).data
+            "data": CareRequestSerializer(queryset, many=True, context={"request": request}).data
         })
 
 
@@ -95,7 +101,7 @@ class CareRequestDetailAPIView(CareRequestBaseAPIView):
 
         return Response({
             "success": True,
-            "data": CareRequestSerializer(obj).data
+            "data": CareRequestSerializer(obj, context={"request": request}).data
         })
 
 
@@ -149,7 +155,13 @@ class UpdateCareRequestAPIView(CareRequestBaseAPIView):
         )
 
         if serializer.is_valid():
-            serializer.save()
+            center = serializer.validated_data.get(
+                "care_center", obj.care_center if obj.care_location == "CENTER" else None)
+            if "care_center" in serializer.validated_data or "care_location" in serializer.validated_data:
+                # Center booking -> that center's admin; home care -> any admin.
+                serializer.save(handled_by=center.owner if center else None)
+            else:
+                serializer.save()
             return Response({
                 "success": True,
                 "message": "Care request updated successfully.",
@@ -242,7 +254,7 @@ class UpdateCareRequestStatusAPIView(CareRequestBaseAPIView):
         return Response({
             "success": True,
             "message": "Care request status updated successfully.",
-            "data": CareRequestSerializer(obj).data
+            "data": CareRequestSerializer(obj, context={"request": request}).data
         })
 
 
@@ -272,7 +284,7 @@ class FilterCareRequestsByStatusAPIView(CareRequestBaseAPIView):
         return Response({
             "success": True,
             "count": queryset.count(),
-            "data": CareRequestSerializer(queryset, many=True).data
+            "data": CareRequestSerializer(queryset, many=True, context={"request": request}).data
         })
 
 
@@ -313,7 +325,7 @@ class FilterCareRequestsByDateAPIView(CareRequestBaseAPIView):
         return Response({
             "success": True,
             "count": queryset.count(),
-            "data": CareRequestSerializer(queryset, many=True).data
+            "data": CareRequestSerializer(queryset, many=True, context={"request": request}).data
         })
 
 
@@ -343,7 +355,7 @@ class SearchCareRequestsAPIView(CareRequestBaseAPIView):
         return Response({
             "success": True,
             "count": queryset.count(),
-            "data": CareRequestSerializer(queryset, many=True).data
+            "data": CareRequestSerializer(queryset, many=True, context={"request": request}).data
         })
 
 
@@ -421,4 +433,84 @@ class AdminRejectCareRequestAPIView(CareRequestBaseAPIView):
             "success": True,
             "message": "Request rejected.",
             "data": CareRequestSerializer(obj, context={"request": request}).data,
+        })
+
+
+# ---------- Customer: accept / reject the caretaker who was assigned ----------
+class CustomerResponseAPIView(CareRequestBaseAPIView):
+    """POST {request_id, caretaker_id (or assignment_id), decision ACCEPT|REJECT, reason}.
+
+    ACCEPT: the customer is fine with this caretaker.
+    REJECT: the assignment is closed (status CUSTOMER_REJECTED) and the
+    request goes back to the caretaker admin (APPROVED) to send another
+    caretaker. Allowed until the caretaker has reached the patient."""
+
+    def post(self, request):
+        from apps.assignments.models import Assignment
+        from apps.assignments.serializers import AssignmentSerializer
+
+        if request.user.role != "CUSTOMER":
+            return self.denied()
+        decision = str(request.data.get("decision") or "").upper()
+        if decision not in ("ACCEPT", "REJECT"):
+            return Response({"success": False, "message": "decision must be ACCEPT or REJECT."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        reason = (request.data.get("reason") or "").strip()
+        if decision == "REJECT" and not reason:
+            return Response({"success": False, "message": "Please give a reason."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            care_request = CareRequest.objects.select_for_update().filter(
+                id=request.data.get("request_id"), customer=request.user).first()
+            if not care_request:
+                return self.not_found()
+            assignments = Assignment.objects.select_for_update().filter(
+                care_request=care_request, is_active=True,
+                status__in=["ASSIGNED", "ACCEPTED"])
+            if request.data.get("assignment_id"):
+                assignments = assignments.filter(id=request.data.get("assignment_id"))
+            elif request.data.get("caretaker_id"):
+                assignments = assignments.filter(caretaker_id=request.data.get("caretaker_id"))
+            assignment = assignments.order_by("-assigned_at").first()
+            if not assignment:
+                return Response({"success": False,
+                                 "message": "No caretaker is waiting for your answer on this request."},
+                                status=status.HTTP_404_NOT_FOUND)
+            if assignment.work_status not in ("NOT_STARTED", "ON_THE_WAY"):
+                return Response({"success": False,
+                                 "message": "The caretaker has already started the work."},
+                                status=status.HTTP_400_BAD_REQUEST)
+
+            assignment.customer_decision = "ACCEPTED" if decision == "ACCEPT" else "REJECTED"
+            assignment.customer_decision_at = timezone.now()
+            assignment.customer_remarks = reason
+            if decision == "REJECT":
+                assignment.status = "CUSTOMER_REJECTED"
+                if care_request.status in ("ASSIGNED", "IN_PROGRESS"):
+                    care_request.status = "APPROVED"
+                    care_request.save(update_fields=["status", "updated_at"])
+            assignment.save()
+
+        if care_request.handled_by_id:
+            from apps.notifications.signals import notify
+            who = assignment.caretaker.get_full_name() or assignment.caretaker.email
+            notify([care_request.handled_by_id],
+                   "Customer accepted caretaker" if decision == "ACCEPT"
+                   else "Customer rejected caretaker",
+                   f"Request #{care_request.id}: {who}"
+                   + (f" - {reason}" if reason else "")
+                   + ("" if decision == "ACCEPT" else ". Please assign another caretaker."),
+                   "ASSIGNMENT", assignment.id)
+        if decision == "REJECT":
+            from apps.notifications.signals import notify
+            notify([assignment.caretaker_id], "Job cancelled by customer",
+                   f"The customer chose another caretaker for request #{care_request.id}.",
+                   "ASSIGNMENT", assignment.id)
+        return Response({
+            "success": True,
+            "message": "Caretaker accepted." if decision == "ACCEPT"
+            else "Caretaker rejected. The admin will send another caretaker.",
+            "data": CareRequestSerializer(care_request, context={"request": request}).data,
+            "assignment": AssignmentSerializer(assignment, context={"request": request}).data,
         })

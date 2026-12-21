@@ -14,6 +14,8 @@ class Assignment(models.Model):
         # Admin sent the request to several caretakers and another one
         # accepted it first.
         ("TAKEN", "Accepted by another caretaker"),
+        # The customer did not want this caretaker.
+        ("CUSTOMER_REJECTED", "Rejected by customer"),
     ]
 
     care_request = models.ForeignKey(
@@ -55,6 +57,17 @@ class Assignment(models.Model):
         max_length=20, choices=WORK_STATUS_CHOICES, default="NOT_STARTED")
     work_notes = models.TextField(blank=True, null=True)
     work_updated_at = models.DateTimeField(null=True, blank=True)
+
+    # The customer's answer about the caretaker who was sent.
+    CUSTOMER_DECISION_CHOICES = [
+        ("PENDING", "Waiting for customer"),
+        ("ACCEPTED", "Accepted by customer"),
+        ("REJECTED", "Rejected by customer"),
+    ]
+    customer_decision = models.CharField(
+        max_length=10, choices=CUSTOMER_DECISION_CHOICES, default="PENDING")
+    customer_decision_at = models.DateTimeField(null=True, blank=True)
+    customer_remarks = models.TextField(blank=True, default="")
 
     admin_notes = models.TextField(blank=True, null=True)
     caretaker_remarks = models.TextField(blank=True, null=True)
