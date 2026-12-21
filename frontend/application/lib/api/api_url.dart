@@ -158,6 +158,7 @@ class AvailabilityUrls {
 class AssignmentsUrls {
   AssignmentsUrls._();
   static const String create = '/assignments/create/';
+  static const String caretakerCandidates = '/assignments/caretaker-candidates/';
   static const String allList = '/assignments/all-list/';
   static const String detail = '/assignments/detail/';
   static const String update = '/assignments/update/';

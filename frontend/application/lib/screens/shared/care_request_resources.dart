@@ -3,11 +3,11 @@ import 'package:flutter/material.dart';
 import '../../api/api_exception.dart';
 import '../../models/care_requests/care_request_model.dart';
 import '../../models/payments/payment_model.dart';
-import '../../models/request/assignment_requests.dart';
 import '../../models/request/care_request_requests.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
+import '../../utils/schedule.dart';
 import '../../widgets/cards/care_status_timeline.dart';
 import '../../widgets/common/status_chip.dart';
 import '../../widgets/dialogs/app_form.dart';
@@ -19,6 +19,7 @@ import 'options.dart';
 import 'notification_resources.dart';
 import 'upi_pay.dart';
 import 'assigned_caretakers.dart';
+import 'assign_caretakers_sheet.dart';
 import 'prompts.dart';
 
 /// Create (or edit [existing]) a care request as a customer.
@@ -65,7 +66,9 @@ Future<bool> careRequestForm(BuildContext context,
       FormFieldSpec('preferred_date', 'Start date',
           type: FieldType.date,
           required: true,
-          initial: existing?.preferredDate),
+          noPast: true,
+          initial: existing?.preferredDate,
+          helper: 'Today or a later date. For today, pick a time still to come.'),
       FormFieldSpec('time_from', 'Time from',
           type: FieldType.time,
           initial: existing?.timeFrom ?? existing?.preferredTime),
@@ -76,14 +79,6 @@ Future<bool> careRequestForm(BuildContext context,
           required: true,
           initial: existing?.durationDays ?? 1,
           helper: 'Weekly = 7, monthly = 30. Total = service price x days.'),
-      FormFieldSpec('meals_by', 'Caretaker food (jevan) given by',
-          type: FieldType.dropdown,
-          initial: existing?.mealsBy,
-          options: providedByOptions),
-      FormFieldSpec('accommodation_by', 'Caretaker stay (rahane) given by',
-          type: FieldType.dropdown,
-          initial: existing?.accommodationBy,
-          options: providedByOptions),
       FormFieldSpec('medical_condition', 'Disease / medical condition',
           type: FieldType.multiline, initial: existing?.medicalCondition),
       FormFieldSpec('injury_details', 'Injury details',
@@ -104,6 +99,8 @@ Future<bool> careRequestForm(BuildContext context,
       if (from.isNotEmpty && to.isNotEmpty && from == to) {
         throw const ApiException('Time from and time to cannot be the same.');
       }
+      final past = pastDateTimeError(values['preferred_date'], values['time_from']);
+      if (past != null) throw ApiException(past);
       if (values['care_location'] == 'CENTER' &&
           '${values['care_center'] ?? ''}'.isEmpty) {
         throw const ApiException('Choose a caretaker center.');
@@ -119,7 +116,6 @@ Future<bool> careRequestForm(BuildContext context,
 ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
   final services = context.services;
   final api = services.careRequests;
-  final lookup = context.lookup;
   final isAdmin = context.isAdmin;
 
   // Requests that already have a pending or successful payment.
@@ -193,10 +189,6 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
           ? Fmt.time(r.preferredTime)
           : '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}'),
       InfoField('Days', (r) => '${r.durationDays}', column: true),
-      InfoField('Caretaker food by', (r) => r.mealsBy == null
-          ? null : providedByLabel(r.mealsBy)),
-      InfoField('Caretaker stay by', (r) => r.accommodationBy == null
-          ? null : providedByLabel(r.accommodationBy)),
       InfoField('Amount', (r) => Fmt.money(r.estimatedAmount), column: true),
       InfoField('Payment', (r) => r.paymentStatus == null
           ? (paid.contains(r.id) ? 'Paid / waiting check' : 'Not paid')
@@ -284,12 +276,8 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
           label: 'Assign caretaker',
           icon: Icons.person_add_alt,
           visible: (r) => r.status == 'APPROVED',
-          run: (context, r) => _showAssignCaretaker(
-            context,
-            requestId: r.id,
-            loadCaretakers: () => lookup.caretakerUsers(<String, dynamic>{}),
-            submit: services.assignments.create,
-          ),
+          run: (context, r) =>
+              showAssignCaretakersSheet(context, requestId: r.id),
         ),
         ItemAction(
           label: 'Change status',
@@ -327,230 +315,6 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
       ),
     ],
   );
-}
-
-Future<bool> _showAssignCaretaker(
-    BuildContext context, {
-      required int requestId,
-      required Future<List<Option>> Function() loadCaretakers,
-      required Future<String> Function(AssignmentCreateRequest) submit,
-    }) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final message = await showDialog<String>(
-    context: context,
-    barrierDismissible: false,
-    builder: (_) => _AssignCaretakerDialog(
-      loadCaretakers: loadCaretakers,
-      onAssign: (caretaker, notes) => submit(
-        AssignmentCreateRequest.fromForm(<String, dynamic>{
-          'care_request': requestId,
-          'caretaker': caretaker,
-          if (notes.isNotEmpty) 'admin_notes': notes,
-        }),
-      ),
-    ),
-  );
-  if (message == null) return false;
-  if (messenger.mounted && message.isNotEmpty) {
-    showSnack(messenger, message);
-  }
-  return true;
-}
-
-class _AssignCaretakerDialog extends StatefulWidget {
-  const _AssignCaretakerDialog({
-    required this.loadCaretakers,
-    required this.onAssign,
-  });
-
-  final Future<List<Option>> Function() loadCaretakers;
-  final Future<String> Function(Object caretaker, String notes) onAssign;
-
-  @override
-  State<_AssignCaretakerDialog> createState() => _AssignCaretakerDialogState();
-}
-
-class _AssignCaretakerDialogState extends State<_AssignCaretakerDialog> {
-  static const _navy = Color(0xFF24544F);
-  static const _teal = Color(0xFF22534D);
-
-  final _notes = TextEditingController();
-  late Future<List<Option>> _caretakers;
-  Object? _caretaker;
-  String? _error;
-  bool _saving = false;
-
-  @override
-  void initState() {
-    super.initState();
-    _caretakers = widget.loadCaretakers();
-  }
-
-  @override
-  void dispose() {
-    _notes.dispose();
-    super.dispose();
-  }
-
-  Future<void> _assign() async {
-    final caretaker = _caretaker;
-    if (_saving || caretaker == null) return;
-    FocusScope.of(context).unfocus();
-    setState(() {
-      _saving = true;
-      _error = null;
-    });
-
-    try {
-      final message = await widget.onAssign(caretaker, _notes.text.trim());
-      if (mounted) Navigator.of(context).pop(message);
-    } catch (error) {
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _error = error is ApiException ? error.message : 'Something went wrong.';
-      });
-    }
-  }
-
-  void _close() => Navigator.of(context).pop();
-
-  @override
-  Widget build(BuildContext context) {
-    return PopScope(
-      canPop: !_saving,
-      child: AlertDialog(
-        alignment: Alignment.center,
-        backgroundColor: Colors.white,
-        surfaceTintColor: Colors.transparent,
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
-        constraints: const BoxConstraints(maxWidth: 460),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
-        scrollable: true,
-        title: Row(
-          children: [
-            const Icon(Icons.person_add_alt_rounded, color: _teal),
-            const SizedBox(width: 10),
-            const Expanded(
-              child: Text('Assign caretaker', style: TextStyle(color: _navy)),
-            ),
-            IconButton(
-              tooltip: MaterialLocalizations.of(context).closeButtonTooltip,
-              onPressed: _saving ? null : _close,
-              icon: const Icon(Icons.close_rounded, color: _navy),
-            ),
-          ],
-        ),
-        content: SizedBox(
-          width: 400,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FutureBuilder<List<Option>>(
-                future: _caretakers,
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState != ConnectionState.done) {
-                    return const Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Text('Loading caretakers…'),
-                        SizedBox(height: 8),
-                        LinearProgressIndicator(),
-                      ],
-                    );
-                  }
-                  if (snapshot.hasError) {
-                    final error = snapshot.error;
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(error is ApiException ? error.message : 'Could not load caretakers.'),
-                        TextButton(
-                          onPressed: () => setState(() {
-                            _caretaker = null;
-                            _caretakers = widget.loadCaretakers();
-                          }),
-                          child: const Text('Retry'),
-                        ),
-                      ],
-                    );
-                  }
-                  final caretakers = snapshot.data ?? const <Option>[];
-                  if (caretakers.isEmpty) {
-                    return const Text('No active caretakers found.');
-                  }
-
-                  return DropdownButtonFormField<Object>(
-                    initialValue: _caretaker,
-                    isExpanded: true,
-                    decoration: const InputDecoration(
-                      labelText: 'Caretaker *',
-                      border: OutlineInputBorder(),
-                    ),
-                    hint: const Text('Select caretaker'),
-                    items: [
-                      for (final option in caretakers)
-                        DropdownMenuItem<Object>(
-                          value: option.value,
-                          child: Text(option.label, overflow: TextOverflow.ellipsis),
-                        ),
-                    ],
-                    onChanged: _saving
-                        ? null
-                        : (value) => setState(() {
-                      _caretaker = value;
-                      _error = null;
-                    }),
-                  );
-                },
-              ),
-              const SizedBox(height: 16),
-              TextField(
-                controller: _notes,
-                enabled: !_saving,
-                minLines: 2,
-                maxLines: 4,
-                keyboardType: TextInputType.multiline,
-                decoration: const InputDecoration(
-                  labelText: 'Admin notes (optional)',
-                  alignLabelWithHint: true,
-                  border: OutlineInputBorder(),
-                ),
-              ),
-              if (_error != null) ...[
-                const SizedBox(height: 10),
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    _error!,
-                    style: TextStyle(color: Theme.of(context).colorScheme.error),
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        actions: [
-          OutlinedButton(
-            onPressed: _saving ? null : _close,
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(backgroundColor: _teal),
-            onPressed: _saving || _caretaker == null ? null : _assign,
-            child: _saving
-                ? const SizedBox(
-              width: 18,
-              height: 18,
-              child: CircularProgressIndicator(strokeWidth: 2),
-            )
-                : const Text('Assign caretaker'),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 Future<bool> _showChangeCareRequestStatus(

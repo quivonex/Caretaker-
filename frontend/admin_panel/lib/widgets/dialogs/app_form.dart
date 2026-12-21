@@ -355,10 +355,14 @@ class _AppFormState extends State<AppForm> {
 
   Future<void> _pickDate(FormFieldSpec field) async {
     final current = DateTime.tryParse(_text[field.name]!.text);
+    final today = DateUtils.dateOnly(DateTime.now());
+    final first = field.noPast ? today : DateTime(1900);
+    var initial = current ?? today;
+    if (initial.isBefore(first)) initial = first;
     final picked = await showDatePicker(
       context: context,
-      initialDate: current ?? DateTime.now(),
-      firstDate: DateTime(1900),
+      initialDate: initial,
+      firstDate: first,
       lastDate: DateTime(2100),
     );
     if (picked != null) _text[field.name]!.text = Fmt.apiDate(picked);

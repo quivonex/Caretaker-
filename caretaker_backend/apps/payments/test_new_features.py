@@ -29,7 +29,8 @@ class NewFeatureFlowTests(TestCase):
         from apps.services.models import CareService
         res = customer.post("/api/care-requests/create/", {
             "patient": patient.id, "service": CareService.objects.first().id,
-            "preferred_date": str(date.today() + timedelta(days=1)), "duration_days": 10,
+            # Far ahead, so the team's caretaker is not busy with seeded jobs.
+            "preferred_date": str(date.today() + timedelta(days=120)), "duration_days": 10,
             "care_basis": "WEEKLY", "time_from": "08:00:00", "time_to": "20:00:00",
             "care_location": "CENTER", "care_center": center["id"],
             "accommodation_by": "CARETAKER_ADMIN", "meals_by": "CARETAKER_ADMIN",
@@ -118,6 +119,9 @@ class NewFeatureFlowTests(TestCase):
         from apps.care_requests.models import CareRequest
         cr = CareRequest.objects.filter(customer__email="customer3@example.com",
                                         status="PENDING").first()
+        # Move it after the caretaker's seeded jobs so they are free.
+        cr.preferred_date = date.today() + timedelta(days=120)
+        cr.save(update_fields=["preferred_date"])
         admin = self.client_for("cadmin3")
         admin.post("/api/care-requests/admin-accept/", {"request_id": cr.id})
         caretaker = User.objects.get(email="caretaker3@example.com")

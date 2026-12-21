@@ -224,7 +224,7 @@ class SimpleCards {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(day,
+                  Text(a.dayLabel,
                       style: t.titleSmall
                           ?.copyWith(fontWeight: FontWeight.w600)),
                   Row(children: [

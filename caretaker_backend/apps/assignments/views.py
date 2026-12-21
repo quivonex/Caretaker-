@@ -16,11 +16,42 @@ def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
 
+def _caretaker_ids(data):
+    """caretakers=[1, 2] / "1,2" (several at once) or caretaker=1."""
+    raw = data.get("caretakers")
+    if hasattr(data, "getlist") and len(data.getlist("caretakers")) > 1:
+        raw = data.getlist("caretakers")
+    if raw in (None, "", []):
+        raw = data.get("caretaker")
+    if isinstance(raw, str):
+        raw = [x for x in raw.replace("[", "").replace("]", "").split(",") if x.strip()]
+    elif not isinstance(raw, (list, tuple)):
+        raw = [raw] if raw not in (None, "") else []
+    ids = []
+    for x in raw:
+        try:
+            value = int(str(x).strip())
+        except (TypeError, ValueError):
+            raise ValueError(f"Invalid caretaker id: {x}")
+        if value not in ids:
+            ids.append(value)
+    return ids
+
+
 class CreateAssignmentAPIView(APIView):
+    """Send an approved care request to one or more caretakers at once
+    (caretakers=[ids]). The first caretaker who accepts gets the job.
+
+    Refused when the request's start date / time has already passed, and
+    for caretakers who already accepted another request at the same date
+    and time."""
     permission_classes = [IsAuthenticated]
 
     # Caretaker Admin Panel / Super Admin Panel
     def post(self, request):
+        from django.contrib.auth import get_user_model
+        from apps.care_requests.scheduling import (
+            busy_caretakers, clash_label, request_start_error)
 
         if not is_admin(request.user):
             return Response({
@@ -28,27 +59,31 @@ class CreateAssignmentAPIView(APIView):
                 "message": "Only Admin can create assignment."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        serializer = AssignmentSerializer(data=request.data, context={"request": request})
-
-        if not serializer.is_valid():
+        try:
+            caretaker_ids = _caretaker_ids(request.data)
+        except ValueError as error:
+            return Response({"success": False, "message": str(error)},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if not caretaker_ids:
             return Response({
                 "success": False,
-                "message": "Validation failed.",
-                "errors": serializer.errors
+                "message": "Select at least one caretaker.",
+                "errors": {"caretaker": ["Select at least one caretaker."]},
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        care_request = serializer.validated_data.get("care_request")
-
-        if not care_request:
+        care_request_id = request.data.get("care_request")
+        if not care_request_id:
             return Response({
                 "success": False,
                 "message": "Valid care_request is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
+        notes = request.data.get("admin_notes") or ""
+
         with transaction.atomic():
 
             care_request = CareRequest.objects.select_for_update().filter(
-                id=care_request.id
+                id=care_request_id
             ).first()
 
             if not care_request:
@@ -57,17 +92,29 @@ class CreateAssignmentAPIView(APIView):
                     "message": "Care request not found."
                 }, status=status.HTTP_404_NOT_FOUND)
 
+            caretakers = {
+                u.id: u for u in get_user_model().objects.filter(
+                    id__in=caretaker_ids, role="CARETAKER", is_active=True)
+            }
+            missing = [i for i in caretaker_ids if i not in caretakers]
+            if missing:
+                return Response({
+                    "success": False,
+                    "message": "Caretaker not found or not active.",
+                    "errors": {"caretaker": [f"Invalid caretaker: {i}" for i in missing]},
+                }, status=status.HTTP_400_BAD_REQUEST)
+
             # A caretaker admin works only on requests they accepted and
             # only with caretakers of their own team.
             if request.user.role == "CARETAKER_ADMIN":
-                from apps.caretakers.team import in_team
+                from apps.caretakers.team import team_user_ids
                 if care_request.handled_by_id and care_request.handled_by_id != request.user.id:
                     return Response({
                         "success": False,
                         "message": "This request was accepted by another caretaker admin."
                     }, status=status.HTTP_403_FORBIDDEN)
-                caretaker = serializer.validated_data.get("caretaker")
-                if caretaker and not in_team(request.user, caretaker.id):
+                team = set(team_user_ids(request.user))
+                if any(i not in team for i in caretaker_ids):
                     return Response({
                         "success": False,
                         "message": "You can assign only caretakers of your team."
@@ -85,6 +132,15 @@ class CreateAssignmentAPIView(APIView):
                     "current_status": care_request.status
                 }, status=status.HTTP_400_BAD_REQUEST)
 
+            # No assigning for a date / time that has already gone.
+            past = request_start_error(care_request)
+            if past:
+                return Response({
+                    "success": False,
+                    "message": f"This request starts in the past. {past} "
+                               "Ask the customer to change the date first.",
+                }, status=status.HTTP_400_BAD_REQUEST)
+
             active = Assignment.objects.filter(
                 care_request=care_request,
                 is_active=True,
@@ -96,37 +152,99 @@ class CreateAssignmentAPIView(APIView):
                     "message": "A caretaker has already accepted this request."
                 }, status=status.HTTP_400_BAD_REQUEST)
 
-            # One caretaker at a time: assign again only after a rejection.
-            if active.filter(status="ASSIGNED").exists():
+            waiting = set(active.filter(
+                status="ASSIGNED", caretaker_id__in=caretaker_ids
+            ).values_list("caretaker_id", flat=True))
+            if waiting:
+                names = ", ".join(
+                    caretakers[i].get_full_name() or caretakers[i].email for i in waiting)
                 return Response({
                     "success": False,
-                    "message": "This request is already assigned. Wait for the caretaker to accept or reject it."
+                    "message": f"Already assigned to: {names}.",
                 }, status=status.HTTP_400_BAD_REQUEST)
 
-            if active.filter(
-                status="ASSIGNED",
-                caretaker=serializer.validated_data.get("caretaker")
-            ).exists():
+            busy = busy_caretakers(care_request, caretaker_ids)
+            if busy:
+                lines = [
+                    f"{caretakers[i].get_full_name() or caretakers[i].email} "
+                    f"already accepted {clash_label(other)}"
+                    for i, other in busy.items()
+                ]
                 return Response({
                     "success": False,
-                    "message": "This caretaker is already assigned to this request."
+                    "message": "Busy at this date and time: " + "; ".join(lines) + ".",
+                    "busy_caretakers": list(busy.keys()),
                 }, status=status.HTTP_400_BAD_REQUEST)
 
-            assignment = serializer.save(
-                assigned_by=request.user,
-                care_request=care_request,
-                status="ASSIGNED"
-            )
+            created = []
+            for i in caretaker_ids:
+                created.append(Assignment.objects.create(
+                    care_request=care_request,
+                    caretaker=caretakers[i],
+                    assigned_by=request.user,
+                    status="ASSIGNED",
+                    admin_notes=notes,
+                ))
 
             care_request.status = "ASSIGNED"
             care_request.save(update_fields=[
                 "status", "handled_by", "handled_at", "updated_at"])
 
+        data = AssignmentSerializer(
+            created, many=True, context={"request": request}).data
         return Response({
             "success": True,
-            "message": "Assignment created and care request status updated to ASSIGNED.",
-            "data": AssignmentSerializer(assignment, context={"request": request}).data
+            "message": (
+                "Assignment created and care request status updated to ASSIGNED."
+                if len(created) == 1 else
+                f"Request sent to {len(created)} caretakers. "
+                "The first one who accepts gets it."),
+            "count": len(created),
+            # One caretaker: the assignment, as before. Several: a list.
+            "data": data[0] if len(data) == 1 else data,
         }, status=status.HTTP_201_CREATED)
+
+
+class CaretakerCandidatesAPIView(APIView):
+    """Caretakers an admin can send a care request to, nearest to the
+    request's location first. Caretakers who already accepted another
+    request at the same date / time are listed with busy=true and
+    selectable=false."""
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        from apps.caretakers.team import team_profiles
+        from apps.care_requests.scheduling import request_start_error
+        from .nearby import caretaker_candidates
+
+        if not is_admin(request.user):
+            return Response({
+                "success": False,
+                "message": "Only Admin can view caretakers for a request."
+            }, status=status.HTTP_403_FORBIDDEN)
+
+        care_request = get_object_or_404(
+            CareRequest.objects.select_related("address", "care_center"),
+            id=request.data.get("care_request") or request.data.get("request_id"),
+        )
+        if (request.user.role == "CARETAKER_ADMIN" and care_request.handled_by_id
+                and care_request.handled_by_id != request.user.id):
+            return Response({
+                "success": False,
+                "message": "This request was accepted by another caretaker admin."
+            }, status=status.HTTP_403_FORBIDDEN)
+
+        profiles = team_profiles(request.user).filter(
+            is_active=True, user__is_active=True, user__role="CARETAKER",
+        ).select_related("user", "village", "taluka", "district")
+        result = caretaker_candidates(care_request, profiles)
+        result["start_error"] = request_start_error(care_request)
+        return Response({
+            "success": True,
+            "message": "Caretakers fetched successfully.",
+            "count": len(result["caretakers"]),
+            "data": result,
+        })
 
 
 class AllAssignmentsAPIView(APIView):

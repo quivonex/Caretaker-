@@ -1,5 +1,6 @@
 import '../api/api_endpoints.dart';
 import '../models/assignments/assignment_model.dart';
+import '../models/assignments/caretaker_candidate.dart';
 import '../models/request/assignment_requests.dart';
 import 'base_service.dart';
 
@@ -18,6 +19,12 @@ class AssignmentService extends BaseService {
 
   Future<String> create(AssignmentCreateRequest request) =>
       send(Endpoints.assignmentsCreate, request.toJson());
+
+  /// Caretakers for a request, nearest first; busy ones cannot be picked.
+  Future<CaretakerCandidates> candidates(int careRequestId) => fetchOne(
+      Endpoints.assignmentsCaretakerCandidates,
+      CaretakerCandidates.fromJson,
+      data: <String, dynamic>{'care_request': careRequestId});
 
   Future<String> update(AssignmentUpdateRequest request) =>
       send(Endpoints.assignmentsUpdate, request.toJson());
