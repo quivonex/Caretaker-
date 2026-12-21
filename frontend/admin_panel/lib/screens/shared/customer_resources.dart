@@ -3,36 +3,14 @@ import 'package:flutter/material.dart';
 import '../../models/care_requests/care_request_model.dart';
 import '../../models/customer/customer_summary.dart';
 import '../../models/invoices/invoice_model.dart';
-import '../../models/payments/payment_model.dart';
-import '../../models/subscriptions/subscription_models.dart';
-import '../../services/app_services.dart';
+import '../../utils/helpers.dart';
+import '../../widgets/cards/customer_detail_sections.dart';
 import '../../widgets/tables/resource_config.dart';
 import '../../widgets/tables/resource_page.dart';
 import 'care_request_resources.dart';
 import 'context_ext.dart';
 import 'invoice_resources.dart';
 import 'notification_resources.dart';
-
-Future<List<CustomerSummary>> _loadCustomers(AppServices services) async {
-  final results = await Future.wait<dynamic>([
-    services.careRequests.all(),
-    services.subscriptions.all(),
-    services.payments.all(),
-  ]);
-  final map = <int, CustomerSummary>{};
-  CustomerSummary entry(int id, String email) =>
-      map.putIfAbsent(id, () => CustomerSummary(userId: id, email: email));
-  for (final r in results[0] as List<CareRequestModel>) {
-    entry(r.customer, r.customerEmail).careRequests++;
-  }
-  for (final s in results[1] as List<SubscriptionModel>) {
-    entry(s.customer, s.customerEmail).subscriptions++;
-  }
-  for (final p in results[2] as List<PaymentModel>) {
-    entry(p.customer, p.customerEmail).payments++;
-  }
-  return map.values.toList()..sort((a, b) => a.email.compareTo(b.email));
-}
 
 /// Read only view of customers for administrators.
 ResourceConfig<CustomerSummary> customerSummaryConfig(BuildContext context) {
@@ -45,18 +23,33 @@ ResourceConfig<CustomerSummary> customerSummaryConfig(BuildContext context) {
   return ResourceConfig<CustomerSummary>(
     title: 'Customers',
     icon: Icons.people_outline,
-    load: () => _loadCustomers(services),
-    emptyMessage: 'No customer activity yet.',
-    notice:
-        'View only. The backend has no customer list, so this shows customers who have care requests, subscriptions or payments.',
-    titleOf: (c) => c.email,
-    subtitleOf: (c) =>
-        '${c.careRequests} requests - ${c.subscriptions} subscriptions',
+    load: () => services.customers.adminList(),
+    emptyMessage: 'No customers registered yet.',
+    notice: 'Every registered customer. Open one to see contact details, '
+        'addresses, patients, requests, payments and complaints.',
+    titleOf: (c) => c.displayName,
+    subtitleOf: (c) => [c.email, if (c.phone.isNotEmpty) c.phone, if (c.city != null) c.city!]
+        .join(' - '),
+    statusOf: (c) => c.isActive ? 'ACTIVE' : 'INACTIVE',
     fields: [
+      InfoField('Name', (c) => c.fullName.isEmpty ? null : c.fullName),
+      InfoField('Email', (c) => c.email, column: true),
+      InfoField('Phone', (c) => c.phone.isEmpty ? null : c.phone, column: true),
+      InfoField('City', (c) => c.city, column: true),
+      InfoField('Address', (c) => c.address),
+      InfoField('Email verified', (c) => Fmt.yesNo(c.isVerified)),
+      InfoField('Joined', (c) => Fmt.date(c.dateJoined), column: true),
+      InfoField('Last login', (c) => Fmt.dateTime(c.lastLogin)),
+      InfoField('Patients', (c) => '${c.patients}'),
       InfoField('Care requests', (c) => '${c.careRequests}', column: true),
-      InfoField('Subscriptions', (c) => '${c.subscriptions}', column: true),
-      InfoField('Payments', (c) => '${c.payments}', column: true),
+      InfoField('Instrument requests', (c) => '${c.equipmentRequests}'),
+      InfoField('Payments', (c) => '${c.payments}'),
+      InfoField('Total paid', (c) => Fmt.money(c.totalPaid), column: true),
+      InfoField('Complaints', (c) => '${c.complaints}'),
+      InfoField('Plans', (c) => '${c.subscriptions}'),
     ],
+    extra: (context, c) => CustomerDetailSections(
+        load: () => services.customers.adminDetail(c.id)),
     actions: [
       ItemAction(
         label: 'Care requests',

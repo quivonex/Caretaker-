@@ -35,4 +35,16 @@ class AiAssistantService extends BaseService {
 
   Future<AiDashboard> dashboard() =>
       fetchOne(Endpoints.aiAssistantDashboard, AiDashboard.fromJson);
+
+  /// Floating help chat: one question, one answer (a session is kept on the server).
+  Future<AssistantReply> ask(String message, {int? sessionId}) => fetchOne(
+      Endpoints.aiAssistantAsk, AssistantReply.fromJson,
+      data: <String, dynamic>{
+        'message': message,
+        if (sessionId != null) 'session_id': sessionId,
+      });
+
+  /// Greeting and first suggestions for the signed in role.
+  Future<AssistantReply> welcome() =>
+      fetchOne(Endpoints.aiAssistantWelcome, AssistantReply.fromJson);
 }

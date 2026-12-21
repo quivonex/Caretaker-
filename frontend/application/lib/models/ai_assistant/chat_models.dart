@@ -59,3 +59,34 @@ class ChatMessageModel extends BaseModel {
         session: asInt(j['session']),
       );
 }
+
+
+/// Answer of the floating help chat (POST /api/ai-assistant/ask/).
+class AssistantReply {
+  const AssistantReply({
+    required this.reply,
+    this.sessionId,
+    this.actionRoute,
+    this.actionLabel,
+    this.suggestions = const [],
+  });
+
+  factory AssistantReply.fromJson(Json j) {
+    final action = asJson(j['action']);
+    return AssistantReply(
+      reply: asString(j['reply']),
+      sessionId: asIntOrNull(j['session_id']),
+      actionRoute: asStringOrNull(action['route']),
+      actionLabel: asStringOrNull(action['label']),
+      suggestions: asStringList(j['suggestions']),
+    );
+  }
+
+  final String reply;
+  final int? sessionId;
+
+  /// App screen to open from the answer, e.g. /care-requests.
+  final String? actionRoute;
+  final String? actionLabel;
+  final List<String> suggestions;
+}

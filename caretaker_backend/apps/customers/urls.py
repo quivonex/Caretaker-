@@ -1,5 +1,6 @@
 from django.urls import path
 
+from .admin_views import AdminCustomerDetailAPIView, AdminCustomerListAPIView
 from .views import (
     AddCustomerAddressAPIView,
     CustomerAddressListAPIView,
@@ -53,4 +54,8 @@ urlpatterns = [
         SetDefaultCustomerAddressAPIView.as_view(),
         name="customer-address-set-default"
     ),
+
+    # Admin panel: customer list and full customer details
+    path("admin/list/", AdminCustomerListAPIView.as_view(), name="admin-customer-list"),
+    path("admin/detail/", AdminCustomerDetailAPIView.as_view(), name="admin-customer-detail"),
 ]

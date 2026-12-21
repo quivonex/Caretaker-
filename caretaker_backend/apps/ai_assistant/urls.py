@@ -11,6 +11,8 @@ from .views import (
     ChatMessageFeedbackAPIView,
     DeleteChatSessionAPIView,
     AIAssistantDashboardAPIView,
+    AskAssistantAPIView,
+    AssistantWelcomeAPIView,
 )
 
 urlpatterns = [
@@ -24,4 +26,6 @@ urlpatterns = [
     path("feedback/", ChatMessageFeedbackAPIView.as_view()),
     path("delete-session/", DeleteChatSessionAPIView.as_view()),
     path("dashboard/", AIAssistantDashboardAPIView.as_view()),
+    path("ask/", AskAssistantAPIView.as_view()),
+    path("welcome/", AssistantWelcomeAPIView.as_view()),
 ]

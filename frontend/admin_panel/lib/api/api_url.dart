@@ -34,6 +34,9 @@ class CustomersUrls {
   static const String addressUpdate = '/customers/address/update/';
   static const String addressDelete = '/customers/address/delete/';
   static const String addressSetDefault = '/customers/address/set-default/';
+  // Administrators: every customer with contact details, and one customer in full.
+  static const String adminList = '/customers/admin/list/';
+  static const String adminDetail = '/customers/admin/detail/';
 }
 
 /// /api/patients/

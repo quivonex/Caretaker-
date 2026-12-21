@@ -20,7 +20,7 @@ from datetime import timedelta
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
-from django.core.mail import send_mail
+from apps.accounts.emails import failure_message, send_otp_email
 from django.utils import timezone
 
 from .models import EmailOTP
@@ -323,20 +323,13 @@ class SendOTPAPIView(APIView):
             expires_at=timezone.now() + timedelta(minutes=5)
         )
 
-        try:
-            send_mail(
-                subject="Caretaker ERP - OTP Verification",
-                message=(
-                    f"Your OTP is {otp}.\n"
-                    "This OTP is valid for 5 minutes.\n"
-                    "Do not share this OTP with anyone."
-                ),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
-                fail_silently=False
-            )
-
-        except Exception:
+        intro = (
+            "Use this OTP to reset your Caretaker password."
+            if purpose == EmailOTP.Purpose.PASSWORD_RESET
+            else "Use this OTP to verify your Caretaker e-mail address."
+        )
+        ok, error = send_otp_email(email, otp, "Caretaker - OTP verification", intro, 5)
+        if not ok:
             EmailOTP.objects.filter(
                 email__iexact=email,
                 purpose=purpose,
@@ -346,7 +339,7 @@ class SendOTPAPIView(APIView):
             return Response(
                 {
                     "success": False,
-                    "message": "Unable to send OTP. Please try again."
+                    "message": failure_message(error)
                 },
                 status=status.HTTP_500_INTERNAL_SERVER_ERROR
             )
@@ -727,17 +720,10 @@ class LoginOTPSendAPIView(APIView):
                                 is_verified=False).delete()
         EmailOTP.objects.create(email=user.email, otp=otp, purpose=EmailOTP.Purpose.LOGIN,
                                 expires_at=timezone.now() + timedelta(minutes=5))
-        try:
-            send_mail(
-                subject="Caretaker - login OTP",
-                message=(f"Your login OTP is {otp}.\nIt is valid for 5 minutes.\n"
-                         "Do not share this OTP with anyone."),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[user.email],
-                fail_silently=False,
-            )
-        except Exception:
-            return Response({"success": False, "message": "Unable to send OTP. Please try again."},
+        ok, error = send_otp_email(user.email, otp, "Caretaker - login OTP",
+                                   "Use this OTP to sign in to Caretaker.", 5)
+        if not ok:
+            return Response({"success": False, "message": failure_message(error)},
                             status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response({"success": True, "message": message,
                          "data": {"email": email, "expires_in_minutes": 5}})
