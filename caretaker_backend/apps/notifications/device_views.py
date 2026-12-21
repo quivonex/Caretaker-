@@ -37,8 +37,16 @@ class RegisterDeviceAPIView(APIView):
             token=token,
             defaults={"user": request.user, "platform": platform},
         )
+        from . import push
+        try:
+            push_enabled = push.is_configured()
+        except Exception:
+            push_enabled = False
+        # push_enabled=False tells the app to check for new notifications
+        # itself and show them in the phone's notification bar.
         return Response({
-            "success": True, "message": "Device registered."
+            "success": True, "message": "Device registered.",
+            "data": {"push_enabled": push_enabled},
         }, status=status.HTTP_200_OK)
 
 

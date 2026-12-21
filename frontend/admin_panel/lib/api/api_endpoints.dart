@@ -50,6 +50,10 @@ class Endpoints {
       ApiEndpoint(HttpMethod.post, CustomersUrls.addressDelete);
   static const ApiEndpoint customersAddressSetDefault =
       ApiEndpoint(HttpMethod.post, CustomersUrls.addressSetDefault);
+  static const ApiEndpoint customersAdminList =
+      ApiEndpoint(HttpMethod.post, CustomersUrls.adminList);
+  static const ApiEndpoint customersAdminDetail =
+      ApiEndpoint(HttpMethod.post, CustomersUrls.adminDetail);
 
   // patients
   static const ApiEndpoint patientsAdd =

@@ -22,6 +22,10 @@
         <!--     Don't delete the meta-data below.
                                              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java     -->
         <meta-data android:name="flutterEmbedding" android:value="2"/>
+        <!--   Pushes that arrive while the app is closed use the same high-importance
+               channel as the app (heads-up in the notification bar).   -->
+        <meta-data android:name="com.google.firebase.messaging.default_notification_channel_id" android:value="caretaker_alerts"/>
+        <meta-data android:name="com.google.firebase.messaging.default_notification_icon" android:resource="@mipmap/ic_launcher"/>
     </application>
     <!--     Required to query activities that can process text, see:
                          https://developer.android.com/training/package-visibility and

@@ -50,6 +50,10 @@ class Endpoints {
       ApiEndpoint(HttpMethod.post, CustomersUrls.addressDelete);
   static const ApiEndpoint customersAddressSetDefault =
       ApiEndpoint(HttpMethod.post, CustomersUrls.addressSetDefault);
+  static const ApiEndpoint customersAdminList =
+      ApiEndpoint(HttpMethod.post, CustomersUrls.adminList);
+  static const ApiEndpoint customersAdminDetail =
+      ApiEndpoint(HttpMethod.post, CustomersUrls.adminDetail);
 
   // patients
   static const ApiEndpoint patientsAdd =
@@ -550,6 +554,10 @@ class Endpoints {
       ApiEndpoint(HttpMethod.post, AiAssistantUrls.deleteSession);
   static const ApiEndpoint aiAssistantDashboard =
       ApiEndpoint(HttpMethod.post, AiAssistantUrls.dashboard);
+  static const ApiEndpoint aiAssistantAsk =
+      ApiEndpoint(HttpMethod.post, AiAssistantUrls.ask);
+  static const ApiEndpoint aiAssistantWelcome =
+      ApiEndpoint(HttpMethod.post, AiAssistantUrls.welcome);
 
   // equipment (instrument requests)
   static const ApiEndpoint equipmentCreate =
