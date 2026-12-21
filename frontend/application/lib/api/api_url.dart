@@ -426,12 +426,14 @@ class CommissionUrls {
   static const String razorpayCreateOrder =
       '/payments/commission/razorpay/create-order/';
   static const String razorpayVerify = '/payments/commission/razorpay/verify/';
+  static const String mark = '/payments/commission/mark/';
 }
 
 class UpiPaymentUrls {
   UpiPaymentUrls._();
   static const String payee = '/payments/payee/';
   static const String submit = '/payments/upi/submit/';
+  static const String received = '/payments/received/';
   static const String customerResponse = '/care-requests/customer-response/';
   static const String attendanceByAssignment = '/attendance/by-assignment/';
 }

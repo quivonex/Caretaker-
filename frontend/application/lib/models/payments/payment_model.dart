@@ -31,6 +31,11 @@ class PaymentModel extends BaseModel {
     required this.isActive,
     required this.createdAt,
     required this.updatedAt,
+    this.utrNumber,
+    this.paymentScreenshot,
+    this.paidToName,
+    this.statusLabel,
+    this.commission = const <String, dynamic>{},
   }) : super(id);
 
   final int customer;
@@ -60,6 +65,15 @@ class PaymentModel extends BaseModel {
   final String createdAt;
   final String updatedAt;
 
+  /// UPI payments to the caretaker admin.
+  final String? utrNumber;
+  final String? paymentScreenshot;
+  final String? paidToName;
+  final String? statusLabel;
+
+  /// Commission this payment created: {id, percent, amount, status}.
+  final Json commission;
+
   factory PaymentModel.fromJson(Json j) => PaymentModel(
         id: asInt(j['id']),
         customer: asInt(j['customer']),
@@ -88,5 +102,10 @@ class PaymentModel extends BaseModel {
         isActive: asBool(j['is_active']),
         createdAt: asString(j['created_at']),
         updatedAt: asString(j['updated_at']),
+        utrNumber: asStringOrNull(j['utr_number']),
+        paymentScreenshot: asStringOrNull(j['payment_screenshot']),
+        paidToName: asStringOrNull(j['paid_to_name']),
+        statusLabel: asStringOrNull(j['status_label']),
+        commission: asJson(j['commission']),
       );
 }

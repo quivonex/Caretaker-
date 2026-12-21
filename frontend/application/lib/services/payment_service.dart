@@ -98,4 +98,15 @@ class PaymentService extends BaseService {
               fileField: 'screenshot'))
           .message ??
       'Payment sent for verification';
+
+  /// Caretaker admin: UPI payments customers made to me.
+  Future<List<PaymentModel>> received({String? status}) async {
+    try {
+      return await fetchList(Endpoints.paymentsReceived, PaymentModel.fromJson,
+          data: <String, dynamic>{if (status != null) 'status': status});
+    } on ApiException catch (e) {
+      if (e.isNotFound) return const [];
+      rethrow;
+    }
+  }
 }

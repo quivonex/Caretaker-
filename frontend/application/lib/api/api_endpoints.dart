@@ -628,6 +628,10 @@ class Endpoints {
   // customer pays the caretaker admin by UPI QR
   static const ApiEndpoint paymentsPayee =
       ApiEndpoint(HttpMethod.post, UpiPaymentUrls.payee);
+  static const ApiEndpoint paymentsReceived =
+      ApiEndpoint(HttpMethod.post, UpiPaymentUrls.received);
+  static const ApiEndpoint commissionMark =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.mark);
   static const ApiEndpoint paymentsUpiSubmit =
       ApiEndpoint(HttpMethod.post, UpiPaymentUrls.submit);
   static const ApiEndpoint careRequestsCustomerResponse =
