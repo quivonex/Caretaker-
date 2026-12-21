@@ -63,7 +63,7 @@ class CenterListAPIView(APIView):
         qs = CareCenter.objects.filter(
             has_center=True, is_active=True, owner__is_active=True
         ).select_related("owner", "district")
-        params = request.query_params
+        params = request.query_params if request.method == "GET" else request.data
         if params.get("search"):
             s = params["search"].strip()
             qs = qs.filter(Q(name__icontains=s) | Q(city__icontains=s)
@@ -80,14 +80,19 @@ class CenterListAPIView(APIView):
             "data": CareCenterSerializer(qs, many=True, context={"request": request}).data,
         })
 
+    post = get
+
 
 class CenterDetailAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
+        params = request.query_params if request.method == "GET" else request.data
         center = CareCenter.objects.filter(
-            id=request.query_params.get("center_id"), is_active=True).first()
+            id=params.get("center_id"), is_active=True).first()
         if not center:
             return fail("Center not found.", status.HTTP_404_NOT_FOUND)
         return Response({"success": True,
                          "data": CareCenterSerializer(center, context={"request": request}).data})
+
+    post = get

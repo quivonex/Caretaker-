@@ -209,3 +209,25 @@ class NewFeatureFlowTests(TestCase):
         res = admin.post("/api/centers/save/", {"has_center": "true", "name": "",
                                                 "daily_rate": ""})
         self.assertEqual(res.status_code, 400)
+
+    def test_new_read_endpoints_accept_post_json(self):
+        customer = self.client_for("customer1")
+        center_id = customer.post("/api/centers/list/", {}, format="json").json()["data"][0]["id"]
+        self.assertEqual(customer.post("/api/centers/detail/", {"center_id": center_id},
+                                       format="json").status_code, 200)
+        self.assertEqual(customer.post("/api/equipment/items/list/", {"mode": "SELL"},
+                                       format="json").status_code, 200)
+        self.assertEqual(customer.post("/api/caretakers/list/", {"gender": "FEMALE"},
+                                       format="json").status_code, 200)
+        admin = self.client_for("cadmin1")
+        for url in ("/api/centers/my/", "/api/payments/commission/settings/",
+                    "/api/payments/commission/due/", "/api/payments/received/"):
+            self.assertEqual(admin.post(url, {}, format="json").status_code, 200, url)
+        from apps.assignments.models import Assignment
+        a = Assignment.objects.filter(caretaker__email="caretaker1@example.com").first()
+        self.assertEqual(self.client_for("caretaker1").post(
+            "/api/attendance/by-assignment/", {"assignment_id": a.id},
+            format="json").status_code, 200)
+        cr = a.care_request
+        self.assertEqual(customer.post("/api/payments/payee/", {"care_request_id": cr.id},
+                                       format="json").status_code, 200)
