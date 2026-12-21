@@ -35,4 +35,18 @@ class CareRequestService extends BaseService {
 
   Future<List<CareRequestModel>> search(String text) =>
       fetchList(Endpoints.careRequestsSearch, CareRequestModel.fromJson, data: <String, dynamic>{'search': text});
+
+  /// Customer accepts or rejects the caretaker the admin assigned.
+  /// [decision] is ACCEPT or REJECT.
+  Future<String> customerResponse(
+          {required int requestId,
+          required int caretakerId,
+          required String decision,
+          String? reason}) =>
+      send(Endpoints.careRequestsCustomerResponse, <String, dynamic>{
+        'request_id': requestId,
+        'caretaker_id': caretakerId,
+        'decision': decision,
+        if (reason != null && reason.isNotEmpty) 'reason': reason,
+      });
 }

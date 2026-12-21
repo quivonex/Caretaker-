@@ -1,4 +1,7 @@
 import '../api/api_endpoints.dart';
+import '../api/api_exception.dart';
+import '../api/upload_file.dart';
+import '../models/payments/commission_models.dart';
 import '../models/payments/payment_model.dart';
 import '../models/payments/razorpay_order.dart';
 import '../models/request/payment_requests.dart';
@@ -55,4 +58,44 @@ class PaymentService extends BaseService {
 
   Future<List<PaymentModel>> byDate(String date) =>
       fetchList(Endpoints.paymentsFilterDate, PaymentModel.fromJson, data: <String, dynamic>{'payment_date': date});
+
+  // ---- Customer pays the caretaker admin by UPI QR (no Razorpay) ----
+
+  /// The caretaker admin's UPI for a care or instrument request.
+  /// Null when the backend has no payee yet.
+  Future<PayeeInfo?> payee({int? careRequestId, int? equipmentRequestId}) async {
+    try {
+      return await fetchOne(Endpoints.paymentsPayee, PayeeInfo.fromJson,
+          data: <String, dynamic>{
+            if (careRequestId != null) 'care_request_id': careRequestId,
+            if (equipmentRequestId != null)
+              'equipment_request_id': equipmentRequestId,
+          });
+    } on ApiException catch (e) {
+      if (e.isNotFound) return null;
+      rethrow;
+    }
+  }
+
+  /// Records a UPI payment with its UTR; the caretaker admin verifies it.
+  Future<String> submitUpi({
+    int? careRequestId,
+    int? equipmentRequestId,
+    required String amount,
+    required String utr,
+    UploadFile? screenshot,
+  }) async =>
+      (await api.call(Endpoints.paymentsUpiSubmit,
+              data: <String, dynamic>{
+                if (careRequestId != null) 'care_request': careRequestId,
+                if (equipmentRequestId != null)
+                  'equipment_request': equipmentRequestId,
+                'amount': amount,
+                'utr_number': utr,
+                'payment_method': 'UPI',
+              },
+              file: screenshot,
+              fileField: 'screenshot'))
+          .message ??
+      'Payment sent for verification';
 }

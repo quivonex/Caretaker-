@@ -18,6 +18,25 @@ class Fmt {
     return text[0].toUpperCase() + text.substring(1);
   }
 
+  /// `9876543212` -> `98******12`. Used until a caretaker accepts a request.
+  static String maskPhone(String? phone) {
+    final digits = (phone ?? '').replaceAll(RegExp(r'\D'), '');
+    if (digits.length < 4) return digits.isEmpty ? '-' : '******';
+    final last10 =
+        digits.length > 10 ? digits.substring(digits.length - 10) : digits;
+    return '${last10.substring(0, 2)}'
+        '${'*' * (last10.length - 4)}'
+        '${last10.substring(last10.length - 2)}';
+  }
+
+  /// A phone the backend already masked keeps its stars; a plain one is
+  /// masked here unless [visible].
+  static String phone(String? phone, {required bool visible}) {
+    if (phone == null || phone.isEmpty) return '-';
+    if (visible || phone.contains('*')) return phone;
+    return maskPhone(phone);
+  }
+
   static String text(String? value) =>
       (value == null || value.isEmpty) ? '-' : value;
 

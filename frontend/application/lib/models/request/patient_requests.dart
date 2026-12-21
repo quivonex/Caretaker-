@@ -28,6 +28,10 @@ class PatientCreateRequest extends ApiRequest {
     this.medicalCondition,
     this.allergies,
     this.specialInstructions,
+    this.age,
+    this.doctorName,
+    this.doctorPhone,
+    this.doctorHospital,
     this.isPrimary,
     this.address = const <String, dynamic>{},
   });
@@ -41,6 +45,10 @@ class PatientCreateRequest extends ApiRequest {
   final String? medicalCondition;
   final String? allergies;
   final String? specialInstructions;
+  final int? age;
+  final String? doctorName;
+  final String? doctorPhone;
+  final String? doctorHospital;
   final bool? isPrimary;
   final Json address;
 
@@ -55,6 +63,10 @@ class PatientCreateRequest extends ApiRequest {
     medicalCondition: v['medical_condition']?.toString(),
     allergies: v['allergies']?.toString(),
     specialInstructions: v['special_instructions']?.toString(),
+    age: asIntOrNull(v['age']),
+    doctorName: v['doctor_name']?.toString(),
+    doctorPhone: v['doctor_phone']?.toString(),
+    doctorHospital: v['doctor_hospital']?.toString(),
     isPrimary: v['is_primary'] as bool?,
     address: _addressFrom(v),
   );
@@ -70,6 +82,10 @@ class PatientCreateRequest extends ApiRequest {
     'medical_condition': medicalCondition,
     'allergies': allergies,
     'special_instructions': specialInstructions,
+    'age': age,
+    'doctor_name': doctorName,
+    'doctor_phone': doctorPhone,
+    'doctor_hospital': doctorHospital,
     'is_primary': isPrimary,
     ...address,
   });
@@ -87,6 +103,10 @@ class PatientUpdateRequest extends ApiRequest {
     this.medicalCondition,
     this.allergies,
     this.specialInstructions,
+    this.age,
+    this.doctorName,
+    this.doctorPhone,
+    this.doctorHospital,
     this.isPrimary,
     this.address = const <String, dynamic>{},
   });
@@ -101,6 +121,10 @@ class PatientUpdateRequest extends ApiRequest {
   final String? medicalCondition;
   final String? allergies;
   final String? specialInstructions;
+  final int? age;
+  final String? doctorName;
+  final String? doctorPhone;
+  final String? doctorHospital;
   final bool? isPrimary;
   final Json address;
 
@@ -116,6 +140,10 @@ class PatientUpdateRequest extends ApiRequest {
     medicalCondition: v['medical_condition']?.toString(),
     allergies: v['allergies']?.toString(),
     specialInstructions: v['special_instructions']?.toString(),
+    age: asIntOrNull(v['age']),
+    doctorName: v['doctor_name']?.toString(),
+    doctorPhone: v['doctor_phone']?.toString(),
+    doctorHospital: v['doctor_hospital']?.toString(),
     isPrimary: v['is_primary'] as bool?,
     address: _addressFrom(v),
   );
@@ -132,6 +160,10 @@ class PatientUpdateRequest extends ApiRequest {
     'medical_condition': medicalCondition,
     'allergies': allergies,
     'special_instructions': specialInstructions,
+    'age': age,
+    'doctor_name': doctorName,
+    'doctor_phone': doctorPhone,
+    'doctor_hospital': doctorHospital,
     'is_primary': isPrimary,
     ...address,
   });

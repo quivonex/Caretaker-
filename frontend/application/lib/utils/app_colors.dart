@@ -130,6 +130,8 @@ class AppColors {
 
       case 'PENDING':
       case 'REVIEWING':
+      case 'DUE':
+      case 'NOT_PAID':
       case 'REFUND_PENDING':
       case 'HALF_DAY':
       case 'AVERAGE':

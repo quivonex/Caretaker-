@@ -33,11 +33,35 @@ class CustomerPatientsScreen extends StatelessWidget {
     ),
     FormFieldSpec(
       'gender',
-      'Gender',
+      'Patient is (ladies / gents)',
       type: FieldType.dropdown,
       required: true,
       initial: p?.gender,
-      options: choiceOptions(Choices.gender),
+      options: const [
+        Option('FEMALE', 'Ladies (female)'),
+        Option('MALE', 'Gents (male)'),
+        Option('OTHER', 'Other'),
+      ],
+    ),
+    FormFieldSpec(
+      'age',
+      'Age (years)',
+      type: FieldType.integer,
+      initial: p?.ageYears,
+      helper: 'Filled from the date of birth if left empty.',
+    ),
+    FormFieldSpec('doctor_name', "Patient's doctor", initial: p?.doctorName),
+    FormFieldSpec(
+      'doctor_phone',
+      "Doctor's phone",
+      type: FieldType.phone,
+      initial: p?.doctorPhone,
+      validator: Validators.phone,
+    ),
+    FormFieldSpec(
+      'doctor_hospital',
+      'Hospital / clinic',
+      initial: p?.doctorHospital,
     ),
     FormFieldSpec(
       'relationship',
@@ -128,10 +152,17 @@ class CustomerPatientsScreen extends StatelessWidget {
         load: api.patients,
         emptyMessage: 'Add a patient to request care.',
         titleOf: (p) => '${p.patientName}${p.isPrimary ? ' (primary)' : ''}',
-        subtitleOf: (p) =>
-            '${Fmt.label(p.gender)} - born ${Fmt.date(p.dateOfBirth)}',
+        subtitleOf: (p) => '${genderLabel(p.gender)}'
+            '${p.ageYears == null ? '' : ' - ${p.ageYears} yrs'}'
+            '${(p.doctorName ?? '').isEmpty ? '' : ' - Dr. ${p.doctorName}'}',
         fields: [
-          InfoField('Gender', (p) => Fmt.label(p.gender), column: true),
+          InfoField('Ladies / gents', (p) => genderLabel(p.gender),
+              column: true),
+          InfoField('Age', (p) => p.ageYears == null ? null : '${p.ageYears}',
+              column: true),
+          InfoField('Doctor', (p) => p.doctorName),
+          InfoField('Doctor phone', (p) => p.doctorPhone),
+          InfoField('Hospital / clinic', (p) => p.doctorHospital),
           InfoField(
             'Date of birth',
             (p) => Fmt.date(p.dateOfBirth),

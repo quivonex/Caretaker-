@@ -2,6 +2,24 @@
 import '../../utils/json.dart';
 import 'api_request.dart';
 
+/// New care request keys (care basis, timing, place, food and stay).
+const careRequestPlanKeys = <String>[
+  'care_basis',
+  'time_from',
+  'time_to',
+  'care_location',
+  'care_center',
+  'accommodation_by',
+  'meals_by',
+];
+
+Json _planFrom(Json v) => <String, dynamic>{
+  for (final k in careRequestPlanKeys)
+    if (v[k] != null && '${v[k]}'.isNotEmpty) k: v[k],
+  // A home request has no center.
+  if (v['care_location'] == 'HOME') 'care_center': null,
+};
+
 class CareRequestCreateRequest extends ApiRequest {
   const CareRequestCreateRequest({
     required this.patient,
@@ -13,6 +31,7 @@ class CareRequestCreateRequest extends ApiRequest {
     this.medicalCondition,
     this.injuryDetails,
     this.additionalRequirements,
+    this.plan = const <String, dynamic>{},
   });
 
   final int patient;
@@ -27,6 +46,9 @@ class CareRequestCreateRequest extends ApiRequest {
   final String? injuryDetails;
   final String? additionalRequirements;
 
+  /// Values for [careRequestPlanKeys].
+  final Json plan;
+
   /// Builds the request from form values keyed by backend field name.
   factory CareRequestCreateRequest.fromForm(Json v) => CareRequestCreateRequest(
     patient: asInt(v['patient']),
@@ -38,6 +60,7 @@ class CareRequestCreateRequest extends ApiRequest {
     medicalCondition: v['medical_condition']?.toString(),
     injuryDetails: v['injury_details']?.toString(),
     additionalRequirements: v['additional_requirements']?.toString(),
+    plan: _planFrom(v),
   );
 
   @override
@@ -51,7 +74,7 @@ class CareRequestCreateRequest extends ApiRequest {
     'medical_condition': medicalCondition,
     'injury_details': injuryDetails,
     'additional_requirements': additionalRequirements,
-  });
+  })..addAll(plan);
 }
 
 class CareRequestUpdateRequest extends ApiRequest {
@@ -66,6 +89,7 @@ class CareRequestUpdateRequest extends ApiRequest {
     this.medicalCondition,
     this.injuryDetails,
     this.additionalRequirements,
+    this.plan = const <String, dynamic>{},
   });
 
   final int requestId;
@@ -79,6 +103,9 @@ class CareRequestUpdateRequest extends ApiRequest {
   final String? injuryDetails;
   final String? additionalRequirements;
 
+  /// Values for [careRequestPlanKeys].
+  final Json plan;
+
   /// Builds the request from form values keyed by backend field name.
   factory CareRequestUpdateRequest.fromForm(Json v) => CareRequestUpdateRequest(
     requestId: asInt(v['request_id']),
@@ -91,6 +118,7 @@ class CareRequestUpdateRequest extends ApiRequest {
     medicalCondition: v['medical_condition']?.toString(),
     injuryDetails: v['injury_details']?.toString(),
     additionalRequirements: v['additional_requirements']?.toString(),
+    plan: _planFrom(v),
   );
 
   @override
@@ -105,7 +133,7 @@ class CareRequestUpdateRequest extends ApiRequest {
     'medical_condition': medicalCondition,
     'injury_details': injuryDetails,
     'additional_requirements': additionalRequirements,
-  });
+  })..addAll(plan);
 }
 
 class CareRequestStatusRequest extends ApiRequest {
