@@ -551,4 +551,14 @@ class Endpoints {
       ApiEndpoint(HttpMethod.post, EquipmentUrls.cancel);
   static const ApiEndpoint equipmentUpdateStatus =
       ApiEndpoint(HttpMethod.post, EquipmentUrls.updateStatus);
+
+  // commission (super admin)
+  static const ApiEndpoint commissionSettings =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.settings);
+  static const ApiEndpoint commissionSettingsUpdate =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.settingsUpdate);
+  static const ApiEndpoint commissionAll =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.all);
+  static const ApiEndpoint commissionMark =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.mark);
 }

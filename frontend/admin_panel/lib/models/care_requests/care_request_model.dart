@@ -19,6 +19,17 @@ class CareRequestModel extends BaseModel {
     required this.preferredDate,
     this.preferredTime,
     required this.status,
+    this.careBasis,
+    this.careLocation,
+    this.careCenterName,
+    this.timeFrom,
+    this.timeTo,
+    this.mealsBy,
+    this.accommodationBy,
+    this.patientAge,
+    this.patientGender,
+    this.doctorName,
+    this.paymentStatus,
     required this.adminNotes,
     required this.rejectionReason,
     required this.createdAt,
@@ -47,6 +58,17 @@ class CareRequestModel extends BaseModel {
   final String preferredDate;
   final String? preferredTime;
   final String status;
+  final String? careBasis;
+  final String? careLocation;
+  final String? careCenterName;
+  final String? timeFrom;
+  final String? timeTo;
+  final String? mealsBy;
+  final String? accommodationBy;
+  final int? patientAge;
+  final String? patientGender;
+  final String? doctorName;
+  final String? paymentStatus;
   final String adminNotes;
   final String rejectionReason;
   final String createdAt;
@@ -82,6 +104,17 @@ class CareRequestModel extends BaseModel {
         preferredDate: asString(j['preferred_date']),
         preferredTime: asStringOrNull(j['preferred_time']),
         status: asString(j['status']),
+        careBasis: asStringOrNull(j['care_basis']),
+        careLocation: asStringOrNull(j['care_location']),
+        careCenterName: asStringOrNull(j['care_center_name']),
+        timeFrom: asStringOrNull(j['time_from']),
+        timeTo: asStringOrNull(j['time_to']),
+        mealsBy: asStringOrNull(j['meals_by']),
+        accommodationBy: asStringOrNull(j['accommodation_by']),
+        patientAge: asIntOrNull(j['patient_age']),
+        patientGender: asStringOrNull(j['patient_gender']),
+        doctorName: asStringOrNull(j['doctor_name']),
+        paymentStatus: asStringOrNull(j['payment_status']),
         adminNotes: asString(j['admin_notes']),
         rejectionReason: asString(j['rejection_reason']),
         createdAt: asString(j['created_at']),

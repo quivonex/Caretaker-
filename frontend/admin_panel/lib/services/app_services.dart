@@ -20,6 +20,7 @@ import 'rating_service.dart';
 import 'performance_service.dart';
 import 'complaint_service.dart';
 import 'equipment_service.dart';
+import 'commission_service.dart';
 import 'payout_service.dart';
 import 'notification_service.dart';
 import 'document_service.dart';
@@ -49,6 +50,7 @@ class AppServices {
         performance = PerformanceService(api),
         complaints = ComplaintService(api),
         equipment = EquipmentService(api),
+        commission = CommissionService(api),
         payouts = PayoutService(api),
         notifications = NotificationService(api),
         documents = DocumentService(api),
@@ -83,6 +85,7 @@ class AppServices {
   final PerformanceService performance;
   final ComplaintService complaints;
   final EquipmentService equipment;
+  final CommissionService commission;
   final PayoutService payouts;
   final NotificationService notifications;
   final DocumentService documents;
