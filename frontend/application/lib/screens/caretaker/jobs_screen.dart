@@ -32,7 +32,7 @@ class _CaretakerJobsScreenState extends State<CaretakerJobsScreen> {
     ('New', {'ASSIGNED'}),
     ('Accepted', {'ACCEPTED'}),
     ('Completed', {'COMPLETED'}),
-    ('Other', {'TAKEN', 'REJECTED', 'CANCELLED'}),
+    ('Other', {'TAKEN', 'REJECTED', 'CANCELLED', 'CUSTOMER_REJECTED'}),
   ];
 
   /// Filters: search text, care basis and place.

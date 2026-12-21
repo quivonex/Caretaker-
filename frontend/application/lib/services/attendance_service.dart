@@ -1,5 +1,4 @@
 import '../api/api_endpoints.dart';
-import '../api/api_exception.dart';
 import '../models/attendance/attendance_model.dart';
 import '../models/request/attendance_requests.dart';
 import '../api/upload_file.dart';
@@ -53,20 +52,8 @@ class AttendanceService extends BaseService {
   Future<List<AttendanceModel>> byCaretaker(int userId) =>
       fetchList(Endpoints.attendanceFilterCaretaker, AttendanceModel.fromJson, data: <String, dynamic>{'caretaker_id': userId});
 
-  /// Every day's attendance of one assignment (weekly / monthly care).
-  /// Falls back to the caretaker's own list while the backend has no
-  /// by-assignment endpoint.
-  Future<List<AttendanceModel>> byAssignment(int assignmentId) async {
-    try {
-      return await fetchList(
-          Endpoints.attendanceByAssignment, AttendanceModel.fromJson,
+  /// One row per day of a weekly / monthly booking, newest last.
+  Future<List<DayAttendance>> byAssignment(int assignmentId) =>
+      fetchList(Endpoints.attendanceByAssignment, DayAttendance.fromJson,
           data: <String, dynamic>{'assignment_id': assignmentId});
-    } on ApiException catch (e) {
-      if (!e.isNotFound) rethrow;
-      return [
-        for (final a in await mine())
-          if ((a.assignmentId ?? a.assignment) == assignmentId) a
-      ];
-    }
-  }
 }

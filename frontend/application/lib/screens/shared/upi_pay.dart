@@ -10,6 +10,7 @@ import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/simple/simple_design.dart' show SimpleCard;
 import '../../widgets/text_fields/form_field_spec.dart';
 import 'context_ext.dart';
+import 'options.dart';
 import 'payout_pay.dart';
 
 /// Customer pays the caretaker admin straight to their UPI (QR scan or UPI
@@ -77,9 +78,13 @@ class _UpiPaySheetState extends State<_UpiPaySheet> {
       ? 'Care request ${widget.careRequestId}'
       : 'Instrument request ${widget.equipmentRequestId}';
 
+  String _link(PayeeInfo p) =>
+      (p.upiLink ?? '').isNotEmpty
+          ? p.upiLink!
+          : upiPayLink(p.upiId, p.payeeName, amount: _amount(p), note: _note());
+
   Future<void> _openUpiApp(PayeeInfo p) async {
-    final link =
-        upiPayLink(p.upiId, p.payeeName, amount: _amount(p), note: _note());
+    final link = _link(p);
     final ok = await launchUrl(Uri.parse(link),
         mode: LaunchMode.externalApplication);
     if (!mounted) return;
@@ -135,7 +140,8 @@ class _UpiPaySheetState extends State<_UpiPaySheet> {
           );
         }
         final p = snap.data;
-        final hasUpi = p != null && p.upiId.isNotEmpty;
+        final hasUpi =
+            p != null && (p.upiId.isNotEmpty || (p.upiLink ?? '').isNotEmpty);
         final hasQrImage = p != null && (p.upiQr ?? '').isNotEmpty;
         return SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
@@ -146,6 +152,23 @@ class _UpiPaySheetState extends State<_UpiPaySheet> {
                   style: t.titleLarge),
               if (widget.title != null)
                 Text(widget.title!, style: t.bodySmall),
+              if (p != null && p.paymentStatus != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                    [
+                      paymentStatusLabel(p.paymentStatus),
+                      if ((p.amountPaid ?? '0') != '0' &&
+                          (p.amountPaid ?? '0.00') != '0.00')
+                        'paid ${Fmt.money(p.amountPaid)}',
+                      if ((p.amountPending ?? '0') != '0' &&
+                          (p.amountPending ?? '0.00') != '0.00')
+                        'waiting check ${Fmt.money(p.amountPending)}',
+                    ].join(' - '),
+                    style: t.bodyMedium
+                        ?.copyWith(color: AppColors.primaryDark)),
+              ],
+              if ((p?.note ?? '').isNotEmpty)
+                Text(p!.note!, style: t.bodySmall),
               const SizedBox(height: 12),
               if (snap.hasError)
                 SimpleCard(
@@ -173,8 +196,7 @@ class _UpiPaySheetState extends State<_UpiPaySheet> {
                 )
               else if (hasUpi)
                 UpiQrCard(
-                  link: upiPayLink(p.upiId, p.payeeName,
-                      amount: _amount(p), note: _note()),
+                  link: _link(p),
                   upiId: p.upiId,
                   amount: _amount(p),
                   size: 200,

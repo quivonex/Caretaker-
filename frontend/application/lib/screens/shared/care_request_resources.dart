@@ -23,7 +23,7 @@ import 'prompts.dart';
 
 /// Create (or edit [existing]) a care request as a customer.
 Future<bool> careRequestForm(BuildContext context,
-    {CareRequestModel? existing, int? serviceId}) {
+    {CareRequestModel? existing, int? serviceId, int? centerId}) {
   final services = context.services;
   final lookup = context.lookup;
   return showAppForm(
@@ -52,12 +52,13 @@ Future<bool> careRequestForm(BuildContext context,
       FormFieldSpec('care_location', 'Where will the patient stay?',
           type: FieldType.dropdown,
           required: true,
-          initial: existing?.careLocation ?? 'HOME',
+          initial: existing?.careLocation ??
+              (centerId != null ? 'CENTER' : 'HOME'),
           options: careLocationOptions),
       FormFieldSpec('care_center', 'Caretaker center',
           type: FieldType.dropdown,
           dependsOn: 'care_location',
-          initial: existing?.careCenter,
+          initial: existing?.careCenter ?? centerId,
           loadOptions: lookup.careCenters,
           helper: 'Only for center stay. See Care Centers in the menu for '
               'facilities and rates.'),

@@ -25,7 +25,24 @@ class EquipmentRequestModel extends BaseModel {
     this.adminNotes,
     this.handledByEmail,
     required this.createdAt,
+    this.item,
+    this.rentBasis,
+    this.unitPrice,
+    this.totalAmount,
+    this.paymentStatus,
   }) : super(id);
+
+  /// Catalog item, when ordered from the price list.
+  final int? item;
+
+  /// DAILY | MONTHLY for rent.
+  final String? rentBasis;
+  final String? unitPrice;
+  final String? totalAmount;
+  final String? paymentStatus;
+
+  /// Price to pay: the admin's quote, else the catalog total.
+  String? get payable => quotedAmount ?? totalAmount;
 
   final String requestNumber;
   final int customer;
@@ -50,8 +67,8 @@ class EquipmentRequestModel extends BaseModel {
   /// The admin approved it and set a price, so the customer can pay.
   bool get canPay =>
       (status == 'APPROVED' || status == 'DELIVERED') &&
-      quotedAmount != null &&
-      (double.tryParse(quotedAmount!) ?? 0) > 0;
+      payable != null &&
+      (double.tryParse(payable!) ?? 0) > 0;
 
   factory EquipmentRequestModel.fromJson(Json j) => EquipmentRequestModel(
         id: asInt(j['id']),
@@ -74,5 +91,10 @@ class EquipmentRequestModel extends BaseModel {
         adminNotes: asStringOrNull(j['admin_notes']),
         handledByEmail: asStringOrNull(j['handled_by_email']),
         createdAt: asString(j['created_at']),
+        item: asIntOrNull(j['item']),
+        rentBasis: asStringOrNull(j['rent_basis']),
+        unitPrice: asStringOrNull(j['unit_price']),
+        totalAmount: asStringOrNull(j['total_amount']),
+        paymentStatus: asStringOrNull(j['payment_status']),
       );
 }

@@ -37,11 +37,15 @@ class EquipmentService extends BaseService {
   // ---- Instrument catalog (sell / rent with prices) ----
 
   /// [mode] SELL or RENT keeps only items offered that way.
-  Future<List<InstrumentItemModel>> items({String? mode}) async {
+  /// [mine] = the caretaker admin's own items, hidden ones too.
+  Future<List<InstrumentItemModel>> items({String? mode, bool mine = false}) async {
     try {
       final all = await fetchList(
           Endpoints.instrumentItemList, InstrumentItemModel.fromJson,
-          data: <String, dynamic>{if (mode != null) 'mode': mode});
+          data: <String, dynamic>{
+            if (mode != null) 'mode': mode,
+            if (mine) 'mine': true,
+          });
       return [
         for (final i in all)
           if (mode == null ||

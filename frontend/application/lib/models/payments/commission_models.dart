@@ -35,7 +35,12 @@ class CommissionEntry extends BaseModel {
     this.statusLabel,
     this.paidAt,
     this.createdAt,
+    this.customerName,
+    this.sourceLabelRaw,
   }) : super(id);
+
+  final String? customerName;
+  final String? sourceLabelRaw;
 
   /// CARE | EQUIPMENT_SELL | EQUIPMENT_RENT.
   final String source;
@@ -45,15 +50,16 @@ class CommissionEntry extends BaseModel {
   final String? percent;
   final String? amount;
 
-  /// DUE | PAID.
+  /// DUE | PAID | WAIVED.
   final String status;
   final String? statusLabel;
   final String? paidAt;
   final String? createdAt;
 
-  bool get isDue => status != 'PAID';
+  bool get isDue => status == 'DUE';
 
   String get sourceLabel => switch (source) {
+        _ when (sourceLabelRaw ?? '').isNotEmpty => sourceLabelRaw!,
         'CARE' => 'Patient care',
         'EQUIPMENT_SELL' => 'Instrument sold',
         'EQUIPMENT_RENT' => 'Instrument rented',
@@ -64,11 +70,13 @@ class CommissionEntry extends BaseModel {
         id: asInt(j['id']),
         source: asString(j['source']),
         reference: asString(j['reference']),
-        adminName: asString(j['admin_name']),
+        adminName: asString(j['payer_name'], asString(j['admin_name'])),
         baseAmount: asStringOrNull(j['base_amount']),
         percent: asStringOrNull(j['percent']),
         amount: asStringOrNull(j['amount']),
         status: asString(j['status'], 'DUE'),
+        customerName: asStringOrNull(j['customer_name']),
+        sourceLabelRaw: asStringOrNull(j['source_label']),
         statusLabel: asStringOrNull(j['status_label']),
         paidAt: asStringOrNull(j['paid_at']),
         createdAt: asStringOrNull(j['created_at']),
@@ -82,6 +90,11 @@ class PayeeInfo {
     required this.upiId,
     this.upiQr,
     this.amount,
+    this.upiLink,
+    this.paymentStatus,
+    this.amountPaid,
+    this.amountPending,
+    this.note,
   });
 
   final String payeeName;
@@ -89,10 +102,22 @@ class PayeeInfo {
   final String? upiQr;
   final String? amount;
 
+  /// Ready upi://pay link from the server (rendered as a QR).
+  final String? upiLink;
+  final String? paymentStatus;
+  final String? amountPaid;
+  final String? amountPending;
+  final String? note;
+
   factory PayeeInfo.fromJson(Json j) => PayeeInfo(
         payeeName: asString(j['payee_name'], 'Caretaker admin'),
         upiId: asString(j['upi_id']),
         upiQr: asStringOrNull(j['upi_qr']),
-        amount: asStringOrNull(j['amount']),
+        amount: asStringOrNull(j['amount_due_now']) ?? asStringOrNull(j['amount']),
+        upiLink: asStringOrNull(j['upi_link']),
+        paymentStatus: asStringOrNull(j['payment_status']),
+        amountPaid: asStringOrNull(j['amount_paid']),
+        amountPending: asStringOrNull(j['amount_pending_verification']),
+        note: asStringOrNull(j['note']),
       );
 }

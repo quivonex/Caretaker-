@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../api/api_exception.dart';
 import '../../models/patients/patient_model.dart';
 import '../../models/request/patient_requests.dart';
 import '../../utils/constants.dart';
@@ -28,8 +29,8 @@ class CustomerPatientsScreen extends StatelessWidget {
       'date_of_birth',
       'Date of birth',
       type: FieldType.date,
-      required: true,
       initial: p?.dateOfBirth,
+      helper: 'Give the date of birth or the age.',
     ),
     FormFieldSpec(
       'gender',
@@ -223,8 +224,14 @@ class CustomerPatientsScreen extends StatelessWidget {
               context,
               title: 'New patient',
               fields: _fields(null, context.lookup),
-              onSubmit: (values, _) =>
-                  api.add(PatientCreateRequest.fromForm(values)),
+              onSubmit: (values, _) async {
+                if ('${values['date_of_birth'] ?? ''}'.isEmpty &&
+                    '${values['age'] ?? ''}'.isEmpty) {
+                  throw const ApiException(
+                      'Give the date of birth or the age of the patient.');
+                }
+                return api.add(PatientCreateRequest.fromForm(values));
+              },
             ),
           ),
         ],

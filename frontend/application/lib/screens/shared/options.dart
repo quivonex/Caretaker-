@@ -356,8 +356,11 @@ const rentBasisOptions = <Option>[
 
 /// Payment state in plain words, the same on every screen.
 String paymentStatusLabel(String? v) => switch (v) {
-      null || '' || 'NOT_PAID' => 'Not paid',
-      'PENDING' => 'Paid - waiting for check',
+      null || '' || 'NOT_PAID' || 'UNPAID' => 'Not paid',
+      'PENDING' || 'PENDING_VERIFICATION' => 'Paid - waiting for check',
+      'PARTIALLY_PAID' => 'Part paid',
+      'NOT_DUE' => 'Not due yet',
+      'WAIVED' => 'Waived',
       'SUCCESS' || 'PAID' => 'Paid',
       'FAILED' => 'Failed',
       'REFUND_PENDING' => 'Refund pending',

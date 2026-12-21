@@ -71,7 +71,8 @@ class _AssignedCaretakersCardState extends State<AssignedCaretakersCard> {
     final t = Theme.of(context).textTheme;
     final list = [
       for (final c in widget.request.caretakers)
-        if (c['status'] != 'REJECTED' && c['status'] != 'CANCELLED') c
+        if (!const {'REJECTED', 'CANCELLED', 'CUSTOMER_REJECTED'}
+            .contains(c['status'])) c
     ];
     if (list.isEmpty) return const SizedBox.shrink();
     return Padding(
@@ -100,12 +101,13 @@ class _AssignedCaretakersCardState extends State<AssignedCaretakersCard> {
     final decision =
         _answered[id] ?? asStringOrNull(c['customer_decision']) ?? 'PENDING';
     final details = [
-      if (asStringOrNull(c['caretaker_gender']) != null)
-        genderLabel(asStringOrNull(c['caretaker_gender'])),
-      if (asIntOrNull(c['caretaker_age']) != null)
-        '${asIntOrNull(c['caretaker_age'])} yrs',
+      if (asStringOrNull(c['gender']) != null)
+        genderLabel(asStringOrNull(c['gender'])),
+      if (asIntOrNull(c['age']) != null) '${asIntOrNull(c['age'])} yrs',
       if (asIntOrNull(c['experience_years']) != null)
         '${asIntOrNull(c['experience_years'])} yrs experience',
+      if (c['is_addicted'] == false) 'Non addict',
+      if (c['has_police_certificate'] == true) 'Police verified',
     ].join(' - ');
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,9 +123,8 @@ class _AssignedCaretakersCardState extends State<AssignedCaretakersCard> {
                 Text(asString(c['caretaker_name'], 'Caretaker'),
                     style: t.titleSmall),
                 if (details.isNotEmpty) Text(details, style: t.bodySmall),
-                if (asStringOrNull(c['caretaker_phone']) != null &&
-                    decision == 'ACCEPTED')
-                  Text(asString(c['caretaker_phone']), style: t.bodySmall),
+                if (asStringOrNull(c['phone']) != null)
+                  Text(asString(c['phone']), style: t.bodySmall),
               ],
             ),
           ),

@@ -20,7 +20,7 @@ Json _addressFrom(Json v) => <String, dynamic>{
 class PatientCreateRequest extends ApiRequest {
   const PatientCreateRequest({
     required this.patientName,
-    required this.dateOfBirth,
+    this.dateOfBirth,
     required this.gender,
     this.relationship,
     this.phone,
@@ -37,7 +37,7 @@ class PatientCreateRequest extends ApiRequest {
   });
 
   final String patientName;
-  final String dateOfBirth;
+  final String? dateOfBirth;
   final String gender;
   final String? relationship;
   final String? phone;
@@ -55,7 +55,9 @@ class PatientCreateRequest extends ApiRequest {
   /// Builds the request from form values keyed by backend field name.
   factory PatientCreateRequest.fromForm(Json v) => PatientCreateRequest(
     patientName: asString(v['patient_name']),
-    dateOfBirth: asString(v['date_of_birth']),
+    dateOfBirth: (v['date_of_birth'] ?? '').toString().isEmpty
+        ? null
+        : v['date_of_birth'].toString(),
     gender: asString(v['gender']),
     relationship: v['relationship']?.toString(),
     phone: v['phone']?.toString(),

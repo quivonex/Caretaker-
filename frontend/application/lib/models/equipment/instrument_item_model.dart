@@ -16,7 +16,11 @@ class InstrumentItemModel extends BaseModel {
     this.deposit,
     this.stock = 0,
     this.isActive = true,
+    this.ownerName = '',
   }) : super(id);
+
+  /// The caretaker admin who sells / rents it.
+  final String ownerName;
 
   final String name;
   final String description;
@@ -50,5 +54,6 @@ class InstrumentItemModel extends BaseModel {
         deposit: asStringOrNull(j['deposit']),
         stock: asInt(j['stock']),
         isActive: j['is_active'] == null || asBool(j['is_active']),
+        ownerName: asString(j['owner_name']),
       );
 }
