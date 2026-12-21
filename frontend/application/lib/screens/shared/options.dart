@@ -365,3 +365,12 @@ String paymentStatusLabel(String? v) => switch (v) {
       'DUE' => 'Due',
       _ => Fmt.label(v),
     };
+
+/// Addict / non addict (caretaker profile).
+const addictionOptions = <Option>[
+  Option(false, 'Non addict'),
+  Option(true, 'Addict (alcohol / tobacco / drugs)'),
+];
+
+String? addictionLabel(bool? v) =>
+    v == null ? null : (v ? 'Addict' : 'Non addict');

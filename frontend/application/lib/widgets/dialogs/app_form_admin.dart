@@ -566,9 +566,9 @@ class _AppFormState extends State<AppForm> {
                 ? Icons.schedule
                 : Icons.calendar_today_outlined),
           ),
-          validator: (v) => field.required && (v ?? '').isEmpty
-              ? '${field.label} is required'
-              : null,
+          validator: (v) => (v ?? '').isEmpty
+              ? (field.required ? '${field.label} is required' : null)
+              : field.validator?.call(v!),
           onTap: () {
             if (field.type == FieldType.date) {
               _pickDate(field);

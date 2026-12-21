@@ -12,6 +12,7 @@ import '../../../widgets/dialogs/dialogs.dart';
 import '../../../widgets/simple/simple_design.dart' show SimpleCard;
 import '../../../widgets/text_fields/form_field_spec.dart';
 import '../../shared/context_ext.dart';
+import '../../shared/options.dart';
 import 'common.dart';
 
 class _Data {
@@ -195,13 +196,32 @@ class _RequestCard extends StatelessWidget {
               child: Text('Accepted by ${r.handledByName ?? 'another admin'}',
                   style: t.bodySmall),
             ),
-          InfoLine(Icons.person_outline, 'Patient: ${r.patientName}'),
+          InfoLine(Icons.person_outline, [
+            'Patient: ${r.patientName}',
+            if (r.patientGender != null) genderLabel(r.patientGender),
+            if (r.patientAge != null) '${r.patientAge} yrs',
+            if ((r.doctorName ?? '').isNotEmpty) 'Dr. ${r.doctorName}',
+          ].join(' - ')),
+          if (r.careBasis != null || r.careLocation != null)
+            InfoLine(Icons.event_repeat_outlined, [
+              if (r.careBasis != null) careBasisLabel(r.careBasis),
+              if (r.careLocation == 'CENTER')
+                'At center${r.careCenterName == null ? '' : ' (${r.careCenterName})'}'
+              else if (r.careLocation != null)
+                careLocationLabel(r.careLocation),
+              if (r.timeFrom != null)
+                '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}',
+            ].join(' - ')),
+          if (r.mealsBy != null || r.accommodationBy != null)
+            InfoLine(Icons.restaurant_outlined,
+                'Food: ${providedByLabel(r.mealsBy)} - Stay: ${providedByLabel(r.accommodationBy)}'),
           InfoLine(Icons.healing_outlined, r.medicalCondition),
           InfoLine(
               Icons.event_outlined,
               '${Fmt.date(r.preferredDate) ?? '-'}'
               '${r.preferredTime == null ? '' : ' at ${Fmt.time(r.preferredTime)}'}'
-              ' - ${r.durationDays} day(s) - ${Fmt.money(r.estimatedAmount) ?? ''}'),
+              ' - ${r.durationDays} day(s) - ${Fmt.money(r.estimatedAmount) ?? ''}'
+              '${r.paymentStatus == null ? '' : ' - ${paymentStatusLabel(r.paymentStatus)}'}'),
           InfoLine(Icons.location_on_outlined, r.addressDetails),
           InfoLine(Icons.call_outlined,
               '${r.customerName ?? r.customerEmail}  ${r.customerPhone ?? ''}'),
@@ -213,7 +233,8 @@ class _RequestCard extends StatelessWidget {
               children: [
                 for (final c in r.caretakers)
                   Tag('${c['caretaker_name']}: ${Fmt.label('${c['status']}')}'
-                      '${c['status'] == 'ACCEPTED' ? ' - ${Fmt.label('${c['work_status']}')}' : ''}'),
+                      '${c['status'] == 'ACCEPTED' ? ' - ${Fmt.label('${c['work_status']}')}' : ''}'
+                      '${c['customer_decision'] == 'ACCEPTED' ? ' - customer OK' : c['customer_decision'] == 'REJECTED' ? ' - customer rejected' : ''}'),
               ],
             ),
           ],

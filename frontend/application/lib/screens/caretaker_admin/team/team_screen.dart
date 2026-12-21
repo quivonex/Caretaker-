@@ -11,12 +11,13 @@ import '../../../widgets/simple/simple_design.dart'
     show SimpleCard, SimpleSectionTitle;
 import '../../shared/context_ext.dart';
 import '../../shared/documents_section.dart';
+import '../../shared/options.dart';
 import 'attendance_screen.dart';
 import 'register_caretaker_screen.dart';
 import 'common.dart';
 
 /// Caretaker admin: the caretakers registered under them.
-class TeamScreen extends StatelessWidget {
+class TeamScreen extends StatefulWidget {
   const TeamScreen({super.key});
 
   /// Email -> OTP -> verify -> details. Employee code is automatic.
@@ -24,12 +25,113 @@ class TeamScreen extends StatelessWidget {
       RegisterCaretakerScreen.open(context);
 
   @override
+  State<TeamScreen> createState() => _TeamScreenState();
+
+  static void _details(BuildContext context, TeamMember m) =>
+      _TeamScreenState._details(context, m);
+}
+
+/// Filters of the team list.
+class _TeamFilter {
+  String query = '';
+  String? gender;
+  String? status; // FREE | WORKING | PRESENT
+  String? verification;
+  bool? addicted;
+  bool? hasCertificate;
+
+  bool get isEmpty =>
+      query.trim().isEmpty &&
+      gender == null &&
+      status == null &&
+      verification == null &&
+      addicted == null &&
+      hasCertificate == null;
+
+  bool matches(TeamMember m) {
+    final c = m.profile;
+    if (gender != null && c.gender != gender) return false;
+    if (verification != null && c.verificationStatus != verification) {
+      return false;
+    }
+    if (addicted != null && c.isAddicted != addicted) return false;
+    if (hasCertificate != null &&
+        (c.policeCertificate ?? '').isNotEmpty != hasCertificate) {
+      return false;
+    }
+    switch (status) {
+      case 'FREE':
+        if (m.activeJobs > 0) return false;
+      case 'WORKING':
+        if (m.activeJobs == 0) return false;
+      case 'PRESENT':
+        if (!m.checkedInToday) return false;
+    }
+    final q = query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return [m.name, c.phone, c.skills, c.employeeCode, c.address, c.languages]
+        .any((v) => (v ?? '').toLowerCase().contains(q));
+  }
+}
+
+class _TeamScreenState extends State<TeamScreen> {
+  final _filter = _TeamFilter();
+
+  Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.only(right: 6, bottom: 6),
+        child: FilterChip(
+          label: Text(label),
+          selected: selected,
+          onSelected: (_) => setState(onTap),
+          visualDensity: VisualDensity.compact,
+        ),
+      );
+
+  Widget _filters() {
+    final f = _filter;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextField(
+          decoration: const InputDecoration(
+            isDense: true,
+            prefixIcon: Icon(Icons.search_rounded),
+            hintText: 'Search name, mobile, skill, area',
+          ),
+          onChanged: (v) => setState(() => f.query = v),
+        ),
+        const SizedBox(height: 8),
+        Wrap(children: [
+          _chip('Free', f.status == 'FREE',
+              () => f.status = f.status == 'FREE' ? null : 'FREE'),
+          _chip('Working', f.status == 'WORKING',
+              () => f.status = f.status == 'WORKING' ? null : 'WORKING'),
+          _chip('Present today', f.status == 'PRESENT',
+              () => f.status = f.status == 'PRESENT' ? null : 'PRESENT'),
+          _chip('Ladies', f.gender == 'FEMALE',
+              () => f.gender = f.gender == 'FEMALE' ? null : 'FEMALE'),
+          _chip('Gents', f.gender == 'MALE',
+              () => f.gender = f.gender == 'MALE' ? null : 'MALE'),
+          _chip('Verified', f.verification == 'VERIFIED',
+              () => f.verification =
+                  f.verification == 'VERIFIED' ? null : 'VERIFIED'),
+          _chip('Non addict', f.addicted == false,
+              () => f.addicted = f.addicted == false ? null : false),
+          _chip('Certificate uploaded', f.hasCertificate == true,
+              () => f.hasCertificate = f.hasCertificate == true ? null : true),
+        ]),
+      ],
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final api = context.services.team;
     return AsyncView<List<TeamMember>>(
       load: api.team,
-      builder: (context, team, reload) {
+      builder: (context, all, reload) {
         final t = Theme.of(context).textTheme;
+        final team = all.where(_filter.matches).toList();
         final today = team.where((m) => m.checkedInToday).length;
         final busy = team.where((m) => m.activeJobs > 0).length;
         return RefreshIndicator(
@@ -48,19 +150,23 @@ class TeamScreen extends StatelessWidget {
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: () async {
-                  if (await register(context)) await reload();
+                  if (await TeamScreen.register(context)) await reload();
                 },
                 icon: const Icon(Icons.person_add_alt_1_outlined),
                 label: const Text('Add caretaker'),
               ),
               const SimpleSectionTitle('My caretakers'),
-              if (team.isEmpty)
-                const EmptyNote('No caretakers yet. Register your first caretaker.'),
+              _filters(),
+              const SizedBox(height: 8),
+              if (all.isEmpty)
+                const EmptyNote('No caretakers yet. Register your first caretaker.')
+              else if (team.isEmpty)
+                const EmptyNote('No caretaker matches these filters.'),
               for (final m in team)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 10),
                   child: SimpleCard(
-                    onTap: () => _details(context, m),
+                    onTap: () => TeamScreen._details(context, m),
                     child: Row(
                       children: [
                         _Avatar(m),
@@ -69,7 +175,15 @@ class TeamScreen extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(m.name, style: t.titleSmall),
+                              Text(
+                                  [
+                                    m.name,
+                                    if (m.profile.age != null)
+                                      '${m.profile.age} yrs',
+                                    if ((m.profile.gender ?? '').isNotEmpty)
+                                      genderLabel(m.profile.gender),
+                                  ].join(' - '),
+                                  style: t.titleSmall),
                               Text(
                                 m.currentWork == null
                                     ? '${m.completedJobs} jobs done - ${m.avgRating == 0 ? 'no rating' : '★ ${m.avgRating}'}'
@@ -159,6 +273,12 @@ class TeamScreen extends StatelessWidget {
               row('Mobile', c.phone),
               row('Gender', (c.gender ?? '').isEmpty ? null : Fmt.label(c.gender)),
               row('Date of birth', Fmt.date(c.dateOfBirth)),
+              row('Age', c.age == null ? null : '${c.age} years'),
+              row('Aadhaar', c.aadhaarNumber),
+              row('Addiction', addictionLabel(c.isAddicted)),
+              row('Non-criminal cert.', (c.policeCertificate ?? '').isEmpty
+                  ? 'Not uploaded'
+                  : 'Uploaded${(c.policeCertificateNumber ?? '').isEmpty ? '' : ' - ${c.policeCertificateNumber}'}'),
               row('Address', c.address),
               row('Pincode', c.pincode),
               row('Experience', c.experienceYears == null ? null : '${c.experienceYears} years'),

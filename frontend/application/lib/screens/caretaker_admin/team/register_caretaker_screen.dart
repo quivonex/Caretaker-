@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../utils/helpers.dart';
+
 import '../../../api/api_exception.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/validators.dart';
@@ -40,12 +42,17 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
   final _password = TextEditingController();
   final _experience = TextEditingController();
   final _address = TextEditingController();
+  final _dob = TextEditingController();
+  final _aadhaar = TextEditingController();
+  String? _gender;
+  bool? _addicted;
   final _formKey = GlobalKey<FormState>();
 
   @override
   void dispose() {
     for (final c in [
       _email, _otp, _first, _last, _phone, _password, _experience, _address,
+      _dob, _aadhaar,
     ]) {
       c.dispose();
     }
@@ -116,6 +123,10 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
         'password': _password.text,
         'experience_years': _experience.text,
         'address': _address.text,
+        'date_of_birth': _dob.text,
+        'gender': ?_gender,
+        'aadhaar_number': _aadhaar.text.replaceAll(' ', ''),
+        'is_addicted': ?_addicted,
       });
       if (!mounted) return;
       _snack(msg);
@@ -320,6 +331,63 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
                 ? 'Password must be at least 8 characters.'
                 : null,
           ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _dob,
+            readOnly: true,
+            decoration: deco('Date of birth', Icons.cake_outlined,
+                helper: 'Age limit: 18 to 45 years.'),
+            validator: (v) =>
+                required(v) ?? Validators.caretakerDob(v!.trim()),
+            onTap: () async {
+              final now = DateTime.now();
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: DateTime(now.year - 30, now.month, now.day),
+                firstDate: DateTime(now.year - 70),
+                lastDate: now,
+              );
+              if (picked != null) _dob.text = Fmt.apiDate(picked);
+            },
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<String>(
+            initialValue: _gender,
+            decoration: deco('Gender', Icons.wc_outlined),
+            items: const [
+              DropdownMenuItem(value: 'FEMALE', child: Text('Female')),
+              DropdownMenuItem(value: 'MALE', child: Text('Male')),
+              DropdownMenuItem(value: 'OTHER', child: Text('Other')),
+            ],
+            onChanged: (v) => setState(() => _gender = v),
+            validator: (v) => v == null ? 'Required' : null,
+          ),
+          const SizedBox(height: 12),
+          TextFormField(
+            controller: _aadhaar,
+            keyboardType: TextInputType.number,
+            maxLength: 12,
+            decoration: deco('Aadhaar card number', Icons.credit_card_outlined)
+                .copyWith(counterText: ''),
+            validator: (v) => required(v) ?? Validators.aadhaar(v!.trim()),
+          ),
+          const SizedBox(height: 12),
+          DropdownButtonFormField<bool>(
+            initialValue: _addicted,
+            decoration: deco('Addict / non addict', Icons.smoke_free_outlined),
+            items: const [
+              DropdownMenuItem(value: false, child: Text('Non addict')),
+              DropdownMenuItem(
+                  value: true, child: Text('Addict (alcohol / tobacco / drugs)')),
+            ],
+            onChanged: (v) => setState(() => _addicted = v),
+            validator: (v) => v == null ? 'Required' : null,
+          ),
+          const SizedBox(height: 12),
+          Text(
+              'The caretaker uploads the non-criminal certificate from '
+              'Profile > Non-criminal certificate after logging in.',
+              style: t.bodySmall),
           const SizedBox(height: 12),
           TextFormField(
             controller: _experience,
