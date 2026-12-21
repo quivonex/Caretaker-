@@ -14,60 +14,131 @@ import '../../widgets/simple/motion.dart';
 import '../../widgets/simple/simple_design.dart' show IconTile, SimpleCard;
 import '../../widgets/text_fields/form_field_spec.dart';
 import '../shared/context_ext.dart';
+import '../shared/daily_attendance.dart';
+import '../shared/options.dart';
 
 /// Caretaker: requests the admin assigned. New ones have Accept / Reject.
 /// When another caretaker accepted the same request first it shows
 /// "Accepted by another caretaker" and the buttons are hidden.
-class CaretakerJobsScreen extends StatelessWidget {
+class CaretakerJobsScreen extends StatefulWidget {
   const CaretakerJobsScreen({super.key});
 
+  @override
+  State<CaretakerJobsScreen> createState() => _CaretakerJobsScreenState();
+}
+
+class _CaretakerJobsScreenState extends State<CaretakerJobsScreen> {
   static const _tabs = <(String, Set<String>)>[
     ('New', {'ASSIGNED'}),
     ('Accepted', {'ACCEPTED'}),
     ('Completed', {'COMPLETED'}),
-    ('Other', {'TAKEN', 'REJECTED', 'CANCELLED'}),
+    ('Other', {'TAKEN', 'REJECTED', 'CANCELLED', 'CUSTOMER_REJECTED'}),
   ];
+
+  /// Filters: search text, care basis and place.
+  String _query = '';
+  String? _basis;
+  String? _place;
+
+  bool _matches(AssignmentModel j) {
+    if (_basis != null && (j.careBasis ?? 'DAILY') != _basis) return false;
+    if (_place != null && (j.careLocation ?? 'HOME') != _place) return false;
+    final q = _query.trim().toLowerCase();
+    if (q.isEmpty) return true;
+    return [
+      j.patientName,
+      j.serviceName,
+      j.visitAddress,
+      j.medicalCondition,
+      j.customerName,
+    ].any((v) => (v ?? '').toLowerCase().contains(q));
+  }
+
+  Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
+        padding: const EdgeInsets.only(right: 6),
+        child: FilterChip(
+          label: Text(label),
+          selected: selected,
+          onSelected: (_) => onTap(),
+          visualDensity: VisualDensity.compact,
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {
     final api = context.services.assignments;
     return AsyncView<List<AssignmentModel>>(
       load: api.mine,
-      builder: (context, jobs, reload) => DefaultTabController(
-        length: _tabs.length,
-        child: Column(
-          children: [
-            Material(
-              color: AppColors.surface,
-              child: TabBar(
-                // Scrolls so long labels like "Completed (12)" are not cut.
-                isScrollable: true,
-                tabAlignment: TabAlignment.start,
-                tabs: [
-                  for (final t in _tabs)
-                    Tab(
-                        text:
-                            '${t.$1} (${jobs.where((j) => t.$2.contains(j.status)).length})'),
-                ],
-              ),
-            ),
-            Expanded(
-              child: TabBarView(
-                children: [
-                  for (final t in _tabs)
-                    _JobList(
-                      jobs: jobs.where((j) => t.$2.contains(j.status)).toList(),
-                      reload: reload,
-                      empty: t.$1 == 'New'
-                          ? 'No new requests. New requests from the admin appear here.'
-                          : 'Nothing here yet.',
+      builder: (context, all, reload) {
+        final jobs = all.where(_matches).toList();
+        return DefaultTabController(
+          length: _tabs.length,
+          child: Column(
+            children: [
+              Material(
+                color: AppColors.surface,
+                child: Column(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                      child: TextField(
+                        decoration: const InputDecoration(
+                          isDense: true,
+                          prefixIcon: Icon(Icons.search_rounded),
+                          hintText: 'Search patient, service, area',
+                        ),
+                        onChanged: (v) => setState(() => _query = v),
+                      ),
                     ),
-                ],
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Row(children: [
+                        for (final o in careBasisOptions)
+                          _chip(careBasisLabel('${o.value}'),
+                              _basis == o.value,
+                              () => setState(() => _basis =
+                                  _basis == o.value ? null : '${o.value}')),
+                        _chip('At home', _place == 'HOME',
+                            () => setState(() =>
+                                _place = _place == 'HOME' ? null : 'HOME')),
+                        _chip('At center', _place == 'CENTER',
+                            () => setState(() =>
+                                _place = _place == 'CENTER' ? null : 'CENTER')),
+                      ]),
+                    ),
+                    TabBar(
+                      // Scrolls so long labels like "Completed (12)" are not cut.
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      tabs: [
+                        for (final t in _tabs)
+                          Tab(
+                              text:
+                                  '${t.$1} (${jobs.where((j) => t.$2.contains(j.status)).length})'),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
-        ),
-      ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    for (final t in _tabs)
+                      _JobList(
+                        jobs: jobs.where((j) => t.$2.contains(j.status)).toList(),
+                        reload: reload,
+                        empty: t.$1 == 'New'
+                            ? 'No new requests. New requests from the admin appear here.'
+                            : 'Nothing here yet.',
+                      ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }
@@ -235,8 +306,16 @@ class JobCard extends StatelessWidget {
               );
     final time = [
       Fmt.date(j.preferredDate),
-      if (j.preferredTime != null) Fmt.time(j.preferredTime),
+      if (j.timeFrom != null)
+        '${Fmt.time(j.timeFrom)} to ${Fmt.time(j.timeTo) ?? '-'}'
+      else if (j.preferredTime != null)
+        Fmt.time(j.preferredTime),
     ].whereType<String>().join(', ');
+    final patientInfo = [
+      if (j.patientGender != null) genderLabel(j.patientGender),
+      if (j.patientAge != null) '${j.patientAge} yrs',
+    ].join(', ');
+    final contact = j.contactVisible;
     final open = !const {'COMPLETED', 'REJECTED', 'CANCELLED'}
         .contains(j.status);
 
@@ -270,12 +349,33 @@ class JobCard extends StatelessWidget {
           if (j.takenByOther)
             Text('Accepted by another caretaker', style: t.bodySmall),
           labelled('Service', j.serviceName),
+          labelled('Patient:', patientInfo.isEmpty ? null : patientInfo),
+          labelled('Basis:', j.careBasis == null
+              ? null
+              : '${careBasisLabel(j.careBasis)}'
+                  '${j.isLongTerm ? ' - daily attendance needed' : ''}'),
+          labelled('Place:', j.careLocation == null
+              ? null
+              : j.careLocation == 'CENTER'
+                  ? 'Caretaker center${j.careCenterName == null ? '' : ' - ${j.careCenterName}'}'
+                  : careLocationLabel(j.careLocation)),
           labelled('Time:', time.isEmpty ? null : time),
           labelled('Duration:',
               j.durationDays == null ? null : '${j.durationDays} day(s)'),
           labelled('Address:', j.visitAddress),
           labelled('Condition:', j.medicalCondition),
           labelled('Family:', j.customerName),
+          labelled('Contact:', (j.customerPhone ?? '').isEmpty
+              ? null
+              : contact
+                  ? j.customerPhone
+                  : '${Fmt.phone(j.customerPhone, visible: false)} '
+                      '(shown after you accept)'),
+          labelled('Food by:',
+              j.mealsBy == null ? null : providedByLabel(j.mealsBy)),
+          labelled('Stay by:', j.accommodationBy == null
+              ? null
+              : providedByLabel(j.accommodationBy)),
           labelled('Admin note:', j.adminNotes),
           if (j.status == 'ACCEPTED' || j.status == 'COMPLETED')
             labelled('Work:',
@@ -288,7 +388,7 @@ class JobCard extends StatelessWidget {
               onNavigate: j.visitAddress == null
                   ? null
                   : () => navigate(context, j.visitAddress!),
-              onCall: (j.customerPhone ?? '').isEmpty
+              onCall: (j.customerPhone ?? '').isEmpty || !contact
                   ? null
                   : () => call(context, j.customerPhone!),
             ),
@@ -327,8 +427,16 @@ class JobCard extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: () => goTo(context, '/attendance'),
                   icon: const Icon(Icons.how_to_reg_outlined, size: 18),
-                  label: const Text('Mark attendance'),
+                  label: Text(j.isLongTerm
+                      ? "Mark today's attendance"
+                      : 'Mark attendance'),
                 ),
+                if (j.isLongTerm)
+                  OutlinedButton.icon(
+                    onPressed: () => showDailyAttendance(context, j),
+                    icon: const Icon(Icons.calendar_month_outlined, size: 18),
+                    label: const Text('Daily attendance'),
+                  ),
               ],
             ),
         ],
@@ -346,6 +454,12 @@ final _jobIcons = <String, (IconData, Color)>{
   'Family:': (Icons.family_restroom_rounded, Accents.orange),
   'Admin note:': (Icons.sticky_note_2_outlined, Accents.amber),
   'Work:': (Icons.task_alt_rounded, Accents.green),
+  'Patient:': (Icons.person_outline_rounded, Accents.teal),
+  'Basis:': (Icons.event_repeat_rounded, Accents.blue),
+  'Place:': (Icons.home_work_outlined, Accents.violet),
+  'Contact:': (Icons.call_outlined, Accents.green),
+  'Food by:': (Icons.restaurant_outlined, Accents.orange),
+  'Stay by:': (Icons.bed_outlined, Accents.pink),
 };
 
 class _Tag extends StatelessWidget {

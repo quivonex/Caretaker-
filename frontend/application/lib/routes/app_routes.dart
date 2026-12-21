@@ -8,6 +8,7 @@ import '../screens/caretaker_admin/customers_screen.dart';
 import '../screens/caretaker_admin/equipment_screen.dart';
 import '../screens/caretaker_admin/payouts_screen.dart';
 import '../screens/caretaker_admin/team/attendance_screen.dart';
+import '../screens/caretaker_admin/team/center_screen.dart';
 import '../screens/caretaker_admin/team/home_screen.dart';
 import '../screens/caretaker_admin/team/payments_screen.dart';
 import '../screens/caretaker_admin/team/profile_screen.dart';
@@ -23,6 +24,7 @@ import '../screens/caretaker_admin/subscriptions_screen.dart';
 import '../screens/common/documents_screen.dart';
 import '../screens/common/notifications_screen.dart';
 import '../screens/customer/care_requests_screen.dart';
+import '../screens/customer/centers_screen.dart';
 import '../screens/customer/complaints_screen.dart';
 import '../screens/customer/dashboard_screen.dart';
 import '../screens/caretaker/attendance_live_screen.dart';
@@ -66,6 +68,8 @@ class AppRoutes {
   static const String notifications = '/notifications';
   static const String documents = '/documents';
   static const String reports = '/reports';
+  static const String centers = '/centers';
+  static const String myCenter = '/my-center';
 
   /// The sections each role may open. Anything else is refused.
   static final Map<String, List<NavItem>> byRole = {
@@ -87,8 +91,10 @@ class AppRoutes {
           (_) => const CustomerProfileScreen(), primary: true,
           selectedIcon: Icons.account_circle_rounded, inMenu: false),
       // Menu
-      NavItem(equipment, 'Instruments', Icons.medical_services_outlined,
+      NavItem(equipment, 'Instruments (buy / rent)', Icons.medical_services_outlined,
           (_) => const CustomerEquipmentScreen()),
+      NavItem(centers, 'Care Centers', Icons.home_work_outlined,
+          (_) => const CustomerCentersScreen()),
       NavItem(invoices, 'Invoices', Icons.receipt_long_outlined,
           (_) => const CustomerInvoicesScreen()),
       NavItem(ratings, 'Rate Caretaker', Icons.star_outline,
@@ -163,7 +169,9 @@ class AppRoutes {
           (_) => const TeamAttendanceScreen()),
       NavItem(subscriptions, 'Subscriptions', Icons.card_membership_outlined,
           (_) => const AdminSubscriptionsScreen()),
-      NavItem(equipment, 'Instrument Requests', Icons.medical_services_outlined,
+      NavItem(myCenter, 'My Care Center', Icons.home_work_outlined,
+          (_) => const CareCenterScreen()),
+      NavItem(equipment, 'Instruments', Icons.medical_services_outlined,
           (_) => const AdminEquipmentScreen()),
       NavItem(complaints, 'Complaints', Icons.report_problem_outlined,
           (_) => const AdminComplaintsScreen()),

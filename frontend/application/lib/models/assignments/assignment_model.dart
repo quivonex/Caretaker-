@@ -26,6 +26,16 @@ class AssignmentModel extends BaseModel {
     this.durationDays,
     this.customerName,
     this.customerPhone,
+    this.careBasis,
+    this.careLocation,
+    this.careCenterName,
+    this.accommodationBy,
+    this.mealsBy,
+    this.timeFrom,
+    this.timeTo,
+    this.patientAge,
+    this.patientGender,
+    this.contactVisibleFlag,
     this.visitAddress,
     this.statusLabel,
     this.workStatus,
@@ -56,6 +66,24 @@ class AssignmentModel extends BaseModel {
   final int? durationDays;
   final String? customerName;
   final String? customerPhone;
+
+  /// DAILY | WEEKLY | MONTHLY: weekly and monthly mark attendance daily.
+  final String? careBasis;
+  final String? careLocation;
+  final String? careCenterName;
+  final String? accommodationBy;
+  final String? mealsBy;
+  final String? timeFrom;
+  final String? timeTo;
+  final int? patientAge;
+  final String? patientGender;
+  final bool? contactVisibleFlag;
+
+  /// Customer contact is shown only after this caretaker accepted.
+  bool get contactVisible =>
+      contactVisibleFlag ?? (status == 'ACCEPTED' || status == 'COMPLETED');
+
+  bool get isLongTerm => careBasis == 'WEEKLY' || careBasis == 'MONTHLY';
   final String? visitAddress;
   final String? statusLabel;
   final String? workStatus;
@@ -93,6 +121,17 @@ class AssignmentModel extends BaseModel {
         durationDays: asIntOrNull(j['duration_days']),
         customerName: asStringOrNull(j['customer_name']),
         customerPhone: asStringOrNull(j['customer_phone']),
+        careBasis: asStringOrNull(j['care_basis']),
+        careLocation: asStringOrNull(j['care_location']),
+        careCenterName: asStringOrNull(j['care_center_name']),
+        accommodationBy: asStringOrNull(j['accommodation_by']),
+        mealsBy: asStringOrNull(j['meals_by']),
+        timeFrom: asStringOrNull(j['time_from']),
+        timeTo: asStringOrNull(j['time_to']),
+        patientAge: asIntOrNull(j['patient_age']),
+        patientGender: asStringOrNull(j['patient_gender']),
+        contactVisibleFlag:
+            j['contact_visible'] is bool ? j['contact_visible'] as bool : null,
         visitAddress: asStringOrNull(j['visit_address']),
         statusLabel: asStringOrNull(j['status_label']),
         workStatus: asStringOrNull(j['work_status']),

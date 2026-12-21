@@ -20,6 +20,7 @@ import '../screens/invoices/invoices_screen.dart';
 import '../screens/locations/locations_screen.dart';
 import '../screens/notifications/notifications_screen.dart';
 import '../screens/payments/payments_screen.dart';
+import '../screens/commission/commission_screen.dart';
 import '../screens/performance/performance_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/ratings/ratings_screen.dart';
@@ -51,6 +52,7 @@ class AppRoutes {
   static const String subscriptionPlans = '/subscription-plans';
   static const String subscriptions = '/subscriptions';
   static const String payments = '/payments';
+  static const String commission = '/commission';
   static const String invoices = '/invoices';
   static const String ratings = '/ratings';
   static const String performance = '/performance';
@@ -135,6 +137,10 @@ class AppRoutes {
           (_) => const PaymentsScreen(),
           group: 'Billing',
           description: 'Payments and their verification'),
+      NavItem(commission, 'Commission', Icons.percent_rounded,
+          (_) => const CommissionScreen(),
+          group: 'Billing',
+          description: 'Commission % and what caretaker admins pay'),
       NavItem(invoices, 'Invoices', Icons.receipt_long_outlined,
           (_) => const InvoicesScreen(),
           group: 'Billing',

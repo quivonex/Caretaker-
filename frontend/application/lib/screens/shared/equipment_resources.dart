@@ -10,7 +10,7 @@ import '../../widgets/tables/resource_config.dart';
 import '../../widgets/text_fields/form_field_spec.dart';
 import 'context_ext.dart';
 import 'options.dart';
-import 'payment_resources.dart';
+import 'upi_pay.dart';
 import 'prompts.dart';
 
 const List<String> equipmentStatus = [
@@ -126,7 +126,7 @@ ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
             FormFieldSpec('quoted_amount', 'Amount to charge',
                 type: FieldType.decimal,
                 required: true,
-                initial: e.quotedAmount),
+                initial: e.quotedAmount ?? e.totalAmount),
           FormFieldSpec('admin_notes', 'Note for customer',
               type: FieldType.multiline, initial: e.adminNotes),
         ],
@@ -144,9 +144,9 @@ ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
         ? 'No instrument requests.'
         : 'No instrument requests yet. Tap "Request instrument" to ask for one.',
     notice: isAdmin
-        ? (context.isSuperAdmin ? null : 'View only. The super admin approves and delivers instruments.')
-        : 'The admin approves your request and sets the amount. '
-            'Then you can pay here.',
+        ? null
+        : 'The caretaker admin approves your request. Then pay them by '
+            'UPI QR here.',
     titleOf: (e) => '${e.equipmentName} x${e.quantity}',
     subtitleOf: (e) => isAdmin
         ? '${e.customerName ?? e.customerEmail} - ${Fmt.date(e.requiredFrom) ?? '-'}'
@@ -157,11 +157,20 @@ ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
       InfoField('Customer', (e) => e.customerName ?? e.customerEmail,
           column: isAdmin),
       InfoField('Patient', (e) => e.patientName),
-      InfoField('Type', (e) => Fmt.label(e.requestType), column: true),
+      InfoField('Type', (e) => e.requestType == 'PURCHASE'
+          ? 'Buy'
+          : 'Rent${e.rentBasis == null ? '' : ' (${e.rentBasis == 'MONTHLY' ? 'monthly' : 'daily'})'}',
+          column: true),
+      InfoField('Price', (e) => e.unitPrice == null
+          ? null
+          : '${Fmt.money(e.unitPrice)}${e.requestType == 'RENT' ? (e.rentBasis == 'MONTHLY' ? ' / month' : ' / day') : ' each'}'),
       InfoField('Needed from', (e) => Fmt.date(e.requiredFrom), column: true),
       InfoField('Days', (e) => '${e.durationDays}'),
       InfoField('Address', (e) => e.addressDetails),
-      InfoField('Amount', (e) => Fmt.money(e.quotedAmount), column: true),
+      InfoField('Amount', (e) => Fmt.money(e.payable), column: true),
+      InfoField('Payment', (e) => e.paymentStatus == null
+          ? (paid.contains(e.id) ? 'Paid / waiting check' : null)
+          : paymentStatusLabel(e.paymentStatus), column: true),
       InfoField('Notes', (e) => e.notes),
       InfoField('Admin note', (e) => e.adminNotes),
       InfoField('Handled by', (e) => e.handledByEmail),
@@ -173,8 +182,10 @@ ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
           label: 'Pay',
           icon: Icons.payments_outlined,
           visible: (e) => e.canPay && !paid.contains(e.id),
-          run: (context, e) =>
-              createPaymentForm(context, equipmentRequestId: e.id),
+          run: (context, e) => showUpiPaySheet(context,
+              equipmentRequestId: e.id,
+              amount: e.payable,
+              title: '${e.equipmentName} x${e.quantity}'),
         ),
         ItemAction(
           label: 'Cancel request',
@@ -188,8 +199,8 @@ ResourceConfig<EquipmentRequestModel> equipmentConfig(BuildContext context) {
               action: () => api.cancel(e.id)),
         ),
       ],
-      // Caretaker admins only see instrument requests; the super admin acts.
-      if (context.isSuperAdmin) ...[
+      // Caretaker admins sell / rent their own instruments.
+      if (isAdmin) ...[
         ItemAction(
           label: 'Approve & set amount',
           icon: Icons.check_circle_outline,

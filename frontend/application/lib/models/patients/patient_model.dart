@@ -14,6 +14,10 @@ class PatientModel extends BaseModel {
     this.medicalCondition,
     this.allergies,
     this.specialInstructions,
+    this.age,
+    this.doctorName,
+    this.doctorPhone,
+    this.doctorHospital,
     required this.isPrimary,
     required this.isActive,
     required this.createdAt,
@@ -31,6 +35,13 @@ class PatientModel extends BaseModel {
   final String? medicalCondition;
   final String? allergies;
   final String? specialInstructions;
+  final int? age;
+  final String? doctorName;
+  final String? doctorPhone;
+  final String? doctorHospital;
+
+  /// Age from the backend, or worked out from the date of birth.
+  int? get ageYears => age ?? ageFromDob(dateOfBirth);
   final bool isPrimary;
   final bool isActive;
   final String createdAt;
@@ -55,6 +66,10 @@ class PatientModel extends BaseModel {
     medicalCondition: asStringOrNull(j['medical_condition']),
     allergies: asStringOrNull(j['allergies']),
     specialInstructions: asStringOrNull(j['special_instructions']),
+    age: asIntOrNull(j['age']),
+    doctorName: asStringOrNull(j['doctor_name']),
+    doctorPhone: asStringOrNull(j['doctor_phone']),
+    doctorHospital: asStringOrNull(j['doctor_hospital']),
     isPrimary: asBool(j['is_primary']),
     isActive: asBool(j['is_active']),
     createdAt: asString(j['created_at']),

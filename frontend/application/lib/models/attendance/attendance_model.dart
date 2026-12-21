@@ -75,3 +75,31 @@ class AttendanceModel extends BaseModel {
         updatedAt: asString(j['updated_at']),
       );
 }
+
+/// One day of a weekly / monthly booking (/attendance/by-assignment/).
+class DayAttendance {
+  const DayAttendance({
+    required this.date,
+    required this.status,
+    this.checkInTime,
+    this.checkOutTime,
+    this.remarks,
+  });
+
+  /// YYYY-MM-DD.
+  final String date;
+
+  /// PRESENT | ABSENT | HALF_DAY | LEAVE | NOT_MARKED.
+  final String status;
+  final String? checkInTime;
+  final String? checkOutTime;
+  final String? remarks;
+
+  factory DayAttendance.fromJson(Json j) => DayAttendance(
+        date: asString(j['date']).split('T').first,
+        status: asString(j['status'], 'NOT_MARKED'),
+        checkInTime: asStringOrNull(j['check_in_time']),
+        checkOutTime: asStringOrNull(j['check_out_time']),
+        remarks: asStringOrNull(j['remarks']),
+      );
+}

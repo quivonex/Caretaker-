@@ -35,6 +35,11 @@ class CaretakerModel extends BaseModel {
     this.bankAccountNumber,
     this.bankIfsc,
     this.upiId,
+    this.aadhaarNumber,
+    this.policeCertificate,
+    this.policeCertificateNumber,
+    this.isAddicted,
+    this.upiQr,
     this.createdByEmail,
     required this.createdAt,
     required this.updatedAt,
@@ -70,6 +75,26 @@ class CaretakerModel extends BaseModel {
   final String? bankAccountNumber;
   final String? bankIfsc;
   final String? upiId;
+  final String? aadhaarNumber;
+
+  /// Non-criminal (police) certificate file path.
+  final String? policeCertificate;
+  final String? policeCertificateNumber;
+
+  /// null = not answered, false = non addict.
+  final bool? isAddicted;
+
+  /// UPI QR image the caretaker admin scans to pay this caretaker.
+  final String? upiQr;
+
+  int? get age => ageFromDob(dateOfBirth);
+
+  /// `XXXX XXXX 1234`.
+  String? get aadhaarMasked {
+    final a = (aadhaarNumber ?? '').replaceAll(' ', '');
+    if (a.length < 4) return aadhaarNumber;
+    return 'XXXX XXXX ${a.substring(a.length - 4)}';
+  }
   final String? createdByEmail;
   final String createdAt;
   final String updatedAt;
@@ -106,6 +131,12 @@ class CaretakerModel extends BaseModel {
         bankAccountNumber: asStringOrNull(j['bank_account_number']),
         bankIfsc: asStringOrNull(j['bank_ifsc']),
         upiId: asStringOrNull(j['upi_id']),
+        aadhaarNumber: asStringOrNull(j['aadhaar_number']),
+        policeCertificate: asStringOrNull(j['police_certificate']),
+        policeCertificateNumber:
+            asStringOrNull(j['police_certificate_number']),
+        isAddicted: j['is_addicted'] is bool ? j['is_addicted'] as bool : null,
+        upiQr: asStringOrNull(j['upi_qr']),
         createdByEmail: asStringOrNull(j['created_by_email']),
         createdAt: asString(j['created_at']),
         updatedAt: asString(j['updated_at']),

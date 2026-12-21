@@ -44,8 +44,31 @@ class Lookup {
 
   Future<List<Option>> patients(Json _) async => [
         for (final p in await services.patients.patients())
-          Option(p.id, p.patientName),
+          Option(
+              p.id,
+              [
+                p.patientName,
+                genderLabel(p.gender),
+                if (p.ageYears != null) '${p.ageYears} yrs',
+                if ((p.doctorName ?? '').isNotEmpty) 'Dr. ${p.doctorName}',
+              ].join(' - ')),
       ];
+
+  /// Centers for a care request; empty unless the patient stays at one.
+  Future<List<Option>> careCenters(Json values) async {
+    if (values['care_location'] != 'CENTER') return const [];
+    return [
+      for (final c in await services.centers.list())
+        if (c.id != null)
+          Option(
+              c.id!,
+              [
+                c.name.isEmpty ? c.adminName : c.name,
+                if (c.dailyRate != null) '${Fmt.money(c.dailyRate)}/day',
+                if (c.monthlyRate != null) '${Fmt.money(c.monthlyRate)}/month',
+              ].join(' - ')),
+    ];
+  }
 
   Future<List<Option>> addresses(Json _) async => [
         for (final a in await services.customers.addresses())
@@ -268,3 +291,89 @@ class Lookup {
             loadOptions: villages),
       ];
 }
+
+// ---- New request, center and payment choices ----
+
+/// `FEMALE` -> `Ladies`, `MALE` -> `Gents`.
+String genderLabel(String? g) => switch (g) {
+      'FEMALE' => 'Ladies',
+      'MALE' => 'Gents',
+      null || '' => '-',
+      _ => Fmt.label(g),
+    };
+
+/// Daily, weekly or monthly care.
+const careBasisOptions = <Option>[
+  Option('DAILY', 'Daily basis'),
+  Option('WEEKLY', 'Weekly basis'),
+  Option('MONTHLY', 'Monthly basis'),
+];
+
+/// Where the patient stays while cared for.
+const careLocationOptions = <Option>[
+  Option('HOME', 'At home (caretaker comes home)'),
+  Option('CENTER', 'At a caretaker center'),
+];
+
+/// Who gives the caretaker food / a place to stay.
+const providedByOptions = <Option>[
+  Option('CUSTOMER', 'Customer (patient family)'),
+  Option('CARETAKER_ADMIN', 'Caretaker admin / center'),
+  Option('CARETAKER', 'Caretaker arranges own'),
+];
+
+String providedByLabel(String? v) => switch (v) {
+      'CUSTOMER' => 'Customer',
+      'CARETAKER_ADMIN' => 'Caretaker admin / center',
+      'CARETAKER' => 'Caretaker (own)',
+      _ => Fmt.label(v),
+    };
+
+String careBasisLabel(String? v) => switch (v) {
+      'DAILY' => 'Daily',
+      'WEEKLY' => 'Weekly',
+      'MONTHLY' => 'Monthly',
+      _ => Fmt.label(v),
+    };
+
+String careLocationLabel(String? v) => switch (v) {
+      'HOME' => 'At home',
+      'CENTER' => 'Caretaker center',
+      _ => Fmt.label(v),
+    };
+
+/// Sell or rent an instrument.
+const instrumentModeOptions = <Option>[
+  Option('SELL', 'Sell only'),
+  Option('RENT', 'Rent only'),
+  Option('BOTH', 'Sell and rent'),
+];
+
+const rentBasisOptions = <Option>[
+  Option('DAILY', 'Per day'),
+  Option('MONTHLY', 'Per month'),
+];
+
+/// Payment state in plain words, the same on every screen.
+String paymentStatusLabel(String? v) => switch (v) {
+      null || '' || 'NOT_PAID' || 'UNPAID' => 'Not paid',
+      'PENDING' || 'PENDING_VERIFICATION' => 'Paid - waiting for check',
+      'PARTIALLY_PAID' => 'Part paid',
+      'NOT_DUE' => 'Not due yet',
+      'WAIVED' => 'Waived',
+      'SUCCESS' || 'PAID' => 'Paid',
+      'FAILED' => 'Failed',
+      'REFUND_PENDING' => 'Refund pending',
+      'REFUNDED' => 'Refunded',
+      'DUE' => 'Due',
+      _ => Fmt.label(v),
+    };
+
+/// Addict / non addict (caretaker profile).
+const addictionOptions = <Option>[
+  Option(false, 'Non addict'),
+  Option(true, 'Addict (alcohol / tobacco / drugs)'),
+];
+
+String? addictionLabel(bool? v) =>
+    v == null ? null : (v ? 'Addict' : 'Non addict');

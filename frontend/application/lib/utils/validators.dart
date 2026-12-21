@@ -7,6 +7,31 @@ class Validators {
   static String? email(String v) =>
       RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(v) ? null : 'Enter a valid email';
 
+  /// Caretakers must be 18 to 45 years old.
+  static const int caretakerMinAge = 18;
+  static const int caretakerMaxAge = 45;
+
+  static String? caretakerDob(String v) {
+    final d = DateTime.tryParse(v);
+    if (d == null) return 'Choose the date of birth';
+    final now = DateTime.now();
+    var age = now.year - d.year;
+    if (now.month < d.month || (now.month == d.month && now.day < d.day)) {
+      age--;
+    }
+    if (age < caretakerMinAge) return 'Caretaker must be at least $caretakerMinAge';
+    if (age > caretakerMaxAge) {
+      return 'Age limit is $caretakerMaxAge years (this is $age)';
+    }
+    return null;
+  }
+
+  /// 12 digit Aadhaar, spaces allowed, cannot start with 0 or 1.
+  static String? aadhaar(String v) =>
+      RegExp(r'^[2-9]\d{11}$').hasMatch(v.replaceAll(' ', ''))
+          ? null
+          : 'Aadhaar number is 12 digits';
+
   static String? phone(String v) =>
       RegExp(r'^\d{10,15}$').hasMatch(v) ? null : 'Enter 10 to 15 digits';
 

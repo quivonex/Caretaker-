@@ -15,13 +15,15 @@ import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/tables/resource_config.dart';
 import '../../widgets/text_fields/form_field_spec.dart';
 import 'context_ext.dart';
+import 'options.dart';
 import 'notification_resources.dart';
-import 'payment_resources.dart';
+import 'upi_pay.dart';
+import 'assigned_caretakers.dart';
 import 'prompts.dart';
 
 /// Create (or edit [existing]) a care request as a customer.
 Future<bool> careRequestForm(BuildContext context,
-    {CareRequestModel? existing, int? serviceId}) {
+    {CareRequestModel? existing, int? serviceId, int? centerId}) {
   final services = context.services;
   final lookup = context.lookup;
   return showAppForm(
@@ -34,23 +36,54 @@ Future<bool> careRequestForm(BuildContext context,
           required: true,
           initial: existing?.patient,
           loadOptions: lookup.patients,
-          helper: 'Care is given at the address saved with the patient.'),
+          helper: 'Name, ladies/gents, age and doctor come from the patient. '
+              'Edit them in Patients.'),
       FormFieldSpec('service', 'Service',
           type: FieldType.dropdown,
           required: true,
           initial: existing?.service ?? serviceId,
           loadOptions: lookup.careServices),
-      FormFieldSpec('preferred_date', 'Preferred date',
+      FormFieldSpec('care_basis', 'Caretaker needed on',
+          type: FieldType.dropdown,
+          required: true,
+          initial: existing?.careBasis ?? 'DAILY',
+          options: careBasisOptions,
+          helper: 'Weekly and monthly caretakers mark attendance every day.'),
+      FormFieldSpec('care_location', 'Where will the patient stay?',
+          type: FieldType.dropdown,
+          required: true,
+          initial: existing?.careLocation ??
+              (centerId != null ? 'CENTER' : 'HOME'),
+          options: careLocationOptions),
+      FormFieldSpec('care_center', 'Caretaker center',
+          type: FieldType.dropdown,
+          dependsOn: 'care_location',
+          initial: existing?.careCenter ?? centerId,
+          loadOptions: lookup.careCenters,
+          helper: 'Only for center stay. See Care Centers in the menu for '
+              'facilities and rates.'),
+      FormFieldSpec('preferred_date', 'Start date',
           type: FieldType.date,
           required: true,
           initial: existing?.preferredDate),
-      FormFieldSpec('preferred_time', 'Preferred time',
-          type: FieldType.time, initial: existing?.preferredTime),
+      FormFieldSpec('time_from', 'Time from',
+          type: FieldType.time,
+          initial: existing?.timeFrom ?? existing?.preferredTime),
+      FormFieldSpec('time_to', 'Time to',
+          type: FieldType.time, initial: existing?.timeTo),
       FormFieldSpec('duration_days', 'Number of days',
           type: FieldType.integer,
           required: true,
           initial: existing?.durationDays ?? 1,
-          helper: 'Total = service price x days.'),
+          helper: 'Weekly = 7, monthly = 30. Total = service price x days.'),
+      FormFieldSpec('meals_by', 'Caretaker food (jevan) given by',
+          type: FieldType.dropdown,
+          initial: existing?.mealsBy,
+          options: providedByOptions),
+      FormFieldSpec('accommodation_by', 'Caretaker stay (rahane) given by',
+          type: FieldType.dropdown,
+          initial: existing?.accommodationBy,
+          options: providedByOptions),
       FormFieldSpec('medical_condition', 'Disease / medical condition',
           type: FieldType.multiline, initial: existing?.medicalCondition),
       FormFieldSpec('injury_details', 'Injury details',
@@ -59,11 +92,27 @@ Future<bool> careRequestForm(BuildContext context,
           type: FieldType.multiline,
           initial: existing?.additionalRequirements),
     ],
-    onSubmit: (values, _) => existing == null
-        ? services.careRequests
-        .create(CareRequestCreateRequest.fromForm(values))
-        : services.careRequests.update(CareRequestUpdateRequest.fromForm(
-        <String, dynamic>{...values, 'request_id': existing.id})),
+    onSubmit: (values, _) async {
+      final v = <String, dynamic>{
+        ...values,
+        // Older servers read the start time from preferred_time.
+        'preferred_time': values['time_from'],
+        if (values['care_location'] != 'CENTER') 'care_center': null,
+      };
+      final from = '${values['time_from'] ?? ''}';
+      final to = '${values['time_to'] ?? ''}';
+      if (from.isNotEmpty && to.isNotEmpty && from == to) {
+        throw const ApiException('Time from and time to cannot be the same.');
+      }
+      if (values['care_location'] == 'CENTER' &&
+          '${values['care_center'] ?? ''}'.isEmpty) {
+        throw const ApiException('Choose a caretaker center.');
+      }
+      return existing == null
+          ? services.careRequests.create(CareRequestCreateRequest.fromForm(v))
+          : services.careRequests.update(CareRequestUpdateRequest.fromForm(
+              <String, dynamic>{...v, 'request_id': existing.id}));
+    },
   );
 }
 
@@ -124,13 +173,34 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
     fields: [
       InfoField('Customer', (r) => r.customerEmail, column: isAdmin),
       InfoField('Patient', (r) => r.patientName),
+      InfoField('Ladies / gents',
+          (r) => r.patientGender == null ? null : genderLabel(r.patientGender)),
+      InfoField('Patient age',
+          (r) => r.patientAge == null ? null : '${r.patientAge} yrs'),
+      InfoField('Doctor', (r) => r.doctorName),
       InfoField('Service', (r) => r.serviceName),
+      InfoField('Care basis', (r) => r.careBasis == null
+          ? null : careBasisLabel(r.careBasis), column: true),
+      InfoField('Patient stays', (r) => r.careLocation == null
+          ? null
+          : r.careLocation == 'CENTER'
+              ? 'Center: ${r.careCenterName ?? '-'}'
+              : careLocationLabel(r.careLocation)),
       InfoField('Address', (r) => r.addressDetails),
-      InfoField('Preferred date', (r) => Fmt.date(r.preferredDate),
+      InfoField('Start date', (r) => Fmt.date(r.preferredDate),
           column: true),
-      InfoField('Preferred time', (r) => Fmt.time(r.preferredTime)),
+      InfoField('Time', (r) => r.timeFrom == null
+          ? Fmt.time(r.preferredTime)
+          : '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}'),
       InfoField('Days', (r) => '${r.durationDays}', column: true),
+      InfoField('Caretaker food by', (r) => r.mealsBy == null
+          ? null : providedByLabel(r.mealsBy)),
+      InfoField('Caretaker stay by', (r) => r.accommodationBy == null
+          ? null : providedByLabel(r.accommodationBy)),
       InfoField('Amount', (r) => Fmt.money(r.estimatedAmount), column: true),
+      InfoField('Payment', (r) => r.paymentStatus == null
+          ? (paid.contains(r.id) ? 'Paid / waiting check' : 'Not paid')
+          : paymentStatusLabel(r.paymentStatus), column: true),
       InfoField('Medical condition', (r) => r.medicalCondition),
       InfoField('Injury details', (r) => r.injuryDetails),
       InfoField('Requirements', (r) => r.additionalRequirements),
@@ -138,7 +208,14 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
       InfoField('Rejection reason', (r) => r.rejectionReason),
       InfoField('Created', (r) => Fmt.dateTime(r.createdAt), column: true),
     ],
-    extra: (context, r) => CareStatusTimeline(status: r.status),
+    extra: (context, r) => Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        CareStatusTimeline(status: r.status),
+        if (isCustomer && r.caretakers.isNotEmpty)
+          AssignedCaretakersCard(request: r),
+      ],
+    ),
     actions: [
       if (isCustomer) ...[
         ItemAction(
@@ -154,7 +231,10 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
               r.status != 'CANCELLED' &&
               r.status != 'REJECTED' &&
               !paid.contains(r.id),
-          run: (context, r) => createPaymentForm(context, careRequestId: r.id),
+          run: (context, r) => showUpiPaySheet(context,
+              careRequestId: r.id,
+              amount: r.estimatedAmount,
+              title: '${r.serviceName} - ${r.patientName}'),
         ),
         ItemAction(
           label: 'Cancel request',

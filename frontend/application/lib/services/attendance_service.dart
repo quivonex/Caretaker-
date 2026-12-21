@@ -51,4 +51,9 @@ class AttendanceService extends BaseService {
 
   Future<List<AttendanceModel>> byCaretaker(int userId) =>
       fetchList(Endpoints.attendanceFilterCaretaker, AttendanceModel.fromJson, data: <String, dynamic>{'caretaker_id': userId});
+
+  /// One row per day of a weekly / monthly booking, newest last.
+  Future<List<DayAttendance>> byAssignment(int assignmentId) =>
+      fetchList(Endpoints.attendanceByAssignment, DayAttendance.fromJson,
+          data: <String, dynamic>{'assignment_id': assignmentId});
 }

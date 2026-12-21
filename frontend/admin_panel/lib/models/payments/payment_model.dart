@@ -17,6 +17,8 @@ class PaymentModel extends BaseModel {
     required this.amount,
     this.paymentMethod,
     required this.status,
+    this.utrNumber,
+    this.paidToName,
     this.transactionId,
     this.gatewayPaymentId,
     this.verificationReference,
@@ -43,6 +45,8 @@ class PaymentModel extends BaseModel {
   final String amount;
   final String? paymentMethod;
   final String status;
+  final String? utrNumber;
+  final String? paidToName;
   final String? transactionId;
   final String? gatewayPaymentId;
   final String? verificationReference;
@@ -70,6 +74,8 @@ class PaymentModel extends BaseModel {
         amount: asString(j['amount']),
         paymentMethod: asStringOrNull(j['payment_method']),
         status: asString(j['status']),
+        utrNumber: asStringOrNull(j['utr_number']),
+        paidToName: asStringOrNull(j['paid_to_name']),
         transactionId: asStringOrNull(j['transaction_id']),
         gatewayPaymentId: asStringOrNull(j['gateway_payment_id']),
         verificationReference: asStringOrNull(j['verification_reference']),

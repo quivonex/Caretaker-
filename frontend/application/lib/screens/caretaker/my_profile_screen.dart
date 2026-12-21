@@ -56,7 +56,23 @@ class CaretakerMyProfileScreen extends StatelessWidget {
         FormFieldSpec('phone', 'Mobile number',
             type: FieldType.phone, required: true, initial: c.phone),
         FormFieldSpec('date_of_birth', 'Date of birth',
-            type: FieldType.date, initial: c.dateOfBirth),
+            type: FieldType.date,
+            required: true,
+            initial: c.dateOfBirth,
+            validator: Validators.caretakerDob,
+            helper: 'Caretakers must be 18 to 45 years old.'),
+        FormFieldSpec('aadhaar_number', 'Aadhaar card number',
+            type: FieldType.phone,
+            required: true,
+            initial: c.aadhaarNumber,
+            maxLength: 12,
+            formatters: [digitsOnly],
+            validator: Validators.aadhaar),
+        FormFieldSpec('is_addicted', 'Addiction (alcohol, tobacco, drugs)',
+            type: FieldType.dropdown,
+            required: true,
+            initial: c.isAddicted,
+            options: addictionOptions),
         FormFieldSpec('gender', 'Gender',
             type: FieldType.dropdown,
             initial: (c.gender ?? '').isEmpty ? null : c.gender,
@@ -121,6 +137,26 @@ class CaretakerMyProfileScreen extends StatelessWidget {
             helper: 'Capital letters are added automatically, e.g. SBIN0001234'),
       ],
       onSubmit: (values, _) => api.updateMyProfileValues(values, null),
+    );
+    if (ok) await reload();
+  }
+
+  /// Non-criminal (police) certificate: number + file.
+  Future<void> _certificate(BuildContext context, CaretakerModel c,
+      Future<void> Function() reload) async {
+    final api = context.services.caretakers;
+    final ok = await showAppForm(
+      context,
+      title: 'Non-criminal certificate',
+      fields: [
+        FormFieldSpec('police_certificate_number', 'Certificate number',
+            initial: c.policeCertificateNumber),
+        FormFieldSpec('police_certificate', 'Certificate (photo or PDF)',
+            type: FieldType.file,
+            required: (c.policeCertificate ?? '').isEmpty,
+            helper: 'Police verification / character certificate.'),
+      ],
+      onSubmit: (values, file) => api.uploadPoliceCertificate(values, file),
     );
     if (ok) await reload();
   }
@@ -223,6 +259,9 @@ class CaretakerMyProfileScreen extends StatelessWidget {
                 ),
               ],
             );
+        final missingChecks = (c.aadhaarNumber ?? '').isEmpty ||
+            (c.policeCertificate ?? '').isEmpty ||
+            c.isAddicted == null;
         final missingBank = (c.upiId ?? '').isEmpty &&
             ((c.bankAccountNumber ?? '').isEmpty || (c.bankIfsc ?? '').isEmpty);
 
@@ -240,6 +279,18 @@ class CaretakerMyProfileScreen extends StatelessWidget {
                     : NetworkImage(AppConfig.mediaUrl(c.profilePhoto!)),
                 chip: StatusChip(c.verificationStatus),
               ),
+              if (missingChecks) ...[
+                const SizedBox(height: 12),
+                SimpleCard(
+                  color: AppColors.warningBg,
+                  onTap: () => (c.aadhaarNumber ?? '').isEmpty ||
+                          c.isAddicted == null
+                      ? _edit(context, c, reload)
+                      : _certificate(context, c, reload),
+                  child: const Text('Add your Aadhaar number, addiction '
+                      'details and non-criminal certificate to get verified.'),
+                ),
+              ],
               if (missingBank) ...[
                 const SizedBox(height: 12),
                 SimpleCard(
@@ -255,6 +306,9 @@ class CaretakerMyProfileScreen extends StatelessWidget {
                     () => _edit(context, c, reload)),
                 ProfileMenuItem(Icons.account_balance_rounded,
                     'Bank details & UPI', () => _bank(context, c, reload)),
+                ProfileMenuItem(Icons.verified_user_rounded,
+                    'Non-criminal certificate',
+                    () => _certificate(context, c, reload)),
                 ProfileMenuItem(Icons.event_available_rounded, 'My Attendance',
                     () => switchTab(context, '/attendance')),
                 ProfileMenuItem(Icons.bar_chart_rounded, 'My Performance',
@@ -268,6 +322,13 @@ class CaretakerMyProfileScreen extends StatelessWidget {
               section('Personal', [
                 ('Mobile', c.phone),
                 ('Date of birth', Fmt.date(c.dateOfBirth)),
+                ('Age', c.age == null ? null : '${c.age} years'),
+                ('Aadhaar', c.aadhaarMasked),
+                ('Addiction', addictionLabel(c.isAddicted)),
+                ('Non-criminal cert.',
+                    (c.policeCertificate ?? '').isEmpty
+                        ? 'Not uploaded'
+                        : 'Uploaded${(c.policeCertificateNumber ?? '').isEmpty ? '' : ' - ${c.policeCertificateNumber}'}'),
                 ('Gender', (c.gender ?? '').isEmpty ? null : Fmt.label(c.gender)),
                 ('Languages', c.languages),
               ]),

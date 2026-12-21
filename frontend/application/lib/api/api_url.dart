@@ -399,3 +399,41 @@ class TeamAdminUrls {
   static const String loginSendOtp = '/accounts/login/send-otp/';
   static const String loginVerifyOtp = '/accounts/login/verify-otp/';
 }
+
+/// Care centers, instrument catalog, commission and UPI payments.
+/// Agreed in project-files contracts/frontend-api-contract.md.
+class CareCenterUrls {
+  CareCenterUrls._();
+  static const String my = '/centers/my/';
+  static const String save = '/centers/save/';
+  static const String list = '/centers/list/';
+}
+
+class InstrumentItemUrls {
+  InstrumentItemUrls._();
+  static const String list = '/equipment/items/list/';
+  static const String create = '/equipment/items/create/';
+  static const String update = '/equipment/items/update/';
+  static const String delete = '/equipment/items/delete/';
+}
+
+class CommissionUrls {
+  CommissionUrls._();
+  static const String settings = '/payments/commission/settings/';
+  static const String settingsUpdate = '/payments/commission/settings/update/';
+  static const String due = '/payments/commission/due/';
+  static const String all = '/payments/commission/all/';
+  static const String razorpayCreateOrder =
+      '/payments/commission/razorpay/create-order/';
+  static const String razorpayVerify = '/payments/commission/razorpay/verify/';
+  static const String mark = '/payments/commission/mark/';
+}
+
+class UpiPaymentUrls {
+  UpiPaymentUrls._();
+  static const String payee = '/payments/payee/';
+  static const String submit = '/payments/upi/submit/';
+  static const String received = '/payments/received/';
+  static const String customerResponse = '/care-requests/customer-response/';
+  static const String attendanceByAssignment = '/attendance/by-assignment/';
+}

@@ -150,7 +150,27 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
         InfoField('Customer phone', (r) => r.customerPhone),
       ],
       InfoField('Patient', (r) => r.patientName),
+      InfoField('Ladies / gents', (r) => switch (r.patientGender) {
+            'FEMALE' => 'Ladies',
+            'MALE' => 'Gents',
+            _ => r.patientGender,
+          }),
+      InfoField('Patient age',
+          (r) => r.patientAge == null ? null : '${r.patientAge} yrs'),
+      InfoField('Doctor', (r) => r.doctorName),
       InfoField('Service', (r) => r.serviceName),
+      InfoField('Care basis', (r) => r.careBasis == null ? null : Fmt.label(r.careBasis)),
+      InfoField('Patient stays', (r) => r.careLocation == 'CENTER'
+          ? 'Caretaker center${r.careCenterName == null ? '' : ': ${r.careCenterName}'}'
+          : r.careLocation == null ? null : 'At home'),
+      InfoField('Duty time', (r) => r.timeFrom == null
+          ? null
+          : '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}'),
+      InfoField('Caretaker food by', (r) => r.mealsBy == null ? null : Fmt.label(r.mealsBy)),
+      InfoField('Caretaker stay by',
+          (r) => r.accommodationBy == null ? null : Fmt.label(r.accommodationBy)),
+      InfoField('Payment status',
+          (r) => r.paymentStatus == null ? null : Fmt.label(r.paymentStatus)),
       InfoField('Address', (r) => r.addressDetails),
       InfoField('Preferred date', (r) => Fmt.date(r.preferredDate),
           column: true),

@@ -79,6 +79,8 @@ ResourceConfig<PaymentModel> paymentConfig(BuildContext context) {
       InfoField('Customer', (p) => p.customerEmail, column: isAdmin),
       InfoField('Method', (p) => Fmt.label(p.paymentMethod), column: true),
       InfoField('Transaction ID', (p) => p.transactionId),
+      InfoField('UPI UTR', (p) => p.utrNumber),
+      InfoField('Paid to', (p) => p.paidToName),
       InfoField('Verification reference', (p) => p.verificationReference),
       InfoField('Verified by', (p) => p.verifiedByEmail),
       InfoField('Verified at', (p) => Fmt.dateTime(p.verifiedAt)),

@@ -32,3 +32,15 @@ List<String> asStringList(dynamic v) =>
 
 Map<String, int> asCountMap(dynamic v) =>
     asJson(v).map((key, value) => MapEntry(key, asInt(value)));
+
+/// Whole years between [dob] (ISO date) and today, or null.
+int? ageFromDob(String? dob) {
+  final d = dob == null ? null : DateTime.tryParse(dob);
+  if (d == null) return null;
+  final now = DateTime.now();
+  var years = now.year - d.year;
+  if (now.month < d.month || (now.month == d.month && now.day < d.day)) {
+    years--;
+  }
+  return years < 0 ? null : years;
+}

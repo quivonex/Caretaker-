@@ -592,4 +592,50 @@ class Endpoints {
       HttpMethod.post, TeamAdminUrls.loginSendOtp, requiresAuth: false);
   static const ApiEndpoint loginVerifyOtp = ApiEndpoint(
       HttpMethod.post, TeamAdminUrls.loginVerifyOtp, requiresAuth: false);
+
+  // care centers
+  static const ApiEndpoint centerMy =
+      ApiEndpoint(HttpMethod.post, CareCenterUrls.my);
+  static const ApiEndpoint centerSave =
+      ApiEndpoint(HttpMethod.post, CareCenterUrls.save);
+  static const ApiEndpoint centerList =
+      ApiEndpoint(HttpMethod.post, CareCenterUrls.list);
+
+  // instrument catalog
+  static const ApiEndpoint instrumentItemList =
+      ApiEndpoint(HttpMethod.post, InstrumentItemUrls.list);
+  static const ApiEndpoint instrumentItemCreate =
+      ApiEndpoint(HttpMethod.post, InstrumentItemUrls.create);
+  static const ApiEndpoint instrumentItemUpdate =
+      ApiEndpoint(HttpMethod.post, InstrumentItemUrls.update);
+  static const ApiEndpoint instrumentItemDelete =
+      ApiEndpoint(HttpMethod.post, InstrumentItemUrls.delete);
+
+  // commission to the super admin
+  static const ApiEndpoint commissionSettings =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.settings);
+  static const ApiEndpoint commissionSettingsUpdate =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.settingsUpdate);
+  static const ApiEndpoint commissionDue =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.due);
+  static const ApiEndpoint commissionAll =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.all);
+  static const ApiEndpoint commissionRazorpayCreateOrder =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.razorpayCreateOrder);
+  static const ApiEndpoint commissionRazorpayVerify =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.razorpayVerify);
+
+  // customer pays the caretaker admin by UPI QR
+  static const ApiEndpoint paymentsPayee =
+      ApiEndpoint(HttpMethod.post, UpiPaymentUrls.payee);
+  static const ApiEndpoint paymentsReceived =
+      ApiEndpoint(HttpMethod.post, UpiPaymentUrls.received);
+  static const ApiEndpoint commissionMark =
+      ApiEndpoint(HttpMethod.post, CommissionUrls.mark);
+  static const ApiEndpoint paymentsUpiSubmit =
+      ApiEndpoint(HttpMethod.post, UpiPaymentUrls.submit);
+  static const ApiEndpoint careRequestsCustomerResponse =
+      ApiEndpoint(HttpMethod.post, UpiPaymentUrls.customerResponse);
+  static const ApiEndpoint attendanceByAssignment =
+      ApiEndpoint(HttpMethod.post, UpiPaymentUrls.attendanceByAssignment);
 }

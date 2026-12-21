@@ -20,7 +20,7 @@ Json _addressFrom(Json v) => <String, dynamic>{
 class PatientCreateRequest extends ApiRequest {
   const PatientCreateRequest({
     required this.patientName,
-    required this.dateOfBirth,
+    this.dateOfBirth,
     required this.gender,
     this.relationship,
     this.phone,
@@ -28,12 +28,16 @@ class PatientCreateRequest extends ApiRequest {
     this.medicalCondition,
     this.allergies,
     this.specialInstructions,
+    this.age,
+    this.doctorName,
+    this.doctorPhone,
+    this.doctorHospital,
     this.isPrimary,
     this.address = const <String, dynamic>{},
   });
 
   final String patientName;
-  final String dateOfBirth;
+  final String? dateOfBirth;
   final String gender;
   final String? relationship;
   final String? phone;
@@ -41,13 +45,19 @@ class PatientCreateRequest extends ApiRequest {
   final String? medicalCondition;
   final String? allergies;
   final String? specialInstructions;
+  final int? age;
+  final String? doctorName;
+  final String? doctorPhone;
+  final String? doctorHospital;
   final bool? isPrimary;
   final Json address;
 
   /// Builds the request from form values keyed by backend field name.
   factory PatientCreateRequest.fromForm(Json v) => PatientCreateRequest(
     patientName: asString(v['patient_name']),
-    dateOfBirth: asString(v['date_of_birth']),
+    dateOfBirth: (v['date_of_birth'] ?? '').toString().isEmpty
+        ? null
+        : v['date_of_birth'].toString(),
     gender: asString(v['gender']),
     relationship: v['relationship']?.toString(),
     phone: v['phone']?.toString(),
@@ -55,6 +65,10 @@ class PatientCreateRequest extends ApiRequest {
     medicalCondition: v['medical_condition']?.toString(),
     allergies: v['allergies']?.toString(),
     specialInstructions: v['special_instructions']?.toString(),
+    age: asIntOrNull(v['age']),
+    doctorName: v['doctor_name']?.toString(),
+    doctorPhone: v['doctor_phone']?.toString(),
+    doctorHospital: v['doctor_hospital']?.toString(),
     isPrimary: v['is_primary'] as bool?,
     address: _addressFrom(v),
   );
@@ -70,6 +84,10 @@ class PatientCreateRequest extends ApiRequest {
     'medical_condition': medicalCondition,
     'allergies': allergies,
     'special_instructions': specialInstructions,
+    'age': age,
+    'doctor_name': doctorName,
+    'doctor_phone': doctorPhone,
+    'doctor_hospital': doctorHospital,
     'is_primary': isPrimary,
     ...address,
   });
@@ -87,6 +105,10 @@ class PatientUpdateRequest extends ApiRequest {
     this.medicalCondition,
     this.allergies,
     this.specialInstructions,
+    this.age,
+    this.doctorName,
+    this.doctorPhone,
+    this.doctorHospital,
     this.isPrimary,
     this.address = const <String, dynamic>{},
   });
@@ -101,6 +123,10 @@ class PatientUpdateRequest extends ApiRequest {
   final String? medicalCondition;
   final String? allergies;
   final String? specialInstructions;
+  final int? age;
+  final String? doctorName;
+  final String? doctorPhone;
+  final String? doctorHospital;
   final bool? isPrimary;
   final Json address;
 
@@ -116,6 +142,10 @@ class PatientUpdateRequest extends ApiRequest {
     medicalCondition: v['medical_condition']?.toString(),
     allergies: v['allergies']?.toString(),
     specialInstructions: v['special_instructions']?.toString(),
+    age: asIntOrNull(v['age']),
+    doctorName: v['doctor_name']?.toString(),
+    doctorPhone: v['doctor_phone']?.toString(),
+    doctorHospital: v['doctor_hospital']?.toString(),
     isPrimary: v['is_primary'] as bool?,
     address: _addressFrom(v),
   );
@@ -132,6 +162,10 @@ class PatientUpdateRequest extends ApiRequest {
     'medical_condition': medicalCondition,
     'allergies': allergies,
     'special_instructions': specialInstructions,
+    'age': age,
+    'doctor_name': doctorName,
+    'doctor_phone': doctorPhone,
+    'doctor_hospital': doctorHospital,
     'is_primary': isPrimary,
     ...address,
   });

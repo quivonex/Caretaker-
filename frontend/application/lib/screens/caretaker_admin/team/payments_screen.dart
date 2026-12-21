@@ -8,31 +8,42 @@ import '../../../widgets/common/status_chip.dart';
 import '../../../widgets/simple/simple_design.dart' show SimpleCard;
 import '../../shared/context_ext.dart';
 import '../../shared/payout_pay.dart';
+import 'commission_view.dart';
 import 'common.dart';
 
 /// Caretaker admin payments:
 /// 1. Customers: who paid, for which caretaker, paid / pending / due.
-/// 2. Caretakers: payouts given / pending, pay them.
+/// 2. UPI received: customer UPI payments to confirm.
+/// 3. Caretakers: payouts given / pending, pay them by UPI QR.
+/// 4. Commission: owed to the super admin, paid by Razorpay.
 class TeamPaymentsScreen extends StatelessWidget {
   const TeamPaymentsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 2,
+      length: 4,
       child: Column(
         children: [
           const Material(
             color: AppColors.surface,
-            child: TabBar(tabs: [
-              Tab(text: 'From customers'),
-              Tab(text: 'To caretakers'),
-            ]),
+            child: TabBar(
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              tabs: [
+                Tab(text: 'From customers'),
+                Tab(text: 'UPI to confirm'),
+                Tab(text: 'To caretakers'),
+                Tab(text: 'Commission'),
+              ],
+            ),
           ),
-          Expanded(
+          const Expanded(
             child: TabBarView(children: [
-              const _CustomerPayments(),
-              const TeamPayoutsView(),
+              _CustomerPayments(),
+              ReceivedUpiPaymentsView(),
+              TeamPayoutsView(),
+              CommissionDueView(),
             ]),
           ),
         ],

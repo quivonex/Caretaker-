@@ -26,6 +26,19 @@ class CareRequestModel extends BaseModel {
     this.customerName,
     this.customerPhone,
     this.caretakers = const [],
+    this.careBasis,
+    this.timeFrom,
+    this.timeTo,
+    this.careLocation,
+    this.careCenter,
+    this.careCenterName,
+    this.accommodationBy,
+    this.mealsBy,
+    this.patientAge,
+    this.patientGender,
+    this.doctorName,
+    this.contactVisible = false,
+    this.paymentStatus,
     required this.status,
     required this.adminNotes,
     required this.rejectionReason,
@@ -54,6 +67,31 @@ class CareRequestModel extends BaseModel {
   final String? customerName;
   final String? customerPhone;
   final List<Json> caretakers;
+
+  /// DAILY | WEEKLY | MONTHLY.
+  final String? careBasis;
+  final String? timeFrom;
+  final String? timeTo;
+
+  /// HOME | CENTER.
+  final String? careLocation;
+  final int? careCenter;
+  final String? careCenterName;
+
+  /// Who gives the caretaker a place to stay / food.
+  final String? accommodationBy;
+  final String? mealsBy;
+  final int? patientAge;
+  final String? patientGender;
+  final String? doctorName;
+
+  /// False until this caretaker accepted: the backend masks the phone.
+  final bool contactVisible;
+
+  /// Payment state of this request (PENDING, SUCCESS ... or null = unpaid).
+  final String? paymentStatus;
+
+  bool get isLongTerm => careBasis == 'WEEKLY' || careBasis == 'MONTHLY';
   final String status;
   final String adminNotes;
   final String rejectionReason;
@@ -83,6 +121,19 @@ class CareRequestModel extends BaseModel {
         customerName: asStringOrNull(j['customer_name']),
         customerPhone: asStringOrNull(j['customer_phone']),
         caretakers: asJsonList(j['caretakers']),
+        careBasis: asStringOrNull(j['care_basis']),
+        timeFrom: asStringOrNull(j['time_from']),
+        timeTo: asStringOrNull(j['time_to']),
+        careLocation: asStringOrNull(j['care_location']),
+        careCenter: asIntOrNull(j['care_center']),
+        careCenterName: asStringOrNull(j['care_center_name']),
+        accommodationBy: asStringOrNull(j['accommodation_by']),
+        mealsBy: asStringOrNull(j['meals_by']),
+        patientAge: asIntOrNull(j['patient_age']),
+        patientGender: asStringOrNull(j['patient_gender']),
+        doctorName: asStringOrNull(j['doctor_name']),
+        contactVisible: j['contact_visible'] == true || j['accepted_by_me'] == true,
+        paymentStatus: asStringOrNull(j['payment_status']),
         status: asString(j['status']),
         adminNotes: asString(j['admin_notes']),
         rejectionReason: asString(j['rejection_reason']),

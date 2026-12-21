@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../api/api_exception.dart';
 import '../../models/patients/patient_model.dart';
 import '../../models/request/patient_requests.dart';
 import '../../utils/constants.dart';
@@ -28,16 +29,40 @@ class CustomerPatientsScreen extends StatelessWidget {
       'date_of_birth',
       'Date of birth',
       type: FieldType.date,
-      required: true,
       initial: p?.dateOfBirth,
+      helper: 'Give the date of birth or the age.',
     ),
     FormFieldSpec(
       'gender',
-      'Gender',
+      'Patient is (ladies / gents)',
       type: FieldType.dropdown,
       required: true,
       initial: p?.gender,
-      options: choiceOptions(Choices.gender),
+      options: const [
+        Option('FEMALE', 'Ladies (female)'),
+        Option('MALE', 'Gents (male)'),
+        Option('OTHER', 'Other'),
+      ],
+    ),
+    FormFieldSpec(
+      'age',
+      'Age (years)',
+      type: FieldType.integer,
+      initial: p?.ageYears,
+      helper: 'Filled from the date of birth if left empty.',
+    ),
+    FormFieldSpec('doctor_name', "Patient's doctor", initial: p?.doctorName),
+    FormFieldSpec(
+      'doctor_phone',
+      "Doctor's phone",
+      type: FieldType.phone,
+      initial: p?.doctorPhone,
+      validator: Validators.phone,
+    ),
+    FormFieldSpec(
+      'doctor_hospital',
+      'Hospital / clinic',
+      initial: p?.doctorHospital,
     ),
     FormFieldSpec(
       'relationship',
@@ -128,10 +153,17 @@ class CustomerPatientsScreen extends StatelessWidget {
         load: api.patients,
         emptyMessage: 'Add a patient to request care.',
         titleOf: (p) => '${p.patientName}${p.isPrimary ? ' (primary)' : ''}',
-        subtitleOf: (p) =>
-            '${Fmt.label(p.gender)} - born ${Fmt.date(p.dateOfBirth)}',
+        subtitleOf: (p) => '${genderLabel(p.gender)}'
+            '${p.ageYears == null ? '' : ' - ${p.ageYears} yrs'}'
+            '${(p.doctorName ?? '').isEmpty ? '' : ' - Dr. ${p.doctorName}'}',
         fields: [
-          InfoField('Gender', (p) => Fmt.label(p.gender), column: true),
+          InfoField('Ladies / gents', (p) => genderLabel(p.gender),
+              column: true),
+          InfoField('Age', (p) => p.ageYears == null ? null : '${p.ageYears}',
+              column: true),
+          InfoField('Doctor', (p) => p.doctorName),
+          InfoField('Doctor phone', (p) => p.doctorPhone),
+          InfoField('Hospital / clinic', (p) => p.doctorHospital),
           InfoField(
             'Date of birth',
             (p) => Fmt.date(p.dateOfBirth),
@@ -192,8 +224,14 @@ class CustomerPatientsScreen extends StatelessWidget {
               context,
               title: 'New patient',
               fields: _fields(null, context.lookup),
-              onSubmit: (values, _) =>
-                  api.add(PatientCreateRequest.fromForm(values)),
+              onSubmit: (values, _) async {
+                if ('${values['date_of_birth'] ?? ''}'.isEmpty &&
+                    '${values['age'] ?? ''}'.isEmpty) {
+                  throw const ApiException(
+                      'Give the date of birth or the age of the patient.');
+                }
+                return api.add(PatientCreateRequest.fromForm(values));
+              },
             ),
           ),
         ],

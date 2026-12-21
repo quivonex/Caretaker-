@@ -46,6 +46,21 @@ class CaretakerService extends BaseService {
     return _save(Endpoints.caretakersMyProfileUpdate, data, photo);
   }
 
+  /// Caretaker uploads the non-criminal (police) certificate.
+  Future<String> uploadPoliceCertificate(Json values, UploadFile? file) async =>
+      (await api.call(Endpoints.caretakersMyProfileUpdate,
+              data: <String, dynamic>{
+                for (final e in values.entries)
+                  if (e.key != 'police_certificate' &&
+                      e.value != null &&
+                      '${e.value}'.trim().isNotEmpty)
+                    e.key: e.value,
+              },
+              file: file,
+              fileField: 'police_certificate'))
+          .message ??
+      'Saved';
+
   Future<String> delete(int id) =>
       send(Endpoints.caretakersDelete, <String, dynamic>{'caretaker_id': id});
 

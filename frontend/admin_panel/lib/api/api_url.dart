@@ -373,3 +373,12 @@ class EquipmentUrls {
   static const String cancel = '/equipment/cancel/';
   static const String updateStatus = '/equipment/update-status/';
 }
+
+/// Commission the caretaker admins pay the super admin.
+class CommissionUrls {
+  CommissionUrls._();
+  static const String settings = '/payments/commission/settings/';
+  static const String settingsUpdate = '/payments/commission/settings/update/';
+  static const String all = '/payments/commission/all/';
+  static const String mark = '/payments/commission/mark/';
+}
