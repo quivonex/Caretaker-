@@ -6,7 +6,10 @@ import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/cards/report_data_view.dart';
 import '../../api/api_exception.dart';
+import '../../utils/app_colors.dart';
 import '../../widgets/dialogs/dialogs.dart';
+import '../../widgets/simple/motion.dart';
+import '../../widgets/simple/simple_design.dart' show IconTile;
 import '../../widgets/tables/resource_config.dart';
 import 'context_ext.dart';
 import 'prompts.dart';
@@ -69,7 +72,6 @@ ResourceConfig<ReportModel> reportConfig(BuildContext context) {
 
 const _navy = Color(0xFF0A4F49);
 const _blue = Color(0xFF2BAE9F);
-const _gold = Color(0xFFB7AA8E);
 const _ice = Color(0xFFEDF6F5);
 
 Future<DateTimeRange?> showReportRangeDialog(
@@ -135,110 +137,39 @@ Widget _panel({required Widget child}) => Dialog(
 );
 
 Widget _header(BuildContext context, String title, String subtitle,
-    IconData icon, {bool light = false, bool busy = false}) => Container(
-  decoration: BoxDecoration(
-    gradient: LinearGradient(colors: light
-        ? const [Colors.white, Color(0xFFBFE2DD)]
-        : const [_navy, Color(0xFF0B9586)]),
-  ),
-  child: Stack(children: [
-    if (light)
-      const Positioned.fill(child: CustomPaint(painter: _ReportHeaderPainter())),
-    Padding(
-      padding: const EdgeInsets.all(16),
-      child: Row(children: [
-        Expanded(child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('REPORT MANAGEMENT', style: TextStyle(
-                color: light ? _blue : const Color(0xFFBFE2DD),
-                fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: .7)),
-            const SizedBox(height: 5),
-            Text(title, style: TextStyle(color: light ? _navy : Colors.white,
-                fontSize: 21, fontWeight: FontWeight.w800)),
-            const SizedBox(height: 5),
-            Container(width: 38, height: 3, color: _gold),
-            const SizedBox(height: 6),
-            Text(subtitle, style: TextStyle(fontSize: 12,
-                color: light ? _navy : const Color(0xFFE5EFEE))),
-          ],
-        )),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: const Color(0xFF4C7973),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFBFE2DD))),
-          child: Icon(icon, color: Colors.white, size: 28),
-        ),
-        IconButton(onPressed: busy ? null : () => Navigator.pop(context),
-            icon: const Icon(Icons.close, color: Colors.white, size: 20)),
-      ]),
-    ),
+    IconData icon, {bool light = false, bool busy = false}) => Padding(
+  padding: const EdgeInsets.fromLTRB(16, 14, 6, 0),
+  child: Row(children: [
+    IconTile(icon, size: 40, color: light ? Accents.orange : Accents.violet),
+    const SizedBox(width: 12),
+    Expanded(child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(title, style: const TextStyle(color: AppColors.text,
+            fontSize: 18, fontWeight: FontWeight.w700)),
+        Text(subtitle, style: const TextStyle(fontSize: 12,
+            color: AppColors.textMuted)),
+      ],
+    )),
+    IconButton(onPressed: busy ? null : () => Navigator.pop(context),
+        icon: const Icon(Icons.close_rounded, size: 20)),
   ]),
 );
 
-class _ReportHeaderPainter extends CustomPainter {
-  const _ReportHeaderPainter();
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final curve = Path()..moveTo(w * .76, 0)
-      ..quadraticBezierTo(w * .59, h * .52, w * .69, h);
-    final panel = Path.from(curve)..lineTo(w, h)..lineTo(w, 0)..close();
-    canvas.drawPath(panel, Paint()..shader = const LinearGradient(
-        colors: [Color(0xFF48867E), _navy]).createShader(Offset.zero & size));
-    canvas.drawPath(curve, Paint()..color = _gold..style = PaintingStyle.stroke
-      ..strokeWidth = 3);
-  }
-  @override
-  bool shouldRepaint(covariant _ReportHeaderPainter oldDelegate) => false;
-}
-
 Widget _primary(String label, IconData icon, VoidCallback? onTap,
-    {bool busy = false}) => Material(
-  color: Colors.transparent,
-  borderRadius: BorderRadius.circular(12),
-  child: Ink(
-    decoration: BoxDecoration(
-      gradient: LinearGradient(colors: onTap == null && !busy
-          ? const [Color(0xFF899F9C), Color(0xFFAABAB8)]
-          : const [Color(0xFF0B9586), _navy]),
-      borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: _blue, width: 2),
-      boxShadow: const [BoxShadow(color: Color(0x330A4F49),
-          blurRadius: 7, offset: Offset(0, 3))],
-    ),
-    child: InkWell(
-      borderRadius: BorderRadius.circular(12),
-      onTap: onTap,
-      child: Container(
-        margin: const EdgeInsets.all(3),
-        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: Colors.white)),
-        child: Center(child: busy
-            ? const SizedBox(width: 19, height: 19, child: CircularProgressIndicator(
-            strokeWidth: 2, color: Colors.white))
-            : FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min,
-            children: [Icon(icon, color: Colors.white, size: 19),
-              const SizedBox(width: 6), Text(label, style: const TextStyle(
-                  color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14))])),
-        ),
-      ),
-    ),
-  ),
+    {bool busy = false}) => FilledButton.icon(
+  onPressed: onTap,
+  style: FilledButton.styleFrom(minimumSize: const Size(0, 46)),
+  icon: busy
+      ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(
+          strokeWidth: 2, color: Colors.white))
+      : Icon(icon, size: 19),
+  label: FittedBox(fit: BoxFit.scaleDown, child: Text(label)),
 );
 
 Widget _secondary(String label, VoidCallback? onTap) => OutlinedButton(
   onPressed: onTap,
-  style: OutlinedButton.styleFrom(
-    foregroundColor: _navy, backgroundColor: _ice,
-    minimumSize: const Size(0, 46),
-    side: const BorderSide(color: Color(0xFFAFC4C1)),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-  ),
+  style: OutlinedButton.styleFrom(minimumSize: const Size(0, 46)),
   child: Text(label),
 );
 

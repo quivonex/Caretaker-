@@ -10,7 +10,8 @@ import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/navigation/nav_item.dart';
 import '../../widgets/simple/showcase_dashboard.dart' show NavigateCallRow;
-import '../../widgets/simple/simple_design.dart' show SimpleCard;
+import '../../widgets/simple/motion.dart';
+import '../../widgets/simple/simple_design.dart' show IconTile, SimpleCard;
 import '../../widgets/text_fields/form_field_spec.dart';
 import '../shared/context_ext.dart';
 
@@ -207,8 +208,19 @@ class JobCard extends StatelessWidget {
         value == null || value.isEmpty
             ? const SizedBox.shrink()
             : Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Text.rich(
+                padding: const EdgeInsets.only(top: 6),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: IconTile(_jobIcons[label]?.$1 ?? iconForLabel(label),
+                          size: 24,
+                          color: _jobIcons[label]?.$2 ?? Accents.forText(label)),
+                    ),
+                    Expanded(child: Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Text.rich(
                   TextSpan(children: [
                     TextSpan(
                         text: '$label ',
@@ -216,6 +228,9 @@ class JobCard extends StatelessWidget {
                     TextSpan(text: value),
                   ]),
                   style: t.bodyMedium?.copyWith(color: AppColors.text),
+                ),
+                    )),
+                  ],
                 ),
               );
     final time = [
@@ -230,8 +245,11 @@ class JobCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
+              IconTile(Icons.personal_injury_outlined,
+                  size: 38, color: AppColors.status(j.status)),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text.rich(
                   TextSpan(children: [
@@ -318,6 +336,17 @@ class JobCard extends StatelessWidget {
     );
   }
 }
+
+final _jobIcons = <String, (IconData, Color)>{
+  'Service': (Icons.volunteer_activism_outlined, Accents.teal),
+  'Time:': (Icons.schedule_rounded, Accents.blue),
+  'Duration:': (Icons.timer_outlined, Accents.violet),
+  'Address:': (Icons.place_outlined, Accents.pink),
+  'Condition:': (Icons.healing_outlined, Accents.red),
+  'Family:': (Icons.family_restroom_rounded, Accents.orange),
+  'Admin note:': (Icons.sticky_note_2_outlined, Accents.amber),
+  'Work:': (Icons.task_alt_rounded, Accents.green),
+};
 
 class _Tag extends StatelessWidget {
   const _Tag(this.text, this.color);

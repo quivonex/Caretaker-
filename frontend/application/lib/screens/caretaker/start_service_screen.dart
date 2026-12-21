@@ -8,7 +8,8 @@ import '../../services/live_location.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/async_view.dart';
-import '../../widgets/simple/simple_design.dart' show SimpleCard;
+import '../../widgets/simple/motion.dart';
+import '../../widgets/simple/simple_design.dart' show IconTile, SimpleCard;
 import '../../widgets/simple/simple_list.dart';
 import '../shared/context_ext.dart';
 
@@ -94,18 +95,20 @@ class _StartServicePageState extends State<StartServicePage> {
   Widget _section(String title, IconData icon, List<Widget> children) {
     final t = Theme.of(context).textTheme;
     return Padding(
-      padding: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.only(bottom: 10),
       child: SimpleCard(
+        hover: false,
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Row(children: [
-              Icon(icon, color: AppColors.primary, size: 20),
+              IconTile(icon, size: 28, color: Accents.of(icon)),
               const SizedBox(width: 8),
               Text(title,
                   style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
             ]),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             ...children,
           ],
         ),
@@ -171,7 +174,8 @@ class _StartServicePageState extends State<StartServicePage> {
                       controller: _location,
                       decoration: InputDecoration(
                         labelText: 'End location',
-                        prefixIcon: const Icon(Icons.location_on_outlined),
+                        isDense: true,
+                      prefixIcon: const Icon(Icons.location_on_outlined, color: Accents.pink),
                         suffixIcon: IconButton(
                           tooltip: 'Use my location',
                           icon: _locating
@@ -190,7 +194,8 @@ class _StartServicePageState extends State<StartServicePage> {
                       maxLines: 3,
                       decoration: const InputDecoration(
                           labelText: 'What was done (notes)',
-                          prefixIcon: Icon(Icons.notes_rounded)),
+                          isDense: true,
+                        prefixIcon: Icon(Icons.notes_rounded, color: Accents.blue)),
                     ),
                     const SizedBox(height: 14),
                     FilledButton.icon(
@@ -219,9 +224,9 @@ class _StartServicePageState extends State<StartServicePage> {
                 Text(
                     'Check in for today first, then choose the job and start. '
                     'Your admin sees the start time and place.',
-                    style: t.bodyMedium),
-                const SizedBox(height: 14),
-                _section('1. Choose the job', Icons.badge_outlined, [
+                    style: t.bodySmall),
+                const SizedBox(height: 10),
+                _section('Choose the job', Icons.badge_outlined, [
                   if (jobs.isEmpty)
                     const EmptyCard('No accepted jobs. Accept a job first.',
                         icon: Icons.work_off_outlined),
@@ -241,7 +246,8 @@ class _StartServicePageState extends State<StartServicePage> {
                           borderRadius: BorderRadius.circular(12),
                           onTap: () => setState(() => _job = j.id),
                           child: Padding(
-                            padding: const EdgeInsets.all(12),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 10, vertical: 8),
                             child: Row(
                               children: [
                                 Icon(
@@ -273,12 +279,13 @@ class _StartServicePageState extends State<StartServicePage> {
                       ),
                     ),
                 ]),
-                _section('2. Location and notes', Icons.location_on_outlined, [
+                _section('Location and notes', Icons.location_on_outlined, [
                   TextField(
                     controller: _location,
                     decoration: InputDecoration(
                       labelText: 'Start location',
-                      prefixIcon: const Icon(Icons.location_on_outlined),
+                      isDense: true,
+                      prefixIcon: const Icon(Icons.location_on_outlined, color: Accents.pink),
                       suffixIcon: IconButton(
                         tooltip: 'Use my location',
                         icon: _locating
@@ -297,7 +304,8 @@ class _StartServicePageState extends State<StartServicePage> {
                     maxLines: 2,
                     decoration: const InputDecoration(
                         labelText: 'Notes (optional)',
-                        prefixIcon: Icon(Icons.notes_rounded)),
+                        isDense: true,
+                        prefixIcon: Icon(Icons.notes_rounded, color: Accents.blue)),
                   ),
                 ]),
                 FilledButton.icon(

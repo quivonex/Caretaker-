@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../utils/app_colors.dart';
 import '../common/icon_badge.dart';
+import '../simple/motion.dart';
 import 'premium_card.dart';
 
 /// Detail rows with an icon tile, a label and a value.
@@ -59,16 +60,16 @@ class InfoCard extends StatelessWidget {
           for (var i = 0; i < rows.length; i++) ...[
             if (i > 0)
               const Padding(
-                padding: EdgeInsets.only(left: 74, right: 16),
+                padding: EdgeInsets.only(left: 54, right: 12),
                 child: Divider(),
               ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               child: Row(
                 children: [
                   IconBadge(_iconFor(rows[i].key),
-                      color: AppColors.primary, size: 44),
-                  const SizedBox(width: 14),
+                      color: Accents.all[i % Accents.all.length], size: 32),
+                  const SizedBox(width: 10),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,8 +80,10 @@ class InfoCard extends StatelessWidget {
                         SelectableText(rows[i].value,
                             style: Theme.of(context)
                                 .textTheme
-                                .titleMedium
-                                ?.copyWith(fontWeight: FontWeight.w500)),
+                                .bodyMedium
+                                ?.copyWith(
+                                    color: AppColors.text,
+                                    fontWeight: FontWeight.w500)),
                       ],
                     ),
                   ),

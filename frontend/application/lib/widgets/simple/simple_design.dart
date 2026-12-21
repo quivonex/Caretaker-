@@ -17,6 +17,7 @@ import '../common/app_scope.dart';
 import '../common/async_view.dart';
 import '../dialogs/logout.dart';
 import '../navigation/nav_item.dart';
+import 'motion.dart';
 
 const String _logout = 'logout';
 
@@ -24,7 +25,8 @@ const String _logout = 'logout';
 // Building blocks
 // ---------------------------------------------------------------------------
 
-/// Flat white card with a thin border.
+/// White card with a faint border. Lifts a little on hover, presses in on
+/// tap and fades in the first time it is shown.
 class SimpleCard extends StatelessWidget {
   const SimpleCard({
     super.key,
@@ -32,27 +34,35 @@ class SimpleCard extends StatelessWidget {
     this.onTap,
     this.padding = const EdgeInsets.all(16),
     this.color = AppColors.surface,
+    this.hover = true,
+    this.animate = true,
   });
 
   final Widget child;
   final VoidCallback? onTap;
   final EdgeInsetsGeometry padding;
   final Color color;
+  final bool hover;
+  final bool animate;
 
   @override
   Widget build(BuildContext context) {
-    return Material(
+    Widget card = Material(
       color: color,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.border),
+        side: BorderSide(color: AppColors.border.withValues(alpha: .75)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
         onTap: onTap,
+        hoverColor: AppColors.primary.withValues(alpha: .03),
         child: Padding(padding: padding, child: child),
       ),
     );
+    if (hover) card = HoverLift(press: onTap != null, child: card);
+    if (animate) card = FadeInUp(child: card);
+    return card;
   }
 }
 
@@ -726,24 +736,29 @@ class QuickAction {
   final String? hint;
 }
 
-/// Rounded square icon on a light teal background.
+/// Rounded square icon on a light tint. Without [color] each icon gets its
+/// own stable accent colour, so lists are colourful.
 class IconTile extends StatelessWidget {
-  const IconTile(this.icon, {super.key, this.size = 44});
+  const IconTile(this.icon, {super.key, this.size = 44, this.color});
 
   final IconData icon;
   final double size;
+  final Color? color;
 
   @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(
-      color: AppColors.tonal,
-      borderRadius: BorderRadius.circular(size * 0.28),
-      border: Border.all(color: AppColors.tonalBorder),
-    ),
-    child: Icon(icon, color: AppColors.primary, size: size * 0.52),
-  );
+  Widget build(BuildContext context) {
+    final c = color ?? Accents.of(icon);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: Accents.soft(c),
+        borderRadius: BorderRadius.circular(size * 0.28),
+        border: Border.all(color: c.withValues(alpha: .18)),
+      ),
+      child: Icon(icon, color: c, size: size * 0.52),
+    );
+  }
 }
 
 /// The main actions of a home page as one card of easy-to-read rows:
@@ -1182,16 +1197,17 @@ class ProfileHeaderCard extends StatelessWidget {
               radius: 34,
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
-              backgroundImage: photo,
-              child: photo == null
-                  ? Text(
-                      initials,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    )
-                  : null,
+              // The photo covers the initials; if it fails to load the
+              // initials stay visible.
+              foregroundImage: photo,
+              onForegroundImageError: photo == null ? null : (_, __) {},
+              child: Text(
+                initials,
+                style: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
             ),
           ),
           const SizedBox(width: 16),

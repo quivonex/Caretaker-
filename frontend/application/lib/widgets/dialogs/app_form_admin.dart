@@ -9,6 +9,8 @@ import '../../utils/upload_picker.dart';
 import '../app_bars/page_header.dart';
 import '../buttons/primary_button.dart';
 import '../text_fields/form_field_spec.dart';
+import '../simple/motion.dart';
+import '../simple/simple_design.dart' show IconTile;
 import 'dialogs.dart';
 
 typedef FormSubmit = Future<String> Function(Json values, UploadFile? file);
@@ -438,6 +440,8 @@ class _AppFormState extends State<AppForm> {
                 : null),
         errorMaxLines: 4,
         suffixIcon: suffix,
+        isDense: true,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       );
 
   String _hint(FormFieldSpec field) {
@@ -471,6 +475,12 @@ class _AppFormState extends State<AppForm> {
       return Icons.currency_rupee_rounded;
     }
     if (has('name')) return Icons.person_outline_rounded;
+    if (field.type != FieldType.date &&
+        field.type != FieldType.dateTime &&
+        field.type != FieldType.time) {
+      final guess = iconForLabel('${field.name} ${field.label}');
+      if (guess != Icons.label_outline_rounded) return guess;
+    }
     return switch (field.type) {
       FieldType.date || FieldType.dateTime => Icons.calendar_month_rounded,
       FieldType.time => Icons.schedule_rounded,
@@ -482,21 +492,20 @@ class _AppFormState extends State<AppForm> {
     };
   }
 
-  /// A field with a teal icon on the left and its label above it.
-  Widget _labelled(FormFieldSpec field) {
+  /// A field with its label above it and a small colourful icon before
+  /// the label. [index] picks the colour so neighbouring fields differ.
+  Widget _labelled(FormFieldSpec field, int index) {
     if (field.type == FieldType.toggle) return _build(field);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final color = Accents.all[index % Accents.all.length];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 30, right: 12),
-          child: Icon(_iconFor(field), color: AppColors.primary, size: 24),
-        ),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text.rich(
+        Row(
+          children: [
+            IconTile(_iconFor(field), size: 26, color: color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text.rich(
                 TextSpan(children: [
                   TextSpan(text: field.label),
                   if (field.required)
@@ -504,13 +513,16 @@ class _AppFormState extends State<AppForm> {
                         text: ' *',
                         style: TextStyle(color: AppColors.danger)),
                 ]),
-                style: Theme.of(context).textTheme.titleSmall,
+                style: Theme.of(context)
+                    .textTheme
+                    .labelLarge
+                    ?.copyWith(color: AppColors.text),
               ),
-              const SizedBox(height: 6),
-              _build(field),
-            ],
-          ),
+            ),
+          ],
         ),
+        const SizedBox(height: 6),
+        _build(field),
       ],
     );
   }
@@ -986,25 +998,34 @@ class _AppFormState extends State<AppForm> {
               children: [
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                    padding: const EdgeInsets.fromLTRB(14, 10, 14, 6),
                     child: _notification ? Container(
                       padding: const EdgeInsets.all(18),
                       decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.8), borderRadius: BorderRadius.circular(24), border: Border.all(color: const Color(0xFFD9E8E5))),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final field in widget.fields) _notificationField(field)]),
-                    ) : Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        for (final field in widget.fields) ...[
-                          _labelled(field),
-                          const SizedBox(height: 16),
+                    ) : Container(
+                      padding: const EdgeInsets.fromLTRB(14, 14, 14, 2),
+                      decoration: BoxDecoration(
+                        color: AppColors.surface,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                            color: AppColors.border.withValues(alpha: .8)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          for (var i = 0; i < widget.fields.length; i++) ...[
+                            _labelled(widget.fields[i], i),
+                            const SizedBox(height: 12),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),
                 // The error and the button stay visible above the keyboard.
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(20, 8, 20, 14),
+                  padding: const EdgeInsets.fromLTRB(14, 6, 14, 12),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [

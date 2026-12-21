@@ -9,6 +9,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../../widgets/common/async_view.dart';
 import '../../widgets/navigation/nav_item.dart';
+import '../../widgets/simple/motion.dart';
 import '../../widgets/simple/showcase_dashboard.dart';
 import '../shared/context_ext.dart';
 import 'jobs_screen.dart';
@@ -220,18 +221,18 @@ class CaretakerDashboardScreen extends StatelessWidget {
             ]),
             const ShowTitle('Quick Actions', link: null),
             const QuickActionsGrid([
-              QuickItem(Icons.badge_outlined, 'My Jobs', AppColors.primary,
+              QuickItem(Icons.badge_outlined, 'My Jobs', Accents.teal,
                   path: '/assignments'),
               QuickItem(Icons.how_to_reg_outlined, 'Attendance',
-                  AppColors.info, path: '/attendance'),
-              QuickItem(Icons.timeline_rounded, 'Tracking', AppColors.success,
+                  Accents.blue, path: '/attendance'),
+              QuickItem(Icons.timeline_rounded, 'Tracking', Accents.violet,
                   path: '/service-tracking'),
               QuickItem(Icons.account_balance_wallet_outlined, 'Payments',
-                  AppColors.orangeAccent, path: '/payouts'),
+                  Accents.green, path: '/payouts'),
               QuickItem(Icons.schedule_rounded, 'Availability',
-                  AppColors.primary, path: '/availability'),
+                  Accents.cyan, path: '/availability'),
               QuickItem(Icons.star_outline_rounded, 'Ratings',
-                  AppColors.orangeAccent, path: '/ratings'),
+                  Accents.amber, path: '/ratings'),
             ]),
           ],
         );

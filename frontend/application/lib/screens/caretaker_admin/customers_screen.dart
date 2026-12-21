@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
-import '../../widgets/common/filter_pill.dart';
 
 import '../../api/api_exception.dart';
 import '../../models/customer/customer_summary.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/loaders/state_views.dart';
+import '../../widgets/simple/motion.dart';
+import '../../widgets/simple/simple_design.dart' show SimpleCard;
+import '../../widgets/simple/simple_list.dart';
 import '../../widgets/tables/resource_config.dart';
 import '../../widgets/tables/resource_detail.dart';
 import '../shared/customer_resources.dart';
 
-const _purple = Color(0xFF0D726A);
-const _dark = Color(0xFF0A4F49);
-const _lavender = Color(0xFFBFE2DD);
-const _gradient = LinearGradient(
-  begin: Alignment.topLeft,
-  end: Alignment.bottomRight,
-  colors: [Color(0xFF0B9586), _purple, _dark],
-);
+/// Filters of the customer list.
+const _filters = <(String, String)>[
+  ('REQUESTS', 'Has care requests'),
+  ('PLANS', 'Has subscriptions'),
+  ('PAYMENTS', 'Has payments'),
+];
 
 class AdminCustomersScreen extends StatefulWidget {
   const AdminCustomersScreen({super.key});
@@ -37,6 +37,7 @@ class _AdminCustomersScreenState extends State<AdminCustomersScreen> {
   int _visible = _pageSize;
   int _request = 0;
   bool _initialized = false;
+  String? _filter;
 
   @override
   void didChangeDependencies() {
@@ -82,9 +83,16 @@ class _AdminCustomersScreenState extends State<AdminCustomersScreen> {
     if (items == null) return null;
 
     final query = _search.text.trim().toLowerCase();
-    if (query.isEmpty) return items;
-
     return items.where((item) {
+      switch (_filter) {
+        case 'REQUESTS':
+          if (item.careRequests == 0) return false;
+        case 'PLANS':
+          if (item.subscriptions == 0) return false;
+        case 'PAYMENTS':
+          if (item.payments == 0) return false;
+      }
+      if (query.isEmpty) return true;
       final text = <String>[
         '${item.id}',
         _config.titleOf(item),
@@ -118,29 +126,26 @@ class _AdminCustomersScreenState extends State<AdminCustomersScreen> {
     }
   }
 
-  Widget _header(int? count) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _CustomerHero(total: _items?.length),
-        const SizedBox(height: 14),
-        const _ViewOnlyNotice(),
-        const SizedBox(height: 12),
-        SearchFilterBar(
-          controller: _search, hintText: 'Search customers…',
-          onChanged: (_) => setState(() => _visible = _pageSize), onRefresh: _reload,
-          options: [
-          ],
-        ),
-        const SizedBox(height: 13),
-        _CustomerSection(
-          title: _search.text.trim().isEmpty
-              ? 'Customers'
-              : 'Matching Customers',
-          count: count,
-        ),
-        const SizedBox(height: 12),
-      ],
+  Widget _header() {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: FilterSearchBar(
+        controller: _search,
+        hint: 'Search customers',
+        onSearch: (_) => setState(() => _visible = _pageSize),
+        onRefresh: _reload,
+        activeLabel: _filter == null
+            ? null
+            : _filters.firstWhere((f) => f.$1 == _filter).$2,
+        choices: [
+          for (final f in _filters)
+            FilterChoice(f.$2, selected: _filter == f.$1),
+        ],
+        onPick: (i) => setState(() {
+          _filter = i < 0 ? null : _filters[i].$1;
+          _visible = _pageSize;
+        }),
+      ),
     );
   }
 
@@ -166,31 +171,29 @@ class _AdminCustomersScreenState extends State<AdminCustomersScreen> {
       );
     } else if (all.isEmpty) {
       final searching = _search.text.trim().isNotEmpty;
-      state = _CustomerEmpty(
-        title: searching ? 'No matching customers.' : _config.emptyMessage,
-        message: searching
-            ? 'Try changing your search text.'
-            : 'Customer activity will appear here.',
-        onRefresh: _reload,
+      state = EmptyCard(
+        searching || _filter != null
+            ? 'No matching customers. Try another search or filter.'
+            : _config.emptyMessage,
+        icon: Icons.people_outline,
       );
     } else {
       state = null;
     }
 
     return RefreshIndicator(
-      color: _purple,
       onRefresh: _reload,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
         itemCount: 1 + (state != null ? 1 : shown.length + (more ? 1 : 0)),
         itemBuilder: (context, index) {
-          if (index == 0) return _header(all?.length);
+          if (index == 0) return _header();
           if (state != null) return state;
           if (index <= shown.length) {
             final item = shown[index - 1];
             return Padding(
-              padding: const EdgeInsets.only(bottom: 13),
+              padding: const EdgeInsets.only(bottom: 10),
               child: _CustomerRecord(
                 item: item,
                 onTap: () => _open(item),
@@ -211,709 +214,77 @@ class _AdminCustomersScreenState extends State<AdminCustomersScreen> {
   }
 }
 
-class _ViewOnlyNotice extends StatelessWidget {
-  const _ViewOnlyNotice();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xFFDCE8E6),
-        borderRadius: BorderRadius.circular(13),
-        border: Border.all(color: const Color(0xFFA7C5C1)),
-      ),
-      child: const Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.info_outline_rounded, color: _purple, size: 20),
-          SizedBox(width: 9),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'View only',
-                  style: TextStyle(
-                    color: _dark,
-                    fontWeight: FontWeight.w800,
-                    fontSize: 12,
-                  ),
-                ),
-                SizedBox(height: 3),
-                Text(
-                  'Only customers with care requests, subscriptions or payments are shown. A complete customer list is not available.',
-                  style: TextStyle(
-                    color: AppColors.textMuted,
-                    fontSize: 11,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _RaisedSurface extends StatelessWidget {
-  const _RaisedSurface({
-    required this.child,
-    this.color = _purple,
-    this.elevation = 4,
-    this.onTap,
-  });
-
-  final Widget child;
-  final Color color;
-  final double elevation;
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(17);
-    return Container(
-      padding: EdgeInsets.only(bottom: elevation),
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: LinearGradient(
-          colors: [
-            Color.lerp(color, Colors.black, 0.18)!,
-            Color.lerp(color, Colors.white, 0.30)!,
-          ],
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.22),
-            blurRadius: 14,
-            offset: const Offset(0, 5),
-          ),
-        ],
-      ),
-      child: Material(
-        color: Colors.white,
-        borderRadius: radius,
-        clipBehavior: Clip.antiAlias,
-        child: Ink(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Colors.white,
-                Color.lerp(color, Colors.white, 0.91)!,
-              ],
-            ),
-            border: Border.all(
-              color: color.withValues(alpha: 0.28),
-              width: 1.2,
-            ),
-          ),
-          child: onTap == null ? child : InkWell(
-            onTap: onTap,
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _CustomerHero extends StatelessWidget {
-  const _CustomerHero({required this.total});
-
-  final int? total;
-
-  @override
-  Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(21);
-    return Container(
-      padding: const EdgeInsets.only(bottom: 5),
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        gradient: _gradient,
-        boxShadow: [
-          BoxShadow(
-            color: _purple.withValues(alpha: 0.32),
-            blurRadius: 19,
-            offset: const Offset(0, 7),
-          ),
-        ],
-      ),
-      child: Container(
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          borderRadius: radius,
-          border: Border.all(color: const Color(0xFFA0C1BD), width: 1.5),
-          gradient: const LinearGradient(
-            begin: Alignment.centerLeft,
-            end: Alignment.topRight,
-            colors: [Color(0xFF1E3B38), Color(0xFF275C56), Color(0xFF4B847C)],
-          ),
-        ),
-        child: Stack(
-          children: [
-            const Positioned.fill(
-              child: IgnorePointer(
-                child: CustomPaint(painter: _CustomerWaves()),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(15),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final compact = constraints.maxWidth < 250 ||
-                      MediaQuery.textScalerOf(context).scale(14) > 18;
-                  final content = Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9, vertical: 6,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: Colors.white38),
-                        ),
-                        child: const Text(
-                          'CUSTOMER MANAGEMENT',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: 0.3,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 9),
-                      const Text(
-                        'Customers',
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontSize: 24,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -0.5,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      const Text(
-                        'View customer profiles and care activity.',
-                        style: TextStyle(
-                          color: Color(0xFFE0EAE9),
-                          fontSize: 12,
-                          height: 1.35,
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-                      Container(
-                        padding: const EdgeInsets.all(5),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.20),
-                          borderRadius: BorderRadius.circular(11),
-                          border: Border.all(color: Colors.white38),
-                        ),
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: Alignment.centerLeft,
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              const Icon(
-                                Icons.people_outline,
-                                color: Colors.white,
-                                size: 17,
-                              ),
-                              const SizedBox(width: 5),
-                              const Text(
-                                'Total Customers',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(width: 7),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9, vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(7),
-                                ),
-                                child: Text(
-                                  total?.toString() ?? '—',
-                                  style: const TextStyle(
-                                    color: _dark,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w800,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
-                  );
-                  const art = SizedBox(
-                    height: 128,
-                    child: _CustomerArt(),
-                  );
-                  if (compact) {
-                    return Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [content, const SizedBox(height: 10), art],
-                    );
-                  }
-                  return Row(
-                    children: [
-                      Expanded(flex: 6, child: content),
-                      const SizedBox(width: 6),
-                      const Expanded(flex: 4, child: art),
-                    ],
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CustomerWaves extends CustomPainter {
-  const _CustomerWaves();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final glow = Paint()
-      ..shader = const RadialGradient(
-        colors: [Color(0x45FFFFFF), Colors.transparent],
-      ).createShader(Rect.fromCircle(center: Offset(w * 0.8, h * 0.25), radius: w * 0.4));
-    canvas.drawRect(Offset.zero & size, glow);
-    final wave = Path()
-      ..moveTo(0, h * 0.90)
-      ..cubicTo(w * 0.3, h * 0.73, w * 0.55, h * 1.05, w, h * 0.79)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(wave, Paint()..color = const Color(0x449EBFBB));
-    final lower = Path()
-      ..moveTo(0, h * 0.97)
-      ..cubicTo(w * 0.3, h * 0.85, w * 0.65, h * 1.06, w, h * 0.91)
-      ..lineTo(w, h)
-      ..lineTo(0, h)
-      ..close();
-    canvas.drawPath(lower, Paint()..color = const Color(0x660D726A));
-  }
-
-  @override
-  bool shouldRepaint(covariant _CustomerWaves oldDelegate) => false;
-}
-
-class _CustomerArt extends StatelessWidget {
-  const _CustomerArt();
-
-  @override
-  Widget build(BuildContext context) {
-    return const ExcludeSemantics(
-      child: FittedBox(
-        fit: BoxFit.contain,
-        child: SizedBox(
-          width: 128,
-          height: 140,
-          child: CustomPaint(painter: _CustomerArtPainter()),
-        ),
-      ),
-    );
-  }
-}
-
-class _CustomerArtPainter extends CustomPainter {
-  const _CustomerArtPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()..isAntiAlias = true;
-
-    void rounded(
-        double x,
-        double y,
-        double width,
-        double height,
-        double radius,
-        Color color,
-        ) {
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(
-          Rect.fromLTWH(x, y, width, height),
-          Radius.circular(radius),
-        ),
-        paint..color = color,
-      );
-    }
-
-    canvas.drawCircle(
-      const Offset(64, 70),
-      58,
-      paint..color = const Color(0x66AECBC7),
-    );
-
-    // Rear customer profile card.
-    canvas.save();
-    canvas.translate(46, 70);
-    canvas.rotate(-0.22);
-    canvas.translate(-46, -70);
-    rounded(9, 24, 77, 98, 12, const Color(0xFF3C7971));
-    rounded(6, 20, 77, 98, 12, const Color(0xFF72A09A));
-    canvas.drawCircle(
-      const Offset(44, 47),
-      13,
-      paint..color = const Color(0xFF33776F),
-    );
-    rounded(23, 62, 42, 21, 10, const Color(0xFF33776F));
-    canvas.restore();
-
-    // Front customer profile card.
-    canvas.save();
-    canvas.translate(77, 67);
-    canvas.rotate(0.12);
-    canvas.translate(-77, -67);
-    rounded(40, 19, 79, 105, 13, const Color(0xFF347870));
-    rounded(35, 13, 79, 105, 13, const Color(0xFF77A39D));
-    rounded(38, 16, 73, 99, 11, const Color(0xFFFDFEFE));
-    canvas.drawCircle(
-      const Offset(74, 42),
-      14,
-      paint..color = const Color(0xFF0B9586),
-    );
-    rounded(52, 59, 44, 22, 11, const Color(0xFF0B9586));
-    rounded(51, 91, 47, 5, 2.5, const Color(0xFF659790));
-    rounded(57, 101, 35, 4, 2, const Color(0xFF87AFAA));
-    canvas.restore();
-
-    // Decorative customer activity badge.
-    canvas.drawCircle(const Offset(106, 119), 19, paint..color = Colors.white);
-    canvas.drawCircle(const Offset(106, 119), 16, paint..color = _purple);
-    final tick = Path()
-      ..moveTo(99, 119)
-      ..lineTo(104, 124)
-      ..lineTo(113, 114);
-    canvas.drawPath(
-      tick,
-      Paint()
-        ..color = Colors.white
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 3
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _CustomerArtPainter oldDelegate) => false;
-}
-
-class _CustomerSection extends StatelessWidget {
-  const _CustomerSection({required this.title, required this.count});
-
-  final String title;
-  final int? count;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(1.5),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(13),
-        gradient: const LinearGradient(colors: [_purple, Color(0xFFBFE2DD)]),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(
-          color: const Color(0xFFEDF6F5),
-          borderRadius: BorderRadius.circular(11.5),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: _lavender,
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: const Icon(Icons.people_outline, color: _purple, size: 19),
-            ),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Text(
-                title,
-                style: const TextStyle(
-                  color: AppColors.text,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 16,
-                ),
-              ),
-            ),
-            if (count != null) ...[
-              const SizedBox(width: 6),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(
-                  color: _lavender,
-                  borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white),
-                ),
-                child: Text(
-                  count == 1 ? '1 record' : '$count records',
-                  style: const TextStyle(color: _dark, fontSize: 11, fontWeight: FontWeight.w700),
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-  }
-}
-
+/// One customer: initial, email and three small coloured counts.
 class _CustomerRecord extends StatelessWidget {
-  const _CustomerRecord({
-    required this.item,
-    required this.onTap,
-  });
+  const _CustomerRecord({required this.item, required this.onTap});
 
   final CustomerSummary item;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final t = Theme.of(context).textTheme;
     final email = item.email.trim();
     final initial = email.isEmpty ? '?' : email[0].toUpperCase();
-
-    return _RaisedSurface(
+    final color = Accents.forText(email);
+    return SimpleCard(
       onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.all(13),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 22,
+            backgroundColor: Accents.soft(color),
+            foregroundColor: color,
+            child: Text(initial,
+                style: const TextStyle(
+                    fontSize: 18, fontWeight: FontWeight.w700)),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 45,
-                  height: 45,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    gradient: _gradient,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Text(
-                    initial,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 21,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                Text(email.isEmpty ? 'Customer' : email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: t.titleSmall),
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 2,
+                  children: [
+                    _Count(Icons.assignment_outlined, Accents.blue,
+                        '${item.careRequests} requests'),
+                    _Count(Icons.workspace_premium_outlined, Accents.violet,
+                        '${item.subscriptions} plans'),
+                    _Count(Icons.payments_outlined, Accents.green,
+                        '${item.payments} payments'),
+                  ],
                 ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        email.isEmpty ? 'Customer' : email,
-                        style: const TextStyle(
-                          color: AppColors.text,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const Icon(Icons.chevron_right_rounded, color: _purple),
               ],
             ),
-            const Divider(height: 22, color: Color(0xFFC1D8D5)),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final compact = constraints.maxWidth < 260 ||
-                    MediaQuery.textScalerOf(context).scale(12) > 16;
-                final metrics = <Widget>[
-                  _ActivityMetric(
-                    label: 'Requests',
-                    value: item.careRequests,
-                    color: _purple,
-                  ),
-                  _ActivityMetric(
-                    label: 'Subscriptions',
-                    value: item.subscriptions,
-                    color: const Color(0xFF59C6B9),
-                  ),
-                  _ActivityMetric(
-                    label: 'Payments',
-                    value: item.payments,
-                    color: const Color(0xFF0D726A),
-                  ),
-                ];
-                if (compact) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (final metric in metrics)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: metric,
-                        ),
-                    ],
-                  );
-                }
-                return Row(
-                  children: [
-                    for (var i = 0; i < metrics.length; i++) ...[
-                      if (i > 0) const SizedBox(width: 6),
-                      Expanded(child: metrics[i]),
-                    ],
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
+          ),
+          const Icon(Icons.chevron_right_rounded, color: AppColors.textSubtle),
+        ],
       ),
     );
   }
 }
 
-class _ActivityMetric extends StatelessWidget {
-  const _ActivityMetric({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  final String label;
-  final int value;
+class _Count extends StatelessWidget {
+  const _Count(this.icon, this.color, this.text);
+  final IconData icon;
   final Color color;
+  final String text;
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-      decoration: BoxDecoration(
-        color: Color.lerp(color, Colors.white, 0.88),
-        borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: color.withValues(alpha: 0.15)),
-      ),
-      child: Column(
+  Widget build(BuildContext context) => Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            '$value',
-            style: TextStyle(
-              color: color,
-              fontSize: 19,
-              fontWeight: FontWeight.w800,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            label,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: Color.lerp(color, Colors.black, 0.2),
-              fontSize: 10,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(text, style: Theme.of(context).textTheme.bodySmall),
         ],
-      ),
-    );
-  }
-}
-
-class _CustomerEmpty extends StatelessWidget {
-  const _CustomerEmpty({required this.title, required this.message, required this.onRefresh});
-
-  final String title;
-  final String message;
-  final VoidCallback onRefresh;
-
-  @override
-  Widget build(BuildContext context) {
-    return _RaisedSurface(
-      elevation: 5,
-      child: Stack(
-        children: [
-          const Positioned.fill(
-            child: IgnorePointer(child: CustomPaint(painter: _CustomerWaves())),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 15, 16, 20),
-            child: Column(
-              children: [
-                const SizedBox(width: double.infinity, height: 124, child: _CustomerArt()),
-                const SizedBox(height: 10),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.text, fontSize: 17, fontWeight: FontWeight.w800),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.textMuted, fontSize: 12, height: 1.4),
-                ),
-                const SizedBox(height: 14),
-                _GradientButton(label: 'Refresh Customers', icon: Icons.refresh_rounded, onTap: onRefresh),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _GradientButton extends StatelessWidget {
-  const _GradientButton({required this.label, required this.icon, required this.onTap});
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        gradient: _gradient,
-        borderRadius: BorderRadius.circular(14),
-        boxShadow: [BoxShadow(color: _purple.withValues(alpha: 0.30), blurRadius: 12, offset: const Offset(0, 5))],
-      ),
-      child: FilledButton.icon(
-        onPressed: onTap,
-        icon: Icon(icon, size: 19),
-        label: Text(label),
-        style: FilledButton.styleFrom(
-          backgroundColor: Colors.transparent,
-          foregroundColor: Colors.white,
-          minimumSize: const Size(0, 46),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        ),
-      ),
-    );
-  }
+      );
 }

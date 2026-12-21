@@ -6,6 +6,7 @@ import '../../../utils/app_colors.dart';
 import '../../../utils/helpers.dart';
 import '../../../widgets/common/async_view.dart';
 import '../../../widgets/common/status_chip.dart';
+import '../../../widgets/simple/motion.dart';
 import '../../../widgets/simple/simple_design.dart'
     show SimpleCard, SimpleSectionTitle;
 import '../../shared/context_ext.dart';
@@ -38,11 +39,11 @@ class TeamScreen extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             children: [
               Row(children: [
-                AmountTile('Team', '${team.length}'),
+                AmountTile('Team', '${team.length}', color: Accents.blue),
                 const SizedBox(width: 8),
-                AmountTile('Working now', '$busy'),
+                AmountTile('Working now', '$busy', color: Accents.violet),
                 const SizedBox(width: 8),
-                AmountTile('Present today', '$today'),
+                AmountTile('Present today', '$today', color: Accents.green),
               ]),
               const SizedBox(height: 12),
               FilledButton.icon(
@@ -136,11 +137,11 @@ class TeamScreen extends StatelessWidget {
               ]),
               const SizedBox(height: 12),
               Row(children: [
-                AmountTile('Active jobs', '${m.activeJobs}'),
+                AmountTile('Active jobs', '${m.activeJobs}', color: Accents.blue),
                 const SizedBox(width: 8),
-                AmountTile('Done', '${m.completedJobs}'),
+                AmountTile('Done', '${m.completedJobs}', color: Accents.green),
                 const SizedBox(width: 8),
-                AmountTile('Days', '${m.presentDays}'),
+                AmountTile('Days', '${m.presentDays}', color: Accents.violet),
               ]),
               const SizedBox(height: 8),
               Row(children: [
@@ -203,12 +204,26 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final photo = m.profile.profilePhoto;
-    return CircleAvatar(
-      radius: 22,
-      backgroundColor: AppColors.tonal,
-      foregroundColor: AppColors.primary,
-      backgroundImage: photo == null ? null : NetworkImage(AppConfig.mediaUrl(photo)),
-      child: photo == null ? Text(m.name.isEmpty ? '?' : m.name[0].toUpperCase()) : null,
+    final color = Accents.forText(m.name);
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: color.withValues(alpha: .35), width: 1.5),
+      ),
+      child: CircleAvatar(
+        radius: 24,
+        backgroundColor: Accents.soft(color),
+        foregroundColor: color,
+        // Photo on top; the initial stays if the photo cannot load.
+        foregroundImage: photo == null || photo.isEmpty
+            ? null
+            : NetworkImage(AppConfig.mediaUrl(photo)),
+        onForegroundImageError:
+            photo == null || photo.isEmpty ? null : (_, __) {},
+        child: Text(m.name.isEmpty ? '?' : m.name[0].toUpperCase(),
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18)),
+      ),
     );
   }
 }

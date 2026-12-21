@@ -13,8 +13,10 @@ import '../../widgets/common/status_chip.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/logout.dart';
 import '../../widgets/navigation/nav_item.dart';
+import '../../widgets/simple/motion.dart';
 import '../../widgets/simple/simple_design.dart'
     show
+        IconTile,
         ProfileHeaderCard,
         ProfileMenu,
         ProfileMenuItem,
@@ -192,12 +194,27 @@ class CaretakerMyProfileScreen extends StatelessWidget {
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
+                              Padding(
+                                padding: const EdgeInsets.only(right: 10),
+                                child: IconTile(iconForLabel(r.$1),
+                                    size: 28,
+                                    color: Accents.all[
+                                        rows.indexOf(r) % Accents.all.length]),
+                              ),
                               SizedBox(
-                                  width: 130,
-                                  child: Text(r.$1, style: t.bodySmall)),
+                                  width: 110,
+                                  child: Padding(
+                                    padding: const EdgeInsets.only(top: 5),
+                                    child: Text(r.$1, style: t.bodySmall),
+                                  )),
                               Expanded(
-                                  child: Text(Fmt.text(r.$2),
-                                      style: t.bodyMedium)),
+                                  child: Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(Fmt.text(r.$2),
+                                    style: t.bodyMedium?.copyWith(
+                                        color: AppColors.text,
+                                        fontWeight: FontWeight.w500)),
+                              )),
                             ],
                           ),
                         ),
