@@ -17,6 +17,13 @@ in the same district. Each customer gets an address, 2 patients and
 Customers 1-2 also have an active subscription, customers 1 and 3 a
 complaint. Notifications are created by the app's own signals.
 
+Caretaker admins 1-2 run a care center (facilities, daily / monthly
+rate, UPI QR id); admins 3-5 only have UPI details. Every admin lists
+3 instruments (rent / sale / both). Customers 1-2 also have a care
+center booking paid by UPI (commission due for customer 1, paid for
+customer 2); customer 1 bought an instrument (commission due) and
+customer 3 asked to rent one (approved, not paid yet).
+
 Only the users listed in this file (and what belongs to them) are
 touched; real data is left alone. Uses the imported locations
 (python manage.py import_locations) when they exist.
@@ -78,6 +85,20 @@ PLANS = [
      ["2 home visits per week", "Phone support", "Priority booking"]),
     ("Quarterly Care Plan", "QUARTERLY", 90, "7999",
      ["3 home visits per week", "Phone support", "Priority booking", "Monthly health report"]),
+]
+
+# (name, description, mode, sell price, rent basis, rent price, deposit, stock)
+EQUIPMENT_ITEMS = [
+    ("Wheelchair", "Foldable steel wheelchair", "RENT", None, "DAILY", "150", "1000", 4),
+    ("Oxygen Concentrator", "5 litre oxygen concentrator", "BOTH", "38000", "MONTHLY", "4500", "5000", 2),
+    ("Walker", "Adjustable aluminium walker", "SELL", "1800", "DAILY", None, "0", 6),
+]
+
+CENTER_FACILITIES = [
+    "24 hour nursing", "AC room",
+    {"name": "Physiotherapy", "rate": "300", "unit": "DAY"},
+    {"name": "Doctor visit", "rate": "500", "unit": "ONE_TIME"},
+    "Veg food 3 times a day",
 ]
 
 PATIENTS = [
@@ -201,7 +222,30 @@ class Command(BaseCommand):
             AdminRegionAssignment.objects.create(
                 administrator=profile, state=loc["state"], district=loc["district"],
                 assigned_by=superadmin)
+        self.seed_center_and_items(i, user, district, loc)
         return user
+
+    def seed_center_and_items(self, i, admin, district, loc):
+        from apps.centers.models import CareCenter
+        from apps.equipment.models import EquipmentItem
+        has_center = i < 2
+        CareCenter.objects.create(
+            owner=admin, has_center=has_center,
+            name=f"{district} Care Home" if has_center else "",
+            description="Safe stay with trained caretakers and nurses." if has_center else "",
+            address=f"Plot {20 + i}, Hospital Road, {district}" if has_center else "",
+            city=district, district=loc["district"], pincode=loc["pincode"],
+            phone=f"92000{i + 1:05d}", capacity=20 if has_center else None,
+            facilities=CENTER_FACILITIES if has_center else [],
+            daily_rate=Decimal("1500") if has_center else None,
+            monthly_rate=Decimal("40000") if has_center else None,
+            upi_id=f"{CARETAKER_ADMINS[i][0]}@upi")
+        for name, desc, mode, sell, basis, rent, deposit, stock in EQUIPMENT_ITEMS:
+            EquipmentItem.objects.create(
+                owner=admin, name=name, description=desc, mode=mode,
+                sell_price=Decimal(sell) if sell else None, rent_basis=basis,
+                rent_price=Decimal(rent) if rent else None, deposit=Decimal(deposit),
+                stock=stock)
 
     def seed_caretaker(self, i, admin):
         from apps.availability.models import CaretakerAvailability
@@ -224,7 +268,9 @@ class Command(BaseCommand):
             joining_date=self.today - timedelta(days=200 - i * 10),
             bank_account_holder=f"{first} {last}", bank_name="Bank of Maharashtra",
             bank_account_number=f"6000000000{i + 1}", bank_ifsc="MAHB0000456",
-            upi_id=f"{handle}@upi", created_by=admin, verification_status="VERIFIED")
+            upi_id=f"{handle}@upi", created_by=admin, verification_status="VERIFIED",
+            aadhaar_number=f"5000000000{i + 1:02d}",
+            police_certificate_number=f"PCC-DEMO-{i + 1:03d}", is_addicted=False)
         for day in ["MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"]:
             CaretakerAvailability.objects.create(
                 caretaker=user, day=day, start_time=time(9, 0), end_time=time(18, 0))
@@ -254,11 +300,20 @@ class Command(BaseCommand):
                 relationship=relation, phone=user.phone, blood_group=blood,
                 medical_condition=condition, allergies="None known",
                 special_instructions="Give medicines after food.",
+                doctor_name=["Dr. Apte", "Dr. Gokhale"][n],
+                doctor_phone=f"93000{i * 2 + n + 1:05d}",
+                doctor_hospital=f"{district} City Hospital",
                 is_primary=(n == 0), address=address))
 
         completed = self.completed_job(i, user, admin, caretaker, patients[0], address)
         self.active_job(i, user, admin, caretaker, patients[1], address)
         self.pending_request(i, user, patients[0], address)
+        if i < 2:
+            self.center_booking(i, user, admin, patients[1], address)
+        if i == 0:
+            self.equipment_purchase(user, admin, patients[0], address)
+        if i == 2:
+            self.equipment_rent(user, admin, patients[1], address)
 
         if i < 2:
             plan = self.plans[i]
@@ -278,15 +333,23 @@ class Command(BaseCommand):
                 resolved_at=None if i == 0 else timezone.now())
 
     # ------------------------------------------------------------------
-    def care_request(self, i, customer, patient, address, service, status, start, days, admin=None):
+    def care_request(self, i, customer, patient, address, service, status, start, days,
+                     admin=None, **extra):
         from apps.care_requests.models import CareRequest
+        basis = "DAILY" if days < 7 else ("WEEKLY" if days < 30 else "MONTHLY")
+        values = dict(
+            care_basis=basis, time_from=time(9, 0), time_to=time(18, 0),
+            care_location="HOME",
+            accommodation_by="CUSTOMER" if days >= 7 else "CARETAKER",
+            meals_by="CUSTOMER")
+        values.update(extra)
         return CareRequest.objects.create(
             customer=customer, patient=patient, service=service, address=address,
             medical_condition=patient.medical_condition,
             additional_requirements="Caretaker should speak Marathi.",
             preferred_date=start, preferred_time=time(9, 0), duration_days=days,
             status=status, handled_by=admin,
-            handled_at=timezone.now() if admin else None)
+            handled_at=timezone.now() if admin else None, **values)
 
     def at(self, day, hour, minute=0):
         return timezone.make_aware(datetime.combine(day, time(hour, minute)))
@@ -322,8 +385,9 @@ class Command(BaseCommand):
         # SUCCESS payment -> the app creates the invoice
         Payment.objects.create(
             customer=customer, care_request=cr, amount=care_request_amount(cr),
-            payment_method=["UPI", "CASH", "CARD", "UPI", "NET_BANKING"][i],
+            payment_method=["UPI", "CASH", "UPI", "UPI", "CASH"][i],
             status="SUCCESS", transaction_id=f"DEMO-TXN-{i + 1:04d}",
+            paid_to=admin, utr_number=f"DEMOUTR{i + 1:06d}",
             verified_by=admin, verified_at=self.at(start + timedelta(days=2), 11))
 
         Rating.objects.create(
@@ -358,6 +422,54 @@ class Command(BaseCommand):
             check_in=self.at(self.today, 9), status="PRESENT",
             check_in_location=address.city)
 
+    def center_booking(self, i, customer, admin, patient, address):
+        """Patient stays 30 days at the admin's care center, paid by UPI."""
+        from apps.payments.models import Commission, Payment
+        from apps.payments.targets import care_request_amount
+        center = admin.care_center
+        cr = self.care_request(i, customer, patient, address, self.services[1],
+                               "APPROVED", self.today + timedelta(days=2), 30, admin,
+                               care_location="CENTER", care_center=center,
+                               accommodation_by="CARETAKER_ADMIN",
+                               meals_by="CARETAKER_ADMIN")
+        # SUCCESS -> the app adds the super admin's commission (DUE)
+        payment = Payment.objects.create(
+            customer=customer, care_request=cr, amount=care_request_amount(cr),
+            payment_method="UPI", status="SUCCESS", paid_to=admin,
+            utr_number=f"DEMOCTR{i + 1:06d}", transaction_id=f"DEMO-CTR-{i + 1:04d}",
+            verification_reference=f"DEMOCTR{i + 1:06d}", verified_by=admin,
+            verified_at=timezone.now())
+        if i == 1:
+            Commission.objects.filter(payment=payment).update(
+                status="PAID", gateway_payment_id="pay_DEMO0002", paid_at=timezone.now())
+
+    def equipment_purchase(self, customer, admin, patient, address):
+        from apps.equipment.models import EquipmentRequest
+        from apps.payments.models import Payment
+        item = admin.equipment_items.get(name="Walker")
+        unit, total = item.price_for("PURCHASE", 1, 1)
+        eq = EquipmentRequest.objects.create(
+            customer=customer, patient=patient, address=address, item=item,
+            equipment_name=item.name, quantity=1, request_type="PURCHASE",
+            unit_price=unit, total_amount=total, required_from=self.today - timedelta(days=3),
+            status="DELIVERED", handled_by=admin)
+        Payment.objects.create(
+            customer=customer, equipment_request=eq, amount=total, payment_method="UPI",
+            status="SUCCESS", paid_to=admin, utr_number="DEMOEQP000001",
+            transaction_id="DEMO-EQP-0001", verification_reference="DEMOEQP000001",
+            verified_by=admin, verified_at=timezone.now())
+
+    def equipment_rent(self, customer, admin, patient, address):
+        from apps.equipment.models import EquipmentRequest
+        item = admin.equipment_items.get(name="Wheelchair")
+        unit, total = item.price_for("RENT", 1, 10)
+        EquipmentRequest.objects.create(
+            customer=customer, patient=patient, address=address, item=item,
+            equipment_name=item.name, quantity=1, request_type="RENT",
+            rent_basis=item.rent_basis, duration_days=10, unit_price=unit,
+            total_amount=total, required_from=self.today + timedelta(days=1),
+            status="APPROVED", handled_by=admin)
+
     def pending_request(self, i, customer, patient, address):
         self.care_request(i, customer, patient, address,
                           self.services[(i + 4) % len(self.services)],
@@ -379,6 +491,9 @@ class Command(BaseCommand):
         from apps.payments.models import Payment
         from apps.ratings.models import Rating
         from apps.subscriptions.models import CustomerSubscription
+        from apps.centers.models import CareCenter
+        from apps.equipment.models import EquipmentItem, EquipmentRequest
+        from apps.payments.models import Commission
 
         users = list(User.objects.filter(email__in=all_emails()).values_list("id", flat=True))
         if not users:
@@ -391,10 +506,14 @@ class Command(BaseCommand):
         Complaint.objects.filter(customer_id__in=users).delete()
         CaretakerPayout.objects.filter(caretaker_id__in=users).delete()
         Attendance.objects.filter(caretaker_id__in=users).delete()
+        Commission.objects.filter(payer_id__in=users).delete()
         Invoice.objects.filter(payment__in=payments).delete()
         payments.delete()
+        EquipmentRequest.objects.filter(customer_id__in=users).delete()
+        EquipmentItem.objects.filter(owner_id__in=users).delete()
         assignments.delete()
         requests.delete()
+        CareCenter.objects.filter(owner_id__in=users).delete()
         Patient.objects.filter(customer_id__in=users).delete()
         CustomerAddress.objects.filter(customer_id__in=users).delete()
         CustomerSubscription.objects.filter(customer_id__in=users).delete()

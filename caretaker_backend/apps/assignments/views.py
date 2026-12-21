@@ -28,7 +28,7 @@ class CreateAssignmentAPIView(APIView):
                 "message": "Only Admin can create assignment."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        serializer = AssignmentSerializer(data=request.data)
+        serializer = AssignmentSerializer(data=request.data, context={"request": request})
 
         if not serializer.is_valid():
             return Response({
@@ -125,7 +125,7 @@ class CreateAssignmentAPIView(APIView):
         return Response({
             "success": True,
             "message": "Assignment created and care request status updated to ASSIGNED.",
-            "data": AssignmentSerializer(assignment).data
+            "data": AssignmentSerializer(assignment, context={"request": request}).data
         }, status=status.HTTP_201_CREATED)
 
 
@@ -144,7 +144,7 @@ class AllAssignmentsAPIView(APIView):
             is_active=True
         ).select_related("care_request", "caretaker", "assigned_by")
 
-        serializer = AssignmentSerializer(assignments, many=True)
+        serializer = AssignmentSerializer(assignments, many=True, context={"request": request})
 
         return Response({
             "success": True,
@@ -176,7 +176,7 @@ class AssignmentDetailAPIView(APIView):
         return Response({
             "success": True,
             "message": "Assignment details fetched successfully.",
-            "data": AssignmentSerializer(assignment).data
+            "data": AssignmentSerializer(assignment, context={"request": request}).data
         })
 
 
@@ -209,8 +209,7 @@ class UpdateAssignmentAPIView(APIView):
         serializer = AssignmentSerializer(
             assignment,
             data=data,
-            partial=True
-        )
+            partial=True, context={"request": request})
 
         if serializer.is_valid():
             serializer.save()
@@ -278,6 +277,9 @@ class MyAssignmentsAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     # Caretaker Mobile App
+    def get(self, request):
+        return self.post(request)
+
     def post(self, request):
 
         if request.user.role != "CARETAKER":
@@ -294,7 +296,36 @@ class MyAssignmentsAPIView(APIView):
             "care_request__address", "care_request__customer", "caretaker"
         )
 
-        serializer = AssignmentSerializer(assignments, many=True)
+        # Optional filters for the caretaker's job list.
+        data = request.data if hasattr(request.data, "get") else {}
+
+        def param(key):
+            value = request.query_params.get(key) or data.get(key)
+            return str(value).strip() if value not in (None, "") else None
+
+        if param("status"):
+            wanted = [x.strip().upper() for x in param("status").split(",") if x.strip()]
+            assignments = assignments.filter(status__in=wanted)
+        if param("work_status"):
+            assignments = assignments.filter(work_status=param("work_status").upper())
+        if param("care_basis"):
+            assignments = assignments.filter(care_request__care_basis=param("care_basis").upper())
+        if param("care_location"):
+            assignments = assignments.filter(
+                care_request__care_location=param("care_location").upper())
+        if param("date_from"):
+            assignments = assignments.filter(care_request__preferred_date__gte=param("date_from"))
+        if param("date_to"):
+            assignments = assignments.filter(care_request__preferred_date__lte=param("date_to"))
+        if param("search"):
+            from django.db.models import Q
+            term = param("search")
+            assignments = assignments.filter(
+                Q(care_request__patient__patient_name__icontains=term)
+                | Q(care_request__service__name__icontains=term)
+                | Q(care_request__address__city__icontains=term))
+
+        serializer = AssignmentSerializer(assignments, many=True, context={"request": request})
 
         return Response({
             "success": True,
@@ -347,7 +378,7 @@ class AcceptAssignmentAPIView(APIView):
                 return Response({
                     "success": False,
                     "message": "Another caretaker has already accepted this request.",
-                    "data": AssignmentSerializer(assignment).data
+                    "data": AssignmentSerializer(assignment, context={"request": request}).data
                 }, status=status.HTTP_409_CONFLICT)
 
             assignment.status = "ACCEPTED"
@@ -372,7 +403,7 @@ class AcceptAssignmentAPIView(APIView):
         return Response({
             "success": True,
             "message": "Assignment accepted. Care request status updated to IN_PROGRESS.",
-            "data": AssignmentSerializer(assignment).data
+            "data": AssignmentSerializer(assignment, context={"request": request}).data
         })
 
 
@@ -427,7 +458,7 @@ class RejectAssignmentAPIView(APIView):
         return Response({
             "success": True,
             "message": "Assignment rejected. Care request is available for reassignment.",
-            "data": AssignmentSerializer(assignment).data
+            "data": AssignmentSerializer(assignment, context={"request": request}).data
         })
 
 
@@ -447,7 +478,7 @@ class FilterAssignmentByCaretakerAPIView(APIView):
             is_active=True
         ).select_related("care_request", "caretaker")
 
-        serializer = AssignmentSerializer(assignments, many=True)
+        serializer = AssignmentSerializer(assignments, many=True, context={"request": request})
 
         return Response({
             "success": True,
@@ -473,7 +504,7 @@ class FilterAssignmentByStatusAPIView(APIView):
             is_active=True
         ).select_related("care_request", "caretaker")
 
-        serializer = AssignmentSerializer(assignments, many=True)
+        serializer = AssignmentSerializer(assignments, many=True, context={"request": request})
 
         return Response({
             "success": True,
@@ -503,7 +534,7 @@ class CustomerAssignmentsAPIView(APIView):
             "success": True,
             "message": "Assignments fetched successfully.",
             "count": assignments.count(),
-            "data": AssignmentSerializer(assignments, many=True).data
+            "data": AssignmentSerializer(assignments, many=True, context={"request": request}).data
         })
 
 
@@ -555,7 +586,7 @@ class UpdateWorkStatusAPIView(APIView):
                    "ASSIGNMENT", assignment.id)
         return Response({"success": True,
                          "message": f"Status: {assignment.get_work_status_display()}",
-                         "data": AssignmentSerializer(assignment).data})
+                         "data": AssignmentSerializer(assignment, context={"request": request}).data})
 
 
 # ---------- Caretaker admin: work of my team ----------
@@ -577,4 +608,4 @@ class TeamAssignmentsAPIView(APIView):
             if request.data.get(key):
                 qs = qs.filter(**{field: request.data[key]})
         return Response({"success": True, "count": qs.count(),
-                         "data": AssignmentSerializer(qs, many=True).data})
+                         "data": AssignmentSerializer(qs, many=True, context={"request": request}).data})

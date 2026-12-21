@@ -14,6 +14,16 @@ from .views import (
     FilterPaymentsByStatusAPIView,
     FilterPaymentsByDateAPIView,
 )
+from .commission import (
+    AllCommissionsAPIView,
+    CommissionCreateOrderAPIView,
+    CommissionSettingsAPIView,
+    CommissionVerifyAPIView,
+    MarkCommissionAPIView,
+    MyCommissionsAPIView,
+    UpdateCommissionSettingsAPIView,
+)
+from .upi_views import PayeeAPIView, ReceivedPaymentsAPIView, SubmitUpiPaymentAPIView
 from .razorpay_views import (
     RazorpayCreateOrderAPIView,
     RazorpayVerifyAPIView,
@@ -37,4 +47,18 @@ urlpatterns = [
     path("razorpay/create-order/", RazorpayCreateOrderAPIView.as_view()),
     path("razorpay/verify/", RazorpayVerifyAPIView.as_view()),
     path("razorpay/webhook/", RazorpayWebhookAPIView.as_view()),
+
+    # Customer -> caretaker admin by UPI (no Razorpay)
+    path("payee/", PayeeAPIView.as_view()),
+    path("upi/submit/", SubmitUpiPaymentAPIView.as_view()),
+    path("received/", ReceivedPaymentsAPIView.as_view()),
+
+    # Commission: caretaker admin -> super admin (Razorpay)
+    path("commission/settings/", CommissionSettingsAPIView.as_view()),
+    path("commission/settings/update/", UpdateCommissionSettingsAPIView.as_view()),
+    path("commission/due/", MyCommissionsAPIView.as_view()),
+    path("commission/all/", AllCommissionsAPIView.as_view()),
+    path("commission/mark/", MarkCommissionAPIView.as_view()),
+    path("commission/razorpay/create-order/", CommissionCreateOrderAPIView.as_view()),
+    path("commission/razorpay/verify/", CommissionVerifyAPIView.as_view()),
 ]

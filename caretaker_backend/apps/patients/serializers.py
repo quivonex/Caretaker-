@@ -18,6 +18,13 @@ class PatientSerializer(serializers.ModelSerializer):
     pincode = serializers.CharField(write_only=True, required=False, allow_blank=True)
     address_details = serializers.SerializerMethodField()
     address_data = serializers.SerializerMethodField()
+    gender_label = serializers.CharField(source="get_gender_display", read_only=True)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Always send the current age (from date of birth when known).
+        data["age"] = instance.current_age
+        return data
 
     def get_address_details(self, obj):
         a = obj.address
@@ -62,7 +69,26 @@ class PatientSerializer(serializers.ModelSerializer):
         if creating and not (attrs.get("address_line_1") or "").strip():
             raise serializers.ValidationError(
                 {"address_line_1": "Address is required."})
+        dob = attrs.get("date_of_birth", getattr(self.instance, "date_of_birth", None))
+        age = attrs.get("age", getattr(self.instance, "age", None))
+        if dob is None and age is None:
+            raise serializers.ValidationError(
+                {"age": "Enter the patient's age or date of birth."})
+        if creating and not attrs.get("gender"):
+            raise serializers.ValidationError(
+                {"gender": "Select the patient's gender (male / female)."})
         return attrs
+
+    def validate_age(self, value):
+        if value is not None and not 0 <= value <= 120:
+            raise serializers.ValidationError("Age must be between 0 and 120.")
+        return value
+
+    def validate_doctor_phone(self, value):
+        value = (value or "").strip()
+        if value and not (value.isdigit() and 10 <= len(value) <= 15):
+            raise serializers.ValidationError("Doctor phone must be 10 to 15 digits.")
+        return value
 
     def create(self, validated_data):
         data = self._pop_address(validated_data)
@@ -83,13 +109,18 @@ class PatientSerializer(serializers.ModelSerializer):
             "id",
             "patient_name",
             "date_of_birth",
+            "age",
             "gender",
+            "gender_label",
             "relationship",
             "phone",
             "blood_group",
             "medical_condition",
             "allergies",
             "special_instructions",
+            "doctor_name",
+            "doctor_phone",
+            "doctor_hospital",
             "is_primary",
             "address",
             "address_details",
@@ -110,7 +141,7 @@ class PatientSerializer(serializers.ModelSerializer):
 
     def validate_date_of_birth(self, value):
 
-        if value > date.today():
+        if value and value > date.today():
             raise serializers.ValidationError(
                 "Date of birth cannot be in the future."
             )

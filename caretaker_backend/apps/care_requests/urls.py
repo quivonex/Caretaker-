@@ -3,6 +3,7 @@ from django.urls import path
 
 from .views import (
     AdminAcceptCareRequestAPIView,
+    CustomerResponseAPIView,
     AdminRejectCareRequestAPIView,
     CreateCareRequestAPIView,
     MyCareRequestsAPIView,
@@ -29,4 +30,5 @@ urlpatterns = [
     path("search/", SearchCareRequestsAPIView.as_view()),
     path("admin-accept/", AdminAcceptCareRequestAPIView.as_view()),
     path("admin-reject/", AdminRejectCareRequestAPIView.as_view()),
+    path("customer-response/", CustomerResponseAPIView.as_view()),
 ]

@@ -87,6 +87,17 @@ class CaretakerProfile(models.Model):
     bank_account_number = models.CharField(max_length=30, blank=True)
     bank_ifsc = models.CharField(max_length=11, blank=True)
     upi_id = models.CharField(max_length=100, blank=True)
+    # Picture of the caretaker's UPI QR code; the admin scans it to pay.
+    upi_qr = models.ImageField(upload_to="caretakers/upi_qr/", null=True, blank=True)
+
+    # Identity and background checks.
+    aadhaar_number = models.CharField(max_length=12, blank=True)
+    # Police "non-criminal" (character) certificate.
+    police_certificate = models.FileField(
+        upload_to="caretakers/police_certificate/", null=True, blank=True)
+    police_certificate_number = models.CharField(max_length=100, blank=True)
+    # False = non addict.
+    is_addicted = models.BooleanField(default=False)
 
     # The caretaker admin who registered this caretaker ("under" them).
     created_by = models.ForeignKey(
@@ -114,6 +125,15 @@ class CaretakerProfile(models.Model):
 
     def __str__(self):
         return f"{self.employee_code} - {self.user.email}"
+
+    @property
+    def age(self):
+        if not self.date_of_birth:
+            return None
+        from datetime import date
+        today = date.today()
+        dob = self.date_of_birth
+        return today.year - dob.year - ((today.month, today.day) < (dob.month, dob.day))
 
 
 class CaretakerPayout(models.Model):

@@ -33,13 +33,26 @@ class SeedDummyDataTests(TestCase):
         self.seed()
         self.assertEqual(CaretakerProfile.objects.filter(
             created_by__email="cadmin1@example.com").count(), 1)
-        self.assertEqual(CareRequest.objects.count(), 15)
+        self.assertEqual(CareRequest.objects.count(), 17)
         self.assertEqual(sorted(set(CareRequest.objects.values_list("status", flat=True))),
-                         ["COMPLETED", "IN_PROGRESS", "PENDING"])
-        self.assertEqual(Invoice.objects.count(), 5)          # made by the payment signal
+                         ["APPROVED", "COMPLETED", "IN_PROGRESS", "PENDING"])
+        self.assertEqual(Invoice.objects.count(), 8)          # made by the payment signal
         self.assertEqual(CaretakerPayout.objects.count(), 5)  # made by the assignment signal
         self.assertEqual(CaretakerPayout.objects.filter(status="PAID").count(), 3)
         self.assertEqual(Rating.objects.count(), 5)
+
+    def test_centers_items_and_commission(self):
+        from apps.centers.models import CareCenter
+        from apps.equipment.models import EquipmentItem
+        from apps.payments.models import Commission
+        self.seed()
+        self.assertEqual(CareCenter.objects.filter(has_center=True).count(), 2)
+        self.assertEqual(EquipmentItem.objects.count(), 15)
+        # center bookings (2) + instrument sale (1), 2% each
+        self.assertEqual(Commission.objects.count(), 3)
+        self.assertEqual(Commission.objects.filter(status="PAID").count(), 1)
+        sale = Commission.objects.get(source="EQUIPMENT_SELL")
+        self.assertEqual(str(sale.amount), "36.00")
 
     def test_refuses_twice_then_reset_and_delete(self):
         self.seed()

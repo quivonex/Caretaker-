@@ -60,6 +60,15 @@ class RazorpayCreateOrderAPIView(APIView):
         if amount <= 0:
             return error("Payment amount must be greater than zero.")
 
+        # Care and catalog instruments are paid to the caretaker admin's
+        # UPI, not through Razorpay.
+        from .targets import upi_payee
+        if "care_request" in target or upi_payee(target) is not None:
+            return error(
+                "Pay the caretaker admin by UPI (scan their QR code), then "
+                "submit the UTR number: /api/payments/payee/ and /api/payments/upi/submit/."
+            )
+
         payments = Payment.objects.filter(
             customer=request.user, is_active=True, **target
         )
@@ -188,6 +197,11 @@ class RazorpayWebhookAPIView(APIView):
         payment = Payment.objects.filter(
             gateway_order_id=order_id, is_active=True
         ).first() if order_id else None
+
+        if payment is None and order_id and name in ("payment.captured", "order.paid"):
+            # Commission paid by a caretaker admin.
+            from .commission import mark_commissions_paid
+            mark_commissions_paid(order_id, entity.get("id"))
 
         # Unknown orders are acknowledged so Razorpay stops retrying.
         if payment is not None:

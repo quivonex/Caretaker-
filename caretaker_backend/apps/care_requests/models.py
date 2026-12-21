@@ -54,6 +54,43 @@ class CareRequest(models.Model):
     # How many days the caretaker is needed (price = service price x days).
     duration_days = models.PositiveIntegerField(default=1)
 
+    CARE_BASIS_CHOICES = [
+        ("DAILY", "Daily"),
+        ("WEEKLY", "Weekly"),
+        ("MONTHLY", "Monthly"),
+    ]
+    care_basis = models.CharField(
+        max_length=10, choices=CARE_BASIS_CHOICES, default="DAILY")
+    # Daily duty hours of the caretaker.
+    time_from = models.TimeField(null=True, blank=True)
+    time_to = models.TimeField(null=True, blank=True)
+
+    # Care at the patient's home, or the patient stays at a care center.
+    CARE_LOCATION_CHOICES = [
+        ("HOME", "At home"),
+        ("CENTER", "At care center"),
+    ]
+    care_location = models.CharField(
+        max_length=10, choices=CARE_LOCATION_CHOICES, default="HOME")
+    care_center = models.ForeignKey(
+        "centers.CareCenter",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="care_requests",
+    )
+
+    # Who gives the caretaker a place to stay and food.
+    PROVIDER_CHOICES = [
+        ("CUSTOMER", "Customer"),
+        ("CARETAKER_ADMIN", "Caretaker admin / center"),
+        ("CARETAKER", "Caretaker (self)"),
+    ]
+    accommodation_by = models.CharField(
+        max_length=20, choices=PROVIDER_CHOICES, blank=True)
+    meals_by = models.CharField(
+        max_length=20, choices=PROVIDER_CHOICES, blank=True)
+
     status = models.CharField(
         max_length=20,
         choices=STATUS_CHOICES,

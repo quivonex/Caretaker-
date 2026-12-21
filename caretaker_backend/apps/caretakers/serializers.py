@@ -3,6 +3,14 @@ from rest_framework import serializers
 from apps.accounts.models import User
 from .models import CaretakerProfile
 
+# Caretakers must be between these ages (from date_of_birth).
+CARETAKER_MIN_AGE = 18
+CARETAKER_MAX_AGE = 45
+
+
+def mask_aadhaar(value):
+    return f"XXXX XXXX {value[-4:]}" if value else value
+
 
 class CaretakerProfileSerializer(serializers.ModelSerializer):
     user_email = serializers.EmailField(source="user.email", read_only=True)
@@ -12,6 +20,37 @@ class CaretakerProfileSerializer(serializers.ModelSerializer):
     first_name = serializers.CharField(source="user.first_name", read_only=True)
     last_name = serializers.CharField(source="user.last_name", read_only=True)
     phone = serializers.CharField(source="user.phone", read_only=True)
+    age = serializers.IntegerField(read_only=True)
+    gender_label = serializers.CharField(source="get_gender_display", read_only=True)
+    verification_status_label = serializers.CharField(
+        source="get_verification_status_display", read_only=True)
+    has_police_certificate = serializers.SerializerMethodField()
+    # Accepts "1234 5678 9012"; stored as 12 digits.
+    aadhaar_number = serializers.CharField(
+        max_length=20, required=False, allow_blank=True)
+    addiction_status = serializers.SerializerMethodField()
+
+    def get_has_police_certificate(self, obj):
+        return bool(obj.police_certificate)
+
+    def get_addiction_status(self, obj):
+        return "ADDICT" if obj.is_addicted else "NON_ADDICT"
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Aadhaar and bank details are shown in full only to admins and
+        # to the caretaker themself.
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        role = getattr(user, "role", None)
+        if role not in ("SUPER_ADMIN", "CARETAKER_ADMIN") and not (
+                user is not None and user.id == instance.user_id):
+            data["aadhaar_number"] = mask_aadhaar(instance.aadhaar_number)
+            if role == "CUSTOMER":
+                for f in ("bank_account_number", "bank_ifsc", "bank_name",
+                          "bank_account_holder", "police_certificate"):
+                    data[f] = None
+        return data
 
     class Meta:
         model = CaretakerProfile
@@ -25,7 +64,9 @@ class CaretakerProfileSerializer(serializers.ModelSerializer):
             "phone",
             "employee_code",
             "date_of_birth",
+            "age",
             "gender",
+            "gender_label",
             "profile_photo",
             "address",
             "state",
@@ -45,7 +86,15 @@ class CaretakerProfileSerializer(serializers.ModelSerializer):
             "bank_account_number",
             "bank_ifsc",
             "upi_id",
+            "upi_qr",
+            "aadhaar_number",
+            "police_certificate",
+            "police_certificate_number",
+            "has_police_certificate",
+            "is_addicted",
+            "addiction_status",
             "verification_status",
+            "verification_status_label",
             "created_by",
             "created_by_email",
             "is_active",
@@ -91,6 +140,35 @@ class CaretakerProfileSerializer(serializers.ModelSerializer):
         value = (value or "").replace(" ", "")
         if value and not (value.isdigit() and 9 <= len(value) <= 18):
             raise serializers.ValidationError("Account number must be 9 to 18 digits.")
+        return value
+
+    def validate_date_of_birth(self, value):
+        if value:
+            from datetime import date
+            today = date.today()
+            age = today.year - value.year - ((today.month, today.day) < (value.month, value.day))
+            if not CARETAKER_MIN_AGE <= age <= CARETAKER_MAX_AGE:
+                raise serializers.ValidationError(
+                    f"Caretaker age must be between {CARETAKER_MIN_AGE} and "
+                    f"{CARETAKER_MAX_AGE} years (now {age}).")
+        return value
+
+    def validate_aadhaar_number(self, value):
+        value = (value or "").replace(" ", "").replace("-", "")
+        if value and not (value.isdigit() and len(value) == 12):
+            raise serializers.ValidationError("Aadhaar number must be 12 digits.")
+        if value and CaretakerProfile.objects.filter(aadhaar_number=value).exclude(
+                pk=getattr(self.instance, "pk", None)).exists():
+            raise serializers.ValidationError("This Aadhaar number is already registered.")
+        return value
+
+    def validate_police_certificate(self, value):
+        if value:
+            name = (getattr(value, "name", "") or "").lower()
+            if not name.endswith((".pdf", ".jpg", ".jpeg", ".png", ".webp")):
+                raise serializers.ValidationError("Upload a PDF or image.")
+            if getattr(value, "size", 0) > 5 * 1024 * 1024:
+                raise serializers.ValidationError("File must be under 5 MB.")
         return value
 
     def validate_pincode(self, value):

@@ -68,10 +68,12 @@ class CreatePaymentAPIView(APIView):
                 "message": "A pending or successful payment already exists for this."
             }, status=status.HTTP_400_BAD_REQUEST)
 
+        from .targets import upi_payee
         payment = Payment.objects.create(
             customer=request.user,
             amount=amount,
             payment_method=payment_method,
+            paid_to=upi_payee(target),
             **target,
             status="PENDING",
             notes=request.data.get("notes"),
@@ -195,6 +197,10 @@ class VerifyPaymentAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         if payment_status == "SUCCESS" and not reference:
+            # UPI payments already carry the customer's UTR number.
+            reference = Payment.objects.filter(
+                id=payment_id).values_list("utr_number", flat=True).first() or None
+        if payment_status == "SUCCESS" and not reference:
             return Response({
                 "success": False,
                 "message": "verification_reference is required for manual success verification."
@@ -211,6 +217,14 @@ class VerifyPaymentAPIView(APIView):
                 "success": False,
                 "message": "Only pending payments can be verified."
             }, status=status.HTTP_400_BAD_REQUEST)
+
+        # A caretaker admin confirms only money paid to them.
+        if (request.user.role == "CARETAKER_ADMIN" and payment.paid_to_id
+                and payment.paid_to_id != request.user.id):
+            return Response({
+                "success": False,
+                "message": "This payment was made to another admin."
+            }, status=status.HTTP_403_FORBIDDEN)
 
         payment.status = payment_status
         payment.verification_reference = reference
