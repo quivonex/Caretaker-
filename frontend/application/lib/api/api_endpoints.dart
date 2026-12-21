@@ -234,6 +234,8 @@ class Endpoints {
   // assignments
   static const ApiEndpoint assignmentsCreate =
       ApiEndpoint(HttpMethod.post, AssignmentsUrls.create);
+  static const ApiEndpoint assignmentsCaretakerCandidates =
+      ApiEndpoint(HttpMethod.post, AssignmentsUrls.caretakerCandidates);
   static const ApiEndpoint assignmentsAllList =
       ApiEndpoint(HttpMethod.post, AssignmentsUrls.allList);
   static const ApiEndpoint assignmentsDetail =

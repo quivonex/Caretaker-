@@ -27,6 +27,9 @@ class CaretakerAvailability(models.Model):
         choices=DAY_CHOICES
     )
 
+    # The date of this slot. Empty for old weekly slots ("every Monday").
+    slot_date = models.DateField(null=True, blank=True)
+
     start_time = models.TimeField()
     end_time = models.TimeField()
 
@@ -37,8 +40,8 @@ class CaretakerAvailability(models.Model):
 
     class Meta:
         db_table = "caretaker_availabilities"
-        ordering = ["day", "start_time"]
-        unique_together = ("caretaker", "day", "start_time", "end_time")
+        ordering = ["slot_date", "day", "start_time"]
+        unique_together = ("caretaker", "slot_date", "day", "start_time", "end_time")
 
     def __str__(self):
         return f"{self.caretaker.email} - {self.day}"

@@ -2,6 +2,7 @@ from django.urls import path
 
 from .views import (
     TeamAssignmentsAPIView,
+    CaretakerCandidatesAPIView,
     UpdateWorkStatusAPIView,
     CustomerAssignmentsAPIView,
     CreateAssignmentAPIView,
@@ -18,6 +19,7 @@ from .views import (
 
 urlpatterns = [
     path("create/", CreateAssignmentAPIView.as_view()),
+    path("caretaker-candidates/", CaretakerCandidatesAPIView.as_view()),
     path("all-list/", AllAssignmentsAPIView.as_view()),
     path("detail/", AssignmentDetailAPIView.as_view()),
     path("update/", UpdateAssignmentAPIView.as_view()),

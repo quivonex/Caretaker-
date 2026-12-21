@@ -6,11 +6,27 @@ class AssignmentCreateRequest extends ApiRequest {
   const AssignmentCreateRequest({
     required this.careRequest,
     required this.caretaker,
+    this.caretakers,
     this.adminNotes,
   });
 
+  /// Send one request to several caretakers at once; the first one who
+  /// accepts gets it.
+  factory AssignmentCreateRequest.many({
+    required int careRequest,
+    required List<int> caretakers,
+    String? adminNotes,
+  }) =>
+      AssignmentCreateRequest(
+        careRequest: careRequest,
+        caretaker: caretakers.first,
+        caretakers: caretakers,
+        adminNotes: adminNotes,
+      );
+
   final int careRequest;
   final int caretaker;
+  final List<int>? caretakers;
   final String? adminNotes;
 
   /// Builds the request from form values keyed by backend field name.
@@ -24,6 +40,7 @@ class AssignmentCreateRequest extends ApiRequest {
   Json toJson() => ApiRequest.compact(<String, dynamic>{
         'care_request': careRequest,
         'caretaker': caretaker,
+        'caretakers': caretakers,
         'admin_notes': adminNotes,
       });
 }

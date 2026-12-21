@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/care_requests/care_request_model.dart';
-import '../../../models/request/assignment_requests.dart';
 import '../../../models/team/team_models.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/helpers.dart';
+import '../../../utils/schedule.dart';
 import '../../../widgets/common/async_view.dart';
 import '../../../widgets/common/status_chip.dart';
 import '../../../widgets/dialogs/app_form.dart';
@@ -12,6 +12,7 @@ import '../../../widgets/dialogs/dialogs.dart';
 import '../../../widgets/simple/simple_design.dart' show SimpleCard;
 import '../../../widgets/text_fields/form_field_spec.dart';
 import '../../shared/context_ext.dart';
+import '../../shared/assign_caretakers_sheet.dart';
 import '../../shared/options.dart';
 import 'common.dart';
 
@@ -127,35 +128,7 @@ class _RequestCard extends StatelessWidget {
   }
 
   Future<void> _send(BuildContext context) async {
-    final already = {for (final c in request.caretakers) c['caretaker_id']};
-    final free = team.where((m) => !already.contains(m.profile.user)).toList();
-    if (free.isEmpty) {
-      showMessage(context, 'Everyone in your team already has this request. '
-          'Register more caretakers in Team.', error: true);
-      return;
-    }
-    final api = context.services.assignments;
-    final ok = await showAppForm(
-      context,
-      title: 'Assign caretaker',
-      submitLabel: 'Assign',
-      fields: [
-        FormFieldSpec('caretaker', 'Caretaker',
-            type: FieldType.dropdown,
-            required: true,
-            options: [
-              for (final m in free)
-                Option(m.profile.user,
-                    '${m.name}${m.activeJobs > 0 ? ' (busy: ${m.activeJobs} job)' : ''}'),
-            ],
-            helper: 'The caretaker gets the job to accept or reject. '
-                'If they reject it, you can assign another caretaker.'),
-        const FormFieldSpec('admin_notes', 'Note for caretaker',
-            type: FieldType.multiline),
-      ],
-      onSubmit: (v, _) => api.create(AssignmentCreateRequest.fromForm(
-          <String, dynamic>{...v, 'care_request': request.id})),
-    );
+    final ok = await showAssignCaretakersSheet(context, requestId: request.id);
     if (ok && context.mounted) await reload();
   }
 
@@ -166,14 +139,14 @@ class _RequestCard extends StatelessWidget {
     final isNew = !r.acceptedByOther &&
         !r.acceptedByMe &&
         (r.status == 'PENDING' || r.status == 'REVIEWING');
-    // Assign again only when no caretaker has the job or is still
-    // deciding (all of them rejected it).
-    final busy = r.caretakers.any((c) => const ['ASSIGNED', 'ACCEPTED', 'COMPLETED']
-        .contains(c['status']));
+    // More caretakers can be added until one of them accepts.
+    final taken = r.caretakers.any(
+        (c) => const ['ACCEPTED', 'COMPLETED'].contains(c['status']));
     final waiting = r.caretakers.any((c) => c['status'] == 'ASSIGNED');
     final canSend = r.acceptedByMe &&
         (r.status == 'APPROVED' || r.status == 'ASSIGNED') &&
-        !busy;
+        !taken;
+    final past = pastDateTimeError(r.preferredDate, r.timeFrom ?? r.preferredTime);
 
     return SimpleCard(
       child: Column(
@@ -212,9 +185,6 @@ class _RequestCard extends StatelessWidget {
               if (r.timeFrom != null)
                 '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}',
             ].join(' - ')),
-          if (r.mealsBy != null || r.accommodationBy != null)
-            InfoLine(Icons.restaurant_outlined,
-                'Food: ${providedByLabel(r.mealsBy)} - Stay: ${providedByLabel(r.accommodationBy)}'),
           InfoLine(Icons.healing_outlined, r.medicalCondition),
           InfoLine(
               Icons.event_outlined,
@@ -259,13 +229,24 @@ class _RequestCard extends StatelessWidget {
               ],
             ),
           ] else if (canSend) ...[
+            if (waiting) ...[
+              const SizedBox(height: 10),
+              Text('Assigned. Waiting for a caretaker to accept.',
+                  style: t.bodySmall?.copyWith(color: AppColors.primaryDark)),
+            ],
+            if (past != null) ...[
+              const SizedBox(height: 10),
+              Text('$past Ask the customer to change the date.',
+                  style: t.bodySmall?.copyWith(color: AppColors.danger)),
+            ],
             const SizedBox(height: 12),
             FilledButton.icon(
-              onPressed: () => _send(context),
-              icon: const Icon(Icons.send_outlined, size: 18),
+              // No assigning for a date / time that has already gone.
+              onPressed: past != null ? null : () => _send(context),
+              icon: const Icon(Icons.group_add_outlined, size: 18),
               label: Text(r.caretakers.isEmpty
-                  ? 'Assign caretaker'
-                  : 'Assign another caretaker'),
+                  ? 'Assign caretakers'
+                  : 'Assign more caretakers'),
             ),
           ] else if (waiting) ...[
             const SizedBox(height: 10),

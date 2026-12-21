@@ -45,7 +45,11 @@ class FormFieldSpec {
     this.maxLength,
     this.autofill,
     this.loadWithoutParent = false,
+    this.noPast = false,
   });
+
+  /// Date picker starts at today: past dates cannot be picked.
+  final bool noPast;
 
   /// Called while the user types in this text field. Its answer fills other
   /// fields of the form (e.g. a pincode fills state, district and village).
