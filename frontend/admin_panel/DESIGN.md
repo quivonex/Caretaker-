@@ -29,8 +29,16 @@ top of `lib/utils/app_colors.dart` in both apps.
 
 ## Typography
 
-The platform's standard app font: Roboto on Android and web, San Francisco
-on iOS and macOS, Segoe UI on Windows. No custom font is bundled.
+Inter (through `google_fonts`), the same simple font as the mobile app.
+Buttons are pill shaped and cards are flat with a thin border.
+
+## Dashboard and notifications
+
+- `lib/widgets/cards/dashboard_blocks.dart` – `KpiStrip`, `PipelineCard`
+  (care requests by stage), `AttentionPanel` (work waiting for the admin),
+  `MoneyPanel` and `MeterCard`, used by the Super Admin dashboard.
+- `lib/screens/notifications/notifications_screen.dart` – unread summary,
+  filter pills and a list grouped by day.
 
 ## App icons
 
