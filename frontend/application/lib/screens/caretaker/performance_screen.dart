@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/performance/performance_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
@@ -84,12 +85,12 @@ class _PerformanceHeaderState extends State<_PerformanceHeader> {
           decoration: _surface(radius: 14, shadow: const Color(0xFFE9E3F0)),
           child: TextField(controller: widget.search, onChanged: (_) => widget.onSearch(),
               style: _style(14), decoration: InputDecoration(
-                hintText: 'Search performance', hintStyle: _style(13, color: AppColors.textSubtle),
+                hintText: tr('Search performance'), hintStyle: _style(13, color: AppColors.textSubtle),
                 prefixIcon: const Icon(Icons.search_rounded, color: _violet),
                 suffixIcon: ValueListenableBuilder<TextEditingValue>(
                     valueListenable: widget.search,
                     builder: (_, value, __) => value.text.isEmpty ? const SizedBox.shrink() :
-                    IconButton(tooltip: 'Clear search', icon: const Icon(Icons.close_rounded, size: 19),
+                    IconButton(tooltip: tr('Clear search'), icon: const Icon(Icons.close_rounded, size: 19),
                         onPressed: () { widget.search.clear(); widget.onSearch(); })),
                 filled: true, fillColor: Colors.transparent,
                 border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none,
@@ -101,7 +102,7 @@ class _PerformanceHeaderState extends State<_PerformanceHeader> {
             shape: BoxShape.circle, color: Color(0xFFF4F0F8),
             border: Border.fromBorderSide(BorderSide(color: Color(0xFFBBA9D0))),
             boxShadow: [BoxShadow(color: Color(0xFFBFE2DD), offset: Offset(0, 4))]),
-            child: IconButton(tooltip: 'Refresh', onPressed: _refreshing ? null : _refresh,
+            child: IconButton(tooltip: tr('Refresh'), onPressed: _refreshing ? null : _refresh,
                 icon: _refreshing ? const SizedBox(width: 21, height: 21, child: CircularProgressIndicator(strokeWidth: 2)) :
                 const Icon(Icons.refresh_rounded, color: _violet, size: 25))),
       ]),

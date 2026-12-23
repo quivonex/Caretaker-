@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/notifications/notification_model.dart';
 import '../../models/request/notification_requests.dart';
 import '../../utils/constants.dart';
@@ -195,8 +196,8 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
   }
 
   InputDecoration _decoration(String hint, String key) => InputDecoration(
-    hintText: hint,
-    errorText: _errors[key],
+    hintText: tr(hint),
+    errorText: tr(_errors[key]),
     errorMaxLines: 3,
     hintStyle: const TextStyle(color: Color(0xFF869795), fontSize: 13),
     filled: true,
@@ -250,14 +251,14 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
         style: const TextStyle(color: _navy, fontSize: 14),
         decoration: _decoration(hint, keyName),
         onChanged: (_) => setState(() => _errors = Map.of(_errors)..remove(keyName)),
-        validator: (value) {
+        validator: trValidator((value) {
           final text = value?.trim() ?? '';
           if (requiredField && text.isEmpty) return 'Required';
           if (numeric && text.isNotEmpty && int.tryParse(text) == null) {
             return 'Enter a valid integer';
           }
           return null;
-        },
+        }),
       ),
     ],
   );
@@ -282,7 +283,7 @@ class _SendNotificationDialogState extends State<_SendNotificationDialog> {
           ),
         ),
         IconButton(
-          tooltip: 'Close',
+          tooltip: tr('Close'),
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
           icon: const Icon(Icons.close_rounded, color: _navy, size: 20),
         ),

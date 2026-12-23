@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../../l10n/tr_text.dart';
 import '../../../utils/app_colors.dart';
 import '../../../widgets/dialogs/dialogs.dart';
 import '../../../widgets/simple/motion.dart';

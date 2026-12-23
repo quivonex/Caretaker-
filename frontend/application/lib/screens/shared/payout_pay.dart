@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/payouts/payout_model.dart';
 import '../../utils/app_colors.dart';
@@ -89,7 +90,7 @@ class UpiQrCard extends StatelessWidget {
                     style: t.bodyMedium?.copyWith(fontWeight: FontWeight.w600)),
               ),
               IconButton(
-                tooltip: 'Copy UPI ID',
+                tooltip: tr('Copy UPI ID'),
                 icon: const Icon(Icons.copy_rounded, size: 18),
                 onPressed: () {
                   Clipboard.setData(ClipboardData(text: upiId));
@@ -510,7 +511,7 @@ class _CaretakerPayoutsPageState extends State<CaretakerPayoutsPage> {
                             padding: const EdgeInsets.only(left: 6),
                             child: (p.razorpayPayoutId ?? '').isNotEmpty
                                 ? IconButton(
-                                    tooltip: 'Check Razorpay status',
+                                    tooltip: tr('Check Razorpay status'),
                                     icon: const Icon(Icons.sync_rounded),
                                     onPressed: () async {
                                       if (await runAction(

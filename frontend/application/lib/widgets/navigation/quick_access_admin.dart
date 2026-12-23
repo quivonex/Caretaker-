@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 import '../common/brand_mark.dart';
 import 'nav_item.dart';
@@ -33,7 +34,7 @@ Future<String?> showQuickAccess(
   return showGeneralDialog<String>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Close navigation drawer',
+    barrierLabel: tr('Close navigation drawer'),
     barrierColor: Colors.black45,
     transitionDuration: const Duration(milliseconds: 320),
 
@@ -305,7 +306,7 @@ class _PremiumDrawerHeader extends StatelessWidget {
                       ),
 
                       IconButton(
-                        tooltip: 'Close drawer',
+                        tooltip: tr('Close drawer'),
                         onPressed: onClose,
                         icon: const Icon(
                           Icons.close_rounded,

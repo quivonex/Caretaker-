@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/validators.dart';
@@ -71,7 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   controller: emailCtrl,
                   enabled: !sent,
                   keyboardType: TextInputType.emailAddress,
-                  decoration: const InputDecoration(labelText: 'Email'),
+                  decoration: InputDecoration(labelText: tr('Email')),
                 ),
                 if (sent) ...[
                   const SizedBox(height: 12),
@@ -79,8 +80,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: otpCtrl,
                     keyboardType: TextInputType.number,
                     maxLength: 6,
-                    decoration: const InputDecoration(
-                        labelText: 'OTP from your email'),
+                    decoration: InputDecoration(
+                        labelText: tr('OTP from your email')),
                   ),
                 ],
                 if (error != null)

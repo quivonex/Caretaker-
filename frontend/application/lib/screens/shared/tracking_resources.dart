@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/request/service_tracking_requests.dart';
 import '../../models/service_tracking/service_tracking_model.dart';
 import '../../utils/app_colors.dart';
@@ -439,7 +440,7 @@ class _ServiceInfoRow extends StatelessWidget {
       children: [
         Text(label, style: theme.labelMedium),
         const SizedBox(height: 1),
-        SelectableText(value, style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
+        SelectableText(tr(value), style: theme.bodyMedium?.copyWith(fontWeight: FontWeight.w700)),
       ],
     );
     final second = secondary;

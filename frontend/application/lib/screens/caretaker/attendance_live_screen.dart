@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../config/app_config.dart';
 import '../../models/assignments/assignment_model.dart';
@@ -308,7 +309,7 @@ class _RecordTile extends StatelessWidget {
           ),
           if (r.checkInMapUrl != null)
             IconButton(
-              tooltip: 'Check-in location',
+              tooltip: tr('Check-in location'),
               icon: const Icon(Icons.location_on_outlined),
               onPressed: () => launchUrl(Uri.parse(r.checkInMapUrl!),
                   mode: LaunchMode.externalApplication),

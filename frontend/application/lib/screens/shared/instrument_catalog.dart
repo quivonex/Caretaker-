@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../config/app_config.dart';
 import '../../models/equipment/instrument_item_model.dart';
@@ -176,7 +177,7 @@ class _InstrumentCatalogViewState extends State<InstrumentCatalogView> {
             if (widget.admin) ...[
               const SizedBox(width: 8),
               IconButton.filled(
-                tooltip: 'Add instrument',
+                tooltip: tr('Add instrument'),
                 onPressed: () => _edit(null),
                 icon: const Icon(Icons.add),
               ),

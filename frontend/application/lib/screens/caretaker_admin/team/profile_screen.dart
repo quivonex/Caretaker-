@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../../l10n/tr_text.dart';
 import '../../../config/app_config.dart';
 import '../../../models/request/auth_requests.dart';
 import '../../../models/team/team_models.dart';

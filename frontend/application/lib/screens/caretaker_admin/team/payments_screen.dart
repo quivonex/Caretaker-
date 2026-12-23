@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../../l10n/tr_text.dart';
 import '../../../models/team/team_models.dart';
 import '../../../utils/app_colors.dart';
 import '../../../utils/helpers.dart';
@@ -25,16 +26,16 @@ class TeamPaymentsScreen extends StatelessWidget {
       length: 4,
       child: Column(
         children: [
-          const Material(
+          Material(
             color: AppColors.surface,
             child: TabBar(
               isScrollable: true,
               tabAlignment: TabAlignment.start,
               tabs: [
-                Tab(text: 'From customers'),
-                Tab(text: 'UPI to confirm'),
-                Tab(text: 'To caretakers'),
-                Tab(text: 'Commission'),
+                Tab(text: tr('From customers')),
+                Tab(text: tr('UPI to confirm')),
+                Tab(text: tr('To caretakers')),
+                Tab(text: tr('Commission')),
               ],
             ),
           ),

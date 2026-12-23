@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'app.dart';
 import 'firebase_options.dart';
+import 'l10n/app_language.dart';
 import 'services/push_service.dart';
 
 Future<void> main() async {
@@ -21,5 +22,6 @@ Future<void> main() async {
   }
   // Notification bar (heads-up) notifications on Android / iOS.
   await PushService.init();
+  await appLanguage.restore();
   runApp(const CaretakerApp());
 }

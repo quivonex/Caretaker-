@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 
 /// Premium dual tone calendar banner.
@@ -203,7 +204,7 @@ class CalendarBanner extends StatelessWidget {
                       const SizedBox(width: 12),
 
                       Tooltip(
-                        message: 'Open',
+                        message: tr('Open'),
 
                         child: Container(
                           width: 44,

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/request/subscription_requests.dart';
 import '../../models/subscriptions/subscription_models.dart';
 import '../../utils/constants.dart';

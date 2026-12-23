@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/service_tracking/service_tracking_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
@@ -57,8 +58,8 @@ class _CaretakerServiceTrackingScreenState
                         child: TextField(
                           controller: search,
                           onChanged: (_) => onSearch(),
-                          decoration: const InputDecoration(
-                            hintText: 'Search assignment / service…',
+                          decoration: InputDecoration(
+                            hintText: tr('Search assignment / service…'),
                             prefixIcon: Icon(Icons.search_rounded),
                             filled: true,
                             fillColor: Colors.white,
@@ -342,12 +343,12 @@ class _TrackingRefreshButtonState extends State<_TrackingRefreshButton>
     const shape = CircleBorder();
     final label = _busy ? 'Refreshing services' : 'Refresh services';
     return Tooltip(
-      message: label,
+      message: tr(label),
       excludeFromSemantics: true,
       child: Semantics(
         button: true,
         enabled: !_busy,
-        label: label,
+        label: tr(label),
         child: AnimatedScale(
           scale: _pressed ? 0.91 : 1,
           duration: motionDuration,

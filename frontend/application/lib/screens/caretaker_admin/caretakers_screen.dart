@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/upload_file.dart';
 import '../../models/request/caretaker_requests.dart';
 import '../../utils/json.dart';
@@ -415,7 +416,7 @@ class _CaretakerHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final count = total?.toString() ?? '—';
     return Semantics(
-      label: 'Caretakers. Manage your professional care team with ease. Total Caretakers: $count',
+      label: tr('Caretakers. Manage your professional care team with ease. Total Caretakers: $count'),
       child: ExcludeSemantics(
         child: LayoutBuilder(builder: (context, constraints) {
           final width = constraints.maxWidth;
@@ -945,7 +946,7 @@ class _ServerSearchDialogState extends State<_ServerSearchDialog> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Close',
+                            tooltip: tr('Close'),
                             onPressed: () => Navigator.of(context).pop(),
                             icon: const Icon(Icons.close_rounded, color: _purple),
                           ),
@@ -958,9 +959,9 @@ class _ServerSearchDialogState extends State<_ServerSearchDialog> {
                         controller: _controller,
                         textInputAction: TextInputAction.search,
                         onFieldSubmitted: (_) => _apply(),
-                        validator: (value) => value == null || value.trim().isEmpty ? 'Search text is required.' : null,
+                        validator: trValidator((value) => value == null || value.trim().isEmpty ? 'Search text is required.' : null),
                         decoration: InputDecoration(
-                          hintText: 'Enter search text...',
+                          hintText: tr('Enter search text...'),
                           prefixIcon: const Icon(Icons.search_rounded, color: _purple),
                           filled: true,
                           fillColor: Colors.white,
@@ -1121,10 +1122,10 @@ class _LocationFilterDialogState extends State<_LocationFilterDialog> {
               ? (value) => _select(index, value)
               : null,
           decoration: InputDecoration(
-            hintText: loading
+            hintText: tr(loading
                 ? 'Loading ${field.label.toLowerCase()}…'
-                : field.label,
-            errorText: failed ? 'Could not load ${field.label.toLowerCase()}' : null,
+                : field.label),
+            errorText: tr(failed ? 'Could not load ${field.label.toLowerCase()}' : null),
             prefixIcon: Icon(
               _icons[index % _icons.length],
               color: enabled ? _purple : const Color(0xFF61948D),
@@ -1132,7 +1133,7 @@ class _LocationFilterDialogState extends State<_LocationFilterDialog> {
             ),
             suffixIcon: failed
                 ? IconButton(
-              tooltip: 'Retry',
+              tooltip: tr('Retry'),
               onPressed: () => setState(() => _load(field)),
               icon: const Icon(Icons.refresh_rounded, color: _purple),
             )
@@ -1243,7 +1244,7 @@ class _LocationFilterDialogState extends State<_LocationFilterDialog> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Close',
+                          tooltip: tr('Close'),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close_rounded, color: _purple),
                         ),
@@ -1621,7 +1622,7 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
 
   InputDecoration _decoration(FormFieldSpec field, {Widget? suffix}) =>
       InputDecoration(
-        labelText: '${field.label}${field.required ? ' *' : ''}',
+        labelText: tr('${field.label}${field.required ? ' *' : ''}'),
         filled: true,
         fillColor: const Color(0xFFF3F8F7),
         contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
@@ -1633,9 +1634,9 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
           borderRadius: BorderRadius.circular(12),
           borderSide: const BorderSide(color: Color(0xFFB1CCC8)),
         ),
-        helperText: field.helper,
+        helperText: tr(field.helper),
         helperMaxLines: 4,
-        errorText: _serverErrors[field.name],
+        errorText: tr(_serverErrors[field.name]),
         errorMaxLines: 4,
         suffixIcon: suffix,
       );
@@ -1679,9 +1680,9 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
                 ? Icons.schedule
                 : Icons.calendar_today_outlined),
           ),
-          validator: (v) => field.required && (v ?? '').isEmpty
+          validator: trValidator((v) => field.required && (v ?? '').isEmpty
               ? '${field.label} is required'
-              : null,
+              : null),
           onTap: () {
             if (field.type == FieldType.date) {
               _pickDate(field);
@@ -1710,7 +1711,7 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
             _ => TextInputType.text,
           },
           decoration: _decoration(field),
-          validator: (v) => _validate(field, v),
+          validator: trValidator((v) => _validate(field, v)),
         );
     }
   }
@@ -1749,7 +1750,7 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
         )
             : null,
       ).copyWith(
-          errorText: _serverErrors[field.name] ?? _optionErrors[field.name]),
+          errorText: tr(_serverErrors[field.name] ?? _optionErrors[field.name])),
       items: [
         for (final option in items)
           DropdownMenuItem<Object>(
@@ -1757,8 +1758,8 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
             child: Text(option.label, overflow: TextOverflow.ellipsis),
           ),
       ],
-      validator: (v) =>
-      field.required && v == null ? '${field.label} is required' : null,
+      validator: trValidator((v) =>
+      field.required && v == null ? '${field.label} is required' : null),
       onChanged: _busy ||
           (field.dependsOn != null && _values[field.dependsOn] == null)
           ? null
@@ -1881,7 +1882,7 @@ class _AddCaretakerProfileFormState extends State<_AddCaretakerProfileForm> {
             children: [
               Semantics(
                 button: true,
-                label: 'Upload profile photo',
+                label: tr('Upload profile photo'),
                 child: InkWell(
                   onTap: _busy ? null : _pickPhoto,
                   borderRadius: BorderRadius.circular(18),
@@ -2293,7 +2294,7 @@ class _ProfileDateDialogState
           Row(
             children: [
               IconButton(
-                tooltip: 'Previous month',
+                tooltip: tr('Previous month'),
                 onPressed: _monthAllowed(DateTime(_month.year, _month.month - 1))
                     ? () => _moveMonth(-1)
                     : null,
@@ -2315,7 +2316,7 @@ class _ProfileDateDialogState
                 ),
               ),
               IconButton(
-                tooltip: 'Next month',
+                tooltip: tr('Next month'),
                 onPressed: _monthAllowed(DateTime(_month.year, _month.month + 1))
                     ? () => _moveMonth(1)
                     : null,
@@ -2495,7 +2496,7 @@ class _ProfileDateDialogState
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Close',
+                          tooltip: tr('Close'),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close_rounded),
                           color: _purple,

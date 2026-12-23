@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/base_model.dart';
 import '../../models/notifications/notification_model.dart';
@@ -330,10 +331,10 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
         if (widget.performanceDesign) _performanceSearch() else TextField(
           controller: _search,
           decoration: InputDecoration(
-            hintText: 'Search',
+            hintText: tr('Search'),
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: IconButton(
-              tooltip: 'Refresh',
+              tooltip: tr('Refresh'),
               icon: const Icon(Icons.refresh_rounded),
               onPressed: _reload,
             ),
@@ -423,9 +424,9 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
   Widget _performanceSearch() => Container(
     decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14), border: Border.all(color: _blue), boxShadow: const [BoxShadow(color: Color(0x220A4F49), blurRadius: 6, offset: Offset(0, 3))]),
     child: TextField(controller: _search, onChanged: (_) => setState(() => _visible = _pageSize), decoration: InputDecoration(
-      hintText: 'Search performance...', prefixIcon: const Icon(Icons.search_rounded, color: _navy),
+      hintText: tr('Search performance...'), prefixIcon: const Icon(Icons.search_rounded, color: _navy),
       border: InputBorder.none, enabledBorder: InputBorder.none, focusedBorder: InputBorder.none,
-      suffixIcon: Padding(padding: const EdgeInsets.all(4), child: Material(color: _navy, borderRadius: BorderRadius.circular(10), child: IconButton(tooltip: 'Refresh', onPressed: _reload, icon: const Icon(Icons.refresh_rounded, color: Colors.white)))),
+      suffixIcon: Padding(padding: const EdgeInsets.all(4), child: Material(color: _navy, borderRadius: BorderRadius.circular(10), child: IconButton(tooltip: tr('Refresh'), onPressed: _reload, icon: const Icon(Icons.refresh_rounded, color: Colors.white)))),
     )),
   );
 

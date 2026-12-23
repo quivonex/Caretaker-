@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/care_requests/care_request_model.dart';
 import '../../models/payments/payment_model.dart';
@@ -492,7 +493,7 @@ class _ChangeCareRequestStatusSheetState
                         ]),
                       ),
                       border: const OutlineInputBorder(),
-                      errorText: _statusError,
+                      errorText: tr(_statusError),
                     ),
                     items: [
                       for (final status in Choices.careRequestStatus)
@@ -508,7 +509,7 @@ class _ChangeCareRequestStatusSheetState
                       _statusError = null;
                       _saveError = null;
                     }),
-                    validator: (value) => value == null ? 'Select a status.' : null,
+                    validator: trValidator((value) => value == null ? 'Select a status.' : null),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -524,10 +525,10 @@ class _ChangeCareRequestStatusSheetState
                     maxLines: 3,
                     keyboardType: TextInputType.multiline,
                     decoration: InputDecoration(
-                      labelText: 'Admin notes (optional)',
+                      labelText: tr('Admin notes (optional)'),
                       alignLabelWithHint: true,
                       border: const OutlineInputBorder(),
-                      errorText: _notesError,
+                      errorText: tr(_notesError),
                     ),
                     onChanged: (_) {
                       if (_notesError != null || _saveError != null) {

@@ -1,8 +1,9 @@
 // Small motion helpers shared by every role: a hover/press lift for cards
 // and tiles, a fade-in when a card first appears and a set of soft accent
 // colours so icons are colourful instead of all teal.
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 
 /// Soft accent colours used for icons (teal, blue, violet, orange, pink,

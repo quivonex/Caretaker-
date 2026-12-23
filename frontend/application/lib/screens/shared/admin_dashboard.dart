@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/assignments/assignment_model.dart';
 import '../../models/care_requests/care_request_model.dart';
 import '../../models/caretakers/caretaker_model.dart';

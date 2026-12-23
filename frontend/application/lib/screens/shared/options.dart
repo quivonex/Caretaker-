@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../../l10n/app_language.dart';
 import '../../models/locations/location_models.dart';
 import '../../services/app_services.dart';
 import '../../utils/helpers.dart';
@@ -15,7 +16,7 @@ List<Option> choiceOptions(List<String> values) =>
 String _job(String? caretaker, String? service, String? patient) {
   final work = [
     if ((service ?? '').isNotEmpty) service,
-    if ((patient ?? '').isNotEmpty) 'for $patient',
+    if ((patient ?? '').isNotEmpty) trArgs('for {0}', [patient]),
   ].join(' ');
   return [
     if ((caretaker ?? '').isNotEmpty) caretaker,

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/assignments/caretaker_candidate.dart';
 import '../../models/request/assignment_requests.dart';
@@ -154,8 +155,8 @@ class _AssignCaretakersSheetState extends State<_AssignCaretakersSheet> {
                           enabled: !_saving,
                           minLines: 1,
                           maxLines: 3,
-                          decoration: const InputDecoration(
-                            labelText: 'Note for caretakers (optional)',
+                          decoration: InputDecoration(
+                            labelText: tr('Note for caretakers (optional)'),
                             border: OutlineInputBorder(),
                             isDense: true,
                           ),

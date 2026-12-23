@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 import '../common/icon_badge.dart';
 import '../simple/motion.dart';
@@ -77,7 +78,7 @@ class InfoCard extends StatelessWidget {
                         Text(rows[i].key,
                             style: Theme.of(context).textTheme.labelMedium),
                         const SizedBox(height: 2),
-                        SelectableText(rows[i].value,
+                        SelectableText(tr(rows[i].value),
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium

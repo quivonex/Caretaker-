@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/invoices/invoice_model.dart';
 import '../../utils/app_colors.dart';
@@ -491,7 +492,7 @@ class _InvoiceFilterDialog extends StatelessWidget {
                       ),
                     ),
                     IconButton(
-                      tooltip: 'Close',
+                      tooltip: tr('Close'),
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(
                         Icons.close_rounded,
@@ -771,7 +772,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
           Row(
             children: [
               IconButton(
-                tooltip: 'Previous month',
+                tooltip: tr('Previous month'),
                 onPressed:
                 _monthAllowed(DateTime(_month.year, _month.month - 1))
                     ? () => _moveMonth(-1)
@@ -791,7 +792,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                 ),
               ),
               IconButton(
-                tooltip: 'Next month',
+                tooltip: tr('Next month'),
                 onPressed:
                 _monthAllowed(DateTime(_month.year, _month.month + 1))
                     ? () => _moveMonth(1)
@@ -994,7 +995,7 @@ class _InvoiceDateDialogState extends State<_InvoiceDateDialog> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Close',
+                          tooltip: tr('Close'),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close_rounded),
                           color: _purple,
@@ -1121,17 +1122,17 @@ class _InvoiceCustomerDialogState extends State<_InvoiceCustomerDialog> {
             keyboardType: TextInputType.number,
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(
-              labelText: 'Customer user ID',
+            decoration: InputDecoration(
+              labelText: tr('Customer user ID'),
               prefixIcon: Icon(Icons.tag_rounded),
               border: OutlineInputBorder(),
             ),
-            validator: (value) {
+            validator: trValidator((value) {
               final id = int.tryParse(value?.trim() ?? '');
               return id == null || id <= 0
                   ? 'Enter a valid customer user ID'
                   : null;
-            },
+            }),
             onFieldSubmitted: (_) => _submit(),
           ),
           const SizedBox(height: 14),

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../../l10n/tr_text.dart';
 import '../../../utils/helpers.dart';
 
 import '../../../api/api_exception.dart';
@@ -199,8 +200,8 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
             controller: _email,
             keyboardType: TextInputType.emailAddress,
             autofillHints: const [AutofillHints.email],
-            decoration: const InputDecoration(
-              labelText: 'Email',
+            decoration: InputDecoration(
+              labelText: tr('Email'),
               prefixIcon: Icon(Icons.mail_outline_rounded),
             ),
             onSubmitted: (_) => _sendOtp(),
@@ -259,7 +260,7 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
     final t = Theme.of(context).textTheme;
     InputDecoration deco(String label, IconData icon, {String? helper}) =>
         InputDecoration(
-            labelText: label, prefixIcon: Icon(icon), helperText: helper);
+            labelText: tr(label), prefixIcon: Icon(icon), helperText: tr(helper));
     String? required(String? v) =>
         (v ?? '').trim().isEmpty ? 'Required' : null;
     return Form(
@@ -295,7 +296,7 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
             controller: _first,
             textCapitalization: TextCapitalization.words,
             decoration: deco('First name', Icons.person_outline),
-            validator: required,
+            validator: trValidator(required),
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -310,7 +311,7 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
             maxLength: 10,
             decoration: deco('Mobile number', Icons.phone_outlined)
                 .copyWith(counterText: ''),
-            validator: (v) => required(v) ?? Validators.phone(v!.trim()),
+            validator: trValidator((v) => required(v) ?? Validators.phone(v!.trim())),
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -327,9 +328,9 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
                     setState(() => _showPassword = !_showPassword),
               ),
             ),
-            validator: (v) => (v ?? '').length < 8
+            validator: trValidator((v) => (v ?? '').length < 8
                 ? 'Password must be at least 8 characters.'
-                : null,
+                : null),
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -337,8 +338,8 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
             readOnly: true,
             decoration: deco('Date of birth', Icons.cake_outlined,
                 helper: 'Age limit: 18 to 45 years.'),
-            validator: (v) =>
-                required(v) ?? Validators.caretakerDob(v!.trim()),
+            validator: trValidator((v) =>
+                required(v) ?? Validators.caretakerDob(v!.trim())),
             onTap: () async {
               final now = DateTime.now();
               final picked = await showDatePicker(
@@ -360,7 +361,7 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
               DropdownMenuItem(value: 'OTHER', child: Text('Other')),
             ],
             onChanged: (v) => setState(() => _gender = v),
-            validator: (v) => v == null ? 'Required' : null,
+            validator: trValidator((v) => v == null ? 'Required' : null),
           ),
           const SizedBox(height: 12),
           TextFormField(
@@ -369,7 +370,7 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
             maxLength: 12,
             decoration: deco('Aadhaar card number', Icons.credit_card_outlined)
                 .copyWith(counterText: ''),
-            validator: (v) => required(v) ?? Validators.aadhaar(v!.trim()),
+            validator: trValidator((v) => required(v) ?? Validators.aadhaar(v!.trim())),
           ),
           const SizedBox(height: 12),
           DropdownButtonFormField<bool>(
@@ -381,7 +382,7 @@ class _RegisterCaretakerScreenState extends State<RegisterCaretakerScreen> {
                   value: true, child: Text('Addict (alcohol / tobacco / drugs)')),
             ],
             onChanged: (v) => setState(() => _addicted = v),
-            validator: (v) => v == null ? 'Required' : null,
+            validator: trValidator((v) => v == null ? 'Required' : null),
           ),
           const SizedBox(height: 12),
           Text(

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../../l10n/tr_text.dart';
 import '../../../models/care_requests/care_request_model.dart';
 import '../../../models/team/team_models.dart';
 import '../../../utils/app_colors.dart';
@@ -59,7 +60,7 @@ class TeamRequestsScreen extends StatelessWidget {
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
                   tabs: [
-                    for (final t in tabs) Tab(text: '${t.$1} (${t.$2.length})'),
+                    for (final t in tabs) Tab(text: tr('${t.$1} (${t.$2.length})')),
                   ],
                 ),
               ),

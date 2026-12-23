@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/availability/availability_model.dart';
 import '../../models/request/availability_requests.dart';
@@ -381,7 +382,7 @@ class _SlotInfoRow extends StatelessWidget {
       children: [
         Text(label, style: theme.labelMedium?.copyWith(color: AppColors.textMuted)),
         SelectableText(
-          data,
+          tr(data),
           style: theme.bodyMedium?.copyWith(
             fontWeight: FontWeight.w800,
             color: AppColors.text,

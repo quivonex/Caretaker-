@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
+import '../../l10n/tr_text.dart';
 import '../simple/simple_design.dart' show TopBar;
 
 import '../../utils/app_colors.dart';
@@ -33,7 +34,7 @@ class PageLeading extends StatelessWidget {
             ],
           ),
           child: Tooltip(
-            message: 'Back',
+            message: tr('Back'),
             child: InkWell(
               borderRadius: BorderRadius.circular(50),
               onTap: onBack,
@@ -135,7 +136,7 @@ class PageAppBar extends StatelessWidget implements PreferredSizeWidget {
     return TopBar(
       title: title,
       leading: IconButton(
-        tooltip: 'Back',
+        tooltip: tr('Back'),
         icon: const Icon(Icons.arrow_back_rounded),
         onPressed: () => Navigator.maybePop(context),
       ),
@@ -177,14 +178,14 @@ class ShellPageHeader extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         if (showNotifications)
           IconButton(
-            tooltip: 'Notifications',
+            tooltip: tr('Notifications'),
             icon: Icon(selectedPath == '/notifications'
                 ? Icons.notifications_rounded
                 : Icons.notifications_outlined),
             onPressed: onNotifications,
           ),
         IconButton(
-          tooltip: 'Menu',
+          tooltip: tr('Menu'),
           color: AppColors.primary,
           icon: const Icon(Icons.menu_rounded),
           onPressed: onMenu,
@@ -200,7 +201,7 @@ class ShellPageHeader extends StatelessWidget implements PreferredSizeWidget {
             child: InkWell(
               onTap: onProfile,
               child: Tooltip(
-                message: 'Profile',
+                message: tr('Profile'),
                 child: SizedBox(
                   width: 40,
                   height: 40,
@@ -223,7 +224,7 @@ class ShellPageHeader extends StatelessWidget implements PreferredSizeWidget {
     final duration = MediaQuery.of(context).disableAnimations
         ? Duration.zero : const Duration(milliseconds: 220);
     return Semantics(
-      label: hasUnread ? 'Unread notifications available' : 'Notifications',
+      label: tr(hasUnread ? 'Unread notifications available' : 'Notifications'),
       child: SizedBox(
         width: 34,
         height: 34,
@@ -337,8 +338,8 @@ class ShellPageHeader extends StatelessWidget implements PreferredSizeWidget {
           ),
           child: InkWell(
             onTap: onMenu,
-            child: const Tooltip(
-              message: 'Menu',
+            child: Tooltip(
+              message: tr('Menu'),
               child: Center(
                 child: Icon(Icons.menu_rounded, size: 35, color: Colors.white),
               ),
@@ -376,7 +377,7 @@ class ShellPageHeader extends StatelessWidget implements PreferredSizeWidget {
               ],
               const Spacer(),
               Tooltip(
-                message: 'Profile',
+                message: tr('Profile'),
                 child: Container(
                   width: 48,
                   height: 48,
@@ -425,7 +426,7 @@ class ShellPageHeader extends StatelessWidget implements PreferredSizeWidget {
       width: 44,
       height: 48,
       child: Tooltip(
-        message: tooltip,
+        message: tr(tooltip),
         child: Material(
           color: Colors.transparent,
           child: InkWell(
@@ -545,7 +546,7 @@ class _CaretakerHeader extends StatelessWidget {
   /// Circular back action for inner pages only.
   Widget _headerBackButton() {
     return Tooltip(
-      message: 'Back',
+      message: tr('Back'),
       child: Container(
         width: 42,
         height: 42,
@@ -703,7 +704,7 @@ class CompactPageHeader extends StatelessWidget implements PreferredSizeWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: Tooltip(
-                  message: title,
+                  message: tr(title),
                   excludeFromSemantics: true,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -794,7 +795,7 @@ class _HeaderControl extends StatelessWidget {
     return Semantics(
       selected: selected,
       child: Tooltip(
-        message: label,
+        message: tr(label),
         child: Material(
           color: Colors.transparent,
           elevation: isBackButton ? 2 : 0,
