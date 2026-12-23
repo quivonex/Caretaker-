@@ -492,4 +492,5 @@ const Map<String, (String, String)> careStrings = {
   'Refresh availability': ('उपलब्धता रिफ्रेश करा', 'उपलब्धता रिफ़्रेश करें'),
   'My Time Slots': ('माझ्या वेळा', 'मेरे समय'),
   'End time must be greater than start time.': ('संपण्याची वेळ सुरुवातीच्या वेळेनंतरची हवी.', 'खत्म होने का समय शुरू के समय के बाद का होना चाहिए।'),
+  'Track your service': ('तुमच्या सेवेचा मागोवा', 'अपनी सेवा ट्रैक करें'),
 };
