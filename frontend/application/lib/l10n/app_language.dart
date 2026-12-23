@@ -5,6 +5,7 @@ import 'strings_care.dart';
 import 'strings_common.dart';
 import 'strings_money.dart';
 import 'strings_people.dart';
+import 'strings_server.dart';
 
 /// Languages the app can be shown in.
 enum AppLanguage {
@@ -83,6 +84,7 @@ class Translator {
       careStrings,
       moneyStrings,
       peopleStrings,
+      serverStrings,
     ]) {
       list.forEach((english, translations) {
         final target = pick(translations);

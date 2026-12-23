@@ -422,4 +422,11 @@ const Map<String, (String, String)> moneyStrings = {
   'Complaint status updated successfully.': ('तक्रारीची स्थिती अपडेट झाली.', 'शिकायत की स्थिति अपडेट हो गई।'),
   'Complaint updated successfully.': ('तक्रार अपडेट झाली.', 'शिकायत अपडेट हो गई।'),
   'Complaint deleted successfully.': ('तक्रार हटवली.', 'शिकायत हटा दी गई।'),
+  '{n}/day': ('{n}/दिवस', '{n}/दिन'),
+  '{n}/month': ('{n}/महिना', '{n}/माह'),
+  'Rent (monthly)': ('भाड्याने (दर महिना)', 'किराया (मासिक)'),
+  'Rent (daily)': ('भाड्याने (दर दिवस)', 'किराया (दैनिक)'),
+  'Caretakers. Manage your professional care team with ease. Total Caretakers: {n}': ('केअरटेकर. तुमची केअर टीम सहज सांभाळा. एकूण केअरटेकर: {n}', 'केयरटेकर. अपनी केयर टीम आसानी से संभालें। कुल केयरटेकर: {n}'),
+  'Caretaker user ID': ('केअरटेकर युजर ID', 'केयरटेकर यूज़र ID'),
+  'ID of an existing CARETAKER user. Users are created in Django admin.': ('आधीच असलेल्या केअरटेकर युजरचा ID. युजर Django ॲडमिनमध्ये तयार होतात.', 'पहले से मौजूद केयरटेकर यूज़र का ID. यूज़र Django एडमिन में बनते हैं।'),
 };
