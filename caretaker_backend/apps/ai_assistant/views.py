@@ -14,62 +14,28 @@ def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
 
-# Basic FAQ response.
-# Actual AI provider integration will be added separately.
-def get_assistant_reply(message):
+from . import knowledge, llm
 
-    text = message.lower()
 
-    if any(word in text for word in ["caretaker", "caregiver", "नर्स"]):
-        return (
-            "You can search for available caretakers through the "
-            "Caretaker service section. Submit a care request with "
-            "your patient and service details."
-        )
+def build_reply(user, message, session=None):
+    """Built-in help answer, written by Claude when the optional LLM is on."""
+    result = knowledge.answer(message, user.role)
+    history = []
+    if session is not None:
+        history = list(
+            session.messages.order_by("-created_at").values("sender", "message")[:10]
+        )[::-1]
+    text = llm.reply(message, user.role, history, user.get_full_name())
+    if text:
+        result["reply"] = text
+        result["source"] = "llm"
+    else:
+        result["source"] = "knowledge"
+    return result
 
-    if any(word in text for word in ["request", "booking", "बुकिंग"]):
-        return (
-            "To request a caretaker, select a service, choose the patient "
-            "and address, enter your preferred date and time, and submit "
-            "your care request."
-        )
 
-    if any(word in text for word in ["payment", "पैसे", "पेमेंट"]):
-        return (
-            "You can check your payment details in the Payments section. "
-            "For a failed or pending payment, contact the Caretaker Admin."
-        )
-
-    if any(word in text for word in ["invoice", "bill", "receipt"]):
-        return (
-            "Your available invoices can be viewed in the Invoices section "
-            "after the related payment has been successfully recorded."
-        )
-
-    if any(word in text for word in ["complaint", "समस्या", "तक्रार"]):
-        return (
-            "You can submit a complaint from the Complaints section. "
-            "Add the subject and description so the Admin team can review it."
-        )
-
-    if any(word in text for word in ["subscription", "plan"]):
-        return (
-            "You can view available subscription plans in the Subscriptions "
-            "section and select a plan that meets your requirements."
-        )
-
-    if any(word in text for word in ["hello", "hi", "hey", "नमस्कार"]):
-        return (
-            "Hello! Welcome to Caretaker ERP Assistant. "
-            "How can I help you today?"
-        )
-
-    return (
-        "Thank you for your question. I can help with caretaker services, "
-        "care requests, payments, invoices, subscriptions and complaints. "
-        "For account-specific or medical advice, please contact the "
-        "Caretaker Admin or an appropriate professional."
-    )
+def get_assistant_reply(message, role="CUSTOMER"):
+    return knowledge.answer(message, role)["reply"]
 
 
 # 1. Create Chat Session
@@ -146,7 +112,8 @@ class SendChatMessageAPIView(APIView):
             message=message
         )
 
-        assistant_reply = get_assistant_reply(message)
+        result = build_reply(request.user, message, session)
+        assistant_reply = result["reply"]
 
         assistant_message = ChatMessage.objects.create(
             session=session,
@@ -166,7 +133,10 @@ class SendChatMessageAPIView(APIView):
                 ).data,
                 "assistant_message": ChatMessageSerializer(
                     assistant_message
-                ).data
+                ).data,
+                "action": result["action"],
+                "suggestions": result["suggestions"],
+                "source": result["source"],
             }
         }, status=status.HTTP_201_CREATED)
 
@@ -423,3 +393,78 @@ class AIAssistantDashboardAPIView(APIView):
                 "feedback_wise_count": feedback_counts
             }
         })
+
+
+# ==========================================================
+# Floating chat button in the mobile app (customer, caretaker, admin)
+#
+#   POST /api/ai-assistant/ask/  {message, session_id?}
+#   -> {session_id, reply, action: {route, label} | null, suggestions: [...]}
+#   POST /api/ai-assistant/welcome/  -> greeting + suggestions for the role
+# A session is created on the first question and reused afterwards.
+# ==========================================================
+class AskAssistantAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        message = str(request.data.get("message") or "").strip()
+        if not message:
+            return Response({"success": False, "message": "message is required."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        if len(message) > 2000:
+            return Response({"success": False,
+                             "message": "Message cannot exceed 2000 characters."},
+                            status=status.HTTP_400_BAD_REQUEST)
+
+        session = None
+        session_id = request.data.get("session_id")
+        if session_id:
+            session = ChatSession.objects.filter(
+                id=session_id, user=request.user, status="ACTIVE").first()
+        if session is None:
+            session = ChatSession.objects.create(user=request.user, title=message[:60])
+
+        result = build_reply(request.user, message, session)
+        ChatMessage.objects.create(session=session, sender="USER", message=message)
+        answer = ChatMessage.objects.create(
+            session=session, sender="ASSISTANT", message=result["reply"])
+        session.updated_at = timezone.now()
+        session.save(update_fields=["updated_at"])
+
+        return Response({
+            "success": True,
+            "data": {
+                "session_id": session.id,
+                "message_id": answer.id,
+                "reply": result["reply"],
+                "action": result["action"],
+                "suggestions": result["suggestions"],
+                "source": result["source"],
+            },
+        })
+
+
+class AssistantWelcomeAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        group = knowledge.role_group(request.user.role)
+        name = request.user.first_name or ""
+        intro = {
+            knowledge.CUSTOMER: "I can guide you to book a caretaker, request instruments, "
+                                "pay, and raise complaints.",
+            knowledge.CARETAKER: "I can guide you to accept jobs, mark attendance, start "
+                                 "and finish services, and check your payments.",
+            knowledge.ADMIN: "I can guide you through requests, assignments and customers.",
+        }[group]
+        return Response({
+            "success": True,
+            "data": {
+                "reply": f"Hi{(' ' + name) if name else ''}! I am your Caretaker assistant. "
+                         + intro + " Ask me anything about the app.",
+                "suggestions": knowledge.DEFAULT_SUGGESTIONS[group],
+                "llm_enabled": llm.enabled(),
+            },
+        })
+
+    get = post

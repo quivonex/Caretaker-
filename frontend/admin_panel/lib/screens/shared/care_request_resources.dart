@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import '../../api/api_exception.dart';
 import '../../models/care_requests/care_request_model.dart';
 import '../../models/payments/payment_model.dart';
 import '../../models/request/assignment_requests.dart';
 import '../../models/request/care_request_requests.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
+import '../../utils/schedule.dart';
 import '../../widgets/cards/care_status_timeline.dart';
 import '../../widgets/dialogs/app_form.dart';
 import '../../widgets/dialogs/dialogs.dart';
@@ -47,6 +49,7 @@ Future<bool> careRequestForm(BuildContext context,
       FormFieldSpec('preferred_date', 'Preferred date',
           type: FieldType.date,
           required: true,
+          noPast: true,
           initial: existing?.preferredDate),
       FormFieldSpec('preferred_time', 'Preferred time',
           type: FieldType.time, initial: existing?.preferredTime),
@@ -58,11 +61,16 @@ Future<bool> careRequestForm(BuildContext context,
           type: FieldType.multiline,
           initial: existing?.additionalRequirements),
     ],
-    onSubmit: (values, _) => existing == null
-        ? services.careRequests
-            .create(CareRequestCreateRequest.fromForm(values))
-        : services.careRequests.update(CareRequestUpdateRequest.fromForm(
-            <String, dynamic>{...values, 'request_id': existing.id})),
+    onSubmit: (values, _) async {
+      // No booking in the past.
+      final past = pastDateTimeError(values['preferred_date'], values['preferred_time']);
+      if (past != null) throw ApiException(past);
+      return existing == null
+          ? services.careRequests
+              .create(CareRequestCreateRequest.fromForm(values))
+          : services.careRequests.update(CareRequestUpdateRequest.fromForm(
+              <String, dynamic>{...values, 'request_id': existing.id}));
+    },
   );
 }
 
@@ -166,9 +174,12 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
       InfoField('Duty time', (r) => r.timeFrom == null
           ? null
           : '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}'),
+<<<<<<< HEAD
       InfoField('Caretaker food by', (r) => r.mealsBy == null ? null : Fmt.label(r.mealsBy)),
       InfoField('Caretaker stay by',
           (r) => r.accommodationBy == null ? null : Fmt.label(r.accommodationBy)),
+=======
+>>>>>>> 1497d10 (updated code 231226)
       InfoField('Payment status',
           (r) => r.paymentStatus == null ? null : Fmt.label(r.paymentStatus)),
       InfoField('Address', (r) => r.addressDetails),

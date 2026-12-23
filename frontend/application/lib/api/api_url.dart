@@ -33,6 +33,9 @@ class CustomersUrls {
   static const String addressUpdate = '/customers/address/update/';
   static const String addressDelete = '/customers/address/delete/';
   static const String addressSetDefault = '/customers/address/set-default/';
+  // Administrators: every customer with contact details, and one customer in full.
+  static const String adminList = '/customers/admin/list/';
+  static const String adminDetail = '/customers/admin/detail/';
 }
 
 /// /api/patients/
@@ -168,6 +171,7 @@ class AssignmentsUrls {
   static const String reject = '/assignments/reject/';
   static const String filterCaretaker = '/assignments/filter-caretaker/';
   static const String filterStatus = '/assignments/filter-status/';
+  static const String caretakerCandidates = '/assignments/caretaker-candidates/';
 }
 
 /// /api/attendance/
@@ -368,6 +372,9 @@ class AiAssistantUrls {
   static const String feedback = '/ai-assistant/feedback/';
   static const String deleteSession = '/ai-assistant/delete-session/';
   static const String dashboard = '/ai-assistant/dashboard/';
+  // Floating help chat (customer / caretaker / admin).
+  static const String ask = '/ai-assistant/ask/';
+  static const String welcome = '/ai-assistant/welcome/';
 }
 
 /// /api/equipment/  (instrument requests)

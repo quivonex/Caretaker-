@@ -268,7 +268,7 @@ class _AvailabilityRecord extends StatelessWidget {
                         spacing: 7,
                         runSpacing: 4,
                         children: [
-                          Text(day, style: theme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
+                          Text(slot.dayLabel, style: theme.titleSmall?.copyWith(fontWeight: FontWeight.w800)),
                           AvailabilityStatus(available: slot.isAvailable),
                         ],
                       ),

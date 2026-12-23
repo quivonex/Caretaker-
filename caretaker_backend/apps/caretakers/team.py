@@ -96,7 +96,6 @@ import secrets  # noqa: E402
 from datetime import timedelta  # noqa: E402
 
 from django.conf import settings  # noqa: E402
-from django.core.mail import send_mail  # noqa: E402
 
 REG_PURPOSE = "CARETAKER_REGISTRATION"
 
@@ -126,19 +125,14 @@ class SendCaretakerRegistrationOTPAPIView(APIView):
         EmailOTP.objects.create(email=email, otp=otp, purpose=REG_PURPOSE,
                                 expires_at=timezone.now() + timedelta(minutes=10))
         admin_name = request.user.get_full_name() or request.user.email
-        try:
-            send_mail(
-                subject="Caretaker - verify your email",
-                message=(f"{admin_name} is registering you as a caretaker.\n"
-                         f"Your OTP is {otp}. It is valid for 10 minutes.\n"
-                         "Share it only with your caretaker admin."),
-                from_email=settings.DEFAULT_FROM_EMAIL,
-                recipient_list=[email],
-                fail_silently=False,
-            )
-        except Exception:
+        from apps.accounts.emails import failure_message, send_otp_email
+        ok, error = send_otp_email(
+            email, otp, "Caretaker - verify your email",
+            f"{admin_name} is registering you as a caretaker. "
+            "Share this OTP only with your caretaker admin.", 10)
+        if not ok:
             EmailOTP.objects.filter(email__iexact=email, purpose=REG_PURPOSE, otp=otp).delete()
-            return Response({"success": False, "message": "Unable to send OTP. Please try again."},
+            return Response({"success": False, "message": failure_message(error)},
                             status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response({"success": True, "message": f"OTP sent to {email}.",
                          "data": {"email": email, "expires_in_minutes": 10}})

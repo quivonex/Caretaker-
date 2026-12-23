@@ -178,22 +178,51 @@ DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
 
 
-# Development Email Configuration
-# OTP e-mails. Without EMAIL_HOST in .env the mail is only printed in
-# the server console (development). For real e-mail set, e.g. Gmail:
-#   EMAIL_HOST=smtp.gmail.com  EMAIL_PORT=587  EMAIL_USE_TLS=True
-#   EMAIL_HOST_USER=you@gmail.com  EMAIL_HOST_PASSWORD=<app password>
-EMAIL_HOST = os.getenv("EMAIL_HOST", "")
+# ==========================================================
+# E-mail (OTP mails)
+#
+# OTP e-mails are only delivered when SMTP is set in .env. Without it
+# the mail is printed in the server console and never reaches the
+# inbox (this was why OTP mails were "not going").
+#
+# Gmail (needs 2-step verification + an App Password, see .env.example):
+#   EMAIL_HOST=smtp.gmail.com
+#   EMAIL_PORT=587
+#   EMAIL_USE_TLS=True
+#   EMAIL_HOST_USER=yourname@gmail.com
+#   EMAIL_HOST_PASSWORD=abcdabcdabcdabcd   (16 letters, spaces allowed)
+#   DEFAULT_FROM_EMAIL=Caretaker <yourname@gmail.com>
+# Port 465 instead: EMAIL_PORT=465 EMAIL_USE_SSL=True EMAIL_USE_TLS=False
+# Check with: python manage.py send_test_email you@example.com
+# ==========================================================
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "").strip()
+# Google shows App Passwords as "abcd efgh ijkl mnop"; spaces are not part of it.
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "").replace(" ", "").strip()
+EMAIL_HOST = os.getenv("EMAIL_HOST", "").strip()
+if not EMAIL_HOST and EMAIL_HOST_USER.lower().endswith(("@gmail.com", "@googlemail.com")):
+    EMAIL_HOST = "smtp.gmail.com"
+EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False").lower() == "true"
+EMAIL_USE_TLS = (not EMAIL_USE_SSL) and os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "465" if EMAIL_USE_SSL else "587"))
+EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "20"))
 if EMAIL_HOST:
-    EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
-    EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
-    EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
-    EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
-    EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+    EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.smtp.EmailBackend")
 else:
-    EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
-DEFAULT_FROM_EMAIL = os.getenv(
-    "DEFAULT_FROM_EMAIL", EMAIL_HOST_USER if EMAIL_HOST else "Caretaker ERP <noreply@caretaker.com>")
+    EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
+# Gmail and most SMTP servers only accept mail "from" the login address.
+DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "").strip() or (
+    f"Caretaker <{EMAIL_HOST_USER}>" if EMAIL_HOST_USER else "Caretaker <noreply@caretaker.com>")
+SERVER_EMAIL = DEFAULT_FROM_EMAIL
+
+# Log mail / push errors in the server console.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"console": {"class": "logging.StreamHandler"}},
+    "loggers": {
+        "apps": {"handlers": ["console"], "level": os.getenv("APP_LOG_LEVEL", "INFO")},
+    },
+}
 
 # Razorpay (values come from .env)
 RAZORPAY_KEY_ID = os.getenv("RAZORPAY_KEY_ID", "")
@@ -237,3 +266,10 @@ FIREBASE_CREDENTIALS_FILE = os.getenv(
     "FIREBASE_CREDENTIALS_FILE", str(BASE_DIR / "firebase-service-account.json")
 )
 FIREBASE_PROJECT_ID = os.getenv("FIREBASE_PROJECT_ID", "")
+
+# In-app AI assistant. Works without any key (built-in help answers).
+# Optional: AI_ASSISTANT_PROVIDER=anthropic + ANTHROPIC_API_KEY to let
+# Claude write the answers (pip install anthropic).
+AI_ASSISTANT_PROVIDER = os.getenv("AI_ASSISTANT_PROVIDER", "").strip()
+AI_ASSISTANT_MODEL = os.getenv("AI_ASSISTANT_MODEL", "").strip()
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()

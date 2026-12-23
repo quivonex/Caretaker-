@@ -214,7 +214,7 @@ class _AdminCustomersScreenState extends State<AdminCustomersScreen> {
   }
 }
 
-/// One customer: initial, email and three small coloured counts.
+/// One customer: initial, name, e-mail / phone and three small coloured counts.
 class _CustomerRecord extends StatelessWidget {
   const _CustomerRecord({required this.item, required this.onTap});
 
@@ -225,7 +225,8 @@ class _CustomerRecord extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     final email = item.email.trim();
-    final initial = email.isEmpty ? '?' : email[0].toUpperCase();
+    final name = item.displayName.trim();
+    final initial = name.isEmpty ? '?' : name[0].toUpperCase();
     final color = Accents.forText(email);
     return SimpleCard(
       onTap: onTap,
@@ -245,10 +246,17 @@ class _CustomerRecord extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(email.isEmpty ? 'Customer' : email,
+                Text(name.isEmpty ? 'Customer' : name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: t.titleSmall),
+                if (name != email || item.phone.isNotEmpty)
+                  Text(
+                      [if (name != email) email, if (item.phone.isNotEmpty) item.phone]
+                          .join(' - '),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: t.bodySmall),
                 const SizedBox(height: 4),
                 Wrap(
                   spacing: 12,

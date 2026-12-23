@@ -19,5 +19,7 @@ Future<void> main() async {
   } catch (error) {
     debugPrint('Firebase not started: $error');
   }
+  // Notification bar (heads-up) notifications on Android / iOS.
+  await PushService.init();
   runApp(const CaretakerApp());
 }

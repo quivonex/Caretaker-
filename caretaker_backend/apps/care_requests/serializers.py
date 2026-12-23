@@ -214,6 +214,22 @@ class CareRequestSerializer(serializers.ModelSerializer):
         elif "care_location" in attrs or "care_center" in attrs:
             attrs["care_center"] = None
 
+<<<<<<< HEAD
+=======
+        # No booking in the past: start date today or later, and a start
+        # time still to come when the date is today.
+        if self.instance is None or any(
+                k in attrs for k in ("preferred_date", "preferred_time", "time_from")):
+            from .scheduling import past_error
+            date = attrs.get("preferred_date", getattr(self.instance, "preferred_date", None))
+            start = attrs.get("time_from", getattr(self.instance, "time_from", None)) \
+                or attrs.get("preferred_time", getattr(self.instance, "preferred_time", None))
+            error = past_error(date, start)
+            if error:
+                key = "preferred_date" if "Date" in error else "time_from"
+                raise serializers.ValidationError({key: error})
+
+>>>>>>> 1497d10 (updated code 231226)
         days = attrs.get("duration_days")
         if days is not None and not 1 <= days <= 365:
             raise serializers.ValidationError({

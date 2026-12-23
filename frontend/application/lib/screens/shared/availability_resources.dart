@@ -7,6 +7,7 @@ import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
 import '../../utils/json.dart';
+import '../../utils/schedule.dart';
 import '../../widgets/app_bars/page_header.dart';
 import '../../widgets/app_bars/section_header.dart';
 import '../../widgets/cards/availability_card.dart';
@@ -23,12 +24,23 @@ import 'prompts.dart';
 Future<bool> availabilityForm(BuildContext context,
     {AvailabilityModel? existing}) {
   final api = context.services.availability;
+  // Old weekly slots (no date) keep their day; new slots pick a date
+  // from today on and the day follows the date.
+  final weekly = existing != null && existing.slotDate == null;
   final fields = [
-    FormFieldSpec('day', 'Day',
-        type: FieldType.dropdown,
-        required: true,
-        initial: existing?.day,
-        options: choiceOptions(Choices.days)),
+    if (weekly)
+      FormFieldSpec('day', 'Day',
+          type: FieldType.dropdown,
+          required: true,
+          initial: existing.day,
+          options: choiceOptions(Choices.days))
+    else
+      FormFieldSpec('slot_date', 'Date',
+          type: FieldType.date,
+          required: true,
+          noPast: true,
+          initial: existing?.slotDate,
+          helper: 'Today or a later date.'),
     FormFieldSpec('start_time', 'Start time',
         type: FieldType.time, required: true, initial: existing?.startTime),
     FormFieldSpec('end_time', 'End time',
@@ -37,11 +49,20 @@ Future<bool> availabilityForm(BuildContext context,
         type: FieldType.toggle, initial: existing?.isAvailable ?? true),
   ];
   final FormSubmit submit = (values, _) async {
+    if (!weekly) {
+      final past = pastDateTimeError(values['slot_date'], values['start_time']);
+      if (past != null) throw ApiException(past);
+      values = <String, dynamic>{
+        ...values,
+        'day': weekdayOf(values['slot_date']),
+      };
+    }
     // The server fails on an exact duplicate, so check first.
     final slots = await api.mine();
     final duplicate = slots.any((s) =>
     s.id != existing?.id &&
         s.day == values['day'] &&
+        (s.slotDate ?? '') == (weekly ? '' : '${values['slot_date']}') &&
         Fmt.time(s.startTime) == Fmt.time('${values['start_time']}') &&
         Fmt.time(s.endTime) == Fmt.time('${values['end_time']}'));
     if (duplicate) {
@@ -78,7 +99,7 @@ ResourceConfig<AvailabilityModel> availabilityConfig(BuildContext context,
         : () => api.byCaretaker(caretakerUserId)),
     emptyMessage: 'No time slots.',
     notice: isAdmin ? 'Only caretakers can change their availability.' : null,
-    titleOf: (s) => Fmt.label(s.day),
+    titleOf: (s) => s.dayLabel,
     subtitleOf: (s) =>
     '${Fmt.time(s.startTime)} - ${Fmt.time(s.endTime)}${isAdmin ? ' - ${s.caretakerEmail}' : ''}',
     statusOf: (s) => s.isAvailable ? 'AVAILABLE' : 'UNAVAILABLE',

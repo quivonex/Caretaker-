@@ -15,6 +15,15 @@ class NotificationService extends BaseService {
       send(Endpoints.notificationsDeviceRegister,
           <String, dynamic>{'token': token, 'platform': platform});
 
+  /// Same as [registerDevice]; returns whether the server can send pushes
+  /// (false when the Firebase service account is not set up on the server).
+  Future<bool> registerDeviceForPush(String token, String platform) async {
+    final response = await api.call(Endpoints.notificationsDeviceRegister,
+        data: <String, dynamic>{'token': token, 'platform': platform});
+    final data = response.raw['data'];
+    return data is Map && data['push_enabled'] == true;
+  }
+
   Future<String> unregisterDevice(String token) =>
       send(Endpoints.notificationsDeviceUnregister,
           <String, dynamic>{'token': token});

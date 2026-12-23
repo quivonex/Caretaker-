@@ -22,6 +22,10 @@ logger = logging.getLogger(__name__)
 
 _app = None
 _lock = threading.Lock()
+_warned = False
+
+# Must match PushService.channelId in the mobile app.
+ANDROID_CHANNEL_ID = "caretaker_alerts"
 
 
 def _firebase_app():
@@ -83,8 +87,16 @@ def send_to_user(user_id, title, body, data=None):
     from firebase_admin import messaging
     from .models import DeviceToken
 
+    global _warned
     app = _firebase_app()
     if app is None:
+        if not _warned:
+            _warned = True
+            logger.warning(
+                "Push notifications are OFF: put the Firebase service account "
+                "JSON at FIREBASE_CREDENTIALS_FILE (or set FIREBASE_PROJECT_ID). "
+                "The app still shows new notifications while it is open."
+            )
         return 0
 
     tokens = list(
@@ -100,7 +112,20 @@ def send_to_user(user_id, title, body, data=None):
         tokens=tokens,
         notification=messaging.Notification(title=title, body=body),
         data=data,
-        android=messaging.AndroidConfig(priority="high"),
+        # Shown in the phone's notification bar (heads-up) on the
+        # high-importance channel the app creates (PushService).
+        android=messaging.AndroidConfig(
+            priority="high",
+            notification=messaging.AndroidNotification(
+                channel_id=ANDROID_CHANNEL_ID,
+                sound="default",
+                default_vibrate_timings=True,
+                click_action="FLUTTER_NOTIFICATION_CLICK",
+            ),
+        ),
+        apns=messaging.APNSConfig(
+            payload=messaging.APNSPayload(aps=messaging.Aps(sound="default")),
+        ),
         webpush=messaging.WebpushConfig(
             notification=messaging.WebpushNotification(
                 title=title, body=body, icon="/icons/Icon-192.png",
