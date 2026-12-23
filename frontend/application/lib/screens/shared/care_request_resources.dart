@@ -19,10 +19,7 @@ import 'options.dart';
 import 'notification_resources.dart';
 import 'upi_pay.dart';
 import 'assigned_caretakers.dart';
-<<<<<<< HEAD
-=======
 import 'assign_caretakers_sheet.dart';
->>>>>>> 1497d10 (updated code 231226)
 import 'prompts.dart';
 
 /// Create (or edit [existing]) a care request as a customer.
@@ -69,13 +66,9 @@ Future<bool> careRequestForm(BuildContext context,
       FormFieldSpec('preferred_date', 'Start date',
           type: FieldType.date,
           required: true,
-<<<<<<< HEAD
-          initial: existing?.preferredDate),
-=======
           noPast: true,
           initial: existing?.preferredDate,
           helper: 'Today or a later date. For today, pick a time still to come.'),
->>>>>>> 1497d10 (updated code 231226)
       FormFieldSpec('time_from', 'Time from',
           type: FieldType.time,
           initial: existing?.timeFrom ?? existing?.preferredTime),
@@ -86,17 +79,6 @@ Future<bool> careRequestForm(BuildContext context,
           required: true,
           initial: existing?.durationDays ?? 1,
           helper: 'Weekly = 7, monthly = 30. Total = service price x days.'),
-<<<<<<< HEAD
-      FormFieldSpec('meals_by', 'Caretaker food (jevan) given by',
-          type: FieldType.dropdown,
-          initial: existing?.mealsBy,
-          options: providedByOptions),
-      FormFieldSpec('accommodation_by', 'Caretaker stay (rahane) given by',
-          type: FieldType.dropdown,
-          initial: existing?.accommodationBy,
-          options: providedByOptions),
-=======
->>>>>>> 1497d10 (updated code 231226)
       FormFieldSpec('medical_condition', 'Disease / medical condition',
           type: FieldType.multiline, initial: existing?.medicalCondition),
       FormFieldSpec('injury_details', 'Injury details',
@@ -117,11 +99,8 @@ Future<bool> careRequestForm(BuildContext context,
       if (from.isNotEmpty && to.isNotEmpty && from == to) {
         throw const ApiException('Time from and time to cannot be the same.');
       }
-<<<<<<< HEAD
-=======
       final past = pastDateTimeError(values['preferred_date'], values['time_from']);
       if (past != null) throw ApiException(past);
->>>>>>> 1497d10 (updated code 231226)
       if (values['care_location'] == 'CENTER' &&
           '${values['care_center'] ?? ''}'.isEmpty) {
         throw const ApiException('Choose a caretaker center.');
@@ -210,10 +189,6 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
           ? Fmt.time(r.preferredTime)
           : '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}'),
       InfoField('Days', (r) => '${r.durationDays}', column: true),
-      InfoField('Caretaker food by', (r) => r.mealsBy == null
-          ? null : providedByLabel(r.mealsBy)),
-      InfoField('Caretaker stay by', (r) => r.accommodationBy == null
-          ? null : providedByLabel(r.accommodationBy)),
       InfoField('Amount', (r) => Fmt.money(r.estimatedAmount), column: true),
       InfoField('Payment', (r) => r.paymentStatus == null
           ? (paid.contains(r.id) ? 'Paid / waiting check' : 'Not paid')

@@ -315,23 +315,6 @@ const careLocationOptions = <Option>[
   Option('CENTER', 'At a caretaker center'),
 ];
 
-<<<<<<< HEAD
-/// Who gives the caretaker food / a place to stay.
-const providedByOptions = <Option>[
-  Option('CUSTOMER', 'Customer (patient family)'),
-  Option('CARETAKER_ADMIN', 'Caretaker admin / center'),
-  Option('CARETAKER', 'Caretaker arranges own'),
-];
-
-String providedByLabel(String? v) => switch (v) {
-      'CUSTOMER' => 'Customer',
-      'CARETAKER_ADMIN' => 'Caretaker admin / center',
-      'CARETAKER' => 'Caretaker (own)',
-      _ => Fmt.label(v),
-    };
-
-=======
->>>>>>> 1497d10 (updated code 231226)
 String careBasisLabel(String? v) => switch (v) {
       'DAILY' => 'Daily',
       'WEEKLY' => 'Weekly',

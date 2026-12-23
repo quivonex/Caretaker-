@@ -371,14 +371,6 @@ class JobCard extends StatelessWidget {
                   ? j.customerPhone
                   : '${Fmt.phone(j.customerPhone, visible: false)} '
                       '(shown after you accept)'),
-<<<<<<< HEAD
-          labelled('Food by:',
-              j.mealsBy == null ? null : providedByLabel(j.mealsBy)),
-          labelled('Stay by:', j.accommodationBy == null
-              ? null
-              : providedByLabel(j.accommodationBy)),
-=======
->>>>>>> 1497d10 (updated code 231226)
           labelled('Admin note:', j.adminNotes),
           if (j.status == 'ACCEPTED' || j.status == 'COMPLETED')
             labelled('Work:',
@@ -462,11 +454,6 @@ final _jobIcons = <String, (IconData, Color)>{
   'Basis:': (Icons.event_repeat_rounded, Accents.blue),
   'Place:': (Icons.home_work_outlined, Accents.violet),
   'Contact:': (Icons.call_outlined, Accents.green),
-<<<<<<< HEAD
-  'Food by:': (Icons.restaurant_outlined, Accents.orange),
-  'Stay by:': (Icons.bed_outlined, Accents.pink),
-=======
->>>>>>> 1497d10 (updated code 231226)
 };
 
 class _Tag extends StatelessWidget {

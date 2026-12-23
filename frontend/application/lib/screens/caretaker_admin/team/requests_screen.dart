@@ -12,10 +12,7 @@ import '../../../widgets/dialogs/dialogs.dart';
 import '../../../widgets/simple/simple_design.dart' show SimpleCard;
 import '../../../widgets/text_fields/form_field_spec.dart';
 import '../../shared/context_ext.dart';
-<<<<<<< HEAD
-=======
 import '../../shared/assign_caretakers_sheet.dart';
->>>>>>> 1497d10 (updated code 231226)
 import '../../shared/options.dart';
 import 'common.dart';
 
@@ -188,12 +185,6 @@ class _RequestCard extends StatelessWidget {
               if (r.timeFrom != null)
                 '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}',
             ].join(' - ')),
-<<<<<<< HEAD
-          if (r.mealsBy != null || r.accommodationBy != null)
-            InfoLine(Icons.restaurant_outlined,
-                'Food: ${providedByLabel(r.mealsBy)} - Stay: ${providedByLabel(r.accommodationBy)}'),
-=======
->>>>>>> 1497d10 (updated code 231226)
           InfoLine(Icons.healing_outlined, r.medicalCondition),
           InfoLine(
               Icons.event_outlined,
