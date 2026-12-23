@@ -2,9 +2,10 @@ import 'dart:async';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
+import '../l10n/tr_text.dart';
 import '../config/app_config.dart';
 import 'app_services.dart';
 
@@ -244,7 +245,7 @@ class PushService {
       ..showSnackBar(SnackBar(
         content: Text(body.isEmpty ? title : '$title\n$body'),
         duration: const Duration(seconds: 6),
-        action: SnackBarAction(label: 'View', onPressed: _openNotifications),
+        action: SnackBarAction(label: tr('View'), onPressed: _openNotifications),
       ));
   }
 

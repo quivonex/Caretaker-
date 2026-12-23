@@ -5,8 +5,9 @@ import '../../utils/constants.dart';
 import '../../utils/json.dart';
 import '../text_fields/form_field_spec.dart';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/base_model.dart';
 import '../app_bars/page_header.dart';
 import '../common/design_variant.dart';
@@ -375,10 +376,10 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
         if (widget.performanceDesign) _performanceSearch() else TextField(
           controller: _search,
           decoration: InputDecoration(
-            hintText: 'Search',
+            hintText: tr('Search'),
             prefixIcon: const Icon(Icons.search_rounded),
             suffixIcon: IconButton(
-              tooltip: 'Refresh',
+              tooltip: tr('Refresh'),
               icon: const Icon(Icons.refresh_rounded),
               onPressed: _reload,
             ),
@@ -527,8 +528,8 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
           context: context,
           firstDate: DateTime(2000), lastDate: DateTime(2100),
           initialDateRange: _selectedPeriod,
-          helpText: 'Select performance period',
-          saveText: 'Apply',
+          helpText: tr('Select performance period'),
+          saveText: tr('Apply'),
           builder: (context, child) => Theme(
             data: Theme.of(context).copyWith(
               colorScheme: Theme.of(context).colorScheme.copyWith(
@@ -642,7 +643,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
               textInputAction: TextInputAction.search,
               onChanged: (_) => setState(() => _visible = _pageSize),
               decoration: InputDecoration(
-                hintText: 'Search performance reports...',
+                hintText: tr('Search performance reports...'),
                 hintStyle: Theme.of(context).textTheme.bodyMedium?.copyWith(
                   color: AppColors.textMuted,
                 ),
@@ -697,7 +698,7 @@ class _ResourcePageState<T extends BaseModel> extends State<_PerformanceResource
             shape: const CircleBorder(),
             clipBehavior: Clip.antiAlias,
             child: IconButton(
-              tooltip: 'Refresh performance',
+              tooltip: tr('Refresh performance'),
               onPressed: _reload,
               icon: const Icon(Icons.refresh_rounded, color: Colors.white, size: 21),
             ),
@@ -913,7 +914,7 @@ class _PerformanceCaretakerPickerState extends State<_PerformanceCaretakerPicker
   Widget build(BuildContext context) => Column(mainAxisSize: MainAxisSize.min, children: [
     TextField(
       onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
-      decoration: InputDecoration(hintText: 'Search caretaker...', prefixIcon: const Icon(Icons.search_rounded), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))),
+      decoration: InputDecoration(hintText: tr('Search caretaker...'), prefixIcon: const Icon(Icons.search_rounded), border: OutlineInputBorder(borderRadius: BorderRadius.circular(14))),
     ),
     const SizedBox(height: 12),
     FutureBuilder<List<Option>>(
@@ -966,7 +967,7 @@ class CaretakerFilterMenu extends StatelessWidget {
   Widget build(BuildContext context) {
     final active = selected ?? 'All';
     return PopupMenuButton<String>(
-      tooltip: '$label: ${displayLabels[active] ?? active}',
+      tooltip: tr('$label: ${displayLabels[active] ?? active}'),
       position: PopupMenuPosition.under,
       offset: const Offset(0, 6),
       padding: EdgeInsets.zero,
@@ -1098,7 +1099,7 @@ class CaretakerSearchToolbar extends StatelessWidget {
             textInputAction: TextInputAction.search,
             onChanged: (_) => onSearchChanged(),
             decoration: InputDecoration(
-              hintText: searchHint,
+              hintText: tr(searchHint),
               prefixIcon: const Icon(
                 Icons.search_rounded,
                 color: AppColors.textMuted,
@@ -1179,7 +1180,7 @@ class _CaretakerToolbarRefreshState extends State<_CaretakerToolbarRefresh>
     );
 
     return Tooltip(
-      message: widget.label,
+      message: tr(widget.label),
       child: DecoratedBox(
         decoration: const BoxDecoration(
           shape: BoxShape.circle,

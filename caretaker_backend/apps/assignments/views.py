@@ -59,18 +59,12 @@ class CreateAssignmentAPIView(APIView):
                 "message": "Only Admin can create assignment."
             }, status=status.HTTP_403_FORBIDDEN)
 
-<<<<<<< HEAD
-        serializer = AssignmentSerializer(data=request.data, context={"request": request})
-
-        if not serializer.is_valid():
-=======
         try:
             caretaker_ids = _caretaker_ids(request.data)
         except ValueError as error:
             return Response({"success": False, "message": str(error)},
                             status=status.HTTP_400_BAD_REQUEST)
         if not caretaker_ids:
->>>>>>> 1497d10 (updated code 231226)
             return Response({
                 "success": False,
                 "message": "Select at least one caretaker.",
@@ -200,10 +194,6 @@ class CreateAssignmentAPIView(APIView):
             created, many=True, context={"request": request}).data
         return Response({
             "success": True,
-<<<<<<< HEAD
-            "message": "Assignment created and care request status updated to ASSIGNED.",
-            "data": AssignmentSerializer(assignment, context={"request": request}).data
-=======
             "message": (
                 "Assignment created and care request status updated to ASSIGNED."
                 if len(created) == 1 else
@@ -212,7 +202,6 @@ class CreateAssignmentAPIView(APIView):
             "count": len(created),
             # One caretaker: the assignment, as before. Several: a list.
             "data": data[0] if len(data) == 1 else data,
->>>>>>> 1497d10 (updated code 231226)
         }, status=status.HTTP_201_CREATED)
 
 

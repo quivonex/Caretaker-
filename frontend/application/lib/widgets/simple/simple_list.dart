@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../common/status_chip.dart';
@@ -119,7 +120,7 @@ class FilterSearchBar extends StatelessWidget {
     final hasSearch = controller != null || onSearch != null;
     final active = activeLabel != null;
     final filter = Tooltip(
-      message: active ? activeLabel! : 'Filter',
+      message: tr(active ? activeLabel! : 'Filter'),
       child: Material(
         color: active ? AppColors.primary : AppColors.surface,
         shape: RoundedRectangleBorder(
@@ -162,14 +163,14 @@ class FilterSearchBar extends StatelessWidget {
         onChanged: onSearch,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          hintText: hint,
+          hintText: tr(hint),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           prefixIcon: const Icon(Icons.search_rounded, size: 20),
           suffixIcon: onRefresh == null
               ? null
               : IconButton(
-                  tooltip: 'Refresh',
+                  tooltip: tr('Refresh'),
                   icon: const Icon(Icons.refresh_rounded, size: 20),
                   onPressed: onRefresh,
                 ),

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../api/upload_file.dart';
 import '../../utils/app_colors.dart';
@@ -775,16 +776,16 @@ class _AppFormState extends State<AppForm> {
     final label = field.required ? '${field.label} *' : field.label;
     final decoration = InputDecoration(
       labelText:
-      _usesProfileEditor ||
+      tr(_usesProfileEditor ||
           widget.profileStyle ||
           widget.accountProfileStyle ||
           widget.serviceStartStyle ||
           widget.availabilityStyle
           ? null
-          : label,
-      helperText: field.helper,
+          : label),
+      helperText: tr(field.helper),
       helperMaxLines: 3,
-      errorText: _serverErrors[field.name],
+      errorText: tr(_serverErrors[field.name]),
       errorMaxLines: 4,
       suffixIcon: suffix,
     );
@@ -794,7 +795,7 @@ class _AppFormState extends State<AppForm> {
         borderSide: const BorderSide(color: CaretakerProfileColors.tonalBorder),
       );
       return decoration.copyWith(
-        hintText: field.label,
+        hintText: tr(field.label),
         filled: true,
         fillColor: CaretakerProfileColors.fieldFill,
         prefixIcon: Container(
@@ -838,7 +839,7 @@ class _AppFormState extends State<AppForm> {
         borderSide: const BorderSide(color: AppColors.tonalBorder),
       );
       return decoration.copyWith(
-        hintText: field.type == FieldType.time ? 'HH:mm' : 'Select day',
+        hintText: tr(field.type == FieldType.time ? 'HH:mm' : 'Select day'),
         filled: true,
         fillColor: const Color(0xFFFAF9FC),
         isDense: true,
@@ -880,12 +881,12 @@ class _AppFormState extends State<AppForm> {
           borderSide: const BorderSide(color: AppColors.danger, width: 1.4),
         ),
         prefixIconConstraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-        hintText: switch (field.name) {
+        hintText: tr(switch (field.name) {
           'assignment_id' => 'Select accepted assignment',
           'start_location' => 'Enter location (optional)',
           'notes' => 'Add notes (optional)…',
           _ => null,
-        },
+        }),
         prefixIcon: Icon(
           switch (field.name) {
             'assignment_id' => Icons.assignment_outlined,
@@ -899,12 +900,12 @@ class _AppFormState extends State<AppForm> {
     if (widget.documentUploadStyle) {
       return decoration.copyWith(
         labelText: null,
-        hintText: switch (field.name) {
+        hintText: tr(switch (field.name) {
           'document_type' => 'Select document type',
           'title' => 'Enter document title',
           'description' => 'Add a short description (optional)',
           _ => field.label,
-        },
+        }),
         filled: true,
         fillColor: AppColors.surface,
       );
@@ -917,11 +918,11 @@ class _AppFormState extends State<AppForm> {
       borderSide: const BorderSide(color: AppColors.tonalBorder),
     );
     return InputDecoration(
-      hintText: switch (field.name) {
+      hintText: tr(switch (field.name) {
         'check_in_location' => 'Enter location',
         'remarks' => 'Add a note (optional)',
         _ => null,
-      },
+      }),
       helperText: decoration.helperText,
       helperMaxLines: decoration.helperMaxLines,
       errorText: decoration.errorText,
@@ -1014,9 +1015,9 @@ class _AppFormState extends State<AppForm> {
                   : Icons.calendar_today_outlined,
             ),
           ),
-          validator: (v) => (v ?? '').isEmpty
+          validator: trValidator((v) => (v ?? '').isEmpty
               ? (field.required ? '${field.label} is required' : null)
-              : field.validator?.call(v!),
+              : field.validator?.call(v!)),
           onTap: () {
             if (field.type == FieldType.date) {
               _pickDate(field);
@@ -1054,9 +1055,9 @@ class _AppFormState extends State<AppForm> {
             field,
             suffix: widget.profileStyle && field.type == FieldType.password
                 ? IconButton(
-              tooltip: _visiblePasswords.contains(field.name)
+              tooltip: tr(_visiblePasswords.contains(field.name)
                   ? 'Hide password'
-                  : 'Show password',
+                  : 'Show password'),
               icon: Icon(
                 _visiblePasswords.contains(field.name)
                     ? Icons.visibility_off_outlined
@@ -1070,8 +1071,8 @@ class _AppFormState extends State<AppForm> {
             )
                 : null,
           ),
-          validator: (v) =>
-          _isReadOnlyAccountEmail(field) ? null : _validate(field, v),
+          validator: trValidator((v) =>
+          _isReadOnlyAccountEmail(field) ? null : _validate(field, v)),
         );
     }
   }
@@ -1125,7 +1126,7 @@ class _AppFormState extends State<AppForm> {
         )
             : null,
       ).copyWith(
-        errorText: _serverErrors[field.name] ?? _optionErrors[field.name],
+        errorText: tr(_serverErrors[field.name] ?? _optionErrors[field.name]),
       ),
       items: [
         for (final option in items)
@@ -1134,8 +1135,8 @@ class _AppFormState extends State<AppForm> {
             child: Text(option.label, overflow: TextOverflow.ellipsis),
           ),
       ],
-      validator: (v) =>
-      field.required && v == null ? '${field.label} is required' : null,
+      validator: trValidator((v) =>
+      field.required && v == null ? '${field.label} is required' : null),
       onChanged: (v) => _select(field.name, v),
     );
   }
@@ -1151,8 +1152,8 @@ class _AppFormState extends State<AppForm> {
       ),
       initialValue: initialValue,
       forceErrorText: _serverErrors[field.name] ?? _optionErrors[field.name],
-      validator: (value) =>
-      field.required && value == null ? '${field.label} is required' : null,
+      validator: trValidator((value) =>
+      field.required && value == null ? '${field.label} is required' : null),
       builder: (state) {
         final selected = state.value;
         final label = options
@@ -1164,7 +1165,7 @@ class _AppFormState extends State<AppForm> {
 
         return LayoutBuilder(
           builder: (context, constraints) => PopupMenuButton<Object>(
-            tooltip: 'Select Day',
+            tooltip: tr('Select Day'),
             enabled: enabled,
             position: PopupMenuPosition.under,
             offset: const Offset(0, 6),
@@ -1293,7 +1294,7 @@ class _AppFormState extends State<AppForm> {
                   color: AppColors.primaryDark,
                   size: 22,
                 ),
-                errorText: state.errorText,
+                errorText: tr(state.errorText),
               ),
               child: Text(
                 label ?? 'Select day',
@@ -1322,15 +1323,15 @@ class _AppFormState extends State<AppForm> {
       ),
       initialValue: initialValue,
       forceErrorText: _serverErrors[field.name] ?? _optionErrors[field.name],
-      validator: (value) =>
-      field.required && value == null ? '${field.label} is required' : null,
+      validator: trValidator((value) =>
+      field.required && value == null ? '${field.label} is required' : null),
       builder: (state) {
         final selected = state.value;
         final label = selected == null
             ? 'Select document type'
             : options.firstWhere((option) => option.value == selected).label;
         return PopupMenuButton<Object>(
-          tooltip: 'Select document type',
+          tooltip: tr('Select document type'),
           enabled: !_busy && options.isNotEmpty,
           position: PopupMenuPosition.under,
           offset: const Offset(0, 5),
@@ -1406,7 +1407,7 @@ class _AppFormState extends State<AppForm> {
                 horizontal: 12,
                 vertical: 11,
               ),
-              errorText: state.errorText,
+              errorText: tr(state.errorText),
             ),
             child: Row(
               children: [
@@ -1535,7 +1536,7 @@ class _AppFormState extends State<AppForm> {
                         ),
                       ),
                       const SizedBox(height: 7),
-                      Semantics(label: field.label, child: _build(field)),
+                      Semantics(label: tr(field.label), child: _build(field)),
                       const SizedBox(height: 15),
                     ],
                     if (password) ...[
@@ -1649,7 +1650,7 @@ class _AppFormState extends State<AppForm> {
                   ],
                 ),
                 const SizedBox(height: 7),
-                Semantics(label: field.label, child: _build(field)),
+                Semantics(label: tr(field.label), child: _build(field)),
                 const SizedBox(height: 16),
               ],
               if (_error case final message?) ...[
@@ -1871,8 +1872,8 @@ class _AppFormState extends State<AppForm> {
     }
     return FormField<Object>(
       initialValue: value,
-      validator: (value) =>
-      field.required && value == null ? '${field.label} is required' : null,
+      validator: trValidator((value) =>
+      field.required && value == null ? '${field.label} is required' : null),
       builder: (state) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1916,7 +1917,7 @@ class _AppFormState extends State<AppForm> {
 
     return FormField<String>(
       initialValue: controller.text,
-      validator: (value) => _validate(field, value),
+      validator: trValidator((value) => _validate(field, value)),
       builder: (state) {
         void updateTags() {
           controller.text = tags.join(', ');
@@ -1927,7 +1928,7 @@ class _AppFormState extends State<AppForm> {
         return InputDecorator(
           decoration: _decoration(
             field,
-          ).copyWith(errorText: _serverErrors[field.name] ?? state.errorText),
+          ).copyWith(errorText: tr(_serverErrors[field.name] ?? state.errorText)),
           child: Wrap(
             spacing: 5,
             runSpacing: 3,
@@ -1975,7 +1976,7 @@ class _AppFormState extends State<AppForm> {
           content: TextField(
             autofocus: true,
             textInputAction: TextInputAction.done,
-            decoration: InputDecoration(labelText: 'Enter $label'),
+            decoration: InputDecoration(labelText: tr('Enter $label')),
             onChanged: (next) => value = next.trim(),
             onSubmitted: (next) => Navigator.of(dialog).pop(next.trim()),
           ),
@@ -2019,7 +2020,7 @@ class _AppFormState extends State<AppForm> {
         ),
         const SizedBox(height: 4),
         Semantics(
-          label: label,
+          label: tr(label),
           child: switch (field.name) {
             'gender' => _profileGenderField(field),
             'skills' || 'languages' => _profileTagsField(field),

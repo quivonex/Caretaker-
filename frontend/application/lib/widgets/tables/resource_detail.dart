@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/base_model.dart';
 import '../../models/care_requests/care_request_model.dart';
 import '../../utils/app_colors.dart';
@@ -307,7 +308,7 @@ class ResourceDetailScreen<T extends BaseModel> extends StatelessWidget {
       actions: [
         if (actions.length > 1)
           IconButton(
-            tooltip: 'More actions',
+            tooltip: tr('More actions'),
             onPressed: () => _showMore(context, actions.skip(1).toList()),
             icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF245751)),
           ),

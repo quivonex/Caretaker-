@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../api/upload_file.dart';
 import '../../utils/app_colors.dart';
@@ -427,21 +428,21 @@ class _AppFormState extends State<AppForm> {
 
   InputDecoration _decoration(FormFieldSpec field, {Widget? suffix}) =>
       InputDecoration(
-        hintText: _notification
+        hintText: tr(_notification
             ? (field.name == 'message' ? 'Type your message here...' : field.label)
-            : _hint(field),
+            : _hint(field)),
         filled: _notification ? true : null,
         fillColor: _notification ? Colors.white : null,
         border: _notification ? OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: Color(0xFFD3E8E5))) : null,
-        helperText: _fillNotes[field.name] != null &&
+        helperText: tr(_fillNotes[field.name] != null &&
                 !_fillNotes[field.name]!.error
             ? _fillNotes[field.name]!.message
-            : field.helper,
+            : field.helper),
         helperMaxLines: 3,
-        errorText: _serverErrors[field.name] ??
+        errorText: tr(_serverErrors[field.name] ??
             (_fillNotes[field.name]?.error == true
                 ? _fillNotes[field.name]!.message
-                : null),
+                : null)),
         errorMaxLines: 4,
         suffixIcon: suffix,
         isDense: true,
@@ -570,9 +571,9 @@ class _AppFormState extends State<AppForm> {
                 ? Icons.schedule
                 : Icons.calendar_today_outlined),
           ),
-          validator: (v) => (v ?? '').isEmpty
+          validator: trValidator((v) => (v ?? '').isEmpty
               ? (field.required ? '${field.label} is required' : null)
-              : field.validator?.call(v!),
+              : field.validator?.call(v!)),
           onTap: () {
             if (field.type == FieldType.date) {
               _pickDate(field);
@@ -608,7 +609,7 @@ class _AppFormState extends State<AppForm> {
               : field.autofill == null
                   ? null
                   : (v) => _autofill(field, v),
-          validator: (v) => _validate(field, v),
+          validator: trValidator((v) => _validate(field, v)),
         );
     }
   }
@@ -647,7 +648,7 @@ class _AppFormState extends State<AppForm> {
         )
             : null,
       ).copyWith(
-          errorText: _serverErrors[field.name] ?? _optionErrors[field.name]),
+          errorText: tr(_serverErrors[field.name] ?? _optionErrors[field.name])),
       items: [
         for (final option in items)
           DropdownMenuItem<Object>(
@@ -655,8 +656,8 @@ class _AppFormState extends State<AppForm> {
             child: Text(option.label, overflow: TextOverflow.ellipsis),
           ),
       ],
-      validator: (v) =>
-      field.required && v == null ? '${field.label} is required' : null,
+      validator: trValidator((v) =>
+      field.required && v == null ? '${field.label} is required' : null),
       onChanged: (v) => _select(field.name, v),
     );
   }

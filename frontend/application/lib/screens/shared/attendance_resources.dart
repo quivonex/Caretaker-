@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../config/app_config.dart';
 
 import '../../models/attendance/attendance_model.dart';

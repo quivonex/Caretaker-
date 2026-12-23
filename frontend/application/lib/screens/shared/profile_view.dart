@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/request/auth_requests.dart';
 import '../../models/user_model.dart';
@@ -218,19 +219,19 @@ class _EditProfilePageState extends State<EditProfilePage> {
                     TextFormField(
                       controller: _first,
                       textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                          labelText: 'First name',
+                      decoration: InputDecoration(
+                          labelText: tr('First name'),
                           prefixIcon: Icon(Icons.person_outline)),
-                      validator: (v) =>
-                          (v ?? '').trim().isEmpty ? 'Required' : null,
+                      validator: trValidator((v) =>
+                          (v ?? '').trim().isEmpty ? 'Required' : null),
                       onChanged: (_) => setState(() {}),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       controller: _last,
                       textCapitalization: TextCapitalization.words,
-                      decoration: const InputDecoration(
-                          labelText: 'Last name',
+                      decoration: InputDecoration(
+                          labelText: tr('Last name'),
                           prefixIcon: Icon(Icons.badge_outlined)),
                       onChanged: (_) => setState(() {}),
                     ),
@@ -239,20 +240,20 @@ class _EditProfilePageState extends State<EditProfilePage> {
                       controller: _phone,
                       keyboardType: TextInputType.phone,
                       maxLength: 10,
-                      decoration: const InputDecoration(
-                          labelText: 'Mobile number',
+                      decoration: InputDecoration(
+                          labelText: tr('Mobile number'),
                           counterText: '',
                           prefixIcon: Icon(Icons.phone_outlined)),
-                      validator: (v) => (v ?? '').trim().isEmpty
+                      validator: trValidator((v) => (v ?? '').trim().isEmpty
                           ? null
-                          : Validators.phone(v!.trim()),
+                          : Validators.phone(v!.trim())),
                     ),
                     const SizedBox(height: 12),
                     TextFormField(
                       initialValue: widget.user.email,
                       enabled: false,
-                      decoration: const InputDecoration(
-                          labelText: 'Email (cannot be changed)',
+                      decoration: InputDecoration(
+                          labelText: tr('Email (cannot be changed)'),
                           prefixIcon: Icon(Icons.mail_outline_rounded)),
                     ),
                   ],

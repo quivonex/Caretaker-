@@ -1,6 +1,7 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/ratings/rating_model.dart';
 import '../../utils/app_colors.dart';
@@ -94,17 +95,17 @@ class _CaretakerRatingsScreenState extends State<CaretakerRatingsScreen> {
               controller: _search,
               onChanged: (_) => setState(() => _visible = 100),
               decoration: InputDecoration(
-                hintText: 'Search reviews', prefixIcon: const Icon(Icons.search_rounded),
+                hintText: tr('Search reviews'), prefixIcon: const Icon(Icons.search_rounded),
                 filled: true, fillColor: AppColors.surface,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
                 enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(14), borderSide: const BorderSide(color: AppColors.border)),
-                suffixIcon: _search.text.isEmpty ? null : IconButton(tooltip: 'Clear search', icon: const Icon(Icons.close), onPressed: () => setState(() { _search.clear(); _visible = 100; })),
+                suffixIcon: _search.text.isEmpty ? null : IconButton(tooltip: tr('Clear search'), icon: const Icon(Icons.close), onPressed: () => setState(() { _search.clear(); _visible = 100; })),
               ),
             )),
             const SizedBox(width: 10),
             Material(
               color: AppColors.surface, shape: const CircleBorder(side: BorderSide(color: AppColors.tonalBorder)),
-              child: IconButton(tooltip: 'Refresh', onPressed: _loading ? null : _reload,
+              child: IconButton(tooltip: tr('Refresh'), onPressed: _loading ? null : _reload,
                 icon: _loading ? const SizedBox(width: 21, height: 21, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh_rounded, color: AppColors.primary),
               ),
             ),
@@ -207,7 +208,7 @@ class _Stars extends StatelessWidget {
   final double size;
   @override
   Widget build(BuildContext context) => Semantics(
-    label: '$value out of 5 stars',
+    label: tr('$value out of 5 stars'),
     child: ExcludeSemantics(child: Wrap(alignment: WrapAlignment.center, spacing: 3, children: [
       for (int i = 0; i < 5; i++) SizedBox(width: size, height: size, child: Stack(children: [
         Icon(Icons.star_border_rounded, size: size, color: AppColors.primaryLight),

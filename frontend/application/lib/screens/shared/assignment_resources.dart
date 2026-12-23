@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/assignments/assignment_model.dart';
 import '../../models/care_requests/care_request_model.dart';
@@ -504,7 +505,7 @@ class _AssignmentDetailBody extends StatelessWidget {
               ),
               const SizedBox(height: 2),
               if (selectable)
-                SelectableText(value, style: valueStyle)
+                SelectableText(tr(value), style: valueStyle)
               else
                 Text(value, style: valueStyle),
             ],

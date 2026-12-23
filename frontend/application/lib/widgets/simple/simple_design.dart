@@ -6,20 +6,23 @@
 // All colours come from AppColors. The older "admin" and
 // "caretaker" designs are kept in the project but are no longer shown
 // (see the dispatchers in widgets/cards and widgets/navigation).
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../cards/dashboard_view.dart' show DashboardData;
 import '../cards/stat_card.dart' show Stat;
 import '../common/app_scope.dart';
 import '../common/async_view.dart';
+import '../common/language_button.dart';
 import '../dialogs/logout.dart';
 import '../navigation/nav_item.dart';
 import 'motion.dart';
 
 const String _logout = 'logout';
+const String _language = 'language';
 
 // ---------------------------------------------------------------------------
 // Building blocks
@@ -249,6 +252,8 @@ class _AppShellState extends State<AppShell> {
     if (choice == null || !mounted) return;
     if (choice == _logout) {
       await confirmLogout(context);
+    } else if (choice == _language) {
+      await showLanguagePicker(context);
     } else if (choice != widget.selected.path) {
       if (widget.items.any((i) => i.path == choice && i.primary)) {
         switchTab(context, choice);
@@ -288,26 +293,27 @@ class _AppShellState extends State<AppShell> {
           subtitle: isHome ? 'Care Today... Better Tomorrow' : null,
           leading: isHome
               ? IconButton(
-                  tooltip: 'Menu',
+                  tooltip: tr('Menu'),
                   icon: const Icon(Icons.menu_rounded),
                   onPressed: _menu,
                 )
               : IconButton(
-                  tooltip: 'Back',
+                  tooltip: tr('Back'),
                   icon: const Icon(Icons.arrow_back_rounded),
                   onPressed: _back,
                 ),
           actions: [
+            if (isHome) const LanguageButton(),
             if (has.contains('/notifications') &&
                 selected.path != '/notifications')
               IconButton(
-                tooltip: 'Notifications',
+                tooltip: tr('Notifications'),
                 icon: const Icon(Icons.notifications_none_rounded),
                 onPressed: () => goTo(context, '/notifications'),
               ),
             if (!isHome)
               IconButton(
-                tooltip: 'Menu',
+                tooltip: tr('Menu'),
                 icon: const Icon(Icons.menu_rounded),
                 onPressed: _menu,
               ),
@@ -366,7 +372,7 @@ class BottomBar extends StatelessWidget {
                 t.selectedIcon ?? t.icon,
                 color: noneSelected ? AppColors.textMuted : AppColors.primary,
               ),
-              label: t.tabLabel ?? t.label,
+              label: tr(t.tabLabel ?? t.label),
             ),
         ],
       ),
@@ -386,7 +392,7 @@ Future<String?> showQuickAccess(
   return showGeneralDialog<String>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Close menu',
+    barrierLabel: tr('Close menu'),
     barrierColor: const Color(0x66000000),
     transitionDuration: const Duration(milliseconds: 240),
     pageBuilder: (sheet, _, __) => Align(
@@ -566,6 +572,7 @@ class _SideMenu extends StatelessWidget {
               ),
             ),
             const Divider(),
+            tile(Icons.translate_rounded, 'Language', _language),
             tile(
               Icons.logout_rounded,
               'Logout',

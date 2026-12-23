@@ -1,7 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/common/brand_mark.dart';
+import '../../widgets/common/language_button.dart';
 
 /// Sign in layout: teal brand panel with the logo, then a white form card.
 /// [cardTitle], [cardSubtitle] and [cardIcon] are kept for older callers.
@@ -104,6 +106,15 @@ class AuthLayout extends StatelessWidget {
                     ],
                   ),
                 ),
+              ),
+            ),
+          ),
+          const SafeArea(
+            child: Align(
+              alignment: Alignment.topRight,
+              child: Padding(
+                padding: EdgeInsets.only(right: 6, top: 4),
+                child: LanguageButton(color: Colors.white),
               ),
             ),
           ),

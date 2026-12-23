@@ -1,8 +1,9 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../utils/constants.dart';
 import '../common/app_scope.dart';
 import '../app_bars/page_header.dart';

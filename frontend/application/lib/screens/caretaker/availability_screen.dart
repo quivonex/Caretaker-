@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/availability/availability_model.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
@@ -107,8 +108,8 @@ class _CaretakerAvailabilityScreenState extends State<CaretakerAvailabilityScree
               child: TextField(
                 controller: search,
                 onChanged: (_) => onSearch(),
-                decoration: const InputDecoration(
-                  hintText: 'Search availability…',
+                decoration: InputDecoration(
+                  hintText: tr('Search availability…'),
                   prefixIcon: Icon(Icons.search_rounded, size: 21),
                   isDense: true,
                   filled: true,
@@ -138,9 +139,9 @@ class _CaretakerAvailabilityScreenState extends State<CaretakerAvailabilityScree
                 child: SizedBox.square(
                   dimension: 44,
                   child: IconButton(
-                    tooltip: _refreshing
+                    tooltip: tr(_refreshing
                         ? 'Refreshing availability'
-                        : 'Refresh availability',
+                        : 'Refresh availability'),
                     color: AppColors.primaryDark,
                     iconSize: 21,
                     style: IconButton.styleFrom(

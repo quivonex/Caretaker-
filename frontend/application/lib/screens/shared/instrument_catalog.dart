@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../config/app_config.dart';
 import '../../models/equipment/instrument_item_model.dart';
@@ -103,7 +104,7 @@ class _InstrumentCatalogViewState extends State<InstrumentCatalogView> {
     final unit = item.rentBasis == 'MONTHLY' ? 'months' : 'days';
     final ok = await showAppForm(
       context,
-      title: rent ? 'Rent ${item.name}' : 'Buy ${item.name}',
+      title: rent ? trArgs('Rent {0}', [item.name]) : trArgs('Buy {0}', [item.name]),
       submitLabel: 'Send request',
       fields: [
         const FormFieldSpec('quantity', 'Quantity',
@@ -176,7 +177,7 @@ class _InstrumentCatalogViewState extends State<InstrumentCatalogView> {
             if (widget.admin) ...[
               const SizedBox(width: 8),
               IconButton.filled(
-                tooltip: 'Add instrument',
+                tooltip: tr('Add instrument'),
                 onPressed: () => _edit(null),
                 icon: const Icon(Icons.add),
               ),
@@ -279,7 +280,7 @@ class _ItemCard extends StatelessWidget {
                     Text('Hidden', style: t.labelSmall),
                 ]),
                 if (i.ownerName.isNotEmpty && !admin)
-                  Text('By ${i.ownerName}', style: t.bodySmall),
+                  Text(trArgs('By {0}', [i.ownerName]), style: t.bodySmall),
                 if (i.description.isNotEmpty)
                   Text(i.description,
                       maxLines: 2,

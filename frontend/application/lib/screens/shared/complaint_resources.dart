@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/complaints/complaint_model.dart';
 import '../../models/request/complaint_requests.dart';
@@ -320,8 +321,8 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
   );
 
   InputDecoration _decoration(String hint, {String? error}) => InputDecoration(
-    hintText: hint,
-    errorText: error,
+    hintText: tr(hint),
+    errorText: tr(error),
     filled: true,
     fillColor: const Color(0xFFF6F9F9),
     contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
@@ -388,7 +389,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
           ),
         ),
         IconButton(
-          tooltip: 'Close',
+          tooltip: tr('Close'),
           onPressed: _saving ? null : () => Navigator.of(context).pop(),
           icon: const Icon(Icons.close_rounded, color: Colors.white),
         ),
@@ -500,7 +501,7 @@ class _ComplaintStatusDialogState extends State<_ComplaintStatusDialog> {
                           _fieldErrors = const {};
                           _error = null;
                         }),
-                        validator: (value) => value == null ? 'Status is required' : null,
+                        validator: trValidator((value) => value == null ? 'Status is required' : null),
                       ),
                       const SizedBox(height: 18),
                       _label(Icons.comment_outlined, 'Resolution Notes'),

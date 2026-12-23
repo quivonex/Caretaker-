@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/helpers.dart';
 import '../../utils/json.dart';
 import '../../widgets/dialogs/app_form.dart';

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/availability/availability_model.dart';
 import '../../models/equipment/equipment_request_model.dart';
 import '../../models/performance/performance_model.dart';
@@ -317,7 +318,7 @@ class SimpleCards {
                             if (showCustomer)
                               e.customerName ?? e.customerEmail,
                             if ((e.patientName ?? '').isNotEmpty)
-                              'for ${e.patientName}',
+                              trArgs('for {0}', [e.patientName]),
                           ].join(' - '),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,

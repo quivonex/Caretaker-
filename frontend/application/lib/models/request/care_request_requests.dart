@@ -2,22 +2,13 @@
 import '../../utils/json.dart';
 import 'api_request.dart';
 
-<<<<<<< HEAD
-/// New care request keys (care basis, timing, place, food and stay).
-=======
 /// New care request keys (care basis, timing, place).
->>>>>>> 1497d10 (updated code 231226)
 const careRequestPlanKeys = <String>[
   'care_basis',
   'time_from',
   'time_to',
   'care_location',
   'care_center',
-<<<<<<< HEAD
-  'accommodation_by',
-  'meals_by',
-=======
->>>>>>> 1497d10 (updated code 231226)
 ];
 
 Json _planFrom(Json v) => <String, dynamic>{

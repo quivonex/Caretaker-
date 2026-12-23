@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/reports/report_model.dart';
 import '../../models/request/report_requests.dart';
 import '../../utils/constants.dart';
@@ -365,8 +366,8 @@ class _ReportFormState extends State<_ReportForm> {
   }
 
   InputDecoration _decoration(String label, IconData icon, String key) => InputDecoration(
-    labelText: label, prefixIcon: Icon(icon, color: _blue, size: 20),
-    errorText: _fieldErrors[key], filled: true, fillColor: _ice,
+    labelText: tr(label), prefixIcon: Icon(icon, color: _blue, size: 20),
+    errorText: tr(_fieldErrors[key]), filled: true, fillColor: _ice,
     contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
     border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
     enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12),
@@ -403,12 +404,12 @@ class _ReportFormState extends State<_ReportForm> {
                 items: [for (final type in Choices.reportType)
                   DropdownMenuItem(value: type, child: Text(Fmt.label(type), overflow: TextOverflow.ellipsis))],
                 onChanged: _busy ? null : (value) => setState(() { if (value != null) _type = value; }),
-                validator: (value) => value == null ? 'Required' : null,
+                validator: trValidator((value) => value == null ? 'Required' : null),
               ), const SizedBox(height: 12),
             ],
             TextFormField(controller: _title, enabled: !_busy,
                 decoration: _decoration('Report title *', Icons.description_outlined, 'title'),
-                validator: (value) => (value ?? '').trim().isEmpty ? 'Required' : null),
+                validator: trValidator((value) => (value ?? '').trim().isEmpty ? 'Required' : null)),
             const SizedBox(height: 14),
             if (!_edit) ...[
               const Divider(color: Color(0xFFE0E9E8)),

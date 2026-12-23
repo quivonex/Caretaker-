@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/assistant/robot_avatar.dart';
@@ -165,7 +166,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
         ]),
         actions: [
           IconButton(
-            tooltip: 'New chat',
+            tooltip: tr('New chat'),
             icon: const Icon(Icons.refresh_rounded),
             onPressed: _busy ? null : _newChat,
           ),
@@ -219,7 +220,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
                     decoration: InputDecoration(
-                      hintText: 'Type your question...',
+                      hintText: tr('Type your question...'),
                       filled: true,
                       fillColor: AppColors.surface,
                       contentPadding:
@@ -237,7 +238,7 @@ class _AssistantChatScreenState extends State<AssistantChatScreen> {
                 ),
                 const SizedBox(width: 8),
                 IconButton.filled(
-                  tooltip: 'Send',
+                  tooltip: tr('Send'),
                   style: IconButton.styleFrom(backgroundColor: AppColors.primary),
                   onPressed: _busy ? null : _send,
                   icon: const Icon(Icons.send_rounded),
@@ -278,7 +279,7 @@ class _Bubble extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           SelectableText(
-            line.text,
+            mine ? line.text : tr(line.text),
             style: TextStyle(
                 color: mine ? Colors.white : AppColors.text, height: 1.35, fontSize: 14),
           ),

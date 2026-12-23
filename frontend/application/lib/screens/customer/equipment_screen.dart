@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../models/equipment/equipment_request_model.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/tables/resource_page.dart';
@@ -18,11 +19,11 @@ class CustomerEquipmentScreen extends StatelessWidget {
         child: Builder(
           builder: (context) => Column(
             children: [
-              const Material(
+              Material(
                 color: AppColors.surface,
                 child: TabBar(tabs: [
-                  Tab(text: 'Buy / Rent'),
-                  Tab(text: 'My requests'),
+                  Tab(text: tr('Buy / Rent')),
+                  Tab(text: tr('My requests')),
                 ]),
               ),
               Expanded(

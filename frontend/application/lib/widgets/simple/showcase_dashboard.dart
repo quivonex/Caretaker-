@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/helpers.dart';
 import '../common/app_scope.dart';
@@ -672,7 +673,7 @@ class _LinePainter extends CustomPainter {
 
   TextPainter _text(String s, double size, Color c) => TextPainter(
         text: TextSpan(
-            text: s,
+            text: tr(s),
             style: TextStyle(
                 fontFamily: 'Roboto', fontSize: size, color: c)),
         textDirection: TextDirection.ltr,

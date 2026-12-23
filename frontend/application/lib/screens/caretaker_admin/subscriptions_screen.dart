@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../models/subscriptions/subscription_models.dart';
 import '../../utils/app_colors.dart';
 import '../../widgets/tables/resource_page.dart';
@@ -15,11 +16,11 @@ class AdminSubscriptionsScreen extends StatelessWidget {
       length: 2,
       child: Column(
         children: [
-          const Material(
+          Material(
             color: AppColors.surface,
             child: TabBar(tabs: [
-              Tab(text: 'Customer subscriptions'),
-              Tab(text: 'Plans'),
+              Tab(text: tr('Customer subscriptions')),
+              Tab(text: tr('Plans')),
             ]),
           ),
           Expanded(

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/care_requests/care_request_model.dart';
 import '../../utils/app_colors.dart';
@@ -857,7 +858,7 @@ class _RequestsHero extends StatelessWidget {
   );
 
   Widget _label(double scale, bool stacked) {
-    final words = title.trim().split(RegExp(r'\s+'));
+    final words = tr(title).trim().split(RegExp(r'\s+'));
     final headlineStyle = TextStyle(
       color: _ink,
       fontSize: 27 * scale,
@@ -958,7 +959,7 @@ class _RequestsHero extends StatelessWidget {
         SizedBox(height: 9 * scale),
         Semantics(
           header: true,
-          label: title,
+          label: tr(title),
           excludeSemantics: true,
           child: stacked
               ? headline
@@ -1642,7 +1643,7 @@ class _CompactCareRequestStatusSheet extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: tr('Close'),
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded, color: AppColors.primary),
                   ),
@@ -1878,7 +1879,7 @@ class _PremiumDateRangeDialogState
           Row(
             children: [
               IconButton(
-                tooltip: 'Previous month',
+                tooltip: tr('Previous month'),
                 onPressed: _monthAllowed(DateTime(_month.year, _month.month - 1))
                     ? () => _moveMonth(-1)
                     : null,
@@ -1897,7 +1898,7 @@ class _PremiumDateRangeDialogState
                 ),
               ),
               IconButton(
-                tooltip: 'Next month',
+                tooltip: tr('Next month'),
                 onPressed: _monthAllowed(DateTime(_month.year, _month.month + 1))
                     ? () => _moveMonth(1)
                     : null,
@@ -2097,7 +2098,7 @@ class _PremiumDateRangeDialogState
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Close',
+                          tooltip: tr('Close'),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close_rounded),
                           color: _purple,
@@ -2279,7 +2280,7 @@ class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
                             ),
                           ),
                           IconButton(
-                            tooltip: 'Close',
+                            tooltip: tr('Close'),
                             onPressed: () => Navigator.of(context).pop(),
                             icon: const Icon(Icons.close_rounded, color: _purple),
                           ),
@@ -2292,9 +2293,9 @@ class _CareRequestSearchDialogState extends State<_CareRequestSearchDialog> {
                         controller: _controller,
                         textInputAction: TextInputAction.search,
                         onFieldSubmitted: (_) => _apply(),
-                        validator: (value) => value == null || value.trim().isEmpty ? 'Search text is required.' : null,
+                        validator: trValidator((value) => value == null || value.trim().isEmpty ? 'Search text is required.' : null),
                         decoration: InputDecoration(
-                          hintText: 'Enter search text...',
+                          hintText: tr('Enter search text...'),
                           prefixIcon: const Icon(Icons.search_rounded, color: _purple),
                           filled: true,
                           fillColor: Colors.white,

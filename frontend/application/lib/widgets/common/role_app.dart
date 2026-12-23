@@ -1,6 +1,8 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
+import '../../l10n/app_language.dart';
 import '../../providers/session_provider.dart';
 import '../../routes/route_guard.dart';
 import '../../screens/auth/login_screen.dart';
@@ -44,6 +46,7 @@ class _RoleAppState extends State<RoleApp> {
   void initState() {
     super.initState();
     PushService.navigator = _navigator;
+    appLanguage.addListener(_onLanguage);
     _session.addListener(_onSession);
     _session.restore();
   }
@@ -58,8 +61,21 @@ class _RoleAppState extends State<RoleApp> {
     }
   }
 
+  /// Shows every open screen in the new language. The screens keep their
+  /// state, so a half filled form is not lost.
+  void _onLanguage() {
+    void rebuild(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(rebuild);
+    }
+
+    (context as Element).visitChildren(rebuild);
+    setState(() {});
+  }
+
   @override
   void dispose() {
+    appLanguage.removeListener(_onLanguage);
     _session.removeListener(_onSession);
     _session.dispose();
     super.dispose();
@@ -108,6 +124,11 @@ class _RoleAppState extends State<RoleApp> {
         title: widget.title,
         debugShowCheckedModeBanner: false,
         theme: AppTheme.light(),
+        locale: Locale(appLanguage.value.code),
+        supportedLocales: [
+          for (final language in AppLanguage.values) Locale(language.code),
+        ],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
         scrollBehavior: const MaterialScrollBehavior()
             .copyWith(dragDevices: PointerDeviceKind.values.toSet()),
         builder: (context, child) => AppTheme.clampTextScale(

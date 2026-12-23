@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../../l10n/tr_text.dart';
 import '../../../config/app_config.dart';
 import '../../../models/attendance/attendance_model.dart';
 import '../../../models/team/team_models.dart';
@@ -265,7 +266,7 @@ class _Row extends StatelessWidget {
               StatusChip(a.status ?? '-'),
               if (a.checkInMapUrl != null)
                 IconButton(
-                  tooltip: 'Open on map',
+                  tooltip: tr('Open on map'),
                   icon: const Icon(Icons.location_on_outlined),
                   onPressed: () => openLink(context, Uri.parse(a.checkInMapUrl!)),
                 ),

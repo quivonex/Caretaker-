@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/caretakers/caretaker_model.dart';
 import '../../models/request/auth_requests.dart';
@@ -606,7 +607,7 @@ class _CaretakerVerification extends StatelessWidget {
   Widget build(BuildContext context) {
     final verified = status.trim().toUpperCase() == 'VERIFIED';
     return Tooltip(
-      message: 'Caretaker profile verification status',
+      message: tr('Caretaker profile verification status'),
       child: verified
           ? const TonalPill(
         'Profile verified',
@@ -969,11 +970,11 @@ class _ProfileBanner extends StatelessWidget {
             Flexible(child: Text(user.displayName, style: nameStyle)),
             if (user.isVerified) ...[
               const SizedBox(width: 6),
-              const Icon(
+              Icon(
                 Icons.verified_rounded,
                 color: CaretakerProfileColors.primary,
                 size: 22,
-                semanticLabel: 'Verified email',
+                semanticLabel: tr('Verified email'),
               ),
             ],
           ],
@@ -1058,8 +1059,8 @@ class _ProfileBanner extends StatelessWidget {
             child: InkWell(
               customBorder: const CircleBorder(),
               onTap: onEdit,
-              child: const Tooltip(
-                message: 'Edit Profile',
+              child: Tooltip(
+                message: tr('Edit Profile'),
                 child: Padding(
                   padding: EdgeInsets.all(8),
                   child: Icon(
