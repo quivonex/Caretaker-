@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/assignments/assignment_model.dart';
 import '../../models/request/assignment_requests.dart';
@@ -1209,7 +1210,7 @@ class _AssignmentStatusSheet extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Close',
+                    tooltip: tr('Close'),
                     onPressed: () => Navigator.of(context).pop(),
                     style: IconButton.styleFrom(
                       backgroundColor: _lavender,
@@ -1419,7 +1420,7 @@ class _CaretakerFilterDialogState extends State<_CaretakerFilterDialog> {
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Close',
+                        tooltip: tr('Close'),
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.close_rounded, color: _purple),
                       ),
@@ -1464,7 +1465,7 @@ class _CaretakerFilterDialogState extends State<_CaretakerFilterDialog> {
                               _query = value.trim().toLowerCase();
                             }),
                             decoration: InputDecoration(
-                              hintText: 'Search caretaker...',
+                              hintText: tr('Search caretaker...'),
                               prefixIcon: const Icon(Icons.search_rounded, color: _purple),
                               filled: true,
                               fillColor: Colors.white,
@@ -1777,7 +1778,7 @@ class _NewAssignmentDialogState extends State<_NewAssignmentDialog> {
                     ]),
                   ),
                   Positioned(top: 0, right: 0, child: IconButton(
-                    tooltip: 'Close', onPressed: _busy ? null : () => Navigator.pop(context),
+                    tooltip: tr('Close'), onPressed: _busy ? null : () => Navigator.pop(context),
                     icon: const Icon(Icons.close, color: Colors.white, size: 17),
                     constraints: const BoxConstraints(minWidth: 36, minHeight: 36), padding: EdgeInsets.zero,
                   )),
@@ -1911,8 +1912,8 @@ class _NewAssignmentHeaderPainter extends CustomPainter {
 
 InputDecoration _assignmentInputDecoration({String? hint, String? error, Widget? suffix}) {
   return InputDecoration(
-    hintText: hint,
-    errorText: error,
+    hintText: tr(hint),
+    errorText: tr(error),
     errorMaxLines: 3,
     suffixIcon: suffix,
     filled: true,

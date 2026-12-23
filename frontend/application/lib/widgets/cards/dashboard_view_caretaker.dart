@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../../utils/helpers.dart';
@@ -363,7 +364,7 @@ class DashboardView extends StatelessWidget {
                   'Overview',
                   icon: Icons.insights_rounded,
                   trailing: IconButton(
-                    tooltip: 'Refresh',
+                    tooltip: tr('Refresh'),
                     visualDensity: VisualDensity.compact,
                     icon: const Icon(Icons.refresh),
                     onPressed: reload,
@@ -651,7 +652,7 @@ class _CaretakerAssignmentBreakdown extends StatelessWidget {
                   ]),
                   const SizedBox(height: 7),
                   Semantics(
-                    label: '${Fmt.label(entry.key)}: ${entry.value} of $total assignments',
+                    label: tr('${Fmt.label(entry.key)}: ${entry.value} of $total assignments'),
                     child: ClipRRect(
                       borderRadius: BorderRadius.circular(8),
                       child: Container(
@@ -906,12 +907,12 @@ class _DashboardOverviewRefreshButtonState extends State<_DashboardOverviewRefre
     const shape = CircleBorder();
     final label = _busy ? 'Refreshing dashboard' : 'Refresh dashboard';
     return Tooltip(
-      message: label,
+      message: tr(label),
       excludeFromSemantics: true,
       child: Semantics(
         button: true,
         enabled: !_busy,
-        label: label,
+        label: tr(label),
         child: AnimatedScale(
           scale: _pressed ? 0.91 : 1,
           duration: motionDuration,

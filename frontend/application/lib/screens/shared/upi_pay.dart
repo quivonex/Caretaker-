@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../config/app_config.dart';
 import '../../models/payments/commission_models.dart';
@@ -148,7 +149,7 @@ class _UpiPaySheetState extends State<_UpiPaySheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Pay ${p?.payeeName ?? 'caretaker admin'}',
+              Text(trArgs('Pay {0}', [p?.payeeName ?? 'caretaker admin']),
                   style: t.titleLarge),
               if (widget.title != null)
                 Text(widget.title!, style: t.bodySmall),

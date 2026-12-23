@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 
 /// Labelled text input with an optional password visibility toggle.
@@ -69,10 +70,10 @@ class _AppTextFieldState extends State<AppTextField> {
           controller: widget.controller,
           obscureText: _hidden,
           keyboardType: widget.keyboardType,
-          validator: widget.validator,
+          validator: trValidator(widget.validator),
           onFieldSubmitted: widget.onSubmitted,
           decoration: InputDecoration(
-            hintText: widget.showLabel ? 'Enter your $hint' : widget.label,
+            hintText: tr(widget.showLabel ? 'Enter your $hint' : widget.label),
             filled: true,
             fillColor: AppColors.surface,
             contentPadding:
@@ -82,7 +83,7 @@ class _AppTextFieldState extends State<AppTextField> {
             focusedBorder: _border(AppColors.primary, 1.6),
             errorBorder: _border(AppColors.danger),
             focusedErrorBorder: _border(AppColors.danger, 2),
-            errorText: widget.errorText,
+            errorText: tr(widget.errorText),
             errorMaxLines: 4,
             prefixIcon: Icon(widget.icon ?? _defaultIcon),
             suffixIcon: widget.password

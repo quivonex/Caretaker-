@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../../l10n/tr_text.dart';
 import '../../../config/app_config.dart';
 import '../../../models/team/team_models.dart';
 import '../../../utils/app_colors.dart';
@@ -93,10 +94,10 @@ class _TeamScreenState extends State<TeamScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextField(
-          decoration: const InputDecoration(
+          decoration: InputDecoration(
             isDense: true,
             prefixIcon: Icon(Icons.search_rounded),
-            hintText: 'Search name, mobile, skill, area',
+            hintText: tr('Search name, mobile, skill, area'),
           ),
           onChanged: (v) => setState(() => f.query = v),
         ),

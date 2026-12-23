@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/centers/care_center_model.dart';
 import '../../widgets/common/async_view.dart';
 import '../caretaker_admin/team/center_screen.dart' show CenterCard;

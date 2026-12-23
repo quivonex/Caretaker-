@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../../l10n/tr_text.dart';
 import '../../../api/api_exception.dart';
 import '../../../api/upload_file.dart';
 import '../../../config/app_config.dart';
@@ -135,31 +136,31 @@ class _CenterFormState extends State<_CenterForm> {
             const SimpleSectionTitle('Center details'),
             TextFormField(
               controller: _name,
-              decoration: const InputDecoration(labelText: 'Center name *'),
-              validator: required,
+              decoration: InputDecoration(labelText: tr('Center name *')),
+              validator: trValidator(required),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _address,
               maxLines: 2,
-              decoration: const InputDecoration(labelText: 'Center address *'),
-              validator: required,
+              decoration: InputDecoration(labelText: tr('Center address *')),
+              validator: trValidator(required),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _phone,
               keyboardType: TextInputType.phone,
-              decoration: const InputDecoration(labelText: 'Center phone'),
-              validator: (v) => (v ?? '').trim().isEmpty
+              decoration: InputDecoration(labelText: tr('Center phone')),
+              validator: trValidator((v) => (v ?? '').trim().isEmpty
                   ? null
-                  : Validators.phone(v!.trim()),
+                  : Validators.phone(v!.trim())),
             ),
             const SizedBox(height: 12),
             TextFormField(
               controller: _about,
               maxLines: 3,
               decoration:
-                  const InputDecoration(labelText: 'About the center'),
+                  InputDecoration(labelText: tr('About the center')),
             ),
             const SimpleSectionTitle('Facilities you provide'),
             Wrap(
@@ -180,9 +181,9 @@ class _CenterFormState extends State<_CenterForm> {
               controller: _other,
               minLines: 2,
               maxLines: 5,
-              decoration: const InputDecoration(
-                  labelText: 'Other facilities',
-                  helperText: 'One per line'),
+              decoration: InputDecoration(
+                  labelText: tr('Other facilities'),
+                  helperText: tr('One per line')),
             ),
             const SimpleSectionTitle('Rates (customers see these)'),
             Row(children: [
@@ -191,12 +192,12 @@ class _CenterFormState extends State<_CenterForm> {
                   controller: _daily,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                      labelText: 'Per day (₹)', prefixText: '₹ '),
-                  validator: (v) => (v ?? '').trim().isEmpty &&
+                  decoration: InputDecoration(
+                      labelText: tr('Per day (₹)'), prefixText: '₹ '),
+                  validator: trValidator((v) => (v ?? '').trim().isEmpty &&
                           _monthly.text.trim().isEmpty
                       ? 'Give a daily or monthly rate'
-                      : money(v),
+                      : money(v)),
                 ),
               ),
               const SizedBox(width: 12),
@@ -205,9 +206,9 @@ class _CenterFormState extends State<_CenterForm> {
                   controller: _monthly,
                   keyboardType:
                       const TextInputType.numberWithOptions(decimal: true),
-                  decoration: const InputDecoration(
-                      labelText: 'Per month (₹)', prefixText: '₹ '),
-                  validator: money,
+                  decoration: InputDecoration(
+                      labelText: tr('Per month (₹)'), prefixText: '₹ '),
+                  validator: trValidator(money),
                 ),
               ),
             ]),
@@ -223,11 +224,11 @@ class _CenterFormState extends State<_CenterForm> {
             controller: _upi,
             inputFormatters: [UpiFormatter()],
             onChanged: (_) => setState(() {}),
-            decoration: const InputDecoration(
-                labelText: 'UPI ID *', helperText: 'e.g. 9876543210@ybl'),
-            validator: (v) => (v ?? '').trim().isEmpty
+            decoration: InputDecoration(
+                labelText: tr('UPI ID *'), helperText: tr('e.g. 9876543210@ybl')),
+            validator: trValidator((v) => (v ?? '').trim().isEmpty
                 ? 'UPI ID is required'
-                : Validators.upi(v!.trim()),
+                : Validators.upi(v!.trim())),
           ),
           const SizedBox(height: 12),
           OutlinedButton.icon(
@@ -312,7 +313,7 @@ class CenterCard extends StatelessWidget {
             ),
           ]),
           if (c.adminName.isNotEmpty && c.name.isNotEmpty)
-            Text('By ${c.adminName}', style: t.bodySmall),
+            Text(trArgs('By {0}', [c.adminName]), style: t.bodySmall),
           if (c.address.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),

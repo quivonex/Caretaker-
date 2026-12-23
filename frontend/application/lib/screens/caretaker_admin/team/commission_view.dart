@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../../l10n/tr_text.dart';
 import '../../../api/api_exception.dart';
 import '../../../config/app_config.dart';
 import '../../../models/payments/commission_models.dart';

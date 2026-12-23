@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 
+import '../../l10n/app_language.dart';
 import '../../models/locations/location_models.dart';
 import '../../services/app_services.dart';
 import '../../utils/helpers.dart';
@@ -15,7 +16,7 @@ List<Option> choiceOptions(List<String> values) =>
 String _job(String? caretaker, String? service, String? patient) {
   final work = [
     if ((service ?? '').isNotEmpty) service,
-    if ((patient ?? '').isNotEmpty) 'for $patient',
+    if ((patient ?? '').isNotEmpty) trArgs('for {0}', [patient]),
   ].join(' ');
   return [
     if ((caretaker ?? '').isNotEmpty) caretaker,
@@ -315,23 +316,6 @@ const careLocationOptions = <Option>[
   Option('CENTER', 'At a caretaker center'),
 ];
 
-<<<<<<< HEAD
-/// Who gives the caretaker food / a place to stay.
-const providedByOptions = <Option>[
-  Option('CUSTOMER', 'Customer (patient family)'),
-  Option('CARETAKER_ADMIN', 'Caretaker admin / center'),
-  Option('CARETAKER', 'Caretaker arranges own'),
-];
-
-String providedByLabel(String? v) => switch (v) {
-      'CUSTOMER' => 'Customer',
-      'CARETAKER_ADMIN' => 'Caretaker admin / center',
-      'CARETAKER' => 'Caretaker (own)',
-      _ => Fmt.label(v),
-    };
-
-=======
->>>>>>> 1497d10 (updated code 231226)
 String careBasisLabel(String? v) => switch (v) {
       'DAILY' => 'Daily',
       'WEEKLY' => 'Weekly',

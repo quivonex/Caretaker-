@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/performance/performance_model.dart';
 import '../../models/request/performance_requests.dart';
@@ -206,8 +207,8 @@ class _RemarksDialogState extends State<_RemarksDialog> {
         textInputAction: TextInputAction.newline,
         onChanged: (_) { if (_fieldErrors.containsKey(key)) setState(() => _fieldErrors.remove(key)); },
         decoration: InputDecoration(
-          hintText: hint,
-          errorText: _fieldErrors[key], errorMaxLines: 3,
+          hintText: tr(hint),
+          errorText: tr(_fieldErrors[key]), errorMaxLines: 3,
           isDense: true,
           contentPadding: const EdgeInsets.all(12),
         ),
@@ -280,7 +281,7 @@ class _RemarksHeader extends StatelessWidget {
             Text('Edit Remarks', style: TextStyle(color: AppColors.text, fontSize: 18, fontWeight: FontWeight.w700)),
             Text('Feedback to improve care quality', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
           ])),
-          IconButton(tooltip: 'Close', onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
+          IconButton(tooltip: tr('Close'), onPressed: () => Navigator.of(context).pop(), icon: const Icon(Icons.close_rounded)),
         ]),
       );
 }
@@ -350,8 +351,8 @@ class _GenerateReportDialogState extends State<_GenerateReportDialog> {
       initialDate: initial,
       firstDate: min,
       lastDate: last,
-      helpText: from ? 'Select start date' : 'Select end date',
-      confirmText: 'Apply',
+      helpText: tr(from ? 'Select start date' : 'Select end date'),
+      confirmText: tr('Apply'),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
           colorScheme: const ColorScheme.light(
@@ -482,7 +483,7 @@ class _GenerateReportDialogState extends State<_GenerateReportDialog> {
                   Text('Generate Report', style: TextStyle(color: AppColors.text, fontSize: 18, fontWeight: FontWeight.w700)),
                   Text('Pick a caretaker and the dates', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ])),
-                IconButton(tooltip: 'Close', onPressed: _busy ? null : () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
+                IconButton(tooltip: tr('Close'), onPressed: _busy ? null : () => Navigator.pop(context), icon: const Icon(Icons.close_rounded)),
               ]),
               const SizedBox(height: 14),
               _input(label: 'Caretaker *', keyName: 'caretaker_id', icon: Icons.person_outline_rounded, color: Accents.blue, trailing: Icons.keyboard_arrow_down_rounded, value: _caretaker?.label, onTap: _pickCaretaker),
@@ -533,12 +534,12 @@ class _GenerateCaretakerPickerState extends State<_GenerateCaretakerPicker> {
         const Icon(Icons.person_search_rounded, color: Colors.white),
         const SizedBox(width: 10),
         const Expanded(child: Text('Select caretaker', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 18))),
-        IconButton(tooltip: 'Close', onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Colors.white)),
+        IconButton(tooltip: tr('Close'), onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: Colors.white)),
       ])),
       Flexible(child: SingleChildScrollView(padding: const EdgeInsets.all(14), child: Column(mainAxisSize: MainAxisSize.min, children: [
         TextField(
           onChanged: (value) => setState(() => _query = value.trim().toLowerCase()),
-          decoration: InputDecoration(hintText: 'Search caretaker...', prefixIcon: const Icon(Icons.search_rounded, color: _remarksBlue), filled: true, fillColor: const Color(0xFFF5F9F8), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFFC5D6D4)))),
+          decoration: InputDecoration(hintText: tr('Search caretaker...'), prefixIcon: const Icon(Icons.search_rounded, color: _remarksBlue), filled: true, fillColor: const Color(0xFFF5F9F8), border: OutlineInputBorder(borderRadius: BorderRadius.circular(13), borderSide: const BorderSide(color: Color(0xFFC5D6D4)))),
         ),
         const SizedBox(height: 12),
         FutureBuilder<List<Option>>(

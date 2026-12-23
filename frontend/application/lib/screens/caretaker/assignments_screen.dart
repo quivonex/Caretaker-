@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/assignments/assignment_model.dart';
 import '../../services/app_services.dart';
 import '../../utils/app_colors.dart';
@@ -654,8 +655,8 @@ class _AssignmentListCard extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(width: 14),
-                        const Tooltip(
-                          message: 'View details',
+                        Tooltip(
+                          message: tr('View details'),
                           excludeFromSemantics: true,
                           child: DecoratedBox(
                             decoration: BoxDecoration(

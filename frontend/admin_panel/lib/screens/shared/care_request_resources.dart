@@ -174,12 +174,6 @@ ResourceConfig<CareRequestModel> careRequestConfig(BuildContext context) {
       InfoField('Duty time', (r) => r.timeFrom == null
           ? null
           : '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}'),
-<<<<<<< HEAD
-      InfoField('Caretaker food by', (r) => r.mealsBy == null ? null : Fmt.label(r.mealsBy)),
-      InfoField('Caretaker stay by',
-          (r) => r.accommodationBy == null ? null : Fmt.label(r.accommodationBy)),
-=======
->>>>>>> 1497d10 (updated code 231226)
       InfoField('Payment status',
           (r) => r.paymentStatus == null ? null : Fmt.label(r.paymentStatus)),
       InfoField('Address', (r) => r.addressDetails),

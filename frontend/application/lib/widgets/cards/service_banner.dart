@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 
 enum ServiceBannerArt { tracking, start }
@@ -20,6 +21,9 @@ class ServiceBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context).textTheme;
+    // The last word has its own colour.
+    final title = tr('$titlePrefix Service');
+    final split = title.lastIndexOf(' ') + 1;
     return LayoutBuilder(
       builder: (context, constraints) {
         final artWidth = (constraints.maxWidth * .39).clamp(0.0, 165.0).toDouble();
@@ -53,9 +57,9 @@ class ServiceBanner extends StatelessWidget {
                     children: [
                       Text.rich(
                         TextSpan(
-                          text: '$titlePrefix ',
-                          children: const [
-                            TextSpan(text: 'Service', style: TextStyle(color: Color(0xFFD1C497))),
+                          text: title.substring(0, split),
+                          children: [
+                            TextSpan(text: title.substring(split), style: const TextStyle(color: Color(0xFFD1C497))),
                           ],
                         ),
                         style: theme.titleMedium?.copyWith(

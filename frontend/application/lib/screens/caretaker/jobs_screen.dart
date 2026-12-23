@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../models/assignments/assignment_model.dart';
 import '../../models/request/assignment_requests.dart';
 import '../../utils/app_colors.dart';
@@ -82,10 +83,10 @@ class _CaretakerJobsScreenState extends State<CaretakerJobsScreen> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
                       child: TextField(
-                        decoration: const InputDecoration(
+                        decoration: InputDecoration(
                           isDense: true,
                           prefixIcon: Icon(Icons.search_rounded),
-                          hintText: 'Search patient, service, area',
+                          hintText: tr('Search patient, service, area'),
                         ),
                         onChanged: (v) => setState(() => _query = v),
                       ),
@@ -115,7 +116,7 @@ class _CaretakerJobsScreenState extends State<CaretakerJobsScreen> {
                         for (final t in _tabs)
                           Tab(
                               text:
-                                  '${t.$1} (${jobs.where((j) => t.$2.contains(j.status)).length})'),
+                                  tr('${t.$1} (${jobs.where((j) => t.$2.contains(j.status)).length})')),
                       ],
                     ),
                   ],
@@ -371,14 +372,6 @@ class JobCard extends StatelessWidget {
                   ? j.customerPhone
                   : '${Fmt.phone(j.customerPhone, visible: false)} '
                       '(shown after you accept)'),
-<<<<<<< HEAD
-          labelled('Food by:',
-              j.mealsBy == null ? null : providedByLabel(j.mealsBy)),
-          labelled('Stay by:', j.accommodationBy == null
-              ? null
-              : providedByLabel(j.accommodationBy)),
-=======
->>>>>>> 1497d10 (updated code 231226)
           labelled('Admin note:', j.adminNotes),
           if (j.status == 'ACCEPTED' || j.status == 'COMPLETED')
             labelled('Work:',
@@ -462,11 +455,6 @@ final _jobIcons = <String, (IconData, Color)>{
   'Basis:': (Icons.event_repeat_rounded, Accents.blue),
   'Place:': (Icons.home_work_outlined, Accents.violet),
   'Contact:': (Icons.call_outlined, Accents.green),
-<<<<<<< HEAD
-  'Food by:': (Icons.restaurant_outlined, Accents.orange),
-  'Stay by:': (Icons.bed_outlined, Accents.pink),
-=======
->>>>>>> 1497d10 (updated code 231226)
 };
 
 class _Tag extends StatelessWidget {

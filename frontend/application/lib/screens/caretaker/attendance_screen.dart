@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/attendance/attendance_model.dart';
 import '../../utils/app_colors.dart';
@@ -836,7 +837,7 @@ class _AttendanceCalendar extends StatelessWidget {
   }
 
   Widget _monthButton(String tooltip, IconData icon, int delta) => Tooltip(
-    message: tooltip,
+    message: tr(tooltip),
     child: Material(
       color: Colors.transparent,
       child: Ink(
@@ -860,7 +861,7 @@ class _AttendanceCalendar extends StatelessWidget {
     return Semantics(
       button: true,
       selected: active,
-      label: status == null ? dateLabel : '$dateLabel, ${Fmt.label(status)}',
+      label: tr(status == null ? dateLabel : '$dateLabel, ${Fmt.label(status)}'),
       child: Padding(
         padding: const EdgeInsets.all(2),
         child: Material(
@@ -996,7 +997,7 @@ class _HistoryFiltersState extends State<_HistoryFilters> {
                 boxShadow: [BoxShadow(color: Color(0xFFBFE2DD), offset: Offset(0, 4))],
               ),
               child: IconButton(
-                tooltip: 'Refresh records',
+                tooltip: tr('Refresh records'),
                 onPressed: _refreshing ? null : _refresh,
                 icon: _refreshing ? const SizedBox(width: 21, height: 21, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.refresh_rounded, color: AppColors.primary, size: 25),
               ),

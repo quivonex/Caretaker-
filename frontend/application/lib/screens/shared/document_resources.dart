@@ -1,6 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../api/upload_file.dart';
 import '../../utils/upload_picker.dart';
@@ -290,7 +291,7 @@ class _DocumentUploadDialogState extends State<_DocumentUploadDialog> {
   }
 
   InputDecoration _decoration(String hint) => InputDecoration(
-    hintText: hint,
+    hintText: tr(hint),
     hintStyle: const TextStyle(color: Color(0xFF788B88), fontSize: 13),
     filled: true,
     fillColor: const Color(0xFFEDF6F5),
@@ -348,7 +349,7 @@ class _DocumentUploadDialogState extends State<_DocumentUploadDialog> {
                 constraints: const BoxConstraints(minWidth: 30, minHeight: 44),
                 onPressed: _saving || _picking ? null : () => Navigator.pop(context),
                 icon: const Icon(Icons.close, color: Colors.white, size: 20),
-                tooltip: 'Close',
+                tooltip: tr('Close'),
               ),
             ],
           ),
@@ -405,7 +406,7 @@ class _DocumentUploadDialogState extends State<_DocumentUploadDialog> {
                       Text('${(file.size / 1024).toStringAsFixed(1)} KB', style: const TextStyle(color: Color(0xFF788B88), fontSize: 12)),
                       const Text('Ready to upload', style: TextStyle(color: Color(0xFF416762), fontSize: 12)),
                     ])),
-                    IconButton(tooltip: 'Remove file', onPressed: _saving || _picking ? null : () => setState(() => _file = null), icon: const Icon(Icons.close, color: Color(0xFF844955))),
+                    IconButton(tooltip: tr('Remove file'), onPressed: _saving || _picking ? null : () => setState(() => _file = null), icon: const Icon(Icons.close, color: Color(0xFF844955))),
                   ],
                 ),
                 const Divider(),
@@ -494,23 +495,23 @@ class _DocumentUploadDialogState extends State<_DocumentUploadDialog> {
                         decoration: _decoration('Select document type'),
                         items: [for (final type in Choices.documentType) DropdownMenuItem(value: type, child: Text(Fmt.label(type), overflow: TextOverflow.ellipsis))],
                         onChanged: _saving ? null : (value) => setState(() => _type = value),
-                        validator: (value) => value == null ? 'Please select a type' : null,
+                        validator: trValidator((value) => value == null ? 'Please select a type' : null),
                       ),
                       const SizedBox(height: 14),
                       _label(Icons.description_outlined, 'Document Title *'),
-                      TextFormField(controller: _title, enabled: !_saving, decoration: _decoration('Enter document title'), validator: (value) => (value ?? '').trim().isEmpty ? 'Required' : null),
+                      TextFormField(controller: _title, enabled: !_saving, decoration: _decoration('Enter document title'), validator: trValidator((value) => (value ?? '').trim().isEmpty ? 'Required' : null)),
                       const SizedBox(height: 14),
                       _label(Icons.notes, 'Description'),
                       TextFormField(controller: _description, enabled: !_saving, minLines: 2, maxLines: 3, decoration: _decoration('Enter description (optional)')),
                       if (widget.isAdmin) ...[
                         const SizedBox(height: 14),
                         _label(Icons.person_outline, 'Upload for user (optional)'),
-                        TextFormField(controller: _user, enabled: !_saving, keyboardType: TextInputType.number, decoration: _decoration('Enter user ID'), validator: (value) {
+                        TextFormField(controller: _user, enabled: !_saving, keyboardType: TextInputType.number, decoration: _decoration('Enter user ID'), validator: trValidator((value) {
                           final text = (value ?? '').trim();
                           if (text.isEmpty) return null;
                           final number = int.tryParse(text);
                           return number == null || number <= 0 ? 'Enter a valid user ID' : null;
-                        }),
+                        })),
                       ],
                       const SizedBox(height: 14),
                       _attachment(),
@@ -645,7 +646,7 @@ class _DocumentEditDialogState extends State<_DocumentEditDialog> {
   }
 
   InputDecoration _decoration(String hint) => InputDecoration(
-    hintText: hint,
+    hintText: tr(hint),
     hintStyle: const TextStyle(color: Color(0xFF788B88), fontSize: 13),
     filled: true,
     fillColor: const Color(0xFFEDF6F5),
@@ -703,7 +704,7 @@ class _DocumentEditDialogState extends State<_DocumentEditDialog> {
                 constraints: const BoxConstraints(minWidth: 30, minHeight: 44),
                 onPressed: _saving || _picking ? null : () => Navigator.pop(context),
                 icon: const Icon(Icons.close, color: Colors.white, size: 20),
-                tooltip: 'Close',
+                tooltip: tr('Close'),
               ),
             ],
           ),
@@ -757,7 +758,7 @@ class _DocumentEditDialogState extends State<_DocumentEditDialog> {
                       Text('${(file.size / 1024).toStringAsFixed(1)} KB', style: const TextStyle(color: Color(0xFF788B88), fontSize: 12)),
                       const Text('Ready to replace', style: TextStyle(color: Color(0xFF416762), fontSize: 12)),
                     ])),
-                    IconButton(tooltip: 'Remove file', onPressed: _saving || _picking ? null : () => setState(() => _file = null), icon: const Icon(Icons.close, color: Color(0xFF844955))),
+                    IconButton(tooltip: tr('Remove file'), onPressed: _saving || _picking ? null : () => setState(() => _file = null), icon: const Icon(Icons.close, color: Color(0xFF844955))),
                   ],
                 ),
                 const Divider(),
@@ -838,7 +839,7 @@ class _DocumentEditDialogState extends State<_DocumentEditDialog> {
                     key: _form,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       _label(Icons.description_outlined, 'Document Title *'),
-                      TextFormField(controller: _title, enabled: !_saving, decoration: _decoration('Enter document title'), validator: (value) => (value ?? '').trim().isEmpty ? 'Required' : null),
+                      TextFormField(controller: _title, enabled: !_saving, decoration: _decoration('Enter document title'), validator: trValidator((value) => (value ?? '').trim().isEmpty ? 'Required' : null)),
                       const SizedBox(height: 14),
                       _label(Icons.folder_outlined, 'Document Type *'),
                       DropdownButtonFormField<String>(
@@ -848,7 +849,7 @@ class _DocumentEditDialogState extends State<_DocumentEditDialog> {
                         decoration: _decoration('Select document type'),
                         items: [for (final type in Choices.documentType) DropdownMenuItem(value: type, child: Text(Fmt.label(type), overflow: TextOverflow.ellipsis))],
                         onChanged: _saving ? null : (value) => setState(() => _type = value),
-                        validator: (value) => value == null ? 'Please select a type' : null,
+                        validator: trValidator((value) => value == null ? 'Please select a type' : null),
                       ),
                       const SizedBox(height: 14),
                       _label(Icons.notes, 'Description'),
@@ -936,7 +937,7 @@ class _DocumentApproveDialogState extends State<_DocumentApproveDialog> {
                 Text('Review and approve the submitted document.', style: TextStyle(color: Color(0xFF556966), fontSize: 12)),
               ])),
               const Expanded(flex: 2, child: Icon(Icons.verified_outlined, color: Colors.white, size: 36)),
-              IconButton(tooltip: 'Close', padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 32, minHeight: 44), onPressed: _saving ? null : () => Navigator.pop(context), icon: const Icon(Icons.close, color: Colors.white, size: 20)),
+              IconButton(tooltip: tr('Close'), padding: EdgeInsets.zero, constraints: const BoxConstraints(minWidth: 32, minHeight: 44), onPressed: _saving ? null : () => Navigator.pop(context), icon: const Icon(Icons.close, color: Colors.white, size: 20)),
             ]),
           ),
           ]),
@@ -952,7 +953,7 @@ class _DocumentApproveDialogState extends State<_DocumentApproveDialog> {
       const Row(children: [Icon(Icons.chat_bubble_outline, color: _blue, size: 18), SizedBox(width: 8), Text('Remarks', style: TextStyle(color: _navy, fontWeight: FontWeight.w600)), Spacer(), Text('Optional', style: TextStyle(color: Color(0xFF788B88), fontSize: 12))]),
       const SizedBox(height: 8),
       TextField(controller: _remarks, enabled: !_saving, minLines: 3, maxLines: 5, decoration: InputDecoration(
-        hintText: 'Enter approval remarks...', filled: true, fillColor: const Color(0xFFF7FAFA),
+        hintText: tr('Enter approval remarks...'), filled: true, fillColor: const Color(0xFFF7FAFA),
         border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
         enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _border)),
         focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: _blue, width: 1.5)),

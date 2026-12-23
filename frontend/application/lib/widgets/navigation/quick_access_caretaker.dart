@@ -1,6 +1,7 @@
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 import 'nav_item.dart';
 
@@ -37,7 +38,7 @@ Future<String?> showQuickAccess(
   return showGeneralDialog<String>(
     context: context,
     barrierDismissible: true,
-    barrierLabel: 'Close menu',
+    barrierLabel: tr('Close menu'),
     barrierColor: AppColors.text.withAlpha(153),
     transitionDuration: const Duration(milliseconds: 300),
     pageBuilder: (dialogContext, _, __) {
@@ -335,7 +336,7 @@ class _MenuHeader extends StatelessWidget {
                     color: Colors.white,
                     shape: const CircleBorder(),
                     child: IconButton(
-                      tooltip: 'Close menu',
+                      tooltip: tr('Close menu'),
                       onPressed: onClose,
                       padding: EdgeInsets.zero,
                       constraints: const BoxConstraints.tightFor(

@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../screens/common/assistant_chat_screen.dart';
 import 'robot_avatar.dart';
 
@@ -30,9 +31,9 @@ class _AssistantFabState extends State<AssistantFab>
   Widget build(BuildContext context) {
     return Semantics(
       button: true,
-      label: 'Open AI assistant',
+      label: tr('Open AI assistant'),
       child: Tooltip(
-        message: 'Ask the assistant',
+        message: tr('Ask the assistant'),
         child: GestureDetector(
           onTap: () => AssistantChatScreen.open(context),
           child: AnimatedBuilder(

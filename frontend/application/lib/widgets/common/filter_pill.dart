@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 
 /// Common premium blue and white filter button.
@@ -34,7 +35,7 @@ class FilterPill extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: selected,
-        label: label,
+        label: tr(label),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 180),
           curve: Curves.easeOut,
@@ -182,7 +183,7 @@ class SearchFilterBar extends StatelessWidget {
     }
     final active = selectedOptions.isNotEmpty;
     final filterButton = PopupMenuButton<int>(
-            tooltip: 'Filter by: $label',
+            tooltip: tr('Filter by: $label'),
             position: PopupMenuPosition.under,
             constraints: const BoxConstraints(minWidth: 220, maxWidth: 260),
             offset: const Offset(0, 7),
@@ -229,14 +230,14 @@ class SearchFilterBar extends StatelessWidget {
         onChanged: onChanged,
         textInputAction: TextInputAction.search,
         decoration: InputDecoration(
-          hintText: hintText,
+          hintText: tr(hintText),
           isDense: true,
           contentPadding: const EdgeInsets.symmetric(vertical: 12),
           prefixIcon: const Icon(Icons.search_rounded, size: 20),
           suffixIcon: onRefresh == null
               ? null
               : IconButton(
-                  tooltip: refreshTooltip,
+                  tooltip: tr(refreshTooltip),
                   icon: const Icon(Icons.refresh_rounded, size: 20),
                   onPressed: onRefresh,
                 ),
@@ -250,7 +251,7 @@ class SearchFilterBar extends StatelessWidget {
       if (controller == null && onRefresh != null) ...[
         const SizedBox(width: 8),
         IconButton.outlined(
-          tooltip: refreshTooltip,
+          tooltip: tr(refreshTooltip),
           onPressed: onRefresh,
           icon: const Icon(Icons.refresh_rounded),
         ),
@@ -301,7 +302,7 @@ class SearchFilterBar extends StatelessWidget {
         ), softWrap: true)),
         if (onClear != null)
           IconButton(
-            tooltip: 'Clear ${option.label.toLowerCase()} filter',
+            tooltip: tr('Clear ${option.label.toLowerCase()} filter'),
             onPressed: onClear,
             icon: const Icon(Icons.close_rounded, color: _blue, size: 17),
             constraints: const BoxConstraints(minWidth: 36, minHeight: 36),

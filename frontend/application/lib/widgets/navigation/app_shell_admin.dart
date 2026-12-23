@@ -1,8 +1,9 @@
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 import '../../utils/constants.dart';
 import '../common/app_scope.dart';
@@ -166,7 +167,7 @@ class _AppShellState extends State<AppShell> {
     required bool veryCompact,
   }) {
     return Tooltip(
-      message: 'Back',
+      message: tr('Back'),
       child: Material(
         color: const Color(0xFFCEDFDD),
 
@@ -273,7 +274,7 @@ class _AppShellState extends State<AppShell> {
     final useGradient = selected || filled;
 
     return Tooltip(
-      message: tooltip,
+      message: tr(tooltip),
       child: Container(
         width: size,
         height: size,
@@ -343,7 +344,7 @@ class _AppShellState extends State<AppShell> {
                       builder: (context, snapshot) {
                         if (snapshot.data != true) return const SizedBox.shrink();
                         return Semantics(
-                          label: 'Unread notifications',
+                          label: tr('Unread notifications'),
                           child: DecoratedBox(
                             decoration: const BoxDecoration(
                               shape: BoxShape.circle,

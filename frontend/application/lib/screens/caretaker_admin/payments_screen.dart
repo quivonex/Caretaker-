@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/payments/payment_model.dart';
 import '../../utils/app_colors.dart';
@@ -593,7 +594,7 @@ class _PaymentEmpty extends StatelessWidget {
         const SizedBox(height: 3),
         Text(message, style: const TextStyle(color: AppColors.textMuted, fontSize: 11)),
       ])),
-      IconButton(onPressed: onRefresh, tooltip: 'Refresh records', icon: const Icon(Icons.refresh_rounded, color: _purple)),
+      IconButton(onPressed: onRefresh, tooltip: tr('Refresh records'), icon: const Icon(Icons.refresh_rounded, color: _purple)),
     ]),
   );
 }
@@ -796,7 +797,7 @@ class _PaymentDateDialogState
           Row(
             children: [
               IconButton(
-                tooltip: 'Previous month',
+                tooltip: tr('Previous month'),
                 onPressed: _monthAllowed(DateTime(_month.year, _month.month - 1))
                     ? () => _moveMonth(-1)
                     : null,
@@ -815,7 +816,7 @@ class _PaymentDateDialogState
                 ),
               ),
               IconButton(
-                tooltip: 'Next month',
+                tooltip: tr('Next month'),
                 onPressed: _monthAllowed(DateTime(_month.year, _month.month + 1))
                     ? () => _moveMonth(1)
                     : null,
@@ -995,7 +996,7 @@ class _PaymentDateDialogState
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Close',
+                          tooltip: tr('Close'),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close_rounded),
                           color: _purple,
@@ -1098,7 +1099,7 @@ class _PaymentStatusDialog extends StatelessWidget {
                   Text('Select status', style: TextStyle(color: AppColors.text, fontSize: 18, fontWeight: FontWeight.w700)),
                   Text('Filter payment records', style: TextStyle(color: AppColors.textMuted, fontSize: 12)),
                 ])),
-                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: _purple), tooltip: 'Close'),
+                IconButton(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.close_rounded, color: _purple), tooltip: tr('Close')),
               ]),
               const SizedBox(height: 12),
               for (final status in Choices.paymentStatus)

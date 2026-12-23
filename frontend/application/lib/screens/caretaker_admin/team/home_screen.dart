@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_language.dart';
 import '../../../models/care_requests/care_request_model.dart';
 import '../../../models/complaints/complaint_model.dart';
 import '../../../models/equipment/equipment_request_model.dart';
@@ -101,7 +102,7 @@ class TeamHomeScreen extends StatelessWidget {
               Icons.add_rounded,
               AppColors.info,
               'New care request',
-              'for ${r.patientName} - ${r.serviceName}',
+              '${trArgs('for {0}', [r.patientName])} - ${r.serviceName}',
               r.createdAt,
             ),
           for (final p in d.payouts?.items ?? const [])
@@ -110,7 +111,7 @@ class TeamHomeScreen extends StatelessWidget {
                 Icons.currency_rupee_rounded,
                 AppColors.success,
                 'Payment sent ${rupees(_n(p.amount))}',
-                'to ${p.caretakerName ?? p.caretakerEmail}',
+                trArgs('to {0}', [p.caretakerName ?? p.caretakerEmail]),
                 p.paidAt!,
               )
             else if ((p.requestedAt ?? '').isNotEmpty && p.status != 'PAID')
@@ -118,7 +119,7 @@ class TeamHomeScreen extends StatelessWidget {
                 Icons.request_quote_outlined,
                 AppColors.warning,
                 'Payment request ${rupees(_n(p.amount))}',
-                'from ${p.caretakerName ?? p.caretakerEmail}',
+                trArgs('from {0}', [p.caretakerName ?? p.caretakerEmail]),
                 p.requestedAt!,
               ),
           for (final c in d.complaints.take(6))

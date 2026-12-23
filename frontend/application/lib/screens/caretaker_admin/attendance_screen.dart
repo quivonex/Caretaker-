@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/attendance/attendance_model.dart';
 import '../../utils/app_colors.dart';
@@ -528,7 +529,7 @@ class _AttendanceEmpty extends StatelessWidget {
       Container(width: 38, height: 38, decoration: BoxDecoration(color: _lavender, borderRadius: BorderRadius.circular(10)), child: const Icon(Icons.event_available_outlined, color: _purple, size: 22)),
       const SizedBox(width: 10),
       Expanded(child: Text(title, style: const TextStyle(color: AppColors.text, fontSize: 13, fontWeight: FontWeight.w600))),
-      IconButton(onPressed: onRefresh, tooltip: 'Refresh records', icon: const Icon(Icons.refresh_rounded, color: _purple)),
+      IconButton(onPressed: onRefresh, tooltip: tr('Refresh records'), icon: const Icon(Icons.refresh_rounded, color: _purple)),
     ]),
   );
 }
@@ -729,7 +730,7 @@ class _AttendanceDateDialogState
           Row(
             children: [
               IconButton(
-                tooltip: 'Previous month',
+                tooltip: tr('Previous month'),
                 onPressed: _monthAllowed(DateTime(_month.year, _month.month - 1))
                     ? () => _moveMonth(-1)
                     : null,
@@ -748,7 +749,7 @@ class _AttendanceDateDialogState
                 ),
               ),
               IconButton(
-                tooltip: 'Next month',
+                tooltip: tr('Next month'),
                 onPressed: _monthAllowed(DateTime(_month.year, _month.month + 1))
                     ? () => _moveMonth(1)
                     : null,
@@ -928,7 +929,7 @@ class _AttendanceDateDialogState
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Close',
+                          tooltip: tr('Close'),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close_rounded),
                           color: _purple,
@@ -1047,7 +1048,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
       child: Row(
         children: [
           IconButton(
-            tooltip: 'Previous year',
+            tooltip: tr('Previous year'),
             color: _purple,
             onPressed: _year > 1 ? () => setState(() => _year--) : null,
             icon: const Icon(Icons.chevron_left_rounded),
@@ -1061,7 +1062,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
             ),
           ),
           IconButton(
-            tooltip: 'Next year',
+            tooltip: tr('Next year'),
             color: _purple,
             onPressed: _year < 9999 ? () => setState(() => _year++) : null,
             icon: const Icon(Icons.chevron_right_rounded),
@@ -1203,7 +1204,7 @@ class _AttendanceMonthDialogState extends State<_AttendanceMonthDialog> {
                           ),
                         ),
                         IconButton(
-                          tooltip: 'Close',
+                          tooltip: tr('Close'),
                           onPressed: () => Navigator.of(context).pop(),
                           icon: const Icon(Icons.close_rounded),
                           color: _purple,
@@ -1307,12 +1308,12 @@ class _AttendanceYearDialogState extends State<_AttendanceYearDialog> {
           controller: _controller,
           keyboardType: TextInputType.number,
           autofocus: true,
-          decoration: const InputDecoration(labelText: 'Year'),
-          validator: (value) {
+          decoration: InputDecoration(labelText: tr('Year')),
+          validator: trValidator((value) {
             final year = int.tryParse(value?.trim() ?? '');
             return year == null || year < 1 || year > 9999
                 ? 'Enter a valid year' : null;
-          },
+          }),
         ),
       ),
       actions: [
@@ -1435,7 +1436,7 @@ class _AttendanceCaretakerDialogState extends State<_AttendanceCaretakerDialog> 
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Close',
+                        tooltip: tr('Close'),
                         onPressed: () => Navigator.of(context).pop(),
                         icon: const Icon(Icons.close_rounded, color: _purple),
                       ),
@@ -1480,7 +1481,7 @@ class _AttendanceCaretakerDialogState extends State<_AttendanceCaretakerDialog> 
                               _query = value.trim().toLowerCase();
                             }),
                             decoration: InputDecoration(
-                              hintText: 'Search caretaker...',
+                              hintText: tr('Search caretaker...'),
                               prefixIcon: const Icon(Icons.search_rounded, color: _purple),
                               filled: true,
                               fillColor: Colors.white,

@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/assignments/assignment_model.dart';
 import '../../models/request/service_tracking_requests.dart';
@@ -173,11 +174,11 @@ class _StartServicePageState extends State<StartServicePage> {
                     TextField(
                       controller: _location,
                       decoration: InputDecoration(
-                        labelText: 'End location',
+                        labelText: tr('End location'),
                         isDense: true,
                       prefixIcon: const Icon(Icons.location_on_outlined, color: Accents.pink),
                         suffixIcon: IconButton(
-                          tooltip: 'Use my location',
+                          tooltip: tr('Use my location'),
                           icon: _locating
                               ? const SizedBox(
                                   width: 18,
@@ -192,8 +193,8 @@ class _StartServicePageState extends State<StartServicePage> {
                     TextField(
                       controller: _notes,
                       maxLines: 3,
-                      decoration: const InputDecoration(
-                          labelText: 'What was done (notes)',
+                      decoration: InputDecoration(
+                          labelText: tr('What was done (notes)'),
                           isDense: true,
                         prefixIcon: Icon(Icons.notes_rounded, color: Accents.blue)),
                     ),
@@ -283,11 +284,11 @@ class _StartServicePageState extends State<StartServicePage> {
                   TextField(
                     controller: _location,
                     decoration: InputDecoration(
-                      labelText: 'Start location',
+                      labelText: tr('Start location'),
                       isDense: true,
                       prefixIcon: const Icon(Icons.location_on_outlined, color: Accents.pink),
                       suffixIcon: IconButton(
-                        tooltip: 'Use my location',
+                        tooltip: tr('Use my location'),
                         icon: _locating
                             ? const SizedBox(
                                 width: 18,
@@ -302,8 +303,8 @@ class _StartServicePageState extends State<StartServicePage> {
                   TextField(
                     controller: _notes,
                     maxLines: 2,
-                    decoration: const InputDecoration(
-                        labelText: 'Notes (optional)',
+                    decoration: InputDecoration(
+                        labelText: tr('Notes (optional)'),
                         isDense: true,
                         prefixIcon: Icon(Icons.notes_rounded, color: Accents.blue)),
                   ),

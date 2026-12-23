@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../../l10n/tr_text.dart';
 import '../../../models/care_requests/care_request_model.dart';
 import '../../../models/team/team_models.dart';
 import '../../../utils/app_colors.dart';
@@ -12,10 +13,7 @@ import '../../../widgets/dialogs/dialogs.dart';
 import '../../../widgets/simple/simple_design.dart' show SimpleCard;
 import '../../../widgets/text_fields/form_field_spec.dart';
 import '../../shared/context_ext.dart';
-<<<<<<< HEAD
-=======
 import '../../shared/assign_caretakers_sheet.dart';
->>>>>>> 1497d10 (updated code 231226)
 import '../../shared/options.dart';
 import 'common.dart';
 
@@ -62,7 +60,7 @@ class TeamRequestsScreen extends StatelessWidget {
                   isScrollable: true,
                   tabAlignment: TabAlignment.start,
                   tabs: [
-                    for (final t in tabs) Tab(text: '${t.$1} (${t.$2.length})'),
+                    for (final t in tabs) Tab(text: tr('${t.$1} (${t.$2.length})')),
                   ],
                 ),
               ),
@@ -188,12 +186,6 @@ class _RequestCard extends StatelessWidget {
               if (r.timeFrom != null)
                 '${Fmt.time(r.timeFrom)} to ${Fmt.time(r.timeTo) ?? '-'}',
             ].join(' - ')),
-<<<<<<< HEAD
-          if (r.mealsBy != null || r.accommodationBy != null)
-            InfoLine(Icons.restaurant_outlined,
-                'Food: ${providedByLabel(r.mealsBy)} - Stay: ${providedByLabel(r.accommodationBy)}'),
-=======
->>>>>>> 1497d10 (updated code 231226)
           InfoLine(Icons.healing_outlined, r.medicalCondition),
           InfoLine(
               Icons.event_outlined,

@@ -1,8 +1,9 @@
 import 'package:file_selector/file_selector.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:image_picker/image_picker.dart';
 
+import '../l10n/tr_text.dart';
 import '../api/upload_file.dart';
 import '../config/app_config.dart';
 import '../widgets/dialogs/dialogs.dart';

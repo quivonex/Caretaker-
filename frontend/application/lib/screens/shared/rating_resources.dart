@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../models/ratings/rating_model.dart';
 import '../../models/request/rating_requests.dart';
 import '../../utils/helpers.dart';

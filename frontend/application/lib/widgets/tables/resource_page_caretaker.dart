@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../api/api_exception.dart';
 import '../../models/base_model.dart';
 import '../../utils/app_colors.dart';
@@ -356,10 +357,10 @@ class _ResourcePageState<T extends BaseModel> extends State<ResourcePage<T>> {
           TextField(
             controller: _search,
             decoration: InputDecoration(
-              hintText: 'Search',
+              hintText: tr('Search'),
               prefixIcon: const Icon(Icons.search_rounded),
               suffixIcon: IconButton(
-                tooltip: 'Refresh',
+                tooltip: tr('Refresh'),
                 icon: const Icon(Icons.refresh_rounded),
                 onPressed: _reload,
               ),

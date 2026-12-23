@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import '../../l10n/tr_text.dart';
 import '../../utils/app_colors.dart';
 
 /// Sends the inbox count to the surrounding app shell.
@@ -177,7 +178,7 @@ class InboxHero extends StatelessWidget {
         const Flexible(child: Text('Unread only')),
         const SizedBox(width: 4),
         Semantics(
-          label: 'Unread only',
+          label: tr('Unread only'),
           child: Switch(
             value: unreadOnly,
             onChanged: onUnreadOnly,
@@ -188,7 +189,7 @@ class InboxHero extends StatelessWidget {
       ],
     );
     final refresh = IconButton.outlined(
-      tooltip: 'Refresh',
+      tooltip: tr('Refresh'),
       onPressed: onRefresh,
       style: IconButton.styleFrom(
         backgroundColor: Colors.white,
@@ -529,7 +530,7 @@ class InboxCard extends StatelessWidget {
         if (!read) ...[
           const SizedBox(width: 6),
            Semantics(
-            label: 'Unread',
+            label: tr('Unread'),
             child: Icon(Icons.circle, size: 7, color: AppColors.primary),
           ),
         ],
@@ -610,7 +611,7 @@ class InboxCard extends StatelessWidget {
                 ),
               ),
               PopupMenuButton<_InboxAction>(
-                tooltip: 'Notification actions',
+                tooltip: tr('Notification actions'),
                 icon: const Icon(Icons.more_horiz_rounded),
                 onSelected: (action) {
                   switch (action) {
