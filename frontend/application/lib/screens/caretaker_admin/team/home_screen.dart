@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../l10n/app_language.dart';
 import '../../../models/care_requests/care_request_model.dart';
 import '../../../models/complaints/complaint_model.dart';
 import '../../../models/equipment/equipment_request_model.dart';
