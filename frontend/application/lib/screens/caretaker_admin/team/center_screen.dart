@@ -313,7 +313,7 @@ class CenterCard extends StatelessWidget {
             ),
           ]),
           if (c.adminName.isNotEmpty && c.name.isNotEmpty)
-            Text('By ${c.adminName}', style: t.bodySmall),
+            Text(trArgs('By {0}', [c.adminName]), style: t.bodySmall),
           if (c.address.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4),

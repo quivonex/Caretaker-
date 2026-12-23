@@ -208,7 +208,7 @@ class _PaySheetState extends State<_PaySheet> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Pay $name', style: t.titleLarge),
+          Text(trArgs('Pay {0}', [name]), style: t.titleLarge),
           Text(p.description ?? '', style: t.bodySmall),
           const SizedBox(height: 12),
           if (p.upiLink != null && p.upiId != null)

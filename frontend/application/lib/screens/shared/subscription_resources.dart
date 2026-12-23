@@ -52,7 +52,7 @@ Future<bool> buyPlan(BuildContext context, PlanModel plan) async {
   final ok = await showDialog<bool>(
     context: context,
     builder: (dialog) => AlertDialog(
-      title: Text('Buy ${plan.name}?'),
+      title: Text(trArgs('Buy {0}?', [plan.name])),
       content: Text('${Fmt.money(plan.price) ?? ''} for '
           '${plan.durationDays ?? '-'} days. You will pay securely with Razorpay.'),
       actions: [

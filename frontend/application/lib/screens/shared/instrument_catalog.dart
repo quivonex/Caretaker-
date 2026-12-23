@@ -104,7 +104,7 @@ class _InstrumentCatalogViewState extends State<InstrumentCatalogView> {
     final unit = item.rentBasis == 'MONTHLY' ? 'months' : 'days';
     final ok = await showAppForm(
       context,
-      title: rent ? 'Rent ${item.name}' : 'Buy ${item.name}',
+      title: rent ? trArgs('Rent {0}', [item.name]) : trArgs('Buy {0}', [item.name]),
       submitLabel: 'Send request',
       fields: [
         const FormFieldSpec('quantity', 'Quantity',
@@ -280,7 +280,7 @@ class _ItemCard extends StatelessWidget {
                     Text('Hidden', style: t.labelSmall),
                 ]),
                 if (i.ownerName.isNotEmpty && !admin)
-                  Text('By ${i.ownerName}', style: t.bodySmall),
+                  Text(trArgs('By {0}', [i.ownerName]), style: t.bodySmall),
                 if (i.description.isNotEmpty)
                   Text(i.description,
                       maxLines: 2,

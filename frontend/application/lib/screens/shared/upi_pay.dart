@@ -149,7 +149,7 @@ class _UpiPaySheetState extends State<_UpiPaySheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text('Pay ${p?.payeeName ?? 'caretaker admin'}',
+              Text(trArgs('Pay {0}', [p?.payeeName ?? 'caretaker admin']),
                   style: t.titleLarge),
               if (widget.title != null)
                 Text(widget.title!, style: t.bodySmall),

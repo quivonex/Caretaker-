@@ -57,7 +57,7 @@ T tr<T extends String?>(T text) => text == null
 
 /// Fills `{0}`, `{1}` in a translated text: `trArgs('for {0}', [name])`.
 String trArgs(String text, List<Object?> args) => tr(text).replaceAllMapped(
-    RegExp(r'\{(\d+)\}'), (m) => '${args[int.parse(m[1]!)]}');
+    RegExp(r'\{(\d+)\}'), (m) => tr('${args[int.parse(m[1]!)]}'));
 
 /// A form validator whose error is shown in the chosen language.
 String? Function(T?)? trValidator<T>(String? Function(T?)? validator) =>
@@ -127,15 +127,14 @@ class Translator {
   String _translate(String text) {
     final core = text.trim();
     final start = text.indexOf(core);
-    final result = _whole(core) ?? _parts(core) ?? core;
     return text.substring(0, start) +
-        result +
+        (_find(core) ?? core) +
         text.substring(start + core.length);
   }
 
-  /// The translation of all of [text], or null.
-  String? _whole(String text) =>
-      _label(text) ?? _fromPattern(text) ?? _dateText(text);
+  /// The translation of [text], or null when no part of it is known.
+  String? _find(String text) =>
+      _label(text) ?? _fromPattern(text) ?? _parts(text) ?? _dateText(text);
 
   /// A fixed text, also with "...", "*", ":" or "(optional)" behind it.
   String? _label(String text) {
@@ -167,7 +166,7 @@ class Translator {
       final values = <String, String>{};
       for (final name in pattern.names) {
         final value = match.namedGroup(name)!;
-        final label = _label(value) ?? _dateText(value);
+        final label = name.startsWith('l') ? _label(value) : _find(value);
         if (label == null && name.startsWith('l')) break;
         values[name] = label ?? value;
       }
@@ -195,7 +194,7 @@ class Translator {
       if (!text.contains(separator)) continue;
       final parts = text.split(separator);
       final translated = [
-        for (final part in parts) _whole(part.trim()) ?? _parts(part) ?? part,
+        for (final part in parts) _find(part.trim()) ?? part,
       ];
       if (listEquals(parts, translated)) continue;
       return translated.join(separator);

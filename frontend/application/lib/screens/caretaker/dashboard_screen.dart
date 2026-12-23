@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/app_language.dart';
 import '../../models/assignments/assignment_model.dart';
 import '../../models/attendance/attendance_model.dart';
 import '../../models/payouts/payout_model.dart';
@@ -152,8 +153,8 @@ class CaretakerDashboardScreen extends StatelessWidget {
                     ? 'New Job Request'
                     : '${newJobs.length} New Job Requests',
                 lines: [
-                  'Patient ${newJobs.first.patientName ?? '-'}',
-                  'Service ${newJobs.first.serviceName ?? '-'}',
+                  trArgs('Patient {0}', [newJobs.first.patientName ?? '-']),
+                  trArgs('Service {0}', [newJobs.first.serviceName ?? '-']),
                   if (when(newJobs.first).isNotEmpty) when(newJobs.first),
                 ],
                 onTap: () => switchTab(context, '/assignments'),

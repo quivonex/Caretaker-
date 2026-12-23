@@ -42,7 +42,7 @@ class CustomerDetailSections extends StatelessWidget {
               if (asIntOrNull(p['age']) != null) '${asInt(p['age'])} yrs',
               Fmt.label(asString(p['gender'])),
               Fmt.label(asString(p['relationship'])),
-              if (asString(p['blood_group']).isNotEmpty) 'Blood ${asString(p['blood_group'])}',
+              if (asString(p['blood_group']).isNotEmpty) trArgs('Blood {0}', [asString(p['blood_group'])]),
               asString(p['medical_condition']),
               if (asString(p['phone']).isNotEmpty) 'Ph ${asString(p['phone'])}',
               if (asString(p['doctor_name']).isNotEmpty) 'Dr ${asString(p['doctor_name'])}',
