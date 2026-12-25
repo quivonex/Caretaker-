@@ -1,5 +1,6 @@
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
+from django.db.models import Q
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -14,6 +15,42 @@ from .serializers import NotificationSerializer
 
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
+
+
+def can_send_to(sender, recipient):
+    if sender.role == "SUPER_ADMIN":
+        return True
+    if sender.role != "CARETAKER_ADMIN":
+        return False
+    if recipient.role == "SUPER_ADMIN":
+        return True
+    if recipient.role == "CARETAKER":
+        from apps.caretakers.team import in_team
+        return in_team(sender, recipient.id)
+    if recipient.role == "CUSTOMER":
+        from apps.care_requests.models import CareRequest
+        from apps.equipment.models import EquipmentRequest
+        return (
+            CareRequest.objects.filter(customer=recipient,
+                                       handled_by=sender).exists()
+            or EquipmentRequest.objects.filter(
+                customer=recipient, item__owner=sender).exists()
+        )
+    return False
+
+
+def team_recipient_ids(user):
+    if user.role == "SUPER_ADMIN":
+        return None
+    from apps.caretakers.team import team_user_ids
+    ids = set(team_user_ids(user))
+    ids.update(User.objects.filter(role="SUPER_ADMIN", is_active=True)
+               .values_list("id", flat=True))
+    ids.update(User.objects.filter(role="CUSTOMER").filter(
+        Q(care_requests__handled_by=user)
+        | Q(equipment_requests__item__owner=user)
+    ).values_list("id", flat=True))
+    return ids
 
 
 # 1. Send Notification - Admin
@@ -43,6 +80,10 @@ class SendNotificationAPIView(APIView):
             id=recipient_id,
             is_active=True
         )
+        if not can_send_to(request.user, recipient):
+            return Response({"success": False,
+                             "message": "This recipient is not in your team."},
+                            status=status.HTTP_403_FORBIDDEN)
 
         notification_type = request.data.get(
             "notification_type", "GENERAL"
@@ -295,6 +336,9 @@ class NotificationDashboardAPIView(APIView):
             }, status=status.HTTP_403_FORBIDDEN)
 
         notifications = Notification.objects.filter(is_active=True)
+        if request.user.role == "CARETAKER_ADMIN":
+            notifications = notifications.filter(
+                recipient_id__in=team_recipient_ids(request.user))
 
         return Response({
             "success": True,

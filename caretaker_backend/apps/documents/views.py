@@ -1,3 +1,4 @@
+from django.db.models import Q
 from django.utils import timezone
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -5,12 +6,32 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
 from apps.accounts.models import User
+from apps.caretakers.team import is_caretaker_admin, team_user_ids
 from .models import Document
 from .serializers import DocumentSerializer
 
 
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
+
+
+def visible_documents(user):
+    """Documents this user may open. A caretaker admin sees their own and
+    those of the caretakers in their team; other people's give 404."""
+    documents = Document.objects.filter(is_active=True)
+    if is_caretaker_admin(user):
+        documents = documents.filter(
+            Q(user=user) | Q(user_id__in=team_user_ids(user)))
+    return documents
+
+
+def reviewable_documents(user):
+    """Documents this admin may approve or reject: only their team's, so
+    a caretaker admin cannot approve their own."""
+    documents = Document.objects.filter(is_active=True)
+    if is_caretaker_admin(user):
+        documents = documents.filter(user_id__in=team_user_ids(user))
+    return documents
 
 
 # 1. Upload Document
@@ -87,11 +108,7 @@ class AllDocumentsAPIView(APIView):
                 "message": "Only Admin can view all documents."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        documents = Document.objects.filter(is_active=True)
-        # A caretaker admin sees only the documents of their own caretakers.
-        if request.user.role == "CARETAKER_ADMIN":
-            from apps.caretakers.team import team_user_ids
-            documents = documents.filter(user_id__in=team_user_ids(request.user))
+        documents = reviewable_documents(request.user)
         user_id = request.query_params.get("user_id")
         if user_id:
             documents = documents.filter(user_id=user_id)
@@ -120,10 +137,7 @@ class DocumentDetailAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            document = Document.objects.get(
-                id=document_id,
-                is_active=True
-            )
+            document = visible_documents(request.user).get(id=document_id)
         except Document.DoesNotExist:
             return Response({
                 "success": False,
@@ -151,10 +165,7 @@ class UpdateDocumentAPIView(APIView):
         document_id = request.data.get("document_id")
 
         try:
-            document = Document.objects.get(
-                id=document_id,
-                is_active=True
-            )
+            document = visible_documents(request.user).get(id=document_id)
         except Document.DoesNotExist:
             return Response({
                 "success": False,
@@ -180,7 +191,8 @@ class UpdateDocumentAPIView(APIView):
         )
 
         if serializer.is_valid():
-            updated_document = serializer.save()
+            # A document stays with its owner.
+            updated_document = serializer.save(user=document.user)
 
             if not is_admin(request.user):
                 updated_document.status = "PENDING"
@@ -209,10 +221,7 @@ class DeleteDocumentAPIView(APIView):
         document_id = request.data.get("document_id")
 
         try:
-            document = Document.objects.get(
-                id=document_id,
-                is_active=True
-            )
+            document = visible_documents(request.user).get(id=document_id)
         except Document.DoesNotExist:
             return Response({
                 "success": False,
@@ -249,10 +258,7 @@ class ApproveDocumentAPIView(APIView):
         document_id = request.data.get("document_id")
 
         try:
-            document = Document.objects.get(
-                id=document_id,
-                is_active=True
-            )
+            document = reviewable_documents(request.user).get(id=document_id)
         except Document.DoesNotExist:
             return Response({
                 "success": False,
@@ -296,10 +302,7 @@ class RejectDocumentAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            document = Document.objects.get(
-                id=document_id,
-                is_active=True
-            )
+            document = reviewable_documents(request.user).get(id=document_id)
         except Document.DoesNotExist:
             return Response({
                 "success": False,
@@ -333,9 +336,8 @@ class FilterDocumentsByTypeAPIView(APIView):
                 "message": "document_type is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        documents = Document.objects.filter(
-            document_type=document_type,
-            is_active=True
+        documents = visible_documents(request.user).filter(
+            document_type=document_type
         )
 
         if not is_admin(request.user):
@@ -370,9 +372,8 @@ class FilterDocumentsByStatusAPIView(APIView):
                 "message": "Valid status: PENDING, APPROVED, REJECTED."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        documents = Document.objects.filter(
-            status=document_status,
-            is_active=True
+        documents = reviewable_documents(request.user).filter(
+            status=document_status
         )
 
         return Response({

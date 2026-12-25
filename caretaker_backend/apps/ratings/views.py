@@ -18,6 +18,14 @@ def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
 
+def own_ratings(user, queryset):
+    """Caretaker admins see ratings only for their team."""
+    if user.role != "CARETAKER_ADMIN":
+        return queryset
+    from apps.caretakers.team import team_user_ids
+    return queryset.filter(caretaker_id__in=team_user_ids(user))
+
+
 # 1. Create Rating - Customer
 class CreateRatingAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -128,10 +136,8 @@ class AllRatingsAPIView(APIView):
                 "message": "Only Admin can view all ratings."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        ratings = Rating.objects.filter(is_active=True)
-        if request.user.role == "CARETAKER_ADMIN":
-            from apps.caretakers.team import team_user_ids
-            ratings = ratings.filter(caretaker_id__in=team_user_ids(request.user))
+        ratings = own_ratings(
+            request.user, Rating.objects.filter(is_active=True))
 
         return Response({
             "success": True,
@@ -155,7 +161,7 @@ class RatingDetailAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         rating_obj = get_object_or_404(
-            Rating,
+            own_ratings(request.user, Rating.objects.all()),
             id=rating_id,
             is_active=True
         )
@@ -251,7 +257,7 @@ class DeleteRatingAPIView(APIView):
         rating_id = request.data.get("rating_id")
 
         rating_obj = get_object_or_404(
-            Rating,
+            own_ratings(request.user, Rating.objects.all()),
             id=rating_id,
             is_active=True
         )
@@ -288,7 +294,7 @@ class ApproveRatingAPIView(APIView):
 
         rating_id = request.data.get("rating_id")
         rating_obj = get_object_or_404(
-            Rating,
+            own_ratings(request.user, Rating.objects.all()),
             id=rating_id,
             is_active=True
         )
@@ -323,7 +329,7 @@ class RejectRatingAPIView(APIView):
 
         rating_id = request.data.get("rating_id")
         rating_obj = get_object_or_404(
-            Rating,
+            own_ratings(request.user, Rating.objects.all()),
             id=rating_id,
             is_active=True
         )
@@ -389,11 +395,12 @@ class CaretakerRatingSummaryAPIView(APIView):
                 "message": "caretaker_id is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        caretaker = get_object_or_404(
-            User,
-            id=caretaker_id,
-            role="CARETAKER"
-        )
+        caretaker_qs = User.objects.filter(role="CARETAKER")
+        if request.user.role == "CARETAKER_ADMIN":
+            from apps.caretakers.team import team_user_ids
+            caretaker_qs = caretaker_qs.filter(
+                id__in=team_user_ids(request.user))
+        caretaker = get_object_or_404(caretaker_qs, id=caretaker_id)
 
         summary = Rating.objects.filter(
             caretaker=caretaker,

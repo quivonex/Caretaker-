@@ -2,16 +2,17 @@
 
 One row per care request: customer, caretaker(s), total amount, paid,
 pending (payment recorded but not verified) and due (not paid yet).
-Plus subscription and instrument payments."""
+Plus instrument payments and, for a super admin, subscriptions."""
 from decimal import Decimal
 
-from django.db.models import Q, Sum
+from django.db.models import Sum
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.care_requests.models import CareRequest
+from apps.caretakers.team import own_payments
 
 from .models import Payment
 from .serializers import PaymentSerializer
@@ -33,16 +34,13 @@ class PaymentsOverviewAPIView(APIView):
             return Response({"success": False, "message": "Only Admin."},
                             status=status.HTTP_403_FORBIDDEN)
 
-        requests_qs = CareRequest.objects.exclude(
-            status__in=["CANCELLED", "REJECTED"]
-        ).select_related("customer", "service", "patient", "handled_by")
+        requests_qs = CareRequest.objects.all().select_related(
+            "customer", "service", "patient", "handled_by")
         payments = Payment.objects.filter(is_active=True).select_related(
             "customer", "care_request", "subscription__plan", "equipment_request")
         if request.user.role == "CARETAKER_ADMIN":
             requests_qs = requests_qs.filter(handled_by=request.user)
-            payments = payments.filter(
-                Q(care_request__handled_by=request.user)
-                | Q(care_request__isnull=True))
+            payments = own_payments(request.user, payments)
 
         rows = []
         due_total = ZERO
@@ -51,9 +49,13 @@ class PaymentsOverviewAPIView(APIView):
                 continue
             total = care_request_amount(cr)
             mine = [p for p in payments if p.care_request_id == cr.id]
+            waiting = [p for p in mine if p.status in ("SUCCESS", "PENDING")]
+            if cr.status in ("CANCELLED", "REJECTED") and not waiting:
+                continue
             paid = sum((p.amount for p in mine if p.status == "SUCCESS"), ZERO)
             pending = sum((p.amount for p in mine if p.status == "PENDING"), ZERO)
-            due = max(total - paid - pending, ZERO)
+            due = (ZERO if cr.status in ("CANCELLED", "REJECTED")
+                   else max(total - paid - pending, ZERO))
             due_total += due
             caretakers = [
                 a.caretaker.get_full_name() or a.caretaker.email

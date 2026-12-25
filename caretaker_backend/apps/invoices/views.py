@@ -16,6 +16,16 @@ def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
 
+def own_invoices(user, queryset):
+    """Caretaker admins see invoices only for payments they own."""
+    if user.role != "CARETAKER_ADMIN":
+        return queryset
+    from apps.caretakers.team import own_payments
+    return queryset.filter(
+        payment__in=own_payments(user, Payment.objects.all())
+    )
+
+
 # 1. Create Invoice - Admin only
 class CreateInvoiceAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -118,7 +128,7 @@ class AllInvoicesAPIView(APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        invoices = Invoice.objects.all()
+        invoices = own_invoices(request.user, Invoice.objects.all())
         return Response({
             "success": True,
             "count": invoices.count(),
@@ -138,7 +148,10 @@ class InvoiceDetailAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        invoice = get_object_or_404(Invoice, id=invoice_id)
+        invoice = get_object_or_404(
+            own_invoices(request.user, Invoice.objects.all()),
+            id=invoice_id
+        )
 
         if not is_admin(request.user) and invoice.customer_id != request.user.id:
             return Response(
@@ -164,7 +177,10 @@ class UpdateInvoiceAPIView(APIView):
             )
 
         invoice_id = request.data.get("invoice_id")
-        invoice = get_object_or_404(Invoice, id=invoice_id)
+        invoice = get_object_or_404(
+            own_invoices(request.user, Invoice.objects.all()),
+            id=invoice_id
+        )
 
         if invoice.status == "CANCELLED":
             return Response(
@@ -199,7 +215,10 @@ class CancelInvoiceAPIView(APIView):
             )
 
         invoice_id = request.data.get("invoice_id")
-        invoice = get_object_or_404(Invoice, id=invoice_id)
+        invoice = get_object_or_404(
+            own_invoices(request.user, Invoice.objects.all()),
+            id=invoice_id
+        )
 
         invoice.status = "CANCELLED"
         invoice.save()
@@ -222,7 +241,7 @@ class FilterInvoicesByStatusAPIView(APIView):
             )
 
         invoice_status = request.query_params.get("status")
-        invoices = Invoice.objects.all()
+        invoices = own_invoices(request.user, Invoice.objects.all())
 
         if invoice_status:
             invoices = invoices.filter(status=invoice_status.upper())
@@ -248,7 +267,7 @@ class FilterInvoicesByDateAPIView(APIView):
         start_date = request.query_params.get("start_date")
         end_date = request.query_params.get("end_date")
 
-        invoices = Invoice.objects.all()
+        invoices = own_invoices(request.user, Invoice.objects.all())
 
         if start_date:
             invoices = invoices.filter(invoice_date__gte=start_date)
@@ -282,7 +301,8 @@ class CustomerInvoicesAPIView(APIView):
             )
 
         customer = get_object_or_404(User, id=customer_id, role="CUSTOMER")
-        invoices = Invoice.objects.filter(customer=customer)
+        invoices = own_invoices(
+            request.user, Invoice.objects.filter(customer=customer))
 
         return Response({
             "success": True,
@@ -303,7 +323,10 @@ class RegenerateInvoiceAPIView(APIView):
             )
 
         invoice_id = request.data.get("invoice_id")
-        invoice = get_object_or_404(Invoice, id=invoice_id)
+        invoice = get_object_or_404(
+            own_invoices(request.user, Invoice.objects.all()),
+            id=invoice_id
+        )
 
         if invoice.status == "CANCELLED":
             return Response(
@@ -334,6 +357,8 @@ _LINK_MAX_AGE = 15 * 60  # seconds
 
 
 def _can_see(user, invoice):
+    if user.role == "CARETAKER_ADMIN":
+        return own_invoices(user, Invoice.objects.filter(id=invoice.id)).exists()
     return is_admin(user) or invoice.customer_id == user.id
 
 
@@ -345,7 +370,8 @@ class InvoiceDownloadLinkAPIView(APIView):
         if not _can_see(request.user, invoice):
             return Response({"success": False, "message": "Not allowed."},
                             status=status.HTTP_403_FORBIDDEN)
-        token = signing.dumps({"i": invoice.id}, salt=_LINK_SALT)
+        token = signing.dumps({"i": invoice.id, "u": request.user.id},
+                              salt=_LINK_SALT)
         url = request.build_absolute_uri(f"/api/invoices/pdf/?token={token}")
         return Response({
             "success": True,
@@ -367,7 +393,11 @@ class InvoicePdfAPIView(APIView):
         except signing.BadSignature:
             return HttpResponse("This download link is invalid or has expired.",
                                 status=403, content_type="text/plain")
+        user = get_object_or_404(User, id=data.get("u"))
         invoice = get_object_or_404(Invoice, id=data.get("i"))
+        if not _can_see(user, invoice):
+            return HttpResponse("This download link is not allowed.",
+                                status=403, content_type="text/plain")
         pdf = render_invoice_pdf(invoice)
         response = HttpResponse(pdf, content_type="application/pdf")
         response["Content-Disposition"] = (

@@ -59,6 +59,24 @@ class CareRequestSerializer(serializers.ModelSerializer):
     def get_payment_status(self, obj):
         return self._payment(obj)["payment_status"]
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get("request")
+        user = getattr(request, "user", None)
+        if (
+            getattr(user, "role", None) == "CARETAKER_ADMIN"
+            and instance.handled_by_id
+            and instance.handled_by_id != user.id
+        ):
+            for field in (
+                "customer_email", "customer_name", "customer_phone",
+                "address", "address_details", "medical_condition",
+                "injury_details", "additional_requirements",
+                "doctor_name", "doctor_phone", "doctor_hospital",
+            ):
+                data[field] = None
+        return data
+
     def _me(self):
         request = self.context.get("request")
         return getattr(request, "user", None)

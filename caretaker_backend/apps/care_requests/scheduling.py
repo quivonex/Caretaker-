@@ -38,10 +38,13 @@ def request_start_error(cr):
     return past_error(cr.preferred_date, request_start_time(cr))
 
 
+def job_last_day(cr):
+    """Date of the last day of a booking."""
+    return cr.preferred_date + timedelta(days=max(int(cr.duration_days or 1), 1) - 1)
+
+
 def _days(cr):
-    start = cr.preferred_date
-    end = start + timedelta(days=max(int(cr.duration_days or 1), 1) - 1)
-    return start, end
+    return cr.preferred_date, job_last_day(cr)
 
 
 def _minutes(t):

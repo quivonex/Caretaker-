@@ -116,6 +116,10 @@ class EmailOTP(models.Model):
 
     is_verified = models.BooleanField(default=False)
 
+    # Wrong guesses; the OTP is thrown away after MAX_ATTEMPTS (see otp.py).
+    MAX_ATTEMPTS = 5
+    attempts = models.PositiveSmallIntegerField(default=0)
+
     class Meta:
         db_table = "email_otps"
         ordering = ["-created_at"]

@@ -38,6 +38,9 @@ class AdminCustomerTests(TestCase):
         client = self.client_for("cadmin1")
         rows = client.post("/api/customers/admin/list/", {"search": "newcust"},
                            format="json").json()["data"]
+        self.assertEqual(rows, [])
+        rows = client.post("/api/customers/admin/list/", {"search": "customer1"},
+                          format="json").json()["data"]
         self.assertEqual(len(rows), 1)
         cid = User.objects.get(email="customer1@example.com").id
         res = client.post("/api/customers/admin/detail/", {"customer_id": cid}, format="json")

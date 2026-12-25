@@ -1,6 +1,7 @@
 
 from decimal import Decimal
 
+from django.db.models import Q
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 
@@ -17,6 +18,17 @@ from apps.assignments.models import Assignment
 
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
+
+
+def own_attendance(user, queryset):
+    """Caretaker admins see attendance for their team or handled jobs."""
+    if user.role != "CARETAKER_ADMIN":
+        return queryset
+    from apps.caretakers.team import own_assignments, team_user_ids
+    return queryset.filter(
+        Q(caretaker_id__in=team_user_ids(user))
+        | Q(assignment__in=own_assignments(user, Assignment.objects.all()))
+    )
 
 
 # 1. CARETAKER CHECK-IN API
@@ -133,6 +145,7 @@ class CheckOutAPIView(APIView):
         if attendance.assignment:
             tracking = ServiceTracking.objects.filter(
                 assignment=attendance.assignment,
+                service_date=attendance.attendance_date,
                 status="IN_PROGRESS"
             ).first()
 
@@ -219,9 +232,9 @@ class AllAttendanceAPIView(APIView):
                 "message": "Only Admin can view all attendance."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        queryset = Attendance.objects.select_related(
+        queryset = own_attendance(request.user, Attendance.objects.select_related(
             "caretaker", "assignment"
-        ).all()
+        ).all())
 
         return Response({
             "success": True,
@@ -243,7 +256,7 @@ class AttendanceDetailAPIView(APIView):
                 "message": "attendance_id is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = Attendance.objects.all()
+        queryset = own_attendance(request.user, Attendance.objects.all())
 
         if request.user.role == "CARETAKER":
             queryset = queryset.filter(caretaker=request.user)
@@ -285,7 +298,7 @@ class UpdateAttendanceAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         attendance = get_object_or_404(
-            Attendance,
+            own_attendance(request.user, Attendance.objects.all()),
             id=attendance_id
         )
 
@@ -296,6 +309,14 @@ class UpdateAttendanceAPIView(APIView):
         )
 
         if serializer.is_valid():
+            if request.user.role == "CARETAKER_ADMIN":
+                from apps.caretakers.team import in_team
+                caretaker = serializer.validated_data.get(
+                    "caretaker", attendance.caretaker)
+                if not in_team(request.user, caretaker.id):
+                    return Response({"success": False,
+                                     "message": "Caretaker is not in your team."},
+                                    status=status.HTTP_403_FORBIDDEN)
             serializer.save()
 
             return Response({
@@ -330,7 +351,7 @@ class DeleteAttendanceAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         attendance = get_object_or_404(
-            Attendance,
+            own_attendance(request.user, Attendance.objects.all()),
             id=attendance_id
         )
 
@@ -361,9 +382,9 @@ class FilterAttendanceByDateAPIView(APIView):
                 "message": "attendance_date is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = Attendance.objects.filter(
+        queryset = own_attendance(request.user, Attendance.objects.filter(
             attendance_date=attendance_date
-        )
+        ))
 
         return Response({
             "success": True,
@@ -405,10 +426,10 @@ class MonthlyAttendanceAPIView(APIView):
                 "message": "Provide a valid year and month."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = Attendance.objects.filter(
+        queryset = own_attendance(request.user, Attendance.objects.filter(
             attendance_date__year=year,
             attendance_date__month=month
-        )
+        ))
 
         return Response({
             "success": True,
@@ -436,10 +457,10 @@ class FilterAttendanceByCaretakerAPIView(APIView):
                 "message": "caretaker_id is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = Attendance.objects.filter(
+        queryset = own_attendance(request.user, Attendance.objects.filter(
             caretaker_id=caretaker_id,
             caretaker__role="CARETAKER"
-        )
+        ))
 
         return Response({
             "success": True,
@@ -459,11 +480,10 @@ class TeamAttendanceAPIView(APIView):
             return Response({"success": False, "message": "Only Admin."},
                             status=status.HTTP_403_FORBIDDEN)
         from apps.caretakers.team import team_user_ids
-        qs = Attendance.objects.select_related(
+        qs = own_attendance(request.user, Attendance.objects.select_related(
             "caretaker", "assignment__care_request__patient",
             "assignment__care_request__service")
-        if request.user.role == "CARETAKER_ADMIN":
-            qs = qs.filter(caretaker_id__in=team_user_ids(request.user))
+        )
         d = request.data
         if d.get("caretaker_id"):
             qs = qs.filter(caretaker_id=d["caretaker_id"])

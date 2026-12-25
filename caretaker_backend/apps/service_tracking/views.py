@@ -1,6 +1,7 @@
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.db import transaction
+from django.db.models import Q
 from decimal import Decimal
 
 from rest_framework.views import APIView
@@ -11,6 +12,7 @@ from rest_framework import status
 from apps.assignments.models import Assignment
 from apps.attendance.models import Attendance
 from apps.care_requests.models import CareRequest
+from apps.care_requests.scheduling import job_last_day
 
 from .models import ServiceTracking
 from .serializers import ServiceTrackingSerializer
@@ -18,6 +20,16 @@ from .serializers import ServiceTrackingSerializer
 
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
+
+
+def own_tracking(user, queryset):
+    """Caretaker admins see tracking only for assignments they own."""
+    if user.role != "CARETAKER_ADMIN":
+        return queryset
+    from apps.caretakers.team import own_assignments
+    return queryset.filter(
+        assignment__in=own_assignments(user, Assignment.objects.all())
+    )
 
 
 # 1. START SERVICE - CARETAKER
@@ -56,18 +68,33 @@ class StartServiceAPIView(APIView):
                     "message": "Assignment must be accepted before starting service."
                 }, status=status.HTTP_400_BAD_REQUEST)
 
+            today = timezone.localdate()
+
+            # An earlier day that was not completed has to be closed first.
+            running = ServiceTracking.objects.filter(
+                assignment=assignment,
+                status="IN_PROGRESS"
+            ).exclude(service_date=today).first()
+
+            if running:
+                return Response({
+                    "success": False,
+                    "message": "Please complete the service of "
+                               f"{running.service_date.strftime('%d %b %Y')} first.",
+                    "data": ServiceTrackingSerializer(running).data
+                }, status=status.HTTP_400_BAD_REQUEST)
+
             existing = ServiceTracking.objects.filter(
-                assignment=assignment
+                assignment=assignment,
+                service_date=today
             ).first()
 
             if existing:
                 return Response({
                     "success": False,
-                    "message": "Service tracking already exists.",
+                    "message": "Service tracking already exists for today.",
                     "data": ServiceTrackingSerializer(existing).data
                 }, status=status.HTTP_400_BAD_REQUEST)
-
-            today = timezone.localdate()
 
             attendance = Attendance.objects.filter(
                 caretaker=request.user,
@@ -133,12 +160,9 @@ class AllServiceTrackingAPIView(APIView):
                 "message": "Only Admin can view all service tracking."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        queryset = ServiceTracking.objects.select_related(
+        queryset = own_tracking(request.user, ServiceTracking.objects.select_related(
             "caretaker", "assignment"
-        ).all()
-        if request.user.role == "CARETAKER_ADMIN":
-            from apps.caretakers.team import team_user_ids
-            queryset = queryset.filter(caretaker_id__in=team_user_ids(request.user))
+        ).all())
 
         return Response({
             "success": True,
@@ -160,7 +184,7 @@ class ServiceTrackingDetailAPIView(APIView):
                 "message": "tracking_id is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = ServiceTracking.objects.all()
+        queryset = own_tracking(request.user, ServiceTracking.objects.all())
 
         if request.user.role == "CARETAKER":
             queryset = queryset.filter(caretaker=request.user)
@@ -199,7 +223,7 @@ class UpdateServiceTrackingAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         tracking = get_object_or_404(
-            ServiceTracking,
+            own_tracking(request.user, ServiceTracking.objects.all()),
             id=tracking_id
         )
 
@@ -210,6 +234,16 @@ class UpdateServiceTrackingAPIView(APIView):
         )
 
         if serializer.is_valid():
+            service_date = serializer.validated_data.get("service_date")
+            if service_date and ServiceTracking.objects.filter(
+                assignment_id=tracking.assignment_id,
+                service_date=service_date
+            ).exclude(id=tracking.id).exists():
+                return Response({
+                    "success": False,
+                    "message": "This job already has service tracking for this date."
+                }, status=status.HTTP_400_BAD_REQUEST)
+
             serializer.save()
 
             return Response({
@@ -339,18 +373,29 @@ class CompleteServiceAPIView(APIView):
 
             attendance.save()
 
-            # Automatic Assignment Completion
-            assignment.status = "COMPLETED"
-            assignment.save(update_fields=["status", "updated_at"])
+            # The job is completed (and the payout created) only on the
+            # last day of the booking; before that only today is closed.
+            last_day = job_last_day(care_request)
+            job_completed = tracking.service_date >= last_day
 
-            # Automatic Care Request Completion
-            care_request.status = "COMPLETED"
-            care_request.save(update_fields=["status", "updated_at"])
+            if job_completed:
+                # Automatic Assignment Completion
+                assignment.status = "COMPLETED"
+                assignment.save(update_fields=["status", "updated_at"])
+
+                # Automatic Care Request Completion
+                care_request.status = "COMPLETED"
+                care_request.save(update_fields=["status", "updated_at"])
 
         return Response({
             "success": True,
-            "message": "Service completed successfully. Attendance checked-out, Assignment and Care Request completed.",
+            "message": (
+                "Service completed successfully. Attendance checked-out, Assignment and Care Request completed."
+                if job_completed else
+                "Service for today completed. Attendance checked-out. "
+                f"The job continues until {last_day.strftime('%d %b %Y')}."),
             "data": {
+                "job_completed": job_completed,
                 "tracking": ServiceTrackingSerializer(tracking).data,
                 "assignment_status": assignment.status,
                 "care_request_status": care_request.status,
@@ -381,7 +426,7 @@ class CancelServiceTrackingAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         tracking = get_object_or_404(
-            ServiceTracking,
+            own_tracking(request.user, ServiceTracking.objects.all()),
             id=tracking_id
         )
 
@@ -437,9 +482,9 @@ class FilterServiceTrackingByStatusAPIView(APIView):
                 "valid_statuses": valid_statuses
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = ServiceTracking.objects.filter(
+        queryset = own_tracking(request.user, ServiceTracking.objects.filter(
             status=tracking_status
-        )
+        ))
 
         return Response({
             "success": True,
@@ -467,9 +512,9 @@ class FilterServiceTrackingByDateAPIView(APIView):
                 "message": "service_date is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = ServiceTracking.objects.filter(
+        queryset = own_tracking(request.user, ServiceTracking.objects.filter(
             service_date=service_date
-        )
+        ))
 
         return Response({
             "success": True,
@@ -498,7 +543,7 @@ class DeleteServiceTrackingAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         tracking = get_object_or_404(
-            ServiceTracking,
+            own_tracking(request.user, ServiceTracking.objects.all()),
             id=tracking_id
         )
 

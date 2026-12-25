@@ -5,6 +5,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 
 from django.contrib.auth import authenticate
+from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
 from .serializers import CustomerRegistrationSerializer
@@ -19,19 +20,36 @@ import secrets
 from datetime import timedelta
 
 from django.conf import settings
+from django.core import signing
+from django.db import transaction
 from django.contrib.auth import get_user_model
 from apps.accounts.emails import failure_message, send_otp_email
 from django.utils import timezone
 
 from .models import EmailOTP
+from .otp import MESSAGES, TOO_MANY, check_otp
+from .sessions import new_tokens
+from .throttles import (
+    AuthIPThrottle,
+    LoginEmailThrottle,
+    OTPSendEmailThrottle,
+    OTPSendIPThrottle,
+    OTPVerifyEmailThrottle,
+    OTPVerifyIPThrottle,
+)
 
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from .serializers import ChangePasswordSerializer
 
+# Signs the one-time token that verify-otp/ gives for reset-password/.
+RESET_TOKEN_SALT = "accounts.password-reset"
+
+
 class CustomerRegistrationAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [AuthIPThrottle]
 
     def post(self, request):
 
@@ -76,6 +94,7 @@ class CustomerRegistrationAPIView(APIView):
 class CustomerLoginAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [AuthIPThrottle, LoginEmailThrottle]
 
     def post(self, request):
 
@@ -257,6 +276,7 @@ class UpdateProfileAPIView(APIView):
 class SendOTPAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [OTPSendIPThrottle, OTPSendEmailThrottle]
 
     def post(self, request):
 
@@ -375,6 +395,7 @@ class SendOTPAPIView(APIView):
 class VerifyOTPAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [OTPVerifyIPThrottle, OTPVerifyEmailThrottle]
 
     def post(self, request):
 
@@ -405,29 +426,13 @@ class VerifyOTPAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        otp_record = EmailOTP.objects.filter(
-            email__iexact=email,
-            otp=otp,
-            purpose=purpose,
-            is_verified=False
-        ).order_by("-created_at").first()
+        otp_record, reason = check_otp(email, purpose, otp)
 
         if not otp_record:
             return Response(
                 {
                     "success": False,
-                    "message": "Invalid OTP."
-                },
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if timezone.now() > otp_record.expires_at:
-            otp_record.delete()
-
-            return Response(
-                {
-                    "success": False,
-                    "message": "OTP has expired. Please request a new OTP."
+                    "message": MESSAGES[reason]
                 },
                 status=status.HTTP_400_BAD_REQUEST
             )
@@ -447,9 +452,6 @@ class VerifyOTPAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        otp_record.is_verified = True
-        otp_record.save(update_fields=["is_verified"])
-
         if purpose == EmailOTP.Purpose.EMAIL_VERIFICATION:
             user.is_verified = True
             user.save(update_fields=["is_verified"])
@@ -459,15 +461,21 @@ class VerifyOTPAPIView(APIView):
         else:
             message = "OTP verified successfully. You can reset your password."
 
+        data = {
+            "email": user.email,
+            "purpose": purpose,
+            "is_verified": user.is_verified
+        }
+        if purpose == EmailOTP.Purpose.PASSWORD_RESET:
+            # Proof for reset-password/ that this device entered the OTP.
+            data["reset_token"] = signing.dumps(
+                {"otp_id": otp_record.id}, salt=RESET_TOKEN_SALT)
+
         return Response(
             {
                 "success": True,
                 "message": message,
-                "data": {
-                    "email": user.email,
-                    "purpose": purpose,
-                    "is_verified": user.is_verified
-                }
+                "data": data
             },
             status=status.HTTP_200_OK
         )
@@ -491,12 +499,14 @@ class VerifyOTPAPIView(APIView):
 class ResetPasswordAPIView(APIView):
 
     permission_classes = [AllowAny]
+    throttle_classes = [OTPVerifyIPThrottle, OTPVerifyEmailThrottle]
 
     def post(self, request):
 
         email = request.data.get("email")
         new_password = request.data.get("new_password")
         confirm_password = request.data.get("confirm_password")
+        reset_token = request.data.get("reset_token")
 
         if not email or not new_password or not confirm_password:
             return Response(
@@ -529,12 +539,20 @@ class ResetPasswordAPIView(APIView):
                 status=status.HTTP_404_NOT_FOUND
             )
 
-        # Check whether PASSWORD_RESET OTP was verified
+        # Only the device that entered the OTP has the reset token.
+        try:
+            otp_id = signing.loads(
+                str(reset_token or ""), salt=RESET_TOKEN_SALT
+            )["otp_id"]
+        except signing.BadSignature:
+            otp_id = None
+
         otp_record = EmailOTP.objects.filter(
+            id=otp_id,
             email__iexact=email,
             purpose=EmailOTP.Purpose.PASSWORD_RESET,
             is_verified=True
-        ).order_by("-created_at").first()
+        ).first()
 
         if not otp_record:
             return Response(
@@ -568,14 +586,25 @@ class ResetPasswordAPIView(APIView):
                 status=status.HTTP_400_BAD_REQUEST
             )
 
-        user.set_password(new_password)
-        user.save(update_fields=["password"])
+        with transaction.atomic():
+            # Deleting the OTP makes the reset token usable only once.
+            used, _ = EmailOTP.objects.filter(id=otp_record.id).delete()
+            if used:
+                user.set_password(new_password)
+                user.save(update_fields=["password"])
+                EmailOTP.objects.filter(
+                    email__iexact=email,
+                    purpose=EmailOTP.Purpose.PASSWORD_RESET
+                ).delete()
 
-        # Delete used OTP after successful password reset
-        EmailOTP.objects.filter(
-            email__iexact=email,
-            purpose=EmailOTP.Purpose.PASSWORD_RESET
-        ).delete()
+        if not used:
+            return Response(
+                {
+                    "success": False,
+                    "message": "Please verify your password reset OTP first."
+                },
+                status=status.HTTP_400_BAD_REQUEST
+            )
 
         return Response(
             {
@@ -623,7 +652,10 @@ class ChangePasswordAPIView(APIView):
 
             return Response({
                 "success": True,
-                "message": "Password changed successfully."
+                "message": "Password changed successfully.",
+                # Every older token of this user has just stopped working;
+                # these keep the device that changed the password signed in.
+                "data": {"tokens": new_tokens(user)}
             }, status=status.HTTP_200_OK)
 
         return Response({
@@ -641,6 +673,7 @@ class ChangePasswordAPIView(APIView):
 
 class CheckEmailAPIView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [AuthIPThrottle]
 
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
@@ -672,6 +705,7 @@ class CheckEmailAPIView(APIView):
 
 class CheckPhoneAPIView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [AuthIPThrottle]
 
     def post(self, request):
         phone = request.data.get("phone", "").strip()
@@ -706,6 +740,7 @@ class CheckPhoneAPIView(APIView):
 # ==========================================================
 class LoginOTPSendAPIView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [OTPSendIPThrottle, OTPSendEmailThrottle]
 
     def post(self, request):
         email = (request.data.get("email") or "").strip()
@@ -731,23 +766,22 @@ class LoginOTPSendAPIView(APIView):
 
 class LoginOTPVerifyAPIView(APIView):
     permission_classes = [AllowAny]
+    throttle_classes = [OTPVerifyIPThrottle, OTPVerifyEmailThrottle]
 
     def post(self, request):
         email = (request.data.get("email") or "").strip()
         otp = str(request.data.get("otp") or "").strip()
-        row = EmailOTP.objects.filter(
-            email__iexact=email, purpose=EmailOTP.Purpose.LOGIN, is_verified=False
-        ).order_by("-created_at").first()
-        if not row or row.expires_at < timezone.now() or row.otp != otp:
-            return Response({"success": False, "message": "Invalid or expired OTP."},
+        row, reason = check_otp(email, EmailOTP.Purpose.LOGIN, otp)
+        if not row:
+            message = (MESSAGES[reason] if reason == TOO_MANY
+                       else "Invalid or expired OTP.")
+            return Response({"success": False, "message": message},
                             status=status.HTTP_400_BAD_REQUEST)
         User = get_user_model()
         user = User.objects.filter(email__iexact=email, is_active=True).first()
         if not user:
             return Response({"success": False, "message": "Invalid or expired OTP."},
                             status=status.HTTP_400_BAD_REQUEST)
-        row.is_verified = True
-        row.save(update_fields=["is_verified"])
         if not user.is_verified:
             user.is_verified = True
             user.save(update_fields=["is_verified"])
@@ -765,3 +799,25 @@ class LoginOTPVerifyAPIView(APIView):
                 "tokens": {"refresh": str(refresh), "access": str(refresh.access_token)},
             },
         })
+
+
+# ==========================================================
+# Logout: POST logout/ {refresh}. The refresh token stops working, so the
+# session cannot be continued. No access token is needed (it may have
+# expired); having the refresh token is the proof.
+# ==========================================================
+class LogoutAPIView(APIView):
+    authentication_classes = []
+    permission_classes = [AllowAny]
+    throttle_classes = [AuthIPThrottle]
+
+    def post(self, request):
+        refresh = request.data.get("refresh")
+        if not refresh:
+            return Response({"success": False, "message": "refresh is required."},
+                            status=status.HTTP_400_BAD_REQUEST)
+        try:
+            RefreshToken(str(refresh)).blacklist()
+        except TokenError:
+            pass  # Expired or already signed out: nothing left to end.
+        return Response({"success": True, "message": "Logged out successfully."})

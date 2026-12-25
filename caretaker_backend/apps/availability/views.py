@@ -9,6 +9,13 @@ from .models import CaretakerAvailability
 from .serializers import CaretakerAvailabilitySerializer
 
 
+def own_availability(user, queryset):
+    if user.role != "CARETAKER_ADMIN":
+        return queryset
+    from apps.caretakers.team import team_user_ids
+    return queryset.filter(caretaker_id__in=team_user_ids(user))
+
+
 # API 1: Create Availability
 class CreateAvailabilityAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -71,12 +78,9 @@ class AllAvailabilityAPIView(APIView):
                 "message": "You do not have permission to view all availability."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        queryset = CaretakerAvailability.objects.select_related(
-            "caretaker"
-        ).all()
-        if request.user.role == "CARETAKER_ADMIN":
-            from apps.caretakers.team import team_user_ids
-            queryset = queryset.filter(caretaker_id__in=team_user_ids(request.user))
+        queryset = own_availability(
+            request.user,
+            CaretakerAvailability.objects.select_related("caretaker").all())
 
         serializer = CaretakerAvailabilitySerializer(queryset, many=True)
 
@@ -226,10 +230,12 @@ class FilterAvailabilityByCaretakerAPIView(APIView):
                 "message": "caretaker_id is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = CaretakerAvailability.objects.filter(
-            caretaker_id=caretaker_id,
-            caretaker__role="CARETAKER"
-        ).select_related("caretaker")
+        queryset = own_availability(
+            request.user,
+            CaretakerAvailability.objects.filter(
+                caretaker_id=caretaker_id,
+                caretaker__role="CARETAKER"
+            ).select_related("caretaker"))
 
         serializer = CaretakerAvailabilitySerializer(
             queryset, many=True
@@ -273,9 +279,10 @@ class FilterAvailabilityByDayAPIView(APIView):
                 "message": "Invalid day. Please provide a valid weekday."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = CaretakerAvailability.objects.filter(
-            day=day
-        ).select_related("caretaker")
+        queryset = own_availability(
+            request.user,
+            CaretakerAvailability.objects.filter(day=day).select_related(
+                "caretaker"))
 
         serializer = CaretakerAvailabilitySerializer(
             queryset, many=True

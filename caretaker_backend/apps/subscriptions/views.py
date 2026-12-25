@@ -23,7 +23,7 @@ class CreateSubscriptionPlanAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        if not is_admin(request.user):
+        if request.user.role != "SUPER_ADMIN":
             return Response({
                 "success": False,
                 "message": "Only Admin can create subscription plans."
@@ -65,7 +65,7 @@ class UpdateSubscriptionPlanAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        if not is_admin(request.user):
+        if request.user.role != "SUPER_ADMIN":
             return Response({
                 "success": False,
                 "message": "Only Admin can update subscription plans."
@@ -107,7 +107,7 @@ class DeleteSubscriptionPlanAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        if not is_admin(request.user):
+        if request.user.role != "SUPER_ADMIN":
             return Response({
                 "success": False,
                 "message": "Only Admin can deactivate subscription plans."
@@ -269,7 +269,7 @@ class SubscriptionDetailAPIView(APIView):
 
         if request.user.role == "CUSTOMER":
             queryset = queryset.filter(customer=request.user)
-        elif not is_admin(request.user):
+        elif request.user.role != "SUPER_ADMIN":
             return Response({
                 "success": False,
                 "message": "Permission denied."

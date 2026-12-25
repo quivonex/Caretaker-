@@ -11,7 +11,8 @@ class ServiceTracking(models.Model):
         ("CANCELLED", "Cancelled"),
     ]
 
-    assignment = models.OneToOneField(
+    # One row per day: a booking can run for several days.
+    assignment = models.ForeignKey(
         "assignments.Assignment",
         on_delete=models.CASCADE,
         related_name="service_tracking"
@@ -53,6 +54,11 @@ class ServiceTracking(models.Model):
     class Meta:
         db_table = "service_tracking"
         ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["assignment", "service_date"],
+                name="one_tracking_per_job_day"),
+        ]
 
     def __str__(self):
         return f"Service Tracking #{self.id} - {self.caretaker.email}"

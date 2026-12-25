@@ -1,4 +1,4 @@
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.utils import timezone
 
 from rest_framework.views import APIView
@@ -12,6 +12,21 @@ from .serializers import ChatSessionSerializer, ChatMessageSerializer
 
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
+
+
+def team_scope_ids(user):
+    if user.role == "SUPER_ADMIN":
+        return None
+    from apps.accounts.models import User
+    from apps.caretakers.team import team_user_ids
+    ids = set(team_user_ids(user))
+    ids.update(User.objects.filter(role="SUPER_ADMIN", is_active=True)
+               .values_list("id", flat=True))
+    ids.update(User.objects.filter(role="CUSTOMER").filter(
+        Q(care_requests__handled_by=user)
+        | Q(equipment_requests__item__owner=user)
+    ).values_list("id", flat=True))
+    return ids
 
 
 from . import knowledge, llm
@@ -363,6 +378,10 @@ class AIAssistantDashboardAPIView(APIView):
 
         sessions = ChatSession.objects.all()
         messages = ChatMessage.objects.all()
+        if request.user.role == "CARETAKER_ADMIN":
+            ids = team_scope_ids(request.user)
+            sessions = sessions.filter(user_id__in=ids)
+            messages = messages.filter(session__user_id__in=ids)
 
         feedback_counts = {
             row["feedback"]: row["total"]

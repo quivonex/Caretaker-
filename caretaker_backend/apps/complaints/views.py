@@ -18,6 +18,22 @@ def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
 
+def own_complaints(user, queryset):
+    """Caretaker admins see complaints linked to their team or work."""
+    if user.role != "CARETAKER_ADMIN":
+        return queryset
+    from apps.caretakers.team import team_user_ids
+    team = team_user_ids(user)
+    return queryset.filter(
+        Q(caretaker_id__in=team)
+        | Q(assignment__caretaker_id__in=team)
+        | Q(assignment__care_request__handled_by=user)
+        | Q(equipment_request__item__owner=user)
+        | Q(raised_by_id__in=team)
+        | Q(assigned_to=user)
+    ).distinct()
+
+
 # 1. Create Complaint - Customer
 class CreateComplaintAPIView(APIView):
     permission_classes = [IsAuthenticated]
@@ -206,21 +222,10 @@ class AllComplaintsAPIView(APIView):
                 "message": "Only Admin can view all complaints."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        complaints = Complaint.objects.filter(is_active=True).select_related(
-            "customer", "caretaker", "raised_by")
-
-        # Caretaker admin: complaints from / about own team, and customer
-        # complaints on requests they handle (or not about any visit).
-        if request.user.role == "CARETAKER_ADMIN":
-            from apps.caretakers.team import team_user_ids
-            team = team_user_ids(request.user)
-            complaints = complaints.filter(
-                Q(caretaker_id__in=team)
-                | Q(raised_by_id__in=team)
-                | Q(assignment__care_request__handled_by=request.user)
-                | Q(assignment__isnull=True, raised_by__role="CUSTOMER")
-                | Q(assignment__isnull=True, raised_by__isnull=True)
-            ).distinct()
+        complaints = own_complaints(
+            request.user,
+            Complaint.objects.filter(is_active=True).select_related(
+                "customer", "caretaker", "raised_by"))
 
         source = str(request.query_params.get("source", "")).upper()
         if source == "CARETAKER":
@@ -250,7 +255,7 @@ class ComplaintDetailAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         complaint = get_object_or_404(
-            Complaint,
+            own_complaints(request.user, Complaint.objects.all()),
             id=complaint_id,
             is_active=True
         )
@@ -296,7 +301,7 @@ class AssignComplaintAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         complaint = get_object_or_404(
-            Complaint,
+            own_complaints(request.user, Complaint.objects.all()),
             id=complaint_id,
             is_active=True
         )
@@ -334,7 +339,7 @@ class UpdateComplaintStatusAPIView(APIView):
         new_status = request.data.get("status", "").upper()
 
         complaint = get_object_or_404(
-            Complaint,
+            own_complaints(request.user, Complaint.objects.all()),
             id=complaint_id,
             is_active=True
         )
@@ -417,7 +422,7 @@ class DeleteComplaintAPIView(APIView):
         complaint_id = request.data.get("complaint_id")
 
         complaint = get_object_or_404(
-            Complaint,
+            own_complaints(request.user, Complaint.objects.all()),
             id=complaint_id,
             is_active=True
         )
@@ -461,7 +466,8 @@ class FilterComplaintsByStatusAPIView(APIView):
 
         complaint_status = request.query_params.get("status")
 
-        complaints = Complaint.objects.filter(is_active=True)
+        complaints = own_complaints(
+            request.user, Complaint.objects.filter(is_active=True))
 
         if complaint_status:
             complaints = complaints.filter(
@@ -489,7 +495,8 @@ class FilterComplaintsByPriorityAPIView(APIView):
 
         priority = request.query_params.get("priority")
 
-        complaints = Complaint.objects.filter(is_active=True)
+        complaints = own_complaints(
+            request.user, Complaint.objects.filter(is_active=True))
 
         if priority:
             complaints = complaints.filter(

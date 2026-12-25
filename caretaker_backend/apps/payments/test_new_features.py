@@ -197,7 +197,7 @@ class NewFeatureFlowTests(TestCase):
         rows = customer.get("/api/caretakers/list/?gender=FEMALE&max_age=45").json()["data"]
         self.assertTrue(rows)
         self.assertTrue(all(r["gender"] == "FEMALE" for r in rows))
-        self.assertTrue(rows[0]["aadhaar_number"].startswith("XXXX"))
+        self.assertIsNone(rows[0]["aadhaar_number"])
         self.assertIsNone(rows[0]["bank_account_number"])
         self.assertEqual(len(customer.get("/api/caretakers/list/?is_addicted=true").json()["data"]),
                          CaretakerProfile.objects.filter(is_addicted=True).count())

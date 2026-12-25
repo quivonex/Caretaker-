@@ -28,6 +28,28 @@ def in_team(user, caretaker_user_id):
     return int(caretaker_user_id) in team_user_ids(user)
 
 
+def own_assignments(user, queryset):
+    """Assignments a caretaker admin may work with: requests they handle or
+    caretakers of their team. A super admin gets all."""
+    if not is_caretaker_admin(user):
+        return queryset
+    return queryset.filter(
+        Q(care_request__handled_by=user)
+        | Q(caretaker_id__in=team_user_ids(user)))
+
+
+def own_payments(user, queryset):
+    """Payments a caretaker admin may work with: paid to them, or for a
+    request / instrument of theirs. Subscriptions and other money that the
+    platform collects belong to the super admin, who gets all."""
+    if not is_caretaker_admin(user):
+        return queryset
+    return queryset.filter(
+        Q(paid_to=user)
+        | Q(care_request__handled_by=user)
+        | Q(equipment_request__item__owner=user))
+
+
 # ---------- API: my team with stats ----------
 from decimal import Decimal  # noqa: E402
 
@@ -74,7 +96,7 @@ class MyTeamAPIView(APIView):
                     caretaker_id=uid, attendance_date=today,
                     check_in__isnull=False).exists(),
                 "avg_rating": round(Rating.objects.filter(
-                    caretaker_id=uid, is_active=True
+                    caretaker_id=uid, is_active=True, is_approved=True
                 ).aggregate(a=Avg("rating"))["a"] or 0, 1),
                 "payout_pending": str(pay.filter(status="PENDING").aggregate(
                     s=Sum("amount"))["s"] or Decimal("0.00")),
@@ -97,6 +119,11 @@ from datetime import timedelta  # noqa: E402
 
 from django.conf import settings  # noqa: E402
 
+from apps.accounts.throttles import (  # noqa: E402
+    OTPSendEmailThrottle,
+    OTPVerifyEmailThrottle,
+)
+
 REG_PURPOSE = "CARETAKER_REGISTRATION"
 
 
@@ -105,6 +132,7 @@ class SendCaretakerRegistrationOTPAPIView(APIView):
     caretaker. The caretaker tells the admin the OTP, which proves the
     e-mail is real before the account is created."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [OTPSendEmailThrottle]
 
     def post(self, request):
         if request.user.role not in ["SUPER_ADMIN", "CARETAKER_ADMIN"]:
@@ -140,24 +168,16 @@ class SendCaretakerRegistrationOTPAPIView(APIView):
 
 def check_registration_otp(email, otp, consume=True):
     """True when the OTP for [email] is valid; marks it used if [consume]."""
-    from apps.accounts.models import EmailOTP
-    row = EmailOTP.objects.filter(
-        email__iexact=(email or "").strip(), purpose=REG_PURPOSE,
-        is_verified=False, otp=str(otp or "").strip(),
-        expires_at__gte=timezone.now()).first()
-    if not row:
-        return False
-    if not consume:
-        return True
-    row.is_verified = True
-    row.save(update_fields=["is_verified"])
-    return True
+    from apps.accounts.otp import check_otp
+    row, _ = check_otp(email, REG_PURPOSE, otp, consume=consume)
+    return row is not None
 
 
 class VerifyCaretakerRegistrationOTPAPIView(APIView):
     """Step 2 of adding a caretaker: check the OTP before the form opens.
     The OTP stays valid until the account is created."""
     permission_classes = [IsAuthenticated]
+    throttle_classes = [OTPVerifyEmailThrottle]
 
     def post(self, request):
         if request.user.role not in ["SUPER_ADMIN", "CARETAKER_ADMIN"]:

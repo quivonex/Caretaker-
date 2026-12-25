@@ -85,9 +85,13 @@ class EquipmentRequestDetailAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        item = get_object_or_404(EquipmentRequest, id=request.data.get("equipment_request_id"))
-        if not is_admin(request.user) and item.customer_id != request.user.id:
-            return fail("Not allowed.", status.HTTP_403_FORBIDDEN)
+        qs = EquipmentRequest.objects.all()
+        if request.user.role == "CARETAKER_ADMIN":
+            from django.db.models import Q
+            qs = qs.filter(Q(item__owner=request.user) | Q(item__isnull=True))
+        elif request.user.role != "SUPER_ADMIN":
+            qs = qs.filter(customer=request.user)
+        item = get_object_or_404(qs, id=request.data.get("equipment_request_id"))
         return ok("Instrument request fetched.", EquipmentRequestSerializer(item, context={"request": request}).data)
 
 

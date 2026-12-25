@@ -271,7 +271,7 @@ class PerformanceDetailAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         report = get_object_or_404(
-            CaretakerPerformance,
+            team_scope(request.user, CaretakerPerformance.objects.all()),
             id=report_id,
             is_active=True
         )
@@ -306,7 +306,7 @@ class UpdatePerformanceAPIView(APIView):
         report_id = request.data.get("report_id")
 
         report = get_object_or_404(
-            CaretakerPerformance,
+            team_scope(request.user, CaretakerPerformance.objects.all()),
             id=report_id,
             is_active=True
         )
@@ -343,7 +343,7 @@ class DeletePerformanceAPIView(APIView):
         report_id = request.data.get("report_id")
 
         report = get_object_or_404(
-            CaretakerPerformance,
+            team_scope(request.user, CaretakerPerformance.objects.all()),
             id=report_id,
             is_active=True
         )
@@ -439,11 +439,9 @@ class CaretakerPerformanceAPIView(APIView):
                 "message": "caretaker_id is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        caretaker = get_object_or_404(
-            User,
-            id=caretaker_id,
-            role="CARETAKER"
-        )
+        caretaker_qs = team_scope(
+            request.user, User.objects.filter(role="CARETAKER"), field="id")
+        caretaker = get_object_or_404(caretaker_qs, id=caretaker_id)
 
         reports = CaretakerPerformance.objects.filter(
             caretaker=caretaker,

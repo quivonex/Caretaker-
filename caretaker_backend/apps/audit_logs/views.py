@@ -14,6 +14,14 @@ def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
 
+def own_logs(user, queryset):
+    """Caretaker admins see their actions and those of their team."""
+    if user.role != "CARETAKER_ADMIN":
+        return queryset
+    from apps.caretakers.team import team_user_ids
+    return queryset.filter(user_id__in=[user.id, *team_user_ids(user)])
+
+
 def get_client_ip(request):
     forwarded_for = request.META.get("HTTP_X_FORWARDED_FOR")
 
@@ -71,7 +79,9 @@ class AllAuditLogsAPIView(APIView):
                 "message": "Only Admin can view all audit logs."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        logs = AuditLog.objects.select_related("user").all()
+        logs = own_logs(
+            request.user,
+            AuditLog.objects.select_related("user").all())
 
         return Response({
             "success": True,
@@ -112,7 +122,9 @@ class AuditLogDetailAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            log = AuditLog.objects.select_related("user").get(
+            log = own_logs(
+                request.user,
+                AuditLog.objects.select_related("user").all()).get(
                 id=log_id
             )
         except AuditLog.DoesNotExist:
@@ -147,7 +159,8 @@ class FilterAuditLogsByModuleAPIView(APIView):
                 "message": "Invalid module."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        logs = AuditLog.objects.filter(module=module)
+        logs = own_logs(
+            request.user, AuditLog.objects.filter(module=module))
 
         if not is_admin(request.user):
             logs = logs.filter(user=request.user)
@@ -173,7 +186,8 @@ class FilterAuditLogsByActionAPIView(APIView):
                 "message": "Invalid action."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        logs = AuditLog.objects.filter(action=action)
+        logs = own_logs(
+            request.user, AuditLog.objects.filter(action=action))
 
         if not is_admin(request.user):
             logs = logs.filter(user=request.user)
@@ -218,7 +232,7 @@ class FilterAuditLogsByDateAPIView(APIView):
                 "message": "date_from cannot be after date_to."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        logs = AuditLog.objects.all()
+        logs = own_logs(request.user, AuditLog.objects.all())
 
         if date_from:
             logs = logs.filter(created_at__date__gte=date_from)
@@ -256,7 +270,8 @@ class FilterAuditLogsByUserAPIView(APIView):
                 "message": "user_id is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        logs = AuditLog.objects.filter(user_id=user_id)
+        logs = own_logs(
+            request.user, AuditLog.objects.filter(user_id=user_id))
 
         return Response({
             "success": True,
@@ -277,7 +292,7 @@ class AuditLogsDashboardAPIView(APIView):
                 "message": "Only Admin can view audit dashboard."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        logs = AuditLog.objects.all()
+        logs = own_logs(request.user, AuditLog.objects.all())
 
         action_counts = {
             row["action"]: row["total"]
@@ -323,11 +338,11 @@ class SearchAuditLogsAPIView(APIView):
                 "message": "search is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        logs = AuditLog.objects.filter(
+        logs = own_logs(request.user, AuditLog.objects.filter(
             description__icontains=search
         ) | AuditLog.objects.filter(
             object_id__icontains=search
-        )
+        ))
 
         if not is_admin(request.user):
             logs = logs.filter(user=request.user)

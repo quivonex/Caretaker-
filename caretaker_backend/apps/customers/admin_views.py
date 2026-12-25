@@ -94,6 +94,15 @@ def _customers():
     )
 
 
+def _own_customers(user, queryset):
+    if user.role != "CARETAKER_ADMIN":
+        return queryset
+    return queryset.filter(
+        Q(care_requests__handled_by=user)
+        | Q(equipment_requests__item__owner=user)
+    ).distinct()
+
+
 class _AdminOnly(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -109,7 +118,7 @@ class AdminCustomerListAPIView(_AdminOnly):
         if request.user.role not in ADMIN_ROLES:
             return self.denied()
         data = request.data if hasattr(request.data, "get") else {}
-        qs = _customers()
+        qs = _own_customers(request.user, _customers())
         search = str(data.get("search") or request.query_params.get("search") or "").strip()
         if search:
             qs = qs.filter(
@@ -147,7 +156,10 @@ class AdminCustomerDetailAPIView(_AdminOnly):
             data.get("customer_id") or data.get("id")
             or request.query_params.get("customer_id")
         )
-        user = _customers().filter(id=customer_id).first() if customer_id else None
+        user = (
+            _own_customers(request.user, _customers()).filter(id=customer_id).first()
+            if customer_id else None
+        )
         if not user:
             return Response(
                 {"success": False, "message": "Customer not found."},

@@ -10,6 +10,8 @@ from rest_framework.permissions import IsAuthenticated
 from .models import Assignment
 from .serializers import AssignmentSerializer
 from apps.care_requests.models import CareRequest
+from apps.care_requests.scheduling import job_last_day
+from apps.caretakers.team import in_team, is_caretaker_admin, own_assignments
 
 
 def is_admin(user):
@@ -258,9 +260,9 @@ class AllAssignmentsAPIView(APIView):
                 "message": "Only Admin can view all assignments."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        assignments = Assignment.objects.filter(
+        assignments = own_assignments(request.user, Assignment.objects.filter(
             is_active=True
-        ).select_related("care_request", "caretaker", "assigned_by")
+        )).select_related("care_request", "caretaker", "assigned_by")
 
         serializer = AssignmentSerializer(assignments, many=True, context={"request": request})
 
@@ -284,9 +286,9 @@ class AssignmentDetailAPIView(APIView):
             }, status=status.HTTP_403_FORBIDDEN)
 
         assignment = get_object_or_404(
-            Assignment.objects.select_related(
+            own_assignments(request.user, Assignment.objects.select_related(
                 "care_request", "caretaker", "assigned_by"
-            ),
+            )),
             id=request.data.get("assignment_id"),
             is_active=True
         )
@@ -310,7 +312,7 @@ class UpdateAssignmentAPIView(APIView):
             }, status=status.HTTP_403_FORBIDDEN)
 
         assignment = get_object_or_404(
-            Assignment,
+            own_assignments(request.user, Assignment.objects.all()),
             id=request.data.get("assignment_id"),
             is_active=True
         )
@@ -330,6 +332,24 @@ class UpdateAssignmentAPIView(APIView):
             partial=True, context={"request": request})
 
         if serializer.is_valid():
+            # A caretaker admin cannot give the job to another team's
+            # caretaker or move it to another admin's request.
+            if is_caretaker_admin(request.user):
+                caretaker = serializer.validated_data.get("caretaker")
+                if (caretaker and caretaker.id != assignment.caretaker_id
+                        and not in_team(request.user, caretaker.id)):
+                    return Response({
+                        "success": False,
+                        "message": "You can assign only caretakers of your team."
+                    }, status=status.HTTP_403_FORBIDDEN)
+                care_request = serializer.validated_data.get("care_request")
+                if (care_request and care_request.id != assignment.care_request_id
+                        and care_request.handled_by_id != request.user.id):
+                    return Response({
+                        "success": False,
+                        "message": "This request was not accepted by you."
+                    }, status=status.HTTP_403_FORBIDDEN)
+
             serializer.save()
 
             return Response({
@@ -358,6 +378,11 @@ class DeleteAssignmentAPIView(APIView):
 
         with transaction.atomic():
 
+            get_object_or_404(
+                own_assignments(request.user, Assignment.objects.all()),
+                id=request.data.get("assignment_id"),
+                is_active=True
+            )
             assignment = get_object_or_404(
                 Assignment.objects.select_for_update(),
                 id=request.data.get("assignment_id"),
@@ -591,10 +616,10 @@ class FilterAssignmentByCaretakerAPIView(APIView):
                 "message": "Only Admin can filter assignments."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        assignments = Assignment.objects.filter(
+        assignments = own_assignments(request.user, Assignment.objects.filter(
             caretaker_id=request.data.get("caretaker_id"),
             is_active=True
-        ).select_related("care_request", "caretaker")
+        )).select_related("care_request", "caretaker")
 
         serializer = AssignmentSerializer(assignments, many=True, context={"request": request})
 
@@ -617,10 +642,10 @@ class FilterAssignmentByStatusAPIView(APIView):
                 "message": "Only Admin can filter assignments."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        assignments = Assignment.objects.filter(
+        assignments = own_assignments(request.user, Assignment.objects.filter(
             status=request.data.get("status"),
             is_active=True
-        ).select_related("care_request", "caretaker")
+        )).select_related("care_request", "caretaker")
 
         serializer = AssignmentSerializer(assignments, many=True, context={"request": request})
 
@@ -685,6 +710,15 @@ class UpdateWorkStatusAPIView(APIView):
                 return Response({"success": False,
                                  "message": "Work status cannot go back."},
                                 status=status.HTTP_400_BAD_REQUEST)
+            # Completing closes the whole job and creates the full payout.
+            last_day = job_last_day(assignment.care_request)
+            if new == "COMPLETED" and timezone.localdate() < last_day:
+                return Response({
+                    "success": False,
+                    "message": "This job runs until "
+                               f"{last_day.strftime('%d %b %Y')}. It can be "
+                               "completed on the last day."},
+                    status=status.HTTP_400_BAD_REQUEST)
             assignment.work_status = new
             assignment.work_notes = request.data.get("work_notes") or assignment.work_notes
             assignment.work_updated_at = timezone.now()

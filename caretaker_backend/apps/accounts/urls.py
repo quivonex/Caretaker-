@@ -12,8 +12,8 @@ from .views import (
     ChangePasswordAPIView,
 )
 from .views import CheckEmailAPIView
-from rest_framework_simplejwt.views import TokenRefreshView 
-from .views import CheckPhoneAPIView, LoginOTPSendAPIView, LoginOTPVerifyAPIView
+from .sessions import SessionRefreshView
+from .views import CheckPhoneAPIView, LoginOTPSendAPIView, LoginOTPVerifyAPIView, LogoutAPIView
 
 urlpatterns = [
     path(
@@ -87,10 +87,11 @@ path(
 # ==========================================================
 path(
     "token/refresh/",
-    TokenRefreshView.as_view(),
+    SessionRefreshView.as_view(),
     name="token-refresh"
 ),
 
+path("logout/", LogoutAPIView.as_view(), name="logout"),
 path("check-email/", CheckEmailAPIView.as_view(), name="check-email"),
 path("login/send-otp/", LoginOTPSendAPIView.as_view(), name="login-send-otp"),
 path("login/verify-otp/", LoginOTPVerifyAPIView.as_view(), name="login-verify-otp"),

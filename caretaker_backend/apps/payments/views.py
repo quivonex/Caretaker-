@@ -9,6 +9,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework import status
 
 from apps.care_requests.models import CareRequest
+from apps.caretakers.team import own_payments
 from apps.subscriptions.models import CustomerSubscription
 
 from .models import Payment
@@ -123,9 +124,9 @@ class AllPaymentsAPIView(APIView):
                 "message": "Only Admin can view all payments."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        queryset = Payment.objects.filter(
+        queryset = own_payments(request.user, Payment.objects.filter(
             is_active=True
-        ).select_related("customer", "care_request", "subscription")
+        )).select_related("customer", "care_request", "subscription")
 
         return Response({
             "success": True,
@@ -159,7 +160,8 @@ class PaymentDetailAPIView(APIView):
                 "message": "Permission denied."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        payment = get_object_or_404(queryset, id=payment_id)
+        payment = get_object_or_404(
+            own_payments(request.user, queryset), id=payment_id)
 
         return Response({
             "success": True,
@@ -212,19 +214,24 @@ class VerifyPaymentAPIView(APIView):
             is_active=True
         )
 
+        # A caretaker admin confirms only money paid to them.
+        if request.user.role == "CARETAKER_ADMIN" and (
+            (payment.paid_to_id and payment.paid_to_id != request.user.id)
+            or not own_payments(
+                request.user, Payment.objects.filter(id=payment.id)).exists()
+        ):
+            return Response({
+                "success": False,
+                "message": "This payment was made to another admin."
+                if payment.paid_to_id else
+                "Only the super admin can confirm this payment."
+            }, status=status.HTTP_403_FORBIDDEN)
+
         if payment.status != "PENDING":
             return Response({
                 "success": False,
                 "message": "Only pending payments can be verified."
             }, status=status.HTTP_400_BAD_REQUEST)
-
-        # A caretaker admin confirms only money paid to them.
-        if (request.user.role == "CARETAKER_ADMIN" and payment.paid_to_id
-                and payment.paid_to_id != request.user.id):
-            return Response({
-                "success": False,
-                "message": "This payment was made to another admin."
-            }, status=status.HTTP_403_FORBIDDEN)
 
         payment.status = payment_status
         payment.verification_reference = reference
@@ -272,7 +279,7 @@ class RefundPaymentAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         payment = get_object_or_404(
-            Payment,
+            own_payments(request.user, Payment.objects.all()),
             id=payment_id,
             is_active=True
         )
@@ -317,7 +324,7 @@ class UpdatePaymentAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         payment = get_object_or_404(
-            Payment,
+            own_payments(request.user, Payment.objects.all()),
             id=payment_id,
             is_active=True
         )
@@ -361,7 +368,7 @@ class DeletePaymentAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         payment = get_object_or_404(
-            Payment,
+            own_payments(request.user, Payment.objects.all()),
             id=payment_id,
             is_active=True
         )
@@ -400,10 +407,10 @@ class FilterPaymentsByStatusAPIView(APIView):
                 "valid_statuses": valid_statuses
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = Payment.objects.filter(
+        queryset = own_payments(request.user, Payment.objects.filter(
             status=payment_status,
             is_active=True
-        )
+        ))
 
         return Response({
             "success": True,
@@ -432,10 +439,10 @@ class FilterPaymentsByDateAPIView(APIView):
                 "message": "payment_date is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = Payment.objects.filter(
+        queryset = own_payments(request.user, Payment.objects.filter(
             created_at__date=payment_date,
             is_active=True
-        )
+        ))
 
         return Response({
             "success": True,

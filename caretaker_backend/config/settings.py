@@ -144,6 +144,18 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ],
+    # Limits for sign-in and OTP requests (apps/accounts/throttles.py).
+    "DEFAULT_THROTTLE_RATES": {
+        "auth_ip": os.getenv("THROTTLE_AUTH_IP", "60/min"),
+        "login_email": os.getenv("THROTTLE_LOGIN_EMAIL", "10/min"),
+        "otp_send_ip": os.getenv("THROTTLE_OTP_SEND_IP", "30/hour"),
+        "otp_send_email": os.getenv("THROTTLE_OTP_SEND_EMAIL", "5/hour"),
+        "otp_verify_ip": os.getenv("THROTTLE_OTP_VERIFY_IP", "60/hour"),
+        "otp_verify_email": os.getenv("THROTTLE_OTP_VERIFY_EMAIL", "20/hour"),
+    },
+    # Set to the number of proxies (nginx = 1) in front of the server, so
+    # that nobody can fake their IP address to get around the limits.
+    "NUM_PROXIES": int(os.environ["NUM_PROXIES"]) if os.getenv("NUM_PROXIES") else None,
 }
 
 # JWT Configuration
@@ -151,6 +163,9 @@ SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=60),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),
     "ROTATE_REFRESH_TOKENS": True,
+    # A refresh token works once, and a password change ends every session.
+    "BLACKLIST_AFTER_ROTATION": True,
+    "CHECK_REVOKE_TOKEN": True,
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 

@@ -38,18 +38,20 @@ class CaretakerProfileSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
-        # Aadhaar and bank details are shown in full only to admins and
-        # to the caretaker themself.
+        # Sensitive profile fields are shown only to admins and to the
+        # caretaker themself. Keep the keys so existing apps can read them.
         request = self.context.get("request")
         user = getattr(request, "user", None)
         role = getattr(user, "role", None)
         if role not in ("SUPER_ADMIN", "CARETAKER_ADMIN") and not (
                 user is not None and user.id == instance.user_id):
-            data["aadhaar_number"] = mask_aadhaar(instance.aadhaar_number)
-            if role == "CUSTOMER":
-                for f in ("bank_account_number", "bank_ifsc", "bank_name",
-                          "bank_account_holder", "police_certificate"):
-                    data[f] = None
+            for f in (
+                "bank_account_number", "bank_ifsc", "bank_name",
+                "bank_account_holder", "date_of_birth", "address",
+                "aadhaar_number", "police_certificate",
+                "police_certificate_number",
+            ):
+                data[f] = None
         return data
 
     class Meta:
