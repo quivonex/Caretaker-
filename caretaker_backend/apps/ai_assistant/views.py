@@ -10,6 +10,7 @@ from .models import ChatSession, ChatMessage
 from .serializers import ChatSessionSerializer, ChatMessageSerializer
 
 
+from apps.common.params import read_id, read_text
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -59,9 +60,8 @@ class CreateChatSessionAPIView(APIView):
 
     def post(self, request):
 
-        title = request.data.get(
-            "title", "New Conversation"
-        )
+        title = read_text(request.data, "title", required=False,
+                          max_length=200) or "New Conversation"
 
         session = ChatSession.objects.create(
             user=request.user,
@@ -81,8 +81,8 @@ class SendChatMessageAPIView(APIView):
 
     def post(self, request):
 
-        session_id = request.data.get("session_id")
-        message = request.data.get("message")
+        session_id = read_id(request.data, "session_id", required=False)
+        message = read_text(request.data, "message")
 
         if not session_id or not message:
             return Response({
@@ -181,7 +181,7 @@ class ChatHistoryAPIView(APIView):
 
     def post(self, request):
 
-        session_id = request.data.get("session_id")
+        session_id = read_id(request.data, "session_id", required=False)
 
         try:
             session = ChatSession.objects.get(
@@ -212,7 +212,7 @@ class ChatSessionDetailAPIView(APIView):
 
     def post(self, request):
 
-        session_id = request.data.get("session_id")
+        session_id = read_id(request.data, "session_id")
 
         try:
             session = ChatSession.objects.get(
@@ -237,7 +237,7 @@ class RenameChatSessionAPIView(APIView):
 
     def post(self, request):
 
-        session_id = request.data.get("session_id")
+        session_id = read_id(request.data, "session_id")
         title = request.data.get("title")
 
         if not session_id or not title:
@@ -273,7 +273,7 @@ class CloseChatSessionAPIView(APIView):
 
     def post(self, request):
 
-        session_id = request.data.get("session_id")
+        session_id = read_id(request.data, "session_id")
 
         try:
             session = ChatSession.objects.get(
@@ -302,7 +302,7 @@ class ChatMessageFeedbackAPIView(APIView):
 
     def post(self, request):
 
-        message_id = request.data.get("message_id")
+        message_id = read_id(request.data, "message_id")
         feedback = request.data.get("feedback")
         comment = request.data.get("feedback_comment", "")
 
@@ -343,7 +343,7 @@ class DeleteChatSessionAPIView(APIView):
 
     def post(self, request):
 
-        session_id = request.data.get("session_id")
+        session_id = read_id(request.data, "session_id")
 
         try:
             session = ChatSession.objects.get(
@@ -426,7 +426,7 @@ class AskAssistantAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        message = str(request.data.get("message") or "").strip()
+        message = read_text(request.data, "message", required=False) or ""
         if not message:
             return Response({"success": False, "message": "message is required."},
                             status=status.HTTP_400_BAD_REQUEST)
@@ -436,7 +436,7 @@ class AskAssistantAPIView(APIView):
                             status=status.HTTP_400_BAD_REQUEST)
 
         session = None
-        session_id = request.data.get("session_id")
+        session_id = read_id(request.data, "session_id", required=False)
         if session_id:
             session = ChatSession.objects.filter(
                 id=session_id, user=request.user, status="ACTIVE").first()

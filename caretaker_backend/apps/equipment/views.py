@@ -12,6 +12,7 @@ from .models import EquipmentItem, EquipmentRequest
 from .serializers import EquipmentItemSerializer, EquipmentRequestSerializer
 
 
+from apps.common.params import read_id
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -92,7 +93,7 @@ class EquipmentRequestDetailAPIView(APIView):
             qs = qs.filter(Q(item__owner=request.user) | Q(item__isnull=True))
         elif request.user.role != "SUPER_ADMIN":
             qs = qs.filter(customer=request.user)
-        item = get_object_or_404(qs, id=request.data.get("equipment_request_id"))
+        item = get_object_or_404(qs, id=read_id(request.data, "equipment_request_id"))
         return ok("Instrument request fetched.", EquipmentRequestSerializer(item, context={"request": request}).data)
 
 
@@ -103,7 +104,7 @@ class CancelEquipmentRequestAPIView(APIView):
     def post(self, request):
         item = get_object_or_404(
             EquipmentRequest,
-            id=request.data.get("equipment_request_id"),
+            id=read_id(request.data, "equipment_request_id"),
             customer=request.user,
         )
         if item.status != "PENDING":
@@ -123,7 +124,7 @@ class UpdateEquipmentRequestStatusAPIView(APIView):
         with transaction.atomic():
             item = get_object_or_404(
                 EquipmentRequest.objects.select_for_update().select_related("item"),
-                id=request.data.get("equipment_request_id"))
+                id=read_id(request.data, "equipment_request_id"))
             is_owner = (request.user.role == "CARETAKER_ADMIN" and item.item_id
                         and item.item.owner_id == request.user.id)
             if request.user.role != "SUPER_ADMIN" and not is_owner:
@@ -230,7 +231,7 @@ class CreateEquipmentItemAPIView(APIView):
 
 
 def _own_item(request):
-    item = get_object_or_404(EquipmentItem, id=request.data.get("item_id"))
+    item = get_object_or_404(EquipmentItem, id=read_id(request.data, "item_id"))
     if request.user.role != "SUPER_ADMIN" and item.owner_id != request.user.id:
         return None
     return item

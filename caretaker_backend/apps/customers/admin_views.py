@@ -1,3 +1,4 @@
+from apps.common.params import read_id
 # ==========================================================
 # Customer details for administrators
 #
@@ -154,7 +155,7 @@ class AdminCustomerDetailAPIView(_AdminOnly):
         data = request.data if hasattr(request.data, "get") else {}
         customer_id = (
             data.get("customer_id") or data.get("id")
-            or request.query_params.get("customer_id")
+            or read_id(request.query_params, "customer_id", required=False)
         )
         user = (
             _own_customers(request.user, _customers()).filter(id=customer_id).first()

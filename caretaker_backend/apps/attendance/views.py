@@ -19,6 +19,7 @@ from apps.assignments.models import Assignment
 from apps.care_requests.scheduling import job_last_day
 
 
+from apps.common.params import read_id
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -45,22 +46,7 @@ class CheckInAPIView(APIView):
                 "message": "Only Caretaker can check-in."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        assignment_id = request.data.get("assignment")
-
-        assignment = None
-
-        if assignment_id:
-            assignment = get_object_or_404(
-                Assignment,
-                id=assignment_id,
-                caretaker=request.user
-            )
-
-            if assignment.status != "ACCEPTED":
-                return Response({
-                    "success": False,
-                    "message": "You must accept the assignment before check-in."
-                }, status=status.HTTP_400_BAD_REQUEST)
+        assignment_id = read_id(request.data, "assignment")
 
         try:
             lat, lng, accuracy, place = read_location(request.data, "check_in")
@@ -71,22 +57,35 @@ class CheckInAPIView(APIView):
                 "message": str(exc)
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        now = timezone.localtime()
-        today = now.date()
-        service_date = today
-        if assignment:
-            cr = assignment.care_request
-            if cr.time_to and cr.time_from and cr.time_to <= cr.time_from:
-                if now.time() < cr.time_to:
-                    service_date = today - timedelta(days=1)
-            if service_date < cr.preferred_date or service_date > job_last_day(cr):
-                return Response({"success": False,
-                                 "message": "Check-in is outside this booking."},
-                                status=status.HTTP_400_BAD_REQUEST)
-
         with transaction.atomic():
             from apps.accounts.models import User
             User.objects.select_for_update().get(id=request.user.id)
+            assignment = None
+            if assignment_id:
+                assignment = get_object_or_404(
+                    Assignment.objects.select_for_update(),
+                    id=assignment_id,
+                    caretaker=request.user,
+                )
+                if assignment.status != "ACCEPTED":
+                    return Response({
+                        "success": False,
+                        "message": "You must accept the assignment before check-in."
+                    }, status=status.HTTP_400_BAD_REQUEST)
+
+            now = timezone.localtime()
+            today = now.date()
+            service_date = today
+            if assignment:
+                cr = assignment.care_request
+                if cr.time_to and cr.time_from and cr.time_to <= cr.time_from:
+                    if now.time() < cr.time_to:
+                        service_date = today - timedelta(days=1)
+                if service_date < cr.preferred_date or service_date > job_last_day(cr):
+                    return Response({"success": False,
+                                     "message": "Check-in is outside this booking."},
+                                    status=status.HTTP_400_BAD_REQUEST)
+
             existing = Attendance.objects.filter(
                 caretaker=request.user,
                 attendance_date=service_date,
@@ -130,7 +129,7 @@ class CheckOutAPIView(APIView):
                 "message": "Only Caretaker can check-out."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        attendance_id = request.data.get("attendance_id")
+        attendance_id = read_id(request.data, "attendance_id")
 
         if not attendance_id:
             return Response({
@@ -275,7 +274,7 @@ class AttendanceDetailAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        attendance_id = request.data.get("attendance_id")
+        attendance_id = read_id(request.data, "attendance_id")
 
         if not attendance_id:
             return Response({
@@ -316,7 +315,7 @@ class UpdateAttendanceAPIView(APIView):
                 "message": "Only Admin can update attendance."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        attendance_id = request.data.get("attendance_id")
+        attendance_id = read_id(request.data, "attendance_id")
 
         if not attendance_id:
             return Response({
@@ -369,7 +368,7 @@ class DeleteAttendanceAPIView(APIView):
                 "message": "Only Admin can delete attendance."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        attendance_id = request.data.get("attendance_id")
+        attendance_id = read_id(request.data, "attendance_id")
 
         if not attendance_id:
             return Response({
@@ -476,7 +475,7 @@ class FilterAttendanceByCaretakerAPIView(APIView):
                 "message": "Only Admin can filter by caretaker."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        caretaker_id = request.data.get("caretaker_id")
+        caretaker_id = read_id(request.data, "caretaker_id")
 
         if not caretaker_id:
             return Response({
@@ -573,7 +572,8 @@ class AssignmentAttendanceAPIView(APIView):
     def get(self, request):
         assignment = get_object_or_404(
             Assignment.objects.select_related("care_request"),
-            id=request.query_params.get("assignment_id") or request.data.get("assignment_id"))
+            id=read_id(request.query_params, "assignment_id", required=False)
+            or read_id(request.data, "assignment_id", required=False))
         if not _can_see_assignment(request.user, assignment):
             return Response({"success": False, "message": "Not allowed."},
                             status=status.HTTP_403_FORBIDDEN)
@@ -628,7 +628,7 @@ class MarkAttendanceDayAPIView(APIView):
         from django.utils.dateparse import parse_date
         assignment = get_object_or_404(
             Assignment.objects.select_related("care_request"),
-            id=request.data.get("assignment_id"))
+            id=read_id(request.data, "assignment_id"))
         if not _can_see_assignment(request.user, assignment):
             return Response({"success": False, "message": "Not your team's booking."},
                             status=status.HTTP_403_FORBIDDEN)

@@ -1,3 +1,4 @@
+from apps.common.params import read_id
 # ==========================================================
 # Razorpay payment APIs
 #
@@ -139,8 +140,8 @@ class RazorpayVerifyAPIView(APIView):
         if request.user.role != "CUSTOMER":
             return error("Only Customer can pay.", status.HTTP_403_FORBIDDEN)
 
-        order_id = request.data.get("razorpay_order_id")
-        gateway_payment_id = request.data.get("razorpay_payment_id")
+        order_id = read_id(request.data, "razorpay_order_id")
+        gateway_payment_id = read_id(request.data, "razorpay_payment_id")
         signature = request.data.get("razorpay_signature")
 
         if not (order_id and gateway_payment_id and signature):

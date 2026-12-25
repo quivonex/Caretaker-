@@ -7,7 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from apps.accounts.models import User
 from apps.caretakers.team import is_caretaker_admin, team_user_ids
-from apps.common.params import copy_request_data
+from apps.common.params import copy_request_data, read_id
 from .models import Document
 from .serializers import DocumentSerializer
 
@@ -110,7 +110,7 @@ class AllDocumentsAPIView(APIView):
             }, status=status.HTTP_403_FORBIDDEN)
 
         documents = reviewable_documents(request.user)
-        user_id = request.query_params.get("user_id")
+        user_id = read_id(request.query_params, "user_id")
         if user_id:
             documents = documents.filter(user_id=user_id)
 
@@ -129,7 +129,7 @@ class DocumentDetailAPIView(APIView):
 
     def get(self, request):
 
-        document_id = request.query_params.get("document_id")
+        document_id = read_id(request.query_params, "document_id")
 
         if not document_id:
             return Response({
@@ -163,7 +163,7 @@ class UpdateDocumentAPIView(APIView):
 
     def patch(self, request):
 
-        document_id = request.data.get("document_id")
+        document_id = read_id(request.data, "document_id")
 
         try:
             document = visible_documents(request.user).get(id=document_id)
@@ -219,7 +219,7 @@ class DeleteDocumentAPIView(APIView):
 
     def delete(self, request):
 
-        document_id = request.data.get("document_id")
+        document_id = read_id(request.data, "document_id")
 
         try:
             document = visible_documents(request.user).get(id=document_id)
@@ -256,7 +256,7 @@ class ApproveDocumentAPIView(APIView):
                 "message": "Only Admin can approve documents."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        document_id = request.data.get("document_id")
+        document_id = read_id(request.data, "document_id")
 
         try:
             document = reviewable_documents(request.user).get(id=document_id)
@@ -293,7 +293,7 @@ class RejectDocumentAPIView(APIView):
                 "message": "Only Admin can reject documents."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        document_id = request.data.get("document_id")
+        document_id = read_id(request.data, "document_id")
         remarks = request.data.get("admin_remarks")
 
         if not remarks:

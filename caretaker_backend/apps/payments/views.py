@@ -18,6 +18,8 @@ from .targets import PaymentTargetError, resolve_target
 from .serializers import PaymentSerializer
 
 
+from apps.common.dates import kolkata_day_bounds
+from apps.common.params import read_date, read_id, read_text
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -142,7 +144,7 @@ class PaymentDetailAPIView(APIView):
 
     def post(self, request):
 
-        payment_id = request.data.get("payment_id")
+        payment_id = read_id(request.data, "payment_id")
 
         if not payment_id:
             return Response({
@@ -183,9 +185,10 @@ class VerifyPaymentAPIView(APIView):
                 "message": "Only Admin can verify payment."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        payment_id = request.data.get("payment_id")
+        payment_id = read_id(request.data, "payment_id")
         payment_status = request.data.get("status")
-        reference = request.data.get("verification_reference")
+        reference = read_text(request.data, "verification_reference",
+                              required=False, max_length=150)
 
         if not payment_id or not payment_status:
             return Response({
@@ -268,8 +271,8 @@ class RefundPaymentAPIView(APIView):
                 "message": "Only Admin can manage refunds."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        payment_id = request.data.get("payment_id")
-        refund_reason = request.data.get("refund_reason")
+        payment_id = read_id(request.data, "payment_id")
+        refund_reason = read_text(request.data, "refund_reason")
 
         if not payment_id:
             return Response({
@@ -317,7 +320,7 @@ class RefundCompleteAPIView(APIView):
                 "message": "Only Admin can manage refunds."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        payment_id = request.data.get("payment_id")
+        payment_id = read_id(request.data, "payment_id")
         refund_reference = request.data.get("refund_reference")
         if not payment_id or not refund_reference:
             return Response({
@@ -376,7 +379,7 @@ class UpdatePaymentAPIView(APIView):
                 "message": "Only Admin can update payment notes."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        payment_id = request.data.get("payment_id")
+        payment_id = read_id(request.data, "payment_id")
 
         if not payment_id:
             return Response({
@@ -390,7 +393,7 @@ class UpdatePaymentAPIView(APIView):
             is_active=True
         )
 
-        notes = request.data.get("notes")
+        notes = read_text(request.data, "notes")
 
         if notes is None:
             return Response({
@@ -420,7 +423,7 @@ class DeletePaymentAPIView(APIView):
                 "message": "Only Admin can deactivate payment."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        payment_id = request.data.get("payment_id")
+        payment_id = read_id(request.data, "payment_id")
 
         if not payment_id:
             return Response({
@@ -497,7 +500,7 @@ class FilterPaymentsByDateAPIView(APIView):
                 "message": "Only Admin can filter payments."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        payment_date = request.data.get("payment_date")
+        payment_date = read_date(request.data, "payment_date")
 
         if not payment_date:
             return Response({
@@ -505,8 +508,10 @@ class FilterPaymentsByDateAPIView(APIView):
                 "message": "payment_date is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
+        start, end = kolkata_day_bounds(payment_date)
         queryset = own_payments(request.user, Payment.objects.filter(
-            created_at__date=payment_date,
+            created_at__gte=start,
+            created_at__lt=end,
             is_active=True
         ))
 

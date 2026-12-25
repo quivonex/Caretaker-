@@ -9,6 +9,7 @@ from .models import Patient
 from .serializers import PatientSerializer
 
 
+from apps.common.params import read_id
 # ==========================================================
 # CUSTOMER PERMISSION
 # For: Customer Mobile App
@@ -130,7 +131,7 @@ class PatientDetailAPIView(CustomerOnlyAPIView):
         if error:
             return error
 
-        patient_id = request.data.get("patient_id")
+        patient_id = read_id(request.data, "patient_id")
 
         if not patient_id:
             return Response({
@@ -173,7 +174,7 @@ class UpdatePatientAPIView(CustomerOnlyAPIView):
         if error:
             return error
 
-        patient_id = request.data.get("patient_id")
+        patient_id = read_id(request.data, "patient_id")
 
         if not patient_id:
             return Response({
@@ -247,7 +248,7 @@ class DeletePatientAPIView(CustomerOnlyAPIView):
         if error:
             return error
 
-        patient_id = request.data.get("patient_id")
+        patient_id = read_id(request.data, "patient_id")
 
         if not patient_id:
             return Response({
@@ -323,7 +324,7 @@ class SetPrimaryPatientAPIView(CustomerOnlyAPIView):
         if error:
             return error
 
-        patient_id = request.data.get("patient_id")
+        patient_id = read_id(request.data, "patient_id")
 
         if not patient_id:
             return Response({

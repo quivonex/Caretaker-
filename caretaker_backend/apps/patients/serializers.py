@@ -10,12 +10,18 @@ ADDRESS_FIELDS = ["address_line_1", "address_line_2", "landmark", "city",
 
 class PatientSerializer(serializers.ModelSerializer):
     # Address is filled in the same form as the patient.
-    address_line_1 = serializers.CharField(write_only=True, required=False, allow_blank=True)
-    address_line_2 = serializers.CharField(write_only=True, required=False, allow_blank=True)
-    landmark = serializers.CharField(write_only=True, required=False, allow_blank=True)
-    city = serializers.CharField(write_only=True, required=False, allow_blank=True)
-    state = serializers.CharField(write_only=True, required=False, allow_blank=True)
-    pincode = serializers.CharField(write_only=True, required=False, allow_blank=True)
+    address_line_1 = serializers.CharField(write_only=True, required=False,
+                                           allow_blank=True, max_length=255)
+    address_line_2 = serializers.CharField(write_only=True, required=False,
+                                           allow_blank=True, max_length=255)
+    landmark = serializers.CharField(write_only=True, required=False,
+                                     allow_blank=True, max_length=150)
+    city = serializers.CharField(write_only=True, required=False,
+                                 allow_blank=True, max_length=100)
+    state = serializers.CharField(write_only=True, required=False,
+                                  allow_blank=True, max_length=100)
+    pincode = serializers.CharField(write_only=True, required=False,
+                                    allow_blank=True, max_length=10)
     address_details = serializers.SerializerMethodField()
     address_data = serializers.SerializerMethodField()
     gender_label = serializers.CharField(source="get_gender_display", read_only=True)

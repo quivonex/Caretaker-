@@ -6,6 +6,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
 from .models import ServiceCategory, CareService
+from apps.common.params import read_id
 from .serializers import (
     ServiceCategorySerializer,
     CareServiceSerializer,
@@ -209,7 +210,7 @@ class CareServiceDetailAPIView(ServiceReadAPIView):
         if error:
             return error
 
-        service_id = request.data.get("service_id")
+        service_id = read_id(request.data, "service_id")
 
         if not service_id:
             return Response({
@@ -254,7 +255,7 @@ class UpdateCareServiceAPIView(SuperAdminAPIView):
         if error:
             return error
 
-        service_id = request.data.get("service_id")
+        service_id = read_id(request.data, "service_id")
 
         if not service_id:
             return Response({
@@ -322,7 +323,7 @@ class DeleteCareServiceAPIView(SuperAdminAPIView):
         if error:
             return error
 
-        service_id = request.data.get("service_id")
+        service_id = read_id(request.data, "service_id")
 
         if not service_id:
             return Response({
@@ -366,7 +367,7 @@ class ServicesByCategoryAPIView(ServiceReadAPIView):
         if error:
             return error
 
-        category_id = request.data.get("category_id")
+        category_id = read_id(request.data, "category_id")
 
         if not category_id:
             return Response({

@@ -1,3 +1,4 @@
+from apps.common.params import read_id, read_ids, read_text
 """Super admin commission.
 
 Money flow:
@@ -203,9 +204,7 @@ class CommissionCreateOrderAPIView(APIView):
             return _fail("Online payment is not available right now.",
                          status.HTTP_503_SERVICE_UNAVAILABLE)
         qs = Commission.objects.filter(payer=request.user, status="DUE")
-        ids = request.data.get("commission_ids")
-        if isinstance(ids, str):
-            ids = [x for x in ids.replace("[", "").replace("]", "").split(",") if x.strip()]
+        ids = read_ids(request.data, "commission_ids", required=False)
         if ids:
             qs = qs.filter(id__in=ids)
         rows = list(qs)
@@ -283,11 +282,9 @@ class CommissionVerifyAPIView(APIView):
         from . import razorpay_service as rzp
         if request.user.role != "CARETAKER_ADMIN":
             return _fail("Only Caretaker Admin pays commission.", status.HTTP_403_FORBIDDEN)
-        order_id = request.data.get("razorpay_order_id")
-        payment_id = request.data.get("razorpay_payment_id")
-        signature = request.data.get("razorpay_signature")
-        if not (order_id and payment_id and signature):
-            return _fail("razorpay_order_id, razorpay_payment_id and razorpay_signature are required.")
+        order_id = read_text(request.data, "razorpay_order_id", max_length=100)
+        payment_id = read_text(request.data, "razorpay_payment_id", max_length=150)
+        signature = read_text(request.data, "razorpay_signature", max_length=256)
         if not CommissionOrder.objects.filter(
                 order_id=order_id, payer=request.user).exists():
             return _fail("Order not found.", status.HTTP_404_NOT_FOUND)
@@ -313,7 +310,7 @@ class MarkCommissionAPIView(APIView):
     def post(self, request):
         if request.user.role != "SUPER_ADMIN":
             return _fail("Only Super Admin.", status.HTTP_403_FORBIDDEN)
-        row = get_object_or_404(Commission, id=request.data.get("commission_id"))
+        row = get_object_or_404(Commission, id=read_id(request.data, "commission_id"))
         new = str(request.data.get("status") or "").upper()
         if new not in ("PAID", "WAIVED", "DUE"):
             return _fail("status must be PAID, WAIVED or DUE.")

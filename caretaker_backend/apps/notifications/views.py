@@ -13,6 +13,7 @@ from .models import Notification
 from .serializers import NotificationSerializer
 
 
+from apps.common.params import read_id, read_text
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -65,9 +66,9 @@ class SendNotificationAPIView(APIView):
                 "message": "Only Admin can send notifications."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        recipient_id = request.data.get("recipient_id")
-        title = request.data.get("title")
-        message = request.data.get("message")
+        recipient_id = read_id(request.data, "recipient_id")
+        title = read_text(request.data, "title", max_length=200)
+        message = read_text(request.data, "message")
 
         if not recipient_id or not title or not message:
             return Response({
@@ -106,8 +107,9 @@ class SendNotificationAPIView(APIView):
             title=title,
             message=message,
             notification_type=notification_type,
-            reference_id=request.data.get("reference_id") or None,
-            action_url=request.data.get("action_url") or None,
+            reference_id=read_id(request.data, "reference_id") or None,
+            action_url=read_text(request.data, "action_url", required=False,
+                                 max_length=500) or None,
             sent_by=request.user
         )
 
@@ -147,7 +149,7 @@ class NotificationDetailAPIView(APIView):
 
     def get(self, request):
 
-        notification_id = request.query_params.get("notification_id")
+        notification_id = read_id(request.query_params, "notification_id")
 
         if not notification_id:
             return Response({
@@ -174,7 +176,7 @@ class MarkNotificationReadAPIView(APIView):
 
     def post(self, request):
 
-        notification_id = request.data.get("notification_id")
+        notification_id = read_id(request.data, "notification_id")
 
         if not notification_id:
             return Response({
@@ -250,7 +252,7 @@ class DeleteNotificationAPIView(APIView):
 
     def post(self, request):
 
-        notification_id = request.data.get("notification_id")
+        notification_id = read_id(request.data, "notification_id")
 
         if not notification_id:
             return Response({

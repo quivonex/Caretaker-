@@ -14,6 +14,7 @@ from .models import Complaint
 from .serializers import ComplaintSerializer
 
 
+from apps.common.params import read_id, read_text
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -49,8 +50,8 @@ class CreateComplaintAPIView(APIView):
                 "message": "Only Customer or Caretaker can create complaint."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        subject = request.data.get("subject")
-        description = request.data.get("description")
+        subject = read_text(request.data, "subject", max_length=200)
+        description = read_text(request.data, "description")
 
         if not subject or not description:
             return Response({
@@ -61,7 +62,7 @@ class CreateComplaintAPIView(APIView):
         assignment = None
         caretaker = None
 
-        assignment_id = request.data.get("assignment_id")
+        assignment_id = read_id(request.data, "assignment_id")
 
         if assignment_id:
             assignment = get_object_or_404(
@@ -78,7 +79,7 @@ class CreateComplaintAPIView(APIView):
             caretaker = assignment.caretaker
 
         equipment_request = None
-        equipment_request_id = request.data.get("equipment_request_id")
+        equipment_request_id = read_id(request.data, "equipment_request_id")
         if equipment_request_id:
             from apps.equipment.models import EquipmentRequest
             equipment_request = get_object_or_404(
@@ -87,10 +88,14 @@ class CreateComplaintAPIView(APIView):
                 customer=request.user
             )
 
-        category = request.data.get("category", "OTHER").upper()
+        category = read_text(request.data, "category", required=False,
+                             max_length=30) or "OTHER"
+        category = category.upper()
         if equipment_request and category == "OTHER":
             category = "EQUIPMENT"
-        priority = request.data.get("priority", "MEDIUM").upper()
+        priority = read_text(request.data, "priority", required=False,
+                             max_length=20) or "MEDIUM"
+        priority = priority.upper()
 
         valid_categories = [
             "SERVICE_QUALITY", "CARETAKER_BEHAVIOUR",
@@ -143,15 +148,15 @@ def _create_caretaker_complaint(request):
 
     assignment = None
     customer = None
-    if request.data.get("assignment_id"):
+    if read_id(request.data, "assignment_id", required=False):
         assignment = get_object_or_404(
             Assignment,
-            id=request.data.get("assignment_id"),
+            id=read_id(request.data, "assignment_id"),
             caretaker=request.user
         )
         customer = assignment.care_request.customer
 
-    category = str(request.data.get("category") or "OTHER").upper()
+    category = str(read_id(request.data, "category") or "OTHER").upper()
     priority = str(request.data.get("priority") or "MEDIUM").upper()
     if category not in CARETAKER_CATEGORIES or priority not in [
         "LOW", "MEDIUM", "HIGH", "URGENT"
@@ -246,7 +251,7 @@ class ComplaintDetailAPIView(APIView):
 
     def get(self, request):
 
-        complaint_id = request.query_params.get("complaint_id")
+        complaint_id = read_id(request.query_params, "complaint_id")
 
         if not complaint_id:
             return Response({
@@ -291,7 +296,7 @@ class AssignComplaintAPIView(APIView):
                 "message": "Only Admin can assign complaint."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        complaint_id = request.data.get("complaint_id")
+        complaint_id = read_id(request.data, "complaint_id")
         admin_id = request.data.get("assigned_to")
 
         if not complaint_id or not admin_id:
@@ -335,7 +340,7 @@ class UpdateComplaintStatusAPIView(APIView):
                 "message": "Only Admin can update complaint status."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        complaint_id = request.data.get("complaint_id")
+        complaint_id = read_id(request.data, "complaint_id")
         new_status = request.data.get("status", "").upper()
 
         complaint = get_object_or_404(
@@ -381,7 +386,7 @@ class UpdateComplaintAPIView(APIView):
 
     def post(self, request):
 
-        complaint_id = request.data.get("complaint_id")
+        complaint_id = read_id(request.data, "complaint_id")
 
         complaint = get_object_or_404(
             Complaint.objects.filter(
@@ -399,10 +404,10 @@ class UpdateComplaintAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         if "subject" in request.data:
-            complaint.subject = request.data["subject"]
+            complaint.subject = read_text(request.data, "subject", max_length=200)
 
         if "description" in request.data:
-            complaint.description = request.data["description"]
+            complaint.description = read_text(request.data, "description")
 
         complaint.save()
 
@@ -419,7 +424,7 @@ class DeleteComplaintAPIView(APIView):
 
     def post(self, request):
 
-        complaint_id = request.data.get("complaint_id")
+        complaint_id = read_id(request.data, "complaint_id")
 
         complaint = get_object_or_404(
             own_complaints(request.user, Complaint.objects.all()),

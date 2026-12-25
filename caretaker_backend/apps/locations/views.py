@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from rest_framework import status
 
 from .models import LocationState, District, Taluka, Village
+from apps.common.params import read_id
 from .serializers import (
     StateSerializer,
     DistrictSerializer,
@@ -86,7 +87,7 @@ class StateDetailAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = LocationState.objects.filter(
-            id=request.data.get("state_id"), is_active=True
+            id=read_id(request.data, "state_id"), is_active=True
         ).first()
 
         if not obj:
@@ -107,7 +108,7 @@ class StateUpdateAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = LocationState.objects.filter(
-            id=request.data.get("state_id")
+            id=read_id(request.data, "state_id")
         ).first()
 
         if not obj:
@@ -137,7 +138,7 @@ class StateDeleteAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = LocationState.objects.filter(
-            id=request.data.get("state_id")
+            id=read_id(request.data, "state_id")
         ).first()
 
         if not obj:
@@ -181,7 +182,7 @@ class DistrictListAPIView(LocationBaseAPIView):
             return self.denied()
 
         queryset = District.objects.filter(is_active=True)
-        state_id = request.data.get("state_id")
+        state_id = read_id(request.data, "state_id")
         if state_id:
             queryset = queryset.filter(state_id=state_id)
 
@@ -197,7 +198,7 @@ class DistrictDetailAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = District.objects.filter(
-            id=request.data.get("district_id"), is_active=True
+            id=read_id(request.data, "district_id"), is_active=True
         ).first()
 
         if not obj:
@@ -218,7 +219,7 @@ class DistrictUpdateAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = District.objects.filter(
-            id=request.data.get("district_id")
+            id=read_id(request.data, "district_id")
         ).first()
 
         if not obj:
@@ -248,7 +249,7 @@ class DistrictDeleteAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = District.objects.filter(
-            id=request.data.get("district_id")
+            id=read_id(request.data, "district_id")
         ).first()
 
         if not obj:
@@ -291,7 +292,7 @@ class TalukaListAPIView(LocationBaseAPIView):
             return self.denied()
 
         queryset = Taluka.objects.filter(is_active=True)
-        district_id = request.data.get("district_id")
+        district_id = read_id(request.data, "district_id")
         if district_id:
             queryset = queryset.filter(district_id=district_id)
 
@@ -307,7 +308,7 @@ class TalukaDetailAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = Taluka.objects.filter(
-            id=request.data.get("taluka_id"), is_active=True
+            id=read_id(request.data, "taluka_id"), is_active=True
         ).first()
 
         if not obj:
@@ -328,7 +329,7 @@ class TalukaUpdateAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = Taluka.objects.filter(
-            id=request.data.get("taluka_id")
+            id=read_id(request.data, "taluka_id")
         ).first()
 
         if not obj:
@@ -358,7 +359,7 @@ class TalukaDeleteAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = Taluka.objects.filter(
-            id=request.data.get("taluka_id")
+            id=read_id(request.data, "taluka_id")
         ).first()
 
         if not obj:
@@ -408,8 +409,8 @@ class VillageListAPIView(LocationBaseAPIView):
         queryset = Village.objects.filter(is_active=True).select_related(
             "taluka", "district__state"
         )
-        taluka_id = request.data.get("taluka_id")
-        district_id = request.data.get("district_id")
+        taluka_id = read_id(request.data, "taluka_id", required=False)
+        district_id = read_id(request.data, "district_id", required=False)
         pincode = str(request.data.get("pincode") or "").strip()
         search = str(request.data.get("search") or "").strip()
         no_taluka = str(request.data.get("no_taluka", "")).lower() in ("1", "true", "yes")
@@ -518,7 +519,7 @@ class VillageDetailAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = Village.objects.filter(
-            id=request.data.get("village_id"), is_active=True
+            id=read_id(request.data, "village_id"), is_active=True
         ).first()
 
         if not obj:
@@ -539,7 +540,7 @@ class VillageUpdateAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = Village.objects.filter(
-            id=request.data.get("village_id")
+            id=read_id(request.data, "village_id")
         ).first()
 
         if not obj:
@@ -569,7 +570,7 @@ class VillageDeleteAPIView(LocationBaseAPIView):
             return self.denied()
 
         obj = Village.objects.filter(
-            id=request.data.get("village_id")
+            id=read_id(request.data, "village_id")
         ).first()
 
         if not obj:

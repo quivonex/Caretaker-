@@ -3,7 +3,6 @@ from django.db import transaction
 from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
-from django.utils.dateparse import parse_date
 
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -14,6 +13,8 @@ from .models import CareRequest
 from .serializers import CareRequestSerializer
 
 
+from apps.common.dates import kolkata_date_range
+from apps.common.params import read_date, read_id
 ADMIN_ROLES = ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
 
@@ -113,7 +114,7 @@ class CareRequestDetailAPIView(CareRequestBaseAPIView):
             return self.denied()
 
         obj = queryset.filter(
-            id=request.data.get("request_id")
+            id=read_id(request.data, "request_id")
         ).select_related("patient", "service", "address", "customer").first()
 
         if not obj:
@@ -151,7 +152,7 @@ class UpdateCareRequestAPIView(CareRequestBaseAPIView):
             return self.denied()
 
         obj = CareRequest.objects.filter(
-            id=request.data.get("request_id"),
+            id=read_id(request.data, "request_id"),
             customer=request.user
         ).first()
 
@@ -201,7 +202,7 @@ class CancelCareRequestAPIView(CareRequestBaseAPIView):
             return self.denied()
 
         obj = CareRequest.objects.filter(
-            id=request.data.get("request_id"),
+            id=read_id(request.data, "request_id"),
             customer=request.user
         ).first()
 
@@ -230,7 +231,7 @@ class UpdateCareRequestStatusAPIView(CareRequestBaseAPIView):
             return self.denied()
 
         obj = CareRequest.objects.filter(
-            id=request.data.get("request_id")
+            id=read_id(request.data, "request_id")
         ).first()
 
         if not obj:
@@ -337,8 +338,8 @@ class FilterCareRequestsByDateAPIView(CareRequestBaseAPIView):
         if not self.is_admin(request):
             return self.denied()
 
-        start_date = request.data.get("start_date")
-        end_date = request.data.get("end_date")
+        start_date = read_date(request.data, "start_date")
+        end_date = read_date(request.data, "end_date")
 
         if not start_date or not end_date:
             return Response({
@@ -346,23 +347,16 @@ class FilterCareRequestsByDateAPIView(CareRequestBaseAPIView):
                 "message": "Both start_date and end_date are required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        start = parse_date(start_date)
-        end = parse_date(end_date)
-
-        if not start or not end:
-            return Response({
-                "success": False,
-                "message": "Dates must be in YYYY-MM-DD format."
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        if start > end:
+        if start_date > end_date:
             return Response({
                 "success": False,
                 "message": "start_date cannot be after end_date."
             }, status=status.HTTP_400_BAD_REQUEST)
 
+        range_start, range_end = kolkata_date_range(start_date, end_date)
         queryset = CareRequest.objects.filter(
-            created_at__date__range=(start, end)
+            created_at__gte=range_start,
+            created_at__lt=range_end,
         ).select_related("patient", "service", "address", "customer")
 
         return Response({
@@ -417,7 +411,7 @@ class AdminAcceptCareRequestAPIView(CareRequestBaseAPIView):
             return self.denied()
         with transaction.atomic():
             obj = CareRequest.objects.select_for_update().filter(
-                id=request.data.get("request_id")).first()
+                id=read_id(request.data, "request_id")).first()
             if not obj:
                 return self.not_found()
             if obj.handled_by_id and obj.handled_by_id != request.user.id:
@@ -459,7 +453,7 @@ class AdminRejectCareRequestAPIView(CareRequestBaseAPIView):
                             status=status.HTTP_400_BAD_REQUEST)
         with transaction.atomic():
             obj = CareRequest.objects.select_for_update().filter(
-                id=request.data.get("request_id")).first()
+                id=read_id(request.data, "request_id")).first()
             if not obj:
                 return self.not_found()
             if obj.handled_by_id and obj.handled_by_id != request.user.id:
@@ -490,8 +484,8 @@ class ChangeCareRequestAdminAPIView(CareRequestBaseAPIView):
     def post(self, request):
         if request.user.role != "SUPER_ADMIN":
             return self.denied()
-        request_id = request.data.get("request_id")
-        admin_id = request.data.get("admin_id")
+        request_id = read_id(request.data, "request_id")
+        admin_id = read_id(request.data, "admin_id")
         if not request_id or not admin_id:
             return Response({
                 "success": False,
@@ -556,16 +550,16 @@ class CustomerResponseAPIView(CareRequestBaseAPIView):
 
         with transaction.atomic():
             care_request = CareRequest.objects.select_for_update().filter(
-                id=request.data.get("request_id"), customer=request.user).first()
+                id=read_id(request.data, "request_id"), customer=request.user).first()
             if not care_request:
                 return self.not_found()
             assignments = Assignment.objects.select_for_update().filter(
                 care_request=care_request, is_active=True,
                 status__in=["ASSIGNED", "ACCEPTED"])
-            if request.data.get("assignment_id"):
-                assignments = assignments.filter(id=request.data.get("assignment_id"))
-            elif request.data.get("caretaker_id"):
-                assignments = assignments.filter(caretaker_id=request.data.get("caretaker_id"))
+            if read_id(request.data, "assignment_id", required=False):
+                assignments = assignments.filter(id=read_id(request.data, "assignment_id"))
+            elif read_id(request.data, "caretaker_id", required=False):
+                assignments = assignments.filter(caretaker_id=read_id(request.data, "caretaker_id"))
             assignment = assignments.order_by("-assigned_at").first()
             if not assignment:
                 return Response({"success": False,

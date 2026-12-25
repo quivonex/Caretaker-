@@ -12,6 +12,7 @@ from .models import Invoice
 from .serializers import InvoiceSerializer
 
 
+from apps.common.params import read_id
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -37,7 +38,7 @@ class CreateInvoiceAPIView(APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        payment_id = request.data.get("payment_id")
+        payment_id = read_id(request.data, "payment_id")
         if not payment_id:
             return Response(
                 {"success": False, "message": "payment_id is required."},
@@ -141,7 +142,7 @@ class InvoiceDetailAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        invoice_id = request.query_params.get("invoice_id")
+        invoice_id = read_id(request.query_params, "invoice_id")
         if not invoice_id:
             return Response(
                 {"success": False, "message": "invoice_id is required."},
@@ -176,7 +177,7 @@ class UpdateInvoiceAPIView(APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        invoice_id = request.data.get("invoice_id")
+        invoice_id = read_id(request.data, "invoice_id")
         invoice = get_object_or_404(
             own_invoices(request.user, Invoice.objects.all()),
             id=invoice_id
@@ -214,7 +215,7 @@ class CancelInvoiceAPIView(APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        invoice_id = request.data.get("invoice_id")
+        invoice_id = read_id(request.data, "invoice_id")
         invoice = get_object_or_404(
             own_invoices(request.user, Invoice.objects.all()),
             id=invoice_id
@@ -293,7 +294,7 @@ class CustomerInvoicesAPIView(APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        customer_id = request.query_params.get("customer_id")
+        customer_id = read_id(request.query_params, "customer_id")
         if not customer_id:
             return Response(
                 {"success": False, "message": "customer_id is required."},
@@ -322,7 +323,7 @@ class RegenerateInvoiceAPIView(APIView):
                 status=status.HTTP_403_FORBIDDEN
             )
 
-        invoice_id = request.data.get("invoice_id")
+        invoice_id = read_id(request.data, "invoice_id")
         invoice = get_object_or_404(
             own_invoices(request.user, Invoice.objects.all()),
             id=invoice_id
@@ -366,7 +367,7 @@ class InvoiceDownloadLinkAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        invoice = get_object_or_404(Invoice, id=request.data.get("invoice_id"))
+        invoice = get_object_or_404(Invoice, id=read_id(request.data, "invoice_id"))
         if not _can_see(request.user, invoice):
             return Response({"success": False, "message": "Not allowed."},
                             status=status.HTTP_403_FORBIDDEN)

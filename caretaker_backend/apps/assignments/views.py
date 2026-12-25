@@ -14,6 +14,7 @@ from apps.care_requests.scheduling import busy_caretakers, clash_label, job_last
 from apps.caretakers.team import in_team, is_caretaker_admin, own_assignments
 
 
+from apps.common.params import read_id
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -73,7 +74,7 @@ class CreateAssignmentAPIView(APIView):
                 "errors": {"caretaker": ["Select at least one caretaker."]},
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        care_request_id = request.data.get("care_request")
+        care_request_id = read_id(request.data, "care_request")
         if not care_request_id:
             return Response({
                 "success": False,
@@ -229,7 +230,8 @@ class CaretakerCandidatesAPIView(APIView):
 
         care_request = get_object_or_404(
             CareRequest.objects.select_related("address", "care_center"),
-            id=request.data.get("care_request") or request.data.get("request_id"),
+            id=read_id(request.data, "care_request", required=False)
+            or read_id(request.data, "request_id", required=False),
         )
         if (request.user.role == "CARETAKER_ADMIN" and care_request.handled_by_id
                 and care_request.handled_by_id != request.user.id):
@@ -292,7 +294,7 @@ class AssignmentDetailAPIView(APIView):
             own_assignments(request.user, Assignment.objects.select_related(
                 "care_request", "caretaker", "assigned_by"
             )),
-            id=request.data.get("assignment_id"),
+            id=read_id(request.data, "assignment_id"),
             is_active=True
         )
 
@@ -316,7 +318,7 @@ class UpdateAssignmentAPIView(APIView):
 
         assignment = get_object_or_404(
             own_assignments(request.user, Assignment.objects.all()),
-            id=request.data.get("assignment_id"),
+            id=read_id(request.data, "assignment_id"),
             is_active=True
         )
 
@@ -383,12 +385,12 @@ class DeleteAssignmentAPIView(APIView):
 
             get_object_or_404(
                 own_assignments(request.user, Assignment.objects.all()),
-                id=request.data.get("assignment_id"),
+                id=read_id(request.data, "assignment_id"),
                 is_active=True
             )
             assignment = get_object_or_404(
                 Assignment.objects.select_for_update(),
-                id=request.data.get("assignment_id"),
+                id=read_id(request.data, "assignment_id"),
                 is_active=True
             )
 
@@ -502,7 +504,7 @@ class AcceptAssignmentAPIView(APIView):
             assignment_stub = get_object_or_404(
                 Assignment.objects.filter(
                     caretaker=request.user, is_active=True),
-                id=request.data.get("assignment_id"))
+                id=read_id(request.data, "assignment_id"))
 
             User.objects.select_for_update().get(id=request.user.id)
 
@@ -512,7 +514,7 @@ class AcceptAssignmentAPIView(APIView):
 
             assignment = get_object_or_404(
                 Assignment.objects.select_for_update(),
-                id=request.data.get("assignment_id"),
+                id=read_id(request.data, "assignment_id"),
                 caretaker=request.user,
                 is_active=True
             )
@@ -595,7 +597,7 @@ class RejectAssignmentAPIView(APIView):
 
             assignment = get_object_or_404(
                 Assignment.objects.select_for_update(),
-                id=request.data.get("assignment_id"),
+                id=read_id(request.data, "assignment_id"),
                 caretaker=request.user,
                 is_active=True
             )
@@ -646,7 +648,7 @@ class FilterAssignmentByCaretakerAPIView(APIView):
             }, status=status.HTTP_403_FORBIDDEN)
 
         assignments = own_assignments(request.user, Assignment.objects.filter(
-            caretaker_id=request.data.get("caretaker_id"),
+            caretaker_id=read_id(request.data, "caretaker_id"),
             is_active=True
         )).select_related("care_request", "caretaker")
 
@@ -728,7 +730,7 @@ class UpdateWorkStatusAPIView(APIView):
         with transaction.atomic():
             assignment = get_object_or_404(
                 Assignment.objects.select_for_update(),
-                id=request.data.get("assignment_id"),
+                id=read_id(request.data, "assignment_id"),
                 caretaker=request.user, is_active=True)
             if assignment.status != "ACCEPTED":
                 return Response({"success": False,

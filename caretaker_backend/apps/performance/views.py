@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 from decimal import Decimal
 
 from django.shortcuts import get_object_or_404
@@ -19,6 +19,8 @@ from .models import CaretakerPerformance
 from .serializers import CaretakerPerformanceSerializer
 
 
+from apps.common.dates import kolkata_date_range
+from apps.common.params import read_date, read_id
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -90,9 +92,9 @@ class GeneratePerformanceAPIView(APIView):
                 "message": "Only Admin can generate performance report."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        caretaker_id = request.data.get("caretaker_id")
-        period_start = request.data.get("period_start")
-        period_end = request.data.get("period_end")
+        caretaker_id = read_id(request.data, "caretaker_id")
+        period_start = read_date(request.data, "period_start")
+        period_end = read_date(request.data, "period_end")
 
         if not caretaker_id or not period_start or not period_end:
             return Response({
@@ -101,8 +103,8 @@ class GeneratePerformanceAPIView(APIView):
             }, status=status.HTTP_400_BAD_REQUEST)
 
         try:
-            start = date.fromisoformat(period_start)
-            end = date.fromisoformat(period_end)
+            start = period_start.date() if isinstance(period_start, datetime) else period_start
+            end = period_end.date() if isinstance(period_end, datetime) else period_end
         except (ValueError, TypeError):
             return Response({
                 "success": False,
@@ -127,9 +129,11 @@ class GeneratePerformanceAPIView(APIView):
                 "message": "This caretaker is not in your team."
             }, status=status.HTTP_403_FORBIDDEN)
 
+        range_start, range_end = kolkata_date_range(start, end)
         assignments = Assignment.objects.filter(
             caretaker=caretaker,
-            assigned_at__date__range=[start, end]
+            assigned_at__gte=range_start,
+            assigned_at__lt=range_end,
         )
 
         total_assignments = assignments.count()
@@ -158,7 +162,8 @@ class GeneratePerformanceAPIView(APIView):
             caretaker=caretaker,
             is_active=True,
             is_approved=True,
-            created_at__date__range=[start, end]
+            created_at__gte=range_start,
+            created_at__lt=range_end,
         )
 
         rating_summary = ratings.aggregate(
@@ -262,7 +267,7 @@ class PerformanceDetailAPIView(APIView):
 
     def get(self, request):
 
-        report_id = request.query_params.get("report_id")
+        report_id = read_id(request.query_params, "report_id")
 
         if not report_id:
             return Response({
@@ -303,7 +308,7 @@ class UpdatePerformanceAPIView(APIView):
                 "message": "Only Admin can update performance remarks."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        report_id = request.data.get("report_id")
+        report_id = read_id(request.data, "report_id")
 
         report = get_object_or_404(
             team_scope(request.user, CaretakerPerformance.objects.all()),
@@ -340,7 +345,7 @@ class DeletePerformanceAPIView(APIView):
                 "message": "Only Admin can delete performance report."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        report_id = request.data.get("report_id")
+        report_id = read_id(request.data, "report_id")
 
         report = get_object_or_404(
             team_scope(request.user, CaretakerPerformance.objects.all()),
@@ -399,8 +404,8 @@ class FilterPerformanceByDateAPIView(APIView):
                 "message": "Only Admin can filter performance."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        start_date = request.query_params.get("start_date")
-        end_date = request.query_params.get("end_date")
+        start_date = read_date(request.query_params, "start_date", required=False)
+        end_date = read_date(request.query_params, "end_date", required=False)
 
         reports = team_scope(request.user, CaretakerPerformance.objects.filter(is_active=True))
 
@@ -431,7 +436,7 @@ class CaretakerPerformanceAPIView(APIView):
                 "message": "Only Admin can view caretaker performance."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        caretaker_id = request.query_params.get("caretaker_id")
+        caretaker_id = read_id(request.query_params, "caretaker_id")
 
         if not caretaker_id:
             return Response({

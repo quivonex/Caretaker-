@@ -15,6 +15,7 @@ from .models import Rating
 from .serializers import RatingSerializer
 
 
+from apps.common.params import read_id
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -39,8 +40,8 @@ class CreateRatingAPIView(APIView):
                 "message": "Only Customer can submit rating."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        assignment_id = request.data.get("assignment_id")
-        rating_value = request.data.get("rating")
+        assignment_id = read_id(request.data, "assignment_id")
+        rating_value = read_id(request.data, "rating")
         review = request.data.get("review", "")
 
         if not assignment_id or rating_value is None:
@@ -159,7 +160,7 @@ class RatingDetailAPIView(APIView):
 
     def get(self, request):
 
-        rating_id = request.query_params.get("rating_id")
+        rating_id = read_id(request.query_params, "rating_id")
 
         if not rating_id:
             return Response({
@@ -205,7 +206,7 @@ class UpdateRatingAPIView(APIView):
 
     def post(self, request):
 
-        rating_id = request.data.get("rating_id")
+        rating_id = read_id(request.data, "rating_id")
 
         if not rating_id:
             return Response({
@@ -261,7 +262,7 @@ class DeleteRatingAPIView(APIView):
 
     def post(self, request):
 
-        rating_id = request.data.get("rating_id")
+        rating_id = read_id(request.data, "rating_id")
 
         rating_obj = get_object_or_404(
             own_ratings(request.user, Rating.objects.all()),
@@ -299,7 +300,7 @@ class ApproveRatingAPIView(APIView):
                 "message": "Only Admin can approve ratings."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        rating_id = request.data.get("rating_id")
+        rating_id = read_id(request.data, "rating_id")
         rating_obj = get_object_or_404(
             own_ratings(request.user, Rating.objects.all()),
             id=rating_id,
@@ -334,7 +335,7 @@ class RejectRatingAPIView(APIView):
                 "message": "Only Admin can reject ratings."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        rating_id = request.data.get("rating_id")
+        rating_id = read_id(request.data, "rating_id")
         rating_obj = get_object_or_404(
             own_ratings(request.user, Rating.objects.all()),
             id=rating_id,
@@ -394,7 +395,7 @@ class CaretakerRatingSummaryAPIView(APIView):
                 "message": "Only Admin can view rating summary."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        caretaker_id = request.query_params.get("caretaker_id")
+        caretaker_id = read_id(request.query_params, "caretaker_id")
 
         if not caretaker_id:
             return Response({

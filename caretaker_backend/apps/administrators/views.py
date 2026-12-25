@@ -10,6 +10,7 @@ from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
 
 from .models import AdministratorProfile, AdminRegionAssignment
+from apps.common.params import read_bool, read_id
 from .serializers import (
     CreateAdministratorSerializer,
     AdministratorListSerializer,
@@ -118,7 +119,7 @@ class CaretakerAdminDetailAPIView(SuperAdminOnlyAPIView):
         if not self.is_super_admin(request):
             return self.forbidden_response()
 
-        admin_id = request.data.get("admin_id")
+        admin_id = read_id(request.data, "admin_id")
 
         if not admin_id:
             return Response({
@@ -148,7 +149,7 @@ class UpdateCaretakerAdminAPIView(SuperAdminOnlyAPIView):
         if not self.is_super_admin(request):
             return self.forbidden_response()
 
-        admin_id = request.data.get("admin_id")
+        admin_id = read_id(request.data, "admin_id")
 
         if not admin_id:
             return Response({
@@ -209,7 +210,7 @@ class DeleteCaretakerAdminAPIView(SuperAdminOnlyAPIView):
         if not self.is_super_admin(request):
             return self.forbidden_response()
 
-        admin_id = request.data.get("admin_id")
+        admin_id = read_id(request.data, "admin_id")
 
         if not admin_id:
             return Response({
@@ -243,7 +244,7 @@ class AssignAdminRegionAPIView(SuperAdminOnlyAPIView):
         if not self.is_super_admin(request):
             return self.forbidden_response()
 
-        admin_id = request.data.get("admin_id")
+        admin_id = read_id(request.data, "admin_id")
 
         if not admin_id:
             return Response({
@@ -287,7 +288,7 @@ class UpdateAdminRegionAPIView(SuperAdminOnlyAPIView):
         if not self.is_super_admin(request):
             return self.forbidden_response()
 
-        assignment_id = request.data.get("assignment_id")
+        assignment_id = read_id(request.data, "assignment_id")
 
         if not assignment_id:
             return Response({
@@ -338,7 +339,7 @@ class MyAssignedRegionAPIView(APIView):
             )
 
         elif request.user.role == "SUPER_ADMIN":
-            admin_id = request.data.get("admin_id")
+            admin_id = read_id(request.data, "admin_id")
 
             if not admin_id:
                 return Response({
@@ -384,10 +385,10 @@ class FilterAdminsByLocationAPIView(SuperAdminOnlyAPIView):
         if not self.is_super_admin(request):
             return self.forbidden_response()
 
-        state_id = request.data.get("state")
-        district_id = request.data.get("district")
-        taluka_id = request.data.get("taluka")
-        village_id = request.data.get("village")
+        state_id = read_id(request.data, "state")
+        district_id = read_id(request.data, "district")
+        taluka_id = read_id(request.data, "taluka")
+        village_id = read_id(request.data, "village")
 
         assignments = AdminRegionAssignment.objects.filter(
             is_active=True
@@ -431,19 +432,13 @@ class ChangeCaretakerAdminStatusAPIView(SuperAdminOnlyAPIView):
         if not self.is_super_admin(request):
             return self.forbidden_response()
 
-        admin_id = request.data.get("admin_id")
-        is_active = request.data.get("is_active")
+        admin_id = read_id(request.data, "admin_id")
+        is_active = read_bool(request.data, "is_active")
 
         if admin_id is None or is_active is None:
             return Response({
                 "success": False,
                 "message": "admin_id and is_active are required."
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        if not isinstance(is_active, bool):
-            return Response({
-                "success": False,
-                "message": "is_active must be true or false."
             }, status=status.HTTP_400_BAD_REQUEST)
 
         profile = get_object_or_404(

@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models.deletion import ProtectedError
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -9,6 +10,7 @@ from .models import CustomerAddress
 from .serializers import CustomerAddressSerializer
 
 
+from apps.common.params import read_id
 # ==========================================================
 # CUSTOMER APP PERMISSION
 # For: Customer Mobile App
@@ -133,7 +135,7 @@ class CustomerAddressDetailAPIView(CustomerOnlyAPIView):
         if permission_error:
             return permission_error
 
-        address_id = request.data.get("address_id")
+        address_id = read_id(request.data, "address_id")
 
         if not address_id:
             return Response({
@@ -178,7 +180,7 @@ class UpdateCustomerAddressAPIView(CustomerOnlyAPIView):
         if permission_error:
             return permission_error
 
-        address_id = request.data.get("address_id")
+        address_id = read_id(request.data, "address_id")
 
         if not address_id:
             return Response({
@@ -252,7 +254,7 @@ class DeleteCustomerAddressAPIView(CustomerOnlyAPIView):
         if permission_error:
             return permission_error
 
-        address_id = request.data.get("address_id")
+        address_id = read_id(request.data, "address_id")
 
         if not address_id:
             return Response({
@@ -272,7 +274,13 @@ class DeleteCustomerAddressAPIView(CustomerOnlyAPIView):
                 "message": "Address not found."
             }, status=status.HTTP_404_NOT_FOUND)
 
-        address.delete()
+        try:
+            address.delete()
+        except ProtectedError:
+            return Response({
+                "success": False,
+                "message": "This address is used in a booking and cannot be deleted."
+            }, status=status.HTTP_400_BAD_REQUEST)
 
         return Response({
             "success": True,
@@ -296,7 +304,7 @@ class SetDefaultCustomerAddressAPIView(CustomerOnlyAPIView):
         if permission_error:
             return permission_error
 
-        address_id = request.data.get("address_id")
+        address_id = read_id(request.data, "address_id")
 
         if not address_id:
             return Response({

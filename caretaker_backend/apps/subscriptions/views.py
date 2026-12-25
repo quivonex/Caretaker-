@@ -10,6 +10,7 @@ from rest_framework import status
 from django.utils import timezone
 from datetime import timedelta
 from .models import SubscriptionPlan, CustomerSubscription
+from apps.common.params import read_bool, read_id
 from .serializers import (
     SubscriptionPlanSerializer,
     CustomerSubscriptionSerializer,
@@ -73,7 +74,7 @@ class UpdateSubscriptionPlanAPIView(APIView):
                 "message": "Only Admin can update subscription plans."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        plan_id = request.data.get("plan_id")
+        plan_id = read_id(request.data, "plan_id")
 
         if not plan_id:
             return Response({
@@ -115,7 +116,7 @@ class DeleteSubscriptionPlanAPIView(APIView):
                 "message": "Only Admin can deactivate subscription plans."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        plan_id = request.data.get("plan_id")
+        plan_id = read_id(request.data, "plan_id")
 
         if not plan_id:
             return Response({
@@ -144,7 +145,7 @@ class CreateCustomerSubscriptionAPIView(APIView):
                 "message": "Only Customer can subscribe to a plan."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        plan_id = request.data.get("plan")
+        plan_id = read_id(request.data, "plan")
 
         if not plan_id:
             return Response({
@@ -194,7 +195,7 @@ class CreateCustomerSubscriptionAPIView(APIView):
                 start_date=start_date,
                 end_date=start_date + timedelta(days=plan.duration_days - 1),
                 status="PENDING",
-                auto_renew=request.data.get("auto_renew", False),
+                auto_renew=read_bool(request.data, "auto_renew", required=False) or False,
                 notes=request.data.get("notes")
             )
 
@@ -258,7 +259,7 @@ class SubscriptionDetailAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        subscription_id = request.data.get("subscription_id")
+        subscription_id = read_id(request.data, "subscription_id")
 
         if not subscription_id:
             return Response({
@@ -295,7 +296,7 @@ class CancelSubscriptionAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        subscription_id = request.data.get("subscription_id")
+        subscription_id = read_id(request.data, "subscription_id")
 
         if not subscription_id:
             return Response({

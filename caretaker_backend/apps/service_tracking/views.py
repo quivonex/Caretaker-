@@ -18,6 +18,7 @@ from .models import ServiceTracking
 from .serializers import ServiceTrackingSerializer
 
 
+from apps.common.params import read_id
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -45,7 +46,7 @@ class StartServiceAPIView(APIView):
                 "message": "Only Caretaker can start service."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        assignment_id = request.data.get("assignment_id")
+        assignment_id = read_id(request.data, "assignment_id")
 
         if not assignment_id:
             return Response({
@@ -185,7 +186,7 @@ class ServiceTrackingDetailAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        tracking_id = request.data.get("tracking_id")
+        tracking_id = read_id(request.data, "tracking_id")
 
         if not tracking_id:
             return Response({
@@ -223,7 +224,7 @@ class UpdateServiceTrackingAPIView(APIView):
                 "message": "Only Admin can update service tracking."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        tracking_id = request.data.get("tracking_id")
+        tracking_id = read_id(request.data, "tracking_id")
 
         if not tracking_id:
             return Response({
@@ -280,7 +281,7 @@ class CompleteServiceAPIView(APIView):
                 "message": "Only Caretaker can complete service."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        tracking_id = request.data.get("tracking_id")
+        tracking_id = read_id(request.data, "tracking_id")
 
         if not tracking_id:
             return Response({
@@ -426,7 +427,7 @@ class CancelServiceTrackingAPIView(APIView):
                 "message": "Only Admin can cancel service tracking."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        tracking_id = request.data.get("tracking_id")
+        tracking_id = read_id(request.data, "tracking_id")
 
         if not tracking_id:
             return Response({
@@ -543,7 +544,7 @@ class DeleteServiceTrackingAPIView(APIView):
                 "message": "Only Admin can delete service tracking."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        tracking_id = request.data.get("tracking_id")
+        tracking_id = read_id(request.data, "tracking_id")
 
         if not tracking_id:
             return Response({

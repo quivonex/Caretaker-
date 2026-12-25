@@ -9,6 +9,7 @@ from .models import CaretakerAvailability
 from .serializers import CaretakerAvailabilitySerializer
 
 
+from apps.common.params import read_bool, read_id
 def own_availability(user, queryset):
     if user.role != "CARETAKER_ADMIN":
         return queryset
@@ -101,7 +102,7 @@ class UpdateAvailabilityAPIView(APIView):
                 "message": "Only Caretaker can update own availability."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        availability_id = request.data.get("availability_id")
+        availability_id = read_id(request.data, "availability_id")
 
         if not availability_id:
             return Response({
@@ -147,7 +148,7 @@ class DeleteAvailabilityAPIView(APIView):
                 "message": "Only Caretaker can delete own availability."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        availability_id = request.data.get("availability_id")
+        availability_id = read_id(request.data, "availability_id")
 
         if not availability_id:
             return Response({
@@ -180,19 +181,13 @@ class ChangeAvailabilityStatusAPIView(APIView):
                 "message": "Only Caretaker can change own availability status."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        availability_id = request.data.get("availability_id")
-        is_available = request.data.get("is_available")
+        availability_id = read_id(request.data, "availability_id")
+        is_available = read_bool(request.data, "is_available")
 
         if not availability_id:
             return Response({
                 "success": False,
                 "message": "availability_id is required."
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        if not isinstance(is_available, bool):
-            return Response({
-                "success": False,
-                "message": "is_available must be true or false."
             }, status=status.HTTP_400_BAD_REQUEST)
 
         availability = get_object_or_404(
@@ -222,7 +217,7 @@ class FilterAvailabilityByCaretakerAPIView(APIView):
                 "message": "Only Admin can filter availability by caretaker."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        caretaker_id = request.data.get("caretaker_id")
+        caretaker_id = read_id(request.data, "caretaker_id")
 
         if not caretaker_id:
             return Response({

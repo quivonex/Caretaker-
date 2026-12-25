@@ -1,3 +1,4 @@
+from apps.common.params import read_decimal, read_id, read_ids, read_text
 """Caretaker payouts: caretaker sees pending / paid; admin pays."""
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
@@ -171,7 +172,7 @@ class AllPayoutsAPIView(APIView):
             qs = qs.filter(caretaker_id__in=team_user_ids(request.user))
         if request.data.get("status"):
             qs = qs.filter(status=str(request.data["status"]).upper())
-        if request.data.get("caretaker_id"):
+        if read_id(request.data, "caretaker_id", required=False):
             qs = qs.filter(caretaker_id=request.data["caretaker_id"])
         return Response({
             "success": True,
@@ -188,19 +189,17 @@ class CreatePayoutAPIView(APIView):
         if request.user.role not in ADMIN_ROLES:
             return _fail("Only Admin can add payouts.", status.HTTP_403_FORBIDDEN)
         from apps.accounts.models import User
-        caretaker = get_object_or_404(User, id=request.data.get("caretaker_id"), role="CARETAKER")
+        caretaker = get_object_or_404(User, id=read_id(request.data, "caretaker_id"), role="CARETAKER")
         from .team import in_team
         if not in_team(request.user, caretaker.id):
             return _fail("This caretaker is not in your team.", status.HTTP_403_FORBIDDEN)
-        try:
-            amount = Decimal(str(request.data.get("amount")))
-        except (InvalidOperation, TypeError):
-            return _fail("Valid amount is required.")
+        amount = read_decimal(request.data, "amount")
         if amount <= 0:
             return _fail("Amount must be greater than zero.")
         payout = CaretakerPayout.objects.create(
             caretaker=caretaker, amount=amount,
-            description=request.data.get("description", "") or "Payout",
+            description=read_text(request.data, "description", required=False,
+                                  max_length=255) or "Payout",
         )
         return Response({"success": True, "message": "Payout added.",
                          "data": CaretakerPayoutSerializer(payout, context={"request": request}).data},
@@ -217,17 +216,14 @@ class UpdatePayoutAPIView(APIView):
         with transaction.atomic():
             payout = get_object_or_404(
                 CaretakerPayout.objects.select_for_update(),
-                id=request.data.get("payout_id"))
+                id=read_id(request.data, "payout_id"))
             from .team import in_team
             if not in_team(request.user, payout.caretaker_id):
                 return _fail("This caretaker is not in your team.", status.HTTP_403_FORBIDDEN)
             if payout.status == "PAID":
                 return _fail("This payout is already paid.")
             if request.data.get("amount") not in (None, ""):
-                try:
-                    payout.amount = Decimal(str(request.data["amount"]))
-                except InvalidOperation:
-                    return _fail("Invalid amount.")
+                payout.amount = read_decimal(request.data, "amount")
                 if payout.amount <= 0:
                     return _fail("Amount must be greater than zero.")
             new_status = str(request.data.get("status") or payout.status).upper()
@@ -236,7 +232,8 @@ class UpdatePayoutAPIView(APIView):
             if new_status == "PAID" and payout.status != "PENDING":
                 return _fail("PAID is allowed only from PENDING.")
             if new_status == "PAID":
-                ref = (request.data.get("payment_reference") or "").strip()
+                ref = read_text(request.data, "payment_reference",
+                                required=False, max_length=150)
                 if not ref:
                     return _fail("payment_reference (UTR / transaction id) is required.")
                 payout.payment_reference = ref
@@ -278,9 +275,9 @@ class RequestPayoutAPIView(APIView):
         if request.user.role != "CARETAKER":
             return _fail("Only Caretaker can request payment.", status.HTTP_403_FORBIDDEN)
         qs = CaretakerPayout.objects.filter(caretaker=request.user, status="PENDING")
-        ids = request.data.get("payout_ids")
+        ids = read_ids(request.data, "payout_ids", required=False)
         if ids:
-            qs = qs.filter(id__in=ids if isinstance(ids, list) else [ids])
+            qs = qs.filter(id__in=ids)
         rows = list(qs)
         if not rows:
             return _fail("There is no pending payment to request.")
@@ -376,7 +373,7 @@ class RazorpayXPayAPIView(APIView):
     def post(self, request):
         if request.user.role not in ADMIN_ROLES:
             return _fail("Only Admin can pay.", status.HTTP_403_FORBIDDEN)
-        payout = get_object_or_404(CaretakerPayout, id=request.data.get("payout_id"))
+        payout = get_object_or_404(CaretakerPayout, id=read_id(request.data, "payout_id"))
         from .team import in_team
         if not in_team(request.user, payout.caretaker_id):
             return _fail("This caretaker is not in your team.", status.HTTP_403_FORBIDDEN)
@@ -438,7 +435,7 @@ class RazorpayXStatusAPIView(APIView):
     def post(self, request):
         if request.user.role not in ADMIN_ROLES:
             return _fail("Only Admin.", status.HTTP_403_FORBIDDEN)
-        payout = get_object_or_404(CaretakerPayout, id=request.data.get("payout_id"))
+        payout = get_object_or_404(CaretakerPayout, id=read_id(request.data, "payout_id"))
         if not payout.razorpay_payout_id:
             return _fail("This payment was not sent with RazorpayX.")
         if payout.status == "PAID":

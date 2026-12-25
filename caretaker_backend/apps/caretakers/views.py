@@ -13,7 +13,7 @@ from .serializers import (
     CaretakerProfileSerializer,
     CreateCaretakerAccountSerializer,
 )
-from apps.common.params import copy_request_data
+from apps.common.params import copy_request_data, read_id
 
 User = get_user_model()
 
@@ -268,7 +268,7 @@ class CaretakerDetailAPIView(CaretakerBaseAPIView):
             return self.denied()
 
         profile = self.scoped(request, CaretakerProfile.objects.filter(
-            id=request.data.get("caretaker_id"),
+            id=read_id(request.data, "caretaker_id"),
             is_active=True
         )).first()
 
@@ -288,7 +288,7 @@ class UpdateCaretakerAPIView(CaretakerBaseAPIView):
             return self.denied()
 
         profile = self.scoped(request, CaretakerProfile.objects.filter(
-            id=request.data.get("caretaker_id")
+            id=read_id(request.data, "caretaker_id")
         )).first()
 
         if not profile:
@@ -321,7 +321,7 @@ class DeleteCaretakerAPIView(CaretakerBaseAPIView):
             return self.denied()
 
         profile = self.scoped(request, CaretakerProfile.objects.filter(
-            id=request.data.get("caretaker_id")
+            id=read_id(request.data, "caretaker_id")
         )).first()
 
         if not profile:
@@ -489,10 +489,10 @@ class CaretakerLocationFilterAPIView(CaretakerBaseAPIView):
             request, CaretakerProfile.objects.filter(is_active=True)
         )
 
-        state_id = request.data.get("state_id")
-        district_id = request.data.get("district_id")
-        taluka_id = request.data.get("taluka_id")
-        village_id = request.data.get("village_id")
+        state_id = read_id(request.data, "state_id")
+        district_id = read_id(request.data, "district_id")
+        taluka_id = read_id(request.data, "taluka_id")
+        village_id = read_id(request.data, "village_id")
 
         if state_id:
             queryset = queryset.filter(state_id=state_id)
@@ -517,7 +517,7 @@ class CaretakerVerificationAPIView(CaretakerBaseAPIView):
             return self.denied()
 
         profile = self.scoped(request, CaretakerProfile.objects.filter(
-            id=request.data.get("caretaker_id")
+            id=read_id(request.data, "caretaker_id")
         )).first()
 
         if not profile:

@@ -7,6 +7,7 @@ from django.shortcuts import get_object_or_404
 from apps.care_requests.models import CareRequest
 from apps.equipment.models import EquipmentRequest
 from apps.subscriptions.models import CustomerSubscription
+from apps.common.params import read_id
 
 
 class PaymentTargetError(Exception):
@@ -41,9 +42,9 @@ def equipment_amount(eq):
 def resolve_target(user, data):
     """Returns (fields_for_Payment, amount, description)."""
     ids = {
-        "care_request": data.get("care_request_id"),
-        "subscription": data.get("subscription_id"),
-        "equipment_request": data.get("equipment_request_id"),
+        "care_request": read_id(data, "care_request_id", required=False),
+        "subscription": read_id(data, "subscription_id", required=False),
+        "equipment_request": read_id(data, "equipment_request_id", required=False),
     }
     given = [k for k, v in ids.items() if v]
     if len(given) != 1:

@@ -1,5 +1,4 @@
 from django.db.models import Count
-from django.utils.dateparse import parse_date
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -10,6 +9,8 @@ from .models import AuditLog
 from .serializers import AuditLogSerializer
 
 
+from apps.common.dates import kolkata_day_bounds
+from apps.common.params import read_date, read_id
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -113,7 +114,7 @@ class AuditLogDetailAPIView(APIView):
 
     def post(self, request):
 
-        log_id = request.data.get("log_id")
+        log_id = read_id(request.data, "log_id")
 
         if not log_id:
             return Response({
@@ -205,26 +206,8 @@ class FilterAuditLogsByDateAPIView(APIView):
 
     def post(self, request):
 
-        date_from = request.data.get("date_from")
-        date_to = request.data.get("date_to")
-
-        if date_from:
-            date_from = parse_date(str(date_from))
-
-            if not date_from:
-                return Response({
-                    "success": False,
-                    "message": "Invalid date_from. Use YYYY-MM-DD."
-                }, status=status.HTTP_400_BAD_REQUEST)
-
-        if date_to:
-            date_to = parse_date(str(date_to))
-
-            if not date_to:
-                return Response({
-                    "success": False,
-                    "message": "Invalid date_to. Use YYYY-MM-DD."
-                }, status=status.HTTP_400_BAD_REQUEST)
+        date_from = read_date(request.data, "date_from", required=False)
+        date_to = read_date(request.data, "date_to", required=False)
 
         if date_from and date_to and date_from > date_to:
             return Response({
@@ -235,10 +218,12 @@ class FilterAuditLogsByDateAPIView(APIView):
         logs = own_logs(request.user, AuditLog.objects.all())
 
         if date_from:
-            logs = logs.filter(created_at__date__gte=date_from)
+            start, _ = kolkata_day_bounds(date_from)
+            logs = logs.filter(created_at__gte=start)
 
         if date_to:
-            logs = logs.filter(created_at__date__lte=date_to)
+            _, end = kolkata_day_bounds(date_to)
+            logs = logs.filter(created_at__lt=end)
 
         if not is_admin(request.user):
             logs = logs.filter(user=request.user)
@@ -262,7 +247,7 @@ class FilterAuditLogsByUserAPIView(APIView):
                 "message": "Only Admin can filter logs by user."
             }, status=status.HTTP_403_FORBIDDEN)
 
-        user_id = request.data.get("user_id")
+        user_id = read_id(request.data, "user_id")
 
         if not user_id:
             return Response({
@@ -313,10 +298,12 @@ class AuditLogsDashboardAPIView(APIView):
             "data": {
                 "total_logs": logs.count(),
                 "today_logs": logs.filter(
-                    created_at__date=__import__(
-                        "django.utils.timezone",
-                        fromlist=["localdate"]
-                    ).localdate()
+                    created_at__gte=kolkata_day_bounds(
+                        __import__("django.utils.timezone", fromlist=["localdate"]).localdate()
+                    )[0],
+                    created_at__lt=kolkata_day_bounds(
+                        __import__("django.utils.timezone", fromlist=["localdate"]).localdate()
+                    )[1],
                 ).count(),
                 "action_wise_count": action_counts,
                 "module_wise_count": module_counts

@@ -5,6 +5,8 @@
 # ==========================================================
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
+
+from apps.common.params import read_text
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
@@ -17,8 +19,10 @@ class RegisterDeviceAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        token = (request.data.get("token") or "").strip()
-        platform = (request.data.get("platform") or "ANDROID").upper()
+        token = read_text(request.data, "token", max_length=500)
+        platform = read_text(request.data, "platform", required=False,
+                             max_length=10) or "ANDROID"
+        platform = platform.upper()
 
         if not token:
             return Response({
@@ -56,7 +60,7 @@ class UnregisterDeviceAPIView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        token = (request.data.get("token") or "").strip()
+        token = read_text(request.data, "token", max_length=500)
         if not token:
             return Response({
                 "success": False, "message": "token is required."

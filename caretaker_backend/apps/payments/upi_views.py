@@ -19,6 +19,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.care_requests.models import CareRequest
+from apps.common.params import read_decimal, read_id, read_text
 from apps.equipment.models import EquipmentRequest
 
 from .models import Payment
@@ -39,8 +40,10 @@ class TargetError(Exception):
 
 def resolve_upi_target(user, params, lock=False):
     """Returns (payment_fields, payee_user, amount_due, label)."""
-    cr_id = params.get("care_request_id") or params.get("care_request")
-    eq_id = params.get("equipment_request_id") or params.get("equipment_request")
+    cr_id = (read_id(params, "care_request_id", required=False)
+             or read_id(params, "care_request", required=False))
+    eq_id = (read_id(params, "equipment_request_id", required=False)
+             or read_id(params, "equipment_request", required=False))
     if bool(cr_id) == bool(eq_id):
         raise TargetError("Send care_request_id or equipment_request_id.")
     if cr_id:
@@ -110,7 +113,7 @@ class SubmitUpiPaymentAPIView(APIView):
             with transaction.atomic():
                 target, payee, amount_total, _ = resolve_upi_target(
                     request.user, request.data, lock=True)
-                utr = str(request.data.get("utr_number") or "").strip()
+                utr = read_text(request.data, "utr_number", max_length=30)
                 if not (utr.isalnum() and 6 <= len(utr) <= 30):
                     return _fail("Enter the UTR / UPI reference number from your UPI app.")
                 if Payment.objects.filter(utr_key=utr.upper()).exclude(
@@ -124,11 +127,10 @@ class SubmitUpiPaymentAPIView(APIView):
                     return _fail("Nothing is due. Wait for the admin to confirm your earlier payment."
                                  if Decimal(info["amount_pending_verification"]) > 0
                                  else "This has already been paid.")
-                raw = request.data.get("amount")
-                try:
-                    amount = Decimal(str(raw)) if raw not in (None, "") else balance
-                except InvalidOperation:
-                    return _fail("Invalid amount.")
+                amount = read_decimal(request.data, "amount", required=False,
+                                      max_digits=10, decimal_places=2)
+                if amount is None:
+                    amount = balance
                 if amount <= 0 or amount > balance:
                     return _fail(f"Amount must be between 1 and {balance}.")
 
