@@ -91,7 +91,8 @@ class CaretakerProfile(models.Model):
     upi_qr = models.ImageField(upload_to="caretakers/upi_qr/", null=True, blank=True)
 
     # Identity and background checks.
-    aadhaar_number = models.CharField(max_length=12, blank=True)
+    aadhaar_number = models.CharField(
+        max_length=12, blank=True, null=True, unique=True)
     # Police "non-criminal" (character) certificate.
     police_certificate = models.FileField(
         upload_to="caretakers/police_certificate/", null=True, blank=True)

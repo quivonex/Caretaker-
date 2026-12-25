@@ -11,6 +11,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from .models import AdministratorProfile, AdminRegionAssignment
 from apps.common.params import read_bool, read_id
+from apps.common.conflicts import check_last_updated
 from .serializers import (
     CreateAdministratorSerializer,
     AdministratorListSerializer,
@@ -77,6 +78,9 @@ class CreateCaretakerAdminAPIView(SuperAdminOnlyAPIView):
             designation=data.get("designation", "Caretaker Admin"),
             joining_date=data.get("joining_date")
         )
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "CREATE", "ADMINISTRATORS", profile,
+                   "Caretaker admin created.")
 
         return Response({
             "success": True,
@@ -162,6 +166,12 @@ class UpdateCaretakerAdminAPIView(SuperAdminOnlyAPIView):
             pk=admin_id
         )
 
+        if not check_last_updated(request, profile):
+            return Response({
+                "success": False,
+                "message": "Someone else changed this record. Please open it again."
+            }, status=status.HTTP_409_CONFLICT)
+
         serializer = UpdateAdministratorSerializer(
             data=request.data,
             partial=True,
@@ -192,6 +202,9 @@ class UpdateCaretakerAdminAPIView(SuperAdminOnlyAPIView):
                 setattr(profile, field, data[field])
 
         profile.save()
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "UPDATE", "ADMINISTRATORS", profile,
+                   "Caretaker admin updated.")
 
         return Response({
             "success": True,
@@ -228,6 +241,9 @@ class DeleteCaretakerAdminAPIView(SuperAdminOnlyAPIView):
 
         profile.user.is_active = False
         profile.user.save(update_fields=["is_active"])
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "DELETE", "ADMINISTRATORS", profile,
+                   "Caretaker admin deactivated.")
 
         return Response({
             "success": True,

@@ -14,6 +14,7 @@ from .serializers import NotificationSerializer
 
 
 from apps.common.params import read_id, read_text
+from apps.common.pagination import paginate
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -126,14 +127,17 @@ class MyNotificationsAPIView(APIView):
 
     def get(self, request):
 
-        notifications = Notification.objects.filter(
+        notifications = Notification.objects.select_related(
+            "recipient", "sent_by",
+        ).filter(
             recipient=request.user,
             is_active=True
         )
+        notifications, total = paginate(request, notifications)
 
         return Response({
             "success": True,
-            "count": notifications.count(),
+            "count": total,
             "unread_count": notifications.filter(
                 is_read=False
             ).count(),

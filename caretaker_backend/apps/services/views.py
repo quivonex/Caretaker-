@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from .models import ServiceCategory, CareService
 from apps.common.params import read_id
+from apps.common.conflicts import check_last_updated
 from .serializers import (
     ServiceCategorySerializer,
     CareServiceSerializer,
@@ -82,6 +83,9 @@ class CreateServiceCategoryAPIView(SuperAdminAPIView):
         if serializer.is_valid():
 
             category = serializer.save(created_by=request.user)
+            from apps.audit_logs.helpers import log_action
+            log_action(request, "CREATE", "SERVICES", category,
+                       "Service category created.")
 
             return Response({
                 "success": True,
@@ -148,6 +152,9 @@ class CreateCareServiceAPIView(SuperAdminAPIView):
         if serializer.is_valid():
 
             service = serializer.save(created_by=request.user)
+            from apps.audit_logs.helpers import log_action
+            log_action(request, "CREATE", "SERVICES", service,
+                       "Care service created.")
 
             return Response({
                 "success": True,
@@ -275,6 +282,12 @@ class UpdateCareServiceAPIView(SuperAdminAPIView):
                 "message": "Service not found."
             }, status=status.HTTP_404_NOT_FOUND)
 
+        if not check_last_updated(request, service):
+            return Response({
+            "success": False,
+            "message": "Someone else changed this record. Please open it again."
+            }, status=status.HTTP_409_CONFLICT)
+
         data = request.data.copy()
         data.pop("service_id", None)
 
@@ -288,6 +301,9 @@ class UpdateCareServiceAPIView(SuperAdminAPIView):
 
             try:
                 updated_service = serializer.save()
+                from apps.audit_logs.helpers import log_action
+                log_action(request, "UPDATE", "SERVICES", updated_service,
+                           "Care service updated.")
 
                 return Response({
                     "success": True,
@@ -345,6 +361,9 @@ class DeleteCareServiceAPIView(SuperAdminAPIView):
 
         service.is_active = False
         service.save(update_fields=["is_active", "updated_at"])
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "DELETE", "SERVICES", service,
+                   "Care service deactivated.")
 
         return Response({
             "success": True,

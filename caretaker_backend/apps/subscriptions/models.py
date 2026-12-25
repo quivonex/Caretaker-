@@ -51,7 +51,7 @@ class CustomerSubscription(models.Model):
 
     customer = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="subscriptions",
         limit_choices_to={"role": "CUSTOMER"}
     )

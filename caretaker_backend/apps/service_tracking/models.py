@@ -14,13 +14,13 @@ class ServiceTracking(models.Model):
     # One row per day: a booking can run for several days.
     assignment = models.ForeignKey(
         "assignments.Assignment",
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="service_tracking"
     )
 
     caretaker = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="service_tracking_records",
         limit_choices_to={"role": "CARETAKER"}
     )

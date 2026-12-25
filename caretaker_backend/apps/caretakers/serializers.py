@@ -162,6 +162,8 @@ class CaretakerProfileSerializer(serializers.ModelSerializer):
 
     def validate_aadhaar_number(self, value):
         value = (value or "").replace(" ", "").replace("-", "")
+        if not value:
+            return None
         if value and not (value.isdigit() and len(value) == 12):
             raise serializers.ValidationError("Aadhaar number must be 12 digits.")
         if value and CaretakerProfile.objects.filter(aadhaar_number=value).exclude(

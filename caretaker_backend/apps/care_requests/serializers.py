@@ -104,8 +104,11 @@ class CareRequestSerializer(serializers.ModelSerializer):
         work status."""
         from apps.assignments.serializers import caretaker_card
         rows = []
-        for a in obj.assignments.filter(is_active=True).select_related(
-                "caretaker", "caretaker__caretaker_profile"):
+        assignments = getattr(obj, "_active_assignments", None)
+        if assignments is None:
+            assignments = obj.assignments.filter(is_active=True).select_related(
+                "caretaker", "caretaker__caretaker_profile")
+        for a in assignments:
             row = {
                 "assignment_id": a.id,
                 "caretaker_id": a.caretaker_id,

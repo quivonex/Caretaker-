@@ -1,4 +1,5 @@
 from apps.common.params import read_decimal, read_id, read_ids, read_text
+from apps.common.pagination import paginate
 """Caretaker payouts: caretaker sees pending / paid; admin pays."""
 from datetime import timedelta
 from decimal import Decimal, InvalidOperation
@@ -166,7 +167,11 @@ class AllPayoutsAPIView(APIView):
     def post(self, request):
         if request.user.role not in ADMIN_ROLES:
             return _fail("Only Admin can view payouts.", status.HTTP_403_FORBIDDEN)
-        qs = CaretakerPayout.objects.select_related("caretaker")
+        qs = CaretakerPayout.objects.select_related(
+            "caretaker", "caretaker__caretaker_profile",
+            "assignment", "assignment__care_request",
+            "assignment__care_request__patient",
+        )
         if request.user.role == "CARETAKER_ADMIN":
             from .team import team_user_ids
             qs = qs.filter(caretaker_id__in=team_user_ids(request.user))
@@ -174,9 +179,12 @@ class AllPayoutsAPIView(APIView):
             qs = qs.filter(status=str(request.data["status"]).upper())
         if read_id(request.data, "caretaker_id", required=False):
             qs = qs.filter(caretaker_id=request.data["caretaker_id"])
+        totals = summary(qs)
+        qs, total = paginate(request, qs)
         return Response({
             "success": True,
-            "summary": summary(qs),
+            "count": total,
+            "summary": totals,
             "data": CaretakerPayoutSerializer(qs, many=True, context={"request": request}).data,
         })
 
@@ -243,6 +251,9 @@ class UpdatePayoutAPIView(APIView):
                 payout.paid_by = request.user
             payout.status = new_status
             payout.save()
+            from apps.audit_logs.helpers import log_action
+            log_action(request, "UPDATE", "PAYMENTS", payout,
+                       "Payout updated.")
         if new_status == "PAID":
             notify_paid(payout)
         return Response({"success": True, "message": "Payout updated.",

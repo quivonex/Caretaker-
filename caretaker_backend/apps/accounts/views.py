@@ -144,6 +144,8 @@ class CustomerLoginAPIView(APIView):
             )
 
         refresh = RefreshToken.for_user(user)
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "LOGIN", "ACCOUNTS", user, "Signed in.")
 
         return Response(
             {
@@ -601,6 +603,9 @@ class ResetPasswordAPIView(APIView):
             if used:
                 user.set_password(new_password)
                 user.save(update_fields=["password"])
+                from apps.audit_logs.helpers import log_action
+                log_action(request, "UPDATE", "ACCOUNTS", user,
+                           "Password changed.")
                 EmailOTP.objects.filter(
                     email__iexact=email,
                     purpose=EmailOTP.Purpose.PASSWORD_RESET
@@ -658,6 +663,9 @@ class ChangePasswordAPIView(APIView):
             user = request.user
             user.set_password(serializer.validated_data["new_password"])
             user.save(update_fields=["password"])
+            from apps.audit_logs.helpers import log_action
+            log_action(request, "UPDATE", "ACCOUNTS", user,
+                       "Password changed.")
 
             return Response({
                 "success": True,
@@ -802,6 +810,8 @@ class LoginOTPVerifyAPIView(APIView):
             user.is_verified = True
             user.save(update_fields=["is_verified"])
         refresh = RefreshToken.for_user(user)
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "LOGIN", "ACCOUNTS", user, "Signed in with OTP.")
         return Response({
             "success": True,
             "message": "Login successful.",
@@ -832,8 +842,17 @@ class LogoutAPIView(APIView):
         if not refresh:
             return Response({"success": False, "message": "refresh is required."},
                             status=status.HTTP_400_BAD_REQUEST)
+        token = None
         try:
-            RefreshToken(str(refresh)).blacklist()
+            token = RefreshToken(str(refresh))
+            token.blacklist()
         except TokenError:
             pass  # Expired or already signed out: nothing left to end.
+        if token is not None:
+            from apps.accounts.models import User
+            from apps.audit_logs.helpers import log_action
+            user = User.objects.filter(id=token.get("user_id")).first()
+            if user:
+                log_action(request, "LOGOUT", "ACCOUNTS", user,
+                           "Signed out.")
         return Response({"success": True, "message": "Logged out successfully."})

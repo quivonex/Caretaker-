@@ -15,6 +15,9 @@ caretaker_backend/firebase-service-account.json
 # Database
 *.sqlite3
 
+# Uploaded media
+caretaker_backend/media/
+
 # IDE
 .idea/
 .vscode/

@@ -2,7 +2,7 @@
 
 A caretaker admin works only with the caretakers they registered
 (CaretakerProfile.created_by). A super admin sees everybody."""
-from django.db.models import Q
+from django.db.models import Avg, Q
 
 from .models import CaretakerProfile
 
@@ -60,6 +60,8 @@ from rest_framework.permissions import IsAuthenticated  # noqa: E402
 from rest_framework.response import Response  # noqa: E402
 from rest_framework.views import APIView  # noqa: E402
 
+from apps.common.pagination import paginate
+
 
 class MyTeamAPIView(APIView):
     """Caretaker admin: every caretaker registered under them, with
@@ -78,30 +80,58 @@ class MyTeamAPIView(APIView):
         from .serializers import CaretakerProfileSerializer
 
         today = timezone.localdate()
+        profiles, total = paginate(request, team_profiles(request.user).filter(
+            is_active=True))
+        profiles = list(profiles)
+        ids = [p.user_id for p in profiles]
+
+        from collections import defaultdict
+        assignments_by_user = defaultdict(list)
+        for a in Assignment.objects.filter(
+            caretaker_id__in=ids, is_active=True
+        ).select_related("care_request", "care_request__patient"):
+            assignments_by_user[a.caretaker_id].append(a)
+
+        payouts_by_user = defaultdict(list)
+        for payout in CaretakerPayout.objects.filter(caretaker_id__in=ids):
+            payouts_by_user[payout.caretaker_id].append(payout)
+
+        attendance_by_user = defaultdict(list)
+        for row in Attendance.objects.filter(caretaker_id__in=ids):
+            attendance_by_user[row.caretaker_id].append(row)
+
+        rating_totals = {
+            row["caretaker_id"]: (row["avg"], row["count"])
+            for row in Rating.objects.filter(
+                caretaker_id__in=ids, is_active=True, is_approved=True
+            ).values("caretaker_id").annotate(
+                avg=Avg("rating"), count=Count("id"))
+        }
+
         rows = []
-        for p in team_profiles(request.user).filter(is_active=True):
+        for p in profiles:
             uid = p.user_id
-            jobs = Assignment.objects.filter(caretaker_id=uid, is_active=True)
-            current = jobs.filter(status="ACCEPTED").select_related(
-                "care_request__patient").first()
-            pay = CaretakerPayout.objects.filter(caretaker_id=uid)
+            jobs = assignments_by_user[uid]
+            current = next((a for a in jobs if a.status == "ACCEPTED"), None)
+            pay = payouts_by_user[uid]
+            attendance = attendance_by_user[uid]
+            rating = rating_totals.get(uid)
             data = CaretakerProfileSerializer(p, context={"request": request}).data
             data["stats"] = {
-                "new_jobs": jobs.filter(status="ASSIGNED").count(),
-                "active_jobs": jobs.filter(status="ACCEPTED").count(),
-                "completed_jobs": jobs.filter(status="COMPLETED").count(),
-                "present_days": Attendance.objects.filter(
-                    caretaker_id=uid, status="PRESENT").count(),
-                "checked_in_today": Attendance.objects.filter(
-                    caretaker_id=uid, attendance_date=today,
-                    check_in__isnull=False).exists(),
-                "avg_rating": round(Rating.objects.filter(
-                    caretaker_id=uid, is_active=True, is_approved=True
-                ).aggregate(a=Avg("rating"))["a"] or 0, 1),
-                "payout_pending": str(pay.filter(status="PENDING").aggregate(
-                    s=Sum("amount"))["s"] or Decimal("0.00")),
-                "payout_paid": str(pay.filter(status="PAID").aggregate(
-                    s=Sum("amount"))["s"] or Decimal("0.00")),
+                "new_jobs": sum(a.status == "ASSIGNED" for a in jobs),
+                "active_jobs": sum(a.status == "ACCEPTED" for a in jobs),
+                "completed_jobs": sum(a.status == "COMPLETED" for a in jobs),
+                "present_days": sum(a.status == "PRESENT" for a in attendance),
+                "checked_in_today": any(
+                    a.attendance_date == today and a.check_in is not None
+                    for a in attendance),
+                "avg_rating": round(rating[0] or 0, 1) if rating else 0,
+                "payout_pending": str(sum(
+                    (x.amount for x in pay if x.status == "PENDING"),
+                    Decimal("0.00"))),
+                "payout_paid": str(sum(
+                    (x.amount for x in pay if x.status == "PAID"),
+                    Decimal("0.00"))),
                 "current_work": None if not current else {
                     "assignment_id": current.id,
                     "patient_name": current.care_request.patient.patient_name,
@@ -110,7 +140,7 @@ class MyTeamAPIView(APIView):
                 },
             }
             rows.append(data)
-        return Response({"success": True, "count": len(rows), "data": rows})
+        return Response({"success": True, "count": total, "data": rows})
 
 
 # ---------- Register a caretaker with an e-mail OTP ----------

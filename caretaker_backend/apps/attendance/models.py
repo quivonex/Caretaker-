@@ -14,7 +14,7 @@ class Attendance(models.Model):
 
     caretaker = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="attendance_records",
         limit_choices_to={"role": "CARETAKER"}
     )

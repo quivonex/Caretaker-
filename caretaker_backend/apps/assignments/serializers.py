@@ -29,7 +29,13 @@ def caretaker_card(user, request=None):
         photo = signed_media_url(photo, p.profile_photo.name)
         if request is not None:
             photo = request.build_absolute_uri(photo)
-    avg = Rating.objects.filter(caretaker=user, is_active=True).aggregate(a=Avg("rating"))["a"]
+    prefetched = getattr(user, "_active_ratings", None)
+    if prefetched is not None:
+        values = [row.rating for row in prefetched]
+        avg = sum(values) / len(values) if values else None
+    else:
+        avg = Rating.objects.filter(
+            caretaker=user, is_active=True).aggregate(a=Avg("rating"))["a"]
     return {
         "id": user.id,
         "name": user.get_full_name() or user.email,

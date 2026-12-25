@@ -20,6 +20,7 @@ from .serializers import PaymentSerializer
 
 from apps.common.dates import kolkata_day_bounds
 from apps.common.params import read_date, read_id, read_text
+from apps.common.pagination import paginate
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -129,11 +130,20 @@ class AllPaymentsAPIView(APIView):
 
         queryset = own_payments(request.user, Payment.objects.filter(
             is_active=True
-        )).select_related("customer", "care_request", "subscription")
+        )).select_related(
+            "customer", "care_request", "care_request__patient",
+            "care_request__service", "subscription", "subscription__plan",
+            "equipment_request", "paid_to", "verified_by", "commission",
+            "invoice",
+        ).prefetch_related(
+            "care_request__assignments__caretaker",
+        )
+        queryset, total = paginate(request, queryset)
 
         return Response({
             "success": True,
             "message": "All payments fetched successfully.",
+            "count": total,
             "data": PaymentSerializer(queryset, many=True).data
         }, status=status.HTTP_200_OK)
 
@@ -241,6 +251,10 @@ class VerifyPaymentAPIView(APIView):
                 payment.verified_by = request.user
                 payment.verified_at = timezone.now()
                 payment.save()
+                from apps.audit_logs.helpers import log_action
+                action = "APPROVE" if payment_status == "SUCCESS" else "REJECT"
+                log_action(request, action, "PAYMENTS", payment,
+                           f"Payment changed to {payment_status}.")
 
                 if payment_status == "SUCCESS" and payment.subscription:
                     subscription = payment.subscription
@@ -344,6 +358,9 @@ class RefundCompleteAPIView(APIView):
             payment.refund_reference = refund_reference
             payment.save(update_fields=[
                 "status", "refund_reference", "updated_at"])
+            from apps.audit_logs.helpers import log_action
+            log_action(request, "UPDATE", "PAYMENTS", payment,
+                       "Refund completed.")
 
             from apps.invoices.models import Invoice
             Invoice.objects.select_for_update().filter(

@@ -11,6 +11,7 @@ from django.utils import timezone
 from datetime import timedelta
 from .models import SubscriptionPlan, CustomerSubscription
 from apps.common.params import read_bool, read_id
+from apps.common.conflicts import check_last_updated
 from .serializers import (
     SubscriptionPlanSerializer,
     CustomerSubscriptionSerializer,
@@ -35,7 +36,10 @@ class CreateSubscriptionPlanAPIView(APIView):
         serializer = SubscriptionPlanSerializer(data=request.data)
 
         if serializer.is_valid():
-            serializer.save()
+            plan = serializer.save()
+            from apps.audit_logs.helpers import log_action
+            log_action(request, "CREATE", "SUBSCRIPTIONS", plan,
+                       "Subscription plan created.")
 
             return Response({
                 "success": True,
@@ -84,6 +88,12 @@ class UpdateSubscriptionPlanAPIView(APIView):
 
         plan = get_object_or_404(SubscriptionPlan, id=plan_id)
 
+        if not check_last_updated(request, plan):
+            return Response({
+                "success": False,
+                "message": "Someone else changed this record. Please open it again."
+            }, status=status.HTTP_409_CONFLICT)
+
         serializer = SubscriptionPlanSerializer(
             plan,
             data=request.data,
@@ -91,7 +101,10 @@ class UpdateSubscriptionPlanAPIView(APIView):
         )
 
         if serializer.is_valid():
-            serializer.save()
+            plan = serializer.save()
+            from apps.audit_logs.helpers import log_action
+            log_action(request, "UPDATE", "SUBSCRIPTIONS", plan,
+                       "Subscription plan updated.")
 
             return Response({
                 "success": True,
@@ -127,6 +140,9 @@ class DeleteSubscriptionPlanAPIView(APIView):
         plan = get_object_or_404(SubscriptionPlan, id=plan_id)
         plan.is_active = False
         plan.save(update_fields=["is_active", "updated_at"])
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "DELETE", "SUBSCRIPTIONS", plan,
+                   "Subscription plan deactivated.")
 
         return Response({
             "success": True,

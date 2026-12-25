@@ -1,6 +1,7 @@
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from django.db import IntegrityError, transaction
+from django.db.models import Prefetch
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -15,6 +16,7 @@ from apps.caretakers.team import in_team, is_caretaker_admin, own_assignments
 
 
 from apps.common.params import read_id
+from apps.common.pagination import paginate
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -183,13 +185,17 @@ class CreateAssignmentAPIView(APIView):
 
             created = []
             for i in caretaker_ids:
-                created.append(Assignment.objects.create(
+                assignment = Assignment.objects.create(
                     care_request=care_request,
                     caretaker=caretakers[i],
                     assigned_by=request.user,
                     status="ASSIGNED",
                     admin_notes=notes,
-                ))
+                )
+                created.append(assignment)
+                from apps.audit_logs.helpers import log_action
+                log_action(request, "ASSIGN", "ASSIGNMENTS", assignment,
+                           "Caretaker assigned to care request.")
 
             care_request.status = "ASSIGNED"
             care_request.save(update_fields=[
@@ -265,16 +271,28 @@ class AllAssignmentsAPIView(APIView):
                 "message": "Only Admin can view all assignments."
             }, status=status.HTTP_403_FORBIDDEN)
 
+        from apps.ratings.models import Rating
         assignments = own_assignments(request.user, Assignment.objects.filter(
             is_active=True
-        )).select_related("care_request", "caretaker", "assigned_by")
+        )).select_related(
+            "care_request", "care_request__patient", "care_request__service",
+            "care_request__address", "care_request__customer",
+            "caretaker", "caretaker__caretaker_profile", "assigned_by",
+        ).prefetch_related(
+            Prefetch(
+                "caretaker__received_ratings",
+                queryset=Rating.objects.filter(is_active=True),
+                to_attr="_active_ratings",
+            ),
+        )
+        assignments, total = paginate(request, assignments)
 
         serializer = AssignmentSerializer(assignments, many=True, context={"request": request})
 
         return Response({
             "success": True,
             "message": "Assignments fetched successfully.",
-            "count": assignments.count(),
+            "count": total,
             "data": serializer.data
         })
 
@@ -534,6 +552,9 @@ class AcceptAssignmentAPIView(APIView):
             if already_taken or not care_request or care_request.status != "ASSIGNED":
                 assignment.status = "TAKEN"
                 assignment.save(update_fields=["status", "updated_at"])
+                from apps.audit_logs.helpers import log_action
+                log_action(request, "ASSIGN", "ASSIGNMENTS", assignment,
+                           "Assignment accepted.")
                 return Response({
                     "success": False,
                     "message": "Another caretaker has already accepted this request.",

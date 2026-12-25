@@ -20,6 +20,7 @@ from apps.care_requests.scheduling import job_last_day
 
 
 from apps.common.params import read_id
+from apps.common.pagination import paginate
 def is_admin(user):
     return user.role in ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
@@ -259,12 +260,16 @@ class AllAttendanceAPIView(APIView):
             }, status=status.HTTP_403_FORBIDDEN)
 
         queryset = own_attendance(request.user, Attendance.objects.select_related(
-            "caretaker", "assignment"
+            "caretaker", "assignment", "assignment__care_request",
+            "assignment__care_request__patient",
+            "assignment__care_request__service",
         ).all())
+        queryset, total = paginate(request, queryset)
 
         return Response({
             "success": True,
             "message": "All attendance fetched successfully.",
+            "count": total,
             "data": AttendanceSerializer(queryset, many=True).data
         }, status=status.HTTP_200_OK)
 

@@ -17,7 +17,7 @@ class CaretakerAvailability(models.Model):
 
     caretaker = models.ForeignKey(
         settings.AUTH_USER_MODEL,
-        on_delete=models.CASCADE,
+        on_delete=models.PROTECT,
         related_name="availability_slots",
         limit_choices_to={"role": "CARETAKER"}
     )

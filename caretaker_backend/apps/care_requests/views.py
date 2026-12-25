@@ -1,6 +1,6 @@
 
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Prefetch, Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -15,6 +15,7 @@ from .serializers import CareRequestSerializer
 
 from apps.common.dates import kolkata_date_range
 from apps.common.params import read_date, read_id
+from apps.common.pagination import paginate
 ADMIN_ROLES = ["SUPER_ADMIN", "CARETAKER_ADMIN"]
 
 
@@ -132,13 +133,29 @@ class AllCareRequestsAPIView(CareRequestBaseAPIView):
         if not self.is_admin(request):
             return self.denied()
 
+        from apps.assignments.models import Assignment
+        from apps.ratings.models import Rating
         queryset = CareRequest.objects.all().select_related(
-            "patient", "service", "address", "customer", "handled_by"
+            "patient", "service", "address", "customer", "handled_by",
+            "care_center",
+        ).prefetch_related(
+            Prefetch(
+                "assignments",
+                queryset=Assignment.objects.filter(is_active=True).select_related(
+                    "caretaker", "caretaker__caretaker_profile"),
+                to_attr="_active_assignments",
+            ),
+            Prefetch(
+                "assignments__caretaker__received_ratings",
+                queryset=Rating.objects.filter(is_active=True),
+                to_attr="_active_ratings",
+            ),
         )
+        queryset, total = paginate(request, queryset)
 
         return Response({
             "success": True,
-            "count": queryset.count(),
+            "count": total,
             "data": CareRequestSerializer(
                 queryset, many=True, context={"request": request}
             ).data
@@ -217,6 +234,14 @@ class CancelCareRequestAPIView(CareRequestBaseAPIView):
 
         obj.status = "CANCELLED"
         obj.save()
+        from apps.audit_logs.helpers import log_action
+        action = {
+            "APPROVED": "APPROVE",
+            "REJECTED": "REJECT",
+            "CANCELLED": "CANCEL",
+        }.get(new_status, "UPDATE")
+        log_action(request, action, "CARE_REQUESTS", obj,
+                   f"Care request changed to {new_status}.")
 
         return Response({
             "success": True,
