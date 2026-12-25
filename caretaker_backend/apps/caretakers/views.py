@@ -1,6 +1,7 @@
 
 from django.db import transaction
 from django.db.models import Q
+from django.core.exceptions import ValidationError
 from django.contrib.auth import get_user_model
 from rest_framework.views import APIView
 from rest_framework.permissions import IsAuthenticated
@@ -12,6 +13,7 @@ from .serializers import (
     CaretakerProfileSerializer,
     CreateCaretakerAccountSerializer,
 )
+from apps.common.params import copy_request_data
 
 User = get_user_model()
 
@@ -118,16 +120,23 @@ class CreateCaretakerAccountAPIView(CaretakerBaseAPIView):
                 }, status=status.HTTP_400_BAD_REQUEST)
 
         with transaction.atomic():
-            user = User.objects.create_user(
-                email=data["email"],
-                password=data["password"],
-                first_name=data["first_name"],
-                last_name=data.get("last_name", ""),
-                phone=data.get("phone") or None,
-                role="CARETAKER",
-                is_active=True,
-                is_verified=request.user.role == "CARETAKER_ADMIN",
-            )
+            try:
+                user = User.objects.create_user(
+                    email=data["email"],
+                    password=data["password"],
+                    first_name=data["first_name"],
+                    last_name=data.get("last_name", ""),
+                    phone=data.get("phone") or None,
+                    role="CARETAKER",
+                    is_active=True,
+                    is_verified=request.user.role == "CARETAKER_ADMIN",
+                )
+            except ValidationError:
+                transaction.set_rollback(True)
+                return Response({
+                    "success": False,
+                    "message": "Email or phone is already registered."
+                }, status=status.HTTP_400_BAD_REQUEST)
 
             profile_data = {
                 key: value
@@ -285,7 +294,7 @@ class UpdateCaretakerAPIView(CaretakerBaseAPIView):
         if not profile:
             return self.not_found()
 
-        data = request.data.copy()
+        data = copy_request_data(request)
         data.pop("caretaker_id", None)
 
         serializer = CaretakerProfileSerializer(
@@ -396,7 +405,7 @@ class UpdateMyCaretakerProfileAPIView(CaretakerBaseAPIView):
         if not profile:
             return self.not_found()
 
-        data = request.data.copy()
+        data = copy_request_data(request)
 
         # Caretaker cannot change admin-controlled fields
         for field in [

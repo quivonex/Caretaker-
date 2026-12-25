@@ -179,6 +179,7 @@ class RazorpayVerifyAPIView(APIView):
 class RazorpayWebhookAPIView(APIView):
     permission_classes = [AllowAny]
     authentication_classes = []
+    throttle_classes = []
 
     def post(self, request):
         body = request.body.decode("utf-8")

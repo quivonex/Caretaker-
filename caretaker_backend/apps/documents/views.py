@@ -7,6 +7,7 @@ from rest_framework.permissions import IsAuthenticated
 
 from apps.accounts.models import User
 from apps.caretakers.team import is_caretaker_admin, team_user_ids
+from apps.common.params import copy_request_data
 from .models import Document
 from .serializers import DocumentSerializer
 
@@ -40,7 +41,7 @@ class UploadDocumentAPIView(APIView):
 
     def post(self, request):
 
-        data = request.data.copy()
+        data = copy_request_data(request)
 
         if is_admin(request.user) and data.get("user_id"):
             try:

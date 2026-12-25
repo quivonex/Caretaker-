@@ -159,7 +159,10 @@ class SendCaretakerRegistrationOTPAPIView(APIView):
             f"{admin_name} is registering you as a caretaker. "
             "Share this OTP only with your caretaker admin.", 10)
         if not ok:
-            EmailOTP.objects.filter(email__iexact=email, purpose=REG_PURPOSE, otp=otp).delete()
+            from apps.accounts.otp import hash_otp
+            EmailOTP.objects.filter(
+                email__iexact=email, purpose=REG_PURPOSE,
+                otp=hash_otp(otp)).delete()
             return Response({"success": False, "message": failure_message(error)},
                             status=status.HTTP_500_INTERNAL_SERVER_ERROR)
         return Response({"success": True, "message": f"OTP sent to {email}.",

@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.common.media import signed_media_url
 from .models import Assignment
 
 
@@ -25,6 +26,7 @@ def caretaker_card(user, request=None):
     photo = None
     if p is not None and p.profile_photo:
         photo = p.profile_photo.url
+        photo = signed_media_url(photo, p.profile_photo.name)
         if request is not None:
             photo = request.build_absolute_uri(photo)
     avg = Rating.objects.filter(caretaker=user, is_active=True).aggregate(a=Avg("rating"))["a"]

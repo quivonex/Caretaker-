@@ -108,7 +108,7 @@ class EmailOTP(models.Model):
 
     email = models.EmailField(db_index=True)
 
-    otp = models.CharField(max_length=6)
+    otp = models.CharField(max_length=64)
 
     purpose = models.CharField(
         max_length=30,
@@ -131,6 +131,12 @@ class EmailOTP(models.Model):
 
     def __str__(self):
         return f"{self.email} - {self.purpose}"
+
+    def save(self, *args, **kwargs):
+        if self.otp and len(self.otp) != 64:
+            from .otp import hash_otp
+            self.otp = hash_otp(self.otp)
+        super().save(*args, **kwargs)
     
     
     

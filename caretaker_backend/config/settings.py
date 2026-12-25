@@ -13,8 +13,28 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("SECRET_KEY")
 DEBUG = os.getenv("DEBUG", "False").lower() == "true"
 
-CORS_ALLOW_ALL_ORIGINS = True
-ALLOWED_HOSTS = ['*']
+if DEBUG:
+    ALLOWED_HOSTS = ["*"]
+    CORS_ALLOW_ALL_ORIGINS = True
+else:
+    allowed_hosts = os.getenv("ALLOWED_HOSTS", "").strip()
+    cors_origins = os.getenv("CORS_ALLOWED_ORIGINS", "").strip()
+    if not allowed_hosts or not cors_origins:
+        raise RuntimeError(
+            "ALLOWED_HOSTS and CORS_ALLOWED_ORIGINS are required when DEBUG=False."
+        )
+    ALLOWED_HOSTS = [x.strip() for x in allowed_hosts.split(",") if x.strip()]
+    CORS_ALLOW_ALL_ORIGINS = False
+    CORS_ALLOWED_ORIGINS = [
+        x.strip() for x in cors_origins.split(",") if x.strip()
+    ]
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+
+SECURE_SSL_REDIRECT = os.getenv("SECURE_SSL_REDIRECT", "False").lower() == "true"
+proxy_header = os.getenv("SECURE_PROXY_SSL_HEADER", "").strip()
+if proxy_header:
+    SECURE_PROXY_SSL_HEADER = tuple(proxy_header.split(",", 1))
 
 # Applications
 INSTALLED_APPS = [
@@ -144,6 +164,10 @@ REST_FRAMEWORK = {
         "rest_framework.filters.SearchFilter",
         "rest_framework.filters.OrderingFilter",
     ],
+    "DEFAULT_THROTTLE_CLASSES": [
+        "rest_framework.throttling.UserRateThrottle",
+        "rest_framework.throttling.AnonRateThrottle",
+    ],
     # Limits for sign-in and OTP requests (apps/accounts/throttles.py).
     "DEFAULT_THROTTLE_RATES": {
         "auth_ip": os.getenv("THROTTLE_AUTH_IP", "60/min"),
@@ -152,6 +176,9 @@ REST_FRAMEWORK = {
         "otp_send_email": os.getenv("THROTTLE_OTP_SEND_EMAIL", "5/hour"),
         "otp_verify_ip": os.getenv("THROTTLE_OTP_VERIFY_IP", "60/hour"),
         "otp_verify_email": os.getenv("THROTTLE_OTP_VERIFY_EMAIL", "20/hour"),
+        "check_address": os.getenv("THROTTLE_CHECK_ADDRESS", "20/min"),
+        "user": os.getenv("THROTTLE_USER", "1000/hour"),
+        "anon": os.getenv("THROTTLE_ANON", "200/hour"),
     },
     # Set to the number of proxies (nginx = 1) in front of the server, so
     # that nobody can fake their IP address to get around the limits.
@@ -169,9 +196,6 @@ SIMPLE_JWT = {
     "AUTH_HEADER_TYPES": ("Bearer",),
 }
 
-# CORS
-CORS_ALLOW_ALL_ORIGINS = True
-
 # Internationalization
 LANGUAGE_CODE = "en-us"
 
@@ -183,6 +207,7 @@ USE_TZ = True
 
 # Static Files
 STATIC_URL = "static/"
+STATIC_ROOT = BASE_DIR / "staticfiles"
 
 # Media Files
 MEDIA_URL = "/media/"

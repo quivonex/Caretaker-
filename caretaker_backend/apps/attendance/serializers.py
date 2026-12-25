@@ -1,5 +1,6 @@
 
 from rest_framework import serializers
+from apps.common.media import sign_file_data
 from .models import Attendance
 
 
@@ -25,6 +26,11 @@ class AttendanceSerializer(serializers.ModelSerializer):
         read_only=True, default=None)
 
     caretaker_name = serializers.SerializerMethodField()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        return sign_file_data(
+            data, instance, ["check_in_photo", "check_out_photo"])
 
     def get_caretaker_name(self, obj):
         return obj.caretaker.get_full_name() or obj.caretaker.email

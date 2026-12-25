@@ -1,5 +1,7 @@
 
 from rest_framework import serializers
+from apps.common.media import sign_file_data
+from apps.accounts.phones import normalize_phone
 from apps.accounts.models import User
 from .models import CaretakerProfile
 
@@ -38,6 +40,9 @@ class CaretakerProfileSerializer(serializers.ModelSerializer):
 
     def to_representation(self, instance):
         data = super().to_representation(instance)
+        data = sign_file_data(
+            data, instance,
+            ["profile_photo", "upi_qr", "police_certificate"])
         # Sensitive profile fields are shown only to admins and to the
         # caretaker themself. Keep the keys so existing apps can read them.
         request = self.context.get("request")
@@ -238,6 +243,10 @@ class CreateCaretakerAccountSerializer(serializers.Serializer):
         return value.lower()
 
     def validate_phone(self, value):
+        try:
+            value = normalize_phone(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
         if value and User.objects.filter(phone=value).exists():
             raise serializers.ValidationError(
                 "This phone number is already registered."

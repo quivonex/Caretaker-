@@ -1,5 +1,8 @@
 
 from rest_framework import serializers
+from django.core.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
+from apps.accounts.phones import normalize_phone
 from django.contrib.auth import get_user_model
 from .models import AdministratorProfile, AdminRegionAssignment
 from apps.locations.models import (
@@ -40,10 +43,21 @@ class CreateAdministratorSerializer(serializers.Serializer):
         return value
 
     def validate_phone(self, value):
+        try:
+            value = normalize_phone(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
         if value and User.objects.filter(phone=value).exists():
             raise serializers.ValidationError(
                 "This phone number is already registered."
             )
+        return value
+
+    def validate_password(self, value):
+        try:
+            validate_password(value)
+        except ValidationError as exc:
+            raise serializers.ValidationError(exc.messages) from exc
         return value
 
     def validate_employee_code(self, value):
@@ -110,6 +124,10 @@ class UpdateAdministratorSerializer(serializers.Serializer):
 
     def validate_phone(self, value):
         user = self.context["profile"].user
+        try:
+            value = normalize_phone(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
         if value and User.objects.filter(
             phone=value
         ).exclude(pk=user.pk).exists():

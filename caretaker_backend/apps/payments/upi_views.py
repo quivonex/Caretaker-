@@ -26,6 +26,7 @@ from .serializers import PaymentSerializer
 from .status import payment_info
 from .targets import care_request_amount, equipment_amount
 from .upi import payee_details, upi_pay_link
+from apps.common.uploads import UploadValidationError, validate_upload
 
 
 def _fail(message, code=status.HTTP_400_BAD_REQUEST):
@@ -132,6 +133,12 @@ class SubmitUpiPaymentAPIView(APIView):
                     return _fail(f"Amount must be between 1 and {balance}.")
 
                 screenshot = request.FILES.get("screenshot")
+                if screenshot:
+                    try:
+                        validate_upload(screenshot, "photo")
+                    except UploadValidationError as exc:
+                        return _fail(str(exc))
+
                 payment = Payment.objects.create(
                     customer=request.user, amount=amount, payment_method="UPI",
                     status="PENDING", paid_to=payee, utr_number=utr,

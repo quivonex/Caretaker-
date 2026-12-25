@@ -3,6 +3,7 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 
 from rest_framework import serializers
+from .phones import normalize_phone
 
 
 User = get_user_model()
@@ -20,6 +21,8 @@ class CustomerRegistrationSerializer(serializers.ModelSerializer):
         write_only=True,
         required=True
     )
+
+    first_name = serializers.CharField(required=True, max_length=150)
 
     class Meta:
         model = User
@@ -52,6 +55,15 @@ class CustomerRegistrationSerializer(serializers.ModelSerializer):
             })
 
         return attrs
+
+    def validate_phone(self, value):
+        try:
+            phone = normalize_phone(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        if phone and User.objects.filter(phone=phone).exists():
+            raise serializers.ValidationError("This phone number is already registered.")
+        return phone
 
     def create(self, validated_data):
 
@@ -95,20 +107,15 @@ class UpdateProfileSerializer(serializers.ModelSerializer):
         ]
 
     def validate_phone(self, value):
-
-        if value:
-            existing_user = User.objects.filter(
-                phone=value
-            ).exclude(
-                id=self.instance.id
-            )
-
-            if existing_user.exists():
-                raise serializers.ValidationError(
-                    "This phone number is already registered."
-                )
-
-        return value
+        try:
+            phone = normalize_phone(value)
+        except ValueError as exc:
+            raise serializers.ValidationError(str(exc)) from exc
+        if phone and User.objects.filter(phone=phone).exclude(
+                id=self.instance.id).exists():
+            raise serializers.ValidationError(
+                "This phone number is already registered.")
+        return phone
     
     
     

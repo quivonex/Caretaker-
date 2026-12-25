@@ -29,9 +29,11 @@ from django.utils import timezone
 
 from .models import EmailOTP
 from .otp import MESSAGES, TOO_MANY, check_otp
+from .phones import normalize_phone
 from .sessions import new_tokens
 from .throttles import (
     AuthIPThrottle,
+    CheckAddressThrottle,
     LoginEmailThrottle,
     OTPSendEmailThrottle,
     OTPSendIPThrottle,
@@ -680,7 +682,7 @@ class ChangePasswordAPIView(APIView):
 
 class CheckEmailAPIView(APIView):
     permission_classes = [AllowAny]
-    throttle_classes = [AuthIPThrottle]
+    throttle_classes = [CheckAddressThrottle]
 
     def post(self, request):
         email = request.data.get("email", "").strip().lower()
@@ -712,17 +714,21 @@ class CheckEmailAPIView(APIView):
 
 class CheckPhoneAPIView(APIView):
     permission_classes = [AllowAny]
-    throttle_classes = [AuthIPThrottle]
+    throttle_classes = [CheckAddressThrottle]
 
     def post(self, request):
-        phone = request.data.get("phone", "").strip()
-
+        phone = request.data.get("phone", "")
         if not phone:
             return Response({
                 "success": False,
                 "message": "Phone number is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
+        try:
+            phone = normalize_phone(phone)
+        except ValueError as exc:
+            return Response({"success": False, "message": str(exc)},
+                            status=status.HTTP_400_BAD_REQUEST)
         User = get_user_model()
         exists = User.objects.filter(phone=phone).exists()
 
@@ -751,6 +757,9 @@ class LoginOTPSendAPIView(APIView):
 
     def post(self, request):
         email = (request.data.get("email") or "").strip()
+        if not email:
+            return Response({"success": False, "message": "Email is required."},
+                            status=status.HTTP_400_BAD_REQUEST)
         User = get_user_model()
         user = User.objects.filter(email__iexact=email, is_active=True).first()
         # Same answer whether or not the account exists.

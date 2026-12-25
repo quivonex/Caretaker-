@@ -1,6 +1,8 @@
 import json
 
 from rest_framework import serializers
+from apps.common.media import sign_file_data
+from apps.common.params import copy_data
 
 from .models import CareCenter
 
@@ -9,6 +11,10 @@ class CareCenterSerializer(serializers.ModelSerializer):
     admin_name = serializers.SerializerMethodField()
     admin_phone = serializers.CharField(source="owner.phone", read_only=True)
     district_name = serializers.CharField(source="district.name", read_only=True, default=None)
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        return sign_file_data(data, instance, ["photo", "upi_qr"])
 
     class Meta:
         model = CareCenter
@@ -27,7 +33,7 @@ class CareCenterSerializer(serializers.ModelSerializer):
     def to_internal_value(self, data):
         # Multipart forms send the facilities list as a JSON string.
         if hasattr(data, "get") and isinstance(data.get("facilities"), str):
-            data = data.copy() if hasattr(data, "copy") else dict(data)
+            data = copy_data(data)
             raw = data.get("facilities")
             try:
                 parsed = json.loads(raw) if raw.strip() else []

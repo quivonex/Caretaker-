@@ -38,6 +38,18 @@ class LoginEmailThrottle(EmailThrottle):
     scope = "login_email"
 
 
+class CheckAddressThrottle(SimpleRateThrottle):
+    scope = "check_address"
+
+    def get_cache_key(self, request, view):
+        data = request.data if hasattr(request.data, "get") else {}
+        value = str(data.get("email") or data.get("phone") or "").strip().lower()
+        if not value:
+            return None
+        ident = hashlib.sha256(value.encode()).hexdigest()
+        return self.cache_format % {"scope": self.scope, "ident": ident}
+
+
 class OTPSendIPThrottle(IPThrottle):
     scope = "otp_send_ip"
 

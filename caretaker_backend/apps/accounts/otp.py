@@ -5,6 +5,7 @@ every check goes through check_otp(): it looks at the newest unused OTP
 for the e-mail and purpose, counts wrong guesses, and throws the OTP away
 after EmailOTP.MAX_ATTEMPTS of them."""
 import hmac
+import hashlib
 
 from django.db import transaction
 from django.db.models import F
@@ -21,6 +22,15 @@ MESSAGES = {
     EXPIRED: "OTP has expired. Please request a new OTP.",
     TOO_MANY: "Too many wrong attempts. Please request a new OTP.",
 }
+
+
+def hash_otp(value):
+    from django.conf import settings
+    return hmac.new(
+        settings.SECRET_KEY.encode(),
+        str(value).encode(),
+        hashlib.sha256,
+    ).hexdigest()
 
 
 def check_otp(email, purpose, otp, consume=True):
@@ -41,7 +51,7 @@ def check_otp(email, purpose, otp, consume=True):
         if timezone.now() > row.expires_at:
             row.delete()
             return None, EXPIRED
-        if not otp or not hmac.compare_digest(row.otp.encode(), otp.encode()):
+        if not otp or not hmac.compare_digest(row.otp, hash_otp(otp)):
             EmailOTP.objects.filter(pk=row.pk).update(attempts=F("attempts") + 1)
             if row.attempts + 1 >= EmailOTP.MAX_ATTEMPTS:
                 row.delete()

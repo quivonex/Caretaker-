@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from apps.common.media import sign_file_data
 from .models import Payment
 
 
@@ -40,6 +41,10 @@ class PaymentSerializer(serializers.ModelSerializer):
     status_label = serializers.CharField(source="get_status_display", read_only=True)
     paid_to_name = serializers.SerializerMethodField()
     commission = serializers.SerializerMethodField()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        return sign_file_data(data, instance, ["payment_screenshot"])
 
     def get_paid_to_name(self, obj):
         u = obj.paid_to

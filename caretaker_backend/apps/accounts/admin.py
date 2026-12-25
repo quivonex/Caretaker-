@@ -82,6 +82,15 @@ class CustomUserAdmin(UserAdmin):
         }),
     )
 
+    def save_model(self, request, obj, form, change):
+        super().save_model(request, obj, form, change)
+        if obj.role == "CARETAKER_ADMIN":
+            from apps.administrators.models import AdministratorProfile
+            AdministratorProfile.objects.get_or_create(
+                user=obj,
+                defaults={"employee_code": f"ADMIN-{obj.id}"},
+            )
+
     filter_horizontal = (
         "groups",
         "user_permissions",

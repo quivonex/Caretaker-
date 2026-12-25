@@ -1,4 +1,5 @@
 
+from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404
 from django.contrib.auth import get_user_model
@@ -53,15 +54,21 @@ class CreateCaretakerAdminAPIView(SuperAdminOnlyAPIView):
 
         data = serializer.validated_data
 
-        user = User.objects.create_user(
-            email=data["email"],
-            password=data["password"],
-            phone=data.get("phone") or None,
-            first_name=data["first_name"],
-            last_name=data.get("last_name", ""),
-            role="CARETAKER_ADMIN",
-            is_active=True
-        )
+        try:
+            user = User.objects.create_user(
+                email=data["email"],
+                password=data["password"],
+                phone=data.get("phone") or None,
+                first_name=data["first_name"],
+                last_name=data.get("last_name", ""),
+                role="CARETAKER_ADMIN",
+                is_active=True
+            )
+        except ValidationError:
+            return Response({
+                "success": False,
+                "message": "Email or phone is already registered."
+            }, status=status.HTTP_400_BAD_REQUEST)
 
         profile = AdministratorProfile.objects.create(
             user=user,
@@ -466,6 +473,7 @@ class ChangeCaretakerAdminStatusAPIView(SuperAdminOnlyAPIView):
 
 # ---------- Caretaker admin: own profile (with bank details) ----------
 import re  # noqa: E402
+from apps.common.media import sign_file_data  # noqa: E402
 
 from rest_framework import serializers as _s  # noqa: E402
 
@@ -479,6 +487,10 @@ class MyAdminProfileSerializer(_s.ModelSerializer):
     phone = _s.CharField(source="user.phone", read_only=True)
     role = _s.CharField(source="user.role", read_only=True)
     team_size = _s.SerializerMethodField()
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        return sign_file_data(data, instance, ["profile_photo"])
 
     class Meta:
         model = _Profile
@@ -506,6 +518,13 @@ class MyAdminProfileSerializer(_s.ModelSerializer):
         v = (v or "").replace(" ", "")
         if v and not (v.isdigit() and 9 <= len(v) <= 18):
             raise _s.ValidationError("Account number must be 9 to 18 digits.")
+        return v
+
+    def validate_upi_id(self, v):
+        v = (v or "").strip()
+        if v and not re.fullmatch(
+                r"[A-Za-z0-9.\-_]{2,256}@[A-Za-z][A-Za-z0-9]{1,64}", v):
+            raise _s.ValidationError("Enter a valid UPI ID.")
         return v
 
     def validate_pincode(self, v):

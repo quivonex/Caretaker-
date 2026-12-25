@@ -74,3 +74,12 @@ class Document(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.user.email}"
+
+    def save(self, *args, **kwargs):
+        file_obj = self.document_file
+        if file_obj and getattr(file_obj, "file", None):
+            name = str(file_obj.name or "").lower()
+            if name.endswith((".jpg", ".jpeg", ".png", ".webp")):
+                from apps.common.uploads import strip_image_metadata
+                strip_image_metadata(file_obj.file)
+        super().save(*args, **kwargs)

@@ -57,10 +57,11 @@ class UnregisterDeviceAPIView(APIView):
 
     def post(self, request):
         token = (request.data.get("token") or "").strip()
-        if token:
-            DeviceToken.objects.filter(
-                token=token, user=request.user
-            ).delete()
+        if not token:
+            return Response({
+                "success": False, "message": "token is required."
+            }, status=status.HTTP_400_BAD_REQUEST)
+        DeviceToken.objects.filter(token=token, user=request.user).delete()
         return Response({
             "success": True, "message": "Device removed."
         }, status=status.HTTP_200_OK)
