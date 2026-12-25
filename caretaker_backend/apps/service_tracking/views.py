@@ -69,6 +69,29 @@ class StartServiceAPIView(APIView):
                 }, status=status.HTTP_400_BAD_REQUEST)
 
             today = timezone.localdate()
+            existing = ServiceTracking.objects.filter(
+                assignment=assignment,
+                service_date=today
+            ).first()
+            if existing:
+                return Response({
+                    "success": False,
+                    "message": "Service tracking already exists for today.",
+                    "data": ServiceTrackingSerializer(existing).data
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            attendance = Attendance.objects.filter(
+                caretaker=request.user,
+                assignment=assignment,
+                check_in__isnull=False,
+                check_out__isnull=True
+            ).order_by("-attendance_date").first()
+            if not attendance:
+                return Response({
+                    "success": False,
+                    "message": "Please check-in before starting service."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            today = attendance.attendance_date
 
             # An earlier day that was not completed has to be closed first.
             running = ServiceTracking.objects.filter(
@@ -94,20 +117,6 @@ class StartServiceAPIView(APIView):
                     "success": False,
                     "message": "Service tracking already exists for today.",
                     "data": ServiceTrackingSerializer(existing).data
-                }, status=status.HTTP_400_BAD_REQUEST)
-
-            attendance = Attendance.objects.filter(
-                caretaker=request.user,
-                assignment=assignment,
-                attendance_date=today,
-                check_in__isnull=False,
-                check_out__isnull=True
-            ).first()
-
-            if not attendance:
-                return Response({
-                    "success": False,
-                    "message": "Please check-in before starting service."
                 }, status=status.HTTP_400_BAD_REQUEST)
 
             tracking = ServiceTracking.objects.create(

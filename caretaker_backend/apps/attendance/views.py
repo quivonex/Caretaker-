@@ -1,7 +1,9 @@
 
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db.models import Q
+from django.db import transaction
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
 
@@ -14,6 +16,7 @@ from .geo import LocationError, read_location, read_photo
 from .models import Attendance
 from .serializers import AttendanceSerializer
 from apps.assignments.models import Assignment
+from apps.care_requests.scheduling import job_last_day
 
 
 def is_admin(user):
@@ -68,33 +71,45 @@ class CheckInAPIView(APIView):
                 "message": str(exc)
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        today = timezone.localdate()
+        now = timezone.localtime()
+        today = now.date()
+        service_date = today
+        if assignment:
+            cr = assignment.care_request
+            if cr.time_to and cr.time_from and cr.time_to <= cr.time_from:
+                if now.time() < cr.time_to:
+                    service_date = today - timedelta(days=1)
+            if service_date < cr.preferred_date or service_date > job_last_day(cr):
+                return Response({"success": False,
+                                 "message": "Check-in is outside this booking."},
+                                status=status.HTTP_400_BAD_REQUEST)
 
-        existing = Attendance.objects.filter(
-            caretaker=request.user,
-            attendance_date=today,
-            assignment=assignment
-        ).first()
-
-        if existing:
-            return Response({
-                "success": False,
-                "message": "Attendance already exists for this assignment today."
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        attendance = Attendance.objects.create(
-            caretaker=request.user,
-            assignment=assignment,
-            attendance_date=today,
-            check_in=timezone.now(),
-            status="PRESENT",
-            check_in_location=place or f"{lat}, {lng}",
-            check_in_latitude=lat,
-            check_in_longitude=lng,
-            check_in_accuracy=accuracy,
-            check_in_photo=photo,
-            remarks=request.data.get("remarks")
-        )
+        with transaction.atomic():
+            from apps.accounts.models import User
+            User.objects.select_for_update().get(id=request.user.id)
+            existing = Attendance.objects.filter(
+                caretaker=request.user,
+                attendance_date=service_date,
+                assignment=assignment
+            ).first()
+            if existing:
+                return Response({
+                    "success": False,
+                    "message": "Attendance already exists for this assignment today."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            attendance = Attendance.objects.create(
+                caretaker=request.user,
+                assignment=assignment,
+                attendance_date=service_date,
+                check_in=now,
+                status="PRESENT",
+                check_in_location=place or f"{lat}, {lng}",
+                check_in_latitude=lat,
+                check_in_longitude=lng,
+                check_in_accuracy=accuracy,
+                check_in_photo=photo,
+                remarks=request.data.get("remarks")
+            )
 
         return Response({
             "success": True,
@@ -167,9 +182,21 @@ class CheckOutAPIView(APIView):
         duration = check_out_time - attendance.check_in
 
         attendance.check_out = check_out_time
-        attendance.working_hours = Decimal(
-            str(round(duration.total_seconds() / 3600, 2))
-        )
+        hours = duration.total_seconds() / 3600
+        limit = 24
+        if attendance.assignment:
+            cr = attendance.assignment.care_request
+            if cr.time_from and cr.time_to:
+                limit = ((cr.time_to.hour * 60 + cr.time_to.minute)
+                         - (cr.time_from.hour * 60 + cr.time_from.minute))
+                if limit <= 0:
+                    limit += 24 * 60
+                limit /= 60
+        capped = min(hours, limit)
+        attendance.working_hours = Decimal(str(round(capped, 2)))
+        if hours > limit:
+            note = "Working hours capped to the shift length."
+            attendance.remarks = f"{attendance.remarks or ''} {note}".strip()
         attendance.check_out_location = place or f"{lat}, {lng}"
         attendance.check_out_latitude = lat
         attendance.check_out_longitude = lng

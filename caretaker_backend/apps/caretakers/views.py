@@ -318,8 +318,43 @@ class DeleteCaretakerAPIView(CaretakerBaseAPIView):
         if not profile:
             return self.not_found()
 
-        profile.is_active = False
-        profile.save()
+        from apps.assignments.models import Assignment
+        accepted = list(Assignment.objects.filter(
+            caretaker=profile.user, status="ACCEPTED", is_active=True
+        ).values_list("id", flat=True))
+        if accepted:
+            return Response({
+                "success": False,
+                "message": "Caretaker has accepted jobs: " + ", ".join(map(str, accepted)),
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            profile = CaretakerProfile.objects.select_for_update().get(pk=profile.pk)
+            profile.is_active = False
+            profile.save(update_fields=["is_active", "updated_at"])
+            profile.user.is_active = False
+            profile.user.save(update_fields=["is_active"])
+
+            offers = Assignment.objects.select_for_update().filter(
+                caretaker=profile.user, status="ASSIGNED", is_active=True)
+            for assignment in offers:
+                assignment.status = "CANCELLED"
+                assignment.save(update_fields=["status", "updated_at"])
+                care_request = assignment.care_request
+                if (
+                    care_request.status == "ASSIGNED"
+                    and not Assignment.objects.filter(
+                        care_request=care_request, is_active=True,
+                        status__in=["ASSIGNED", "ACCEPTED"]).exists()
+                ):
+                    care_request.status = "APPROVED"
+                    care_request.save(update_fields=["status", "updated_at"])
+
+            from rest_framework_simplejwt.token_blacklist.models import (
+                BlacklistedToken, OutstandingToken,
+            )
+            for token in OutstandingToken.objects.filter(user=profile.user):
+                BlacklistedToken.objects.get_or_create(token=token)
 
         return Response({
             "success": True,

@@ -1,5 +1,7 @@
 
+from django.db import transaction
 from django.db.models import Q
+from django.utils import timezone
 from django.utils.dateparse import parse_date
 
 from rest_framework.views import APIView
@@ -39,16 +41,39 @@ class CreateCareRequestAPIView(CareRequestBaseAPIView):
         if request.user.role != "CUSTOMER":
             return self.denied()
 
-        serializer = CareRequestSerializer(
-            data=request.data,
-            context={"request": request}
-        )
-
-        if serializer.is_valid():
+        with transaction.atomic():
+            from apps.accounts.models import User
+            User.objects.select_for_update().get(id=request.user.id)
+            serializer = CareRequestSerializer(
+                data=request.data,
+                context={"request": request}
+            )
+            if not serializer.is_valid():
+                return Response({
+                    "success": False,
+                    "errors": serializer.errors
+                }, status=status.HTTP_400_BAD_REQUEST)
+            patient = serializer.validated_data["patient"]
+            service = serializer.validated_data["service"]
+            date = serializer.validated_data["preferred_date"]
+            time = serializer.validated_data.get("preferred_time")
+            duplicate = CareRequest.objects.filter(
+                customer=request.user,
+                patient=patient,
+                service=service,
+                preferred_date=date,
+                preferred_time=time,
+                status__in=["PENDING", "REVIEWING", "APPROVED",
+                            "ASSIGNED", "IN_PROGRESS"],
+            ).exists()
+            if duplicate:
+                return Response({
+                    "success": False,
+                    "message": "You already have an open request for this booking."
+                }, status=status.HTTP_409_CONFLICT)
             extra = {}
             center = serializer.validated_data.get("care_center")
             if center is not None:
-                # A center booking goes straight to that center's admin.
                 extra["handled_by"] = center.owner
             care_request = serializer.save(customer=request.user, **extra)
 
@@ -58,12 +83,6 @@ class CreateCareRequestAPIView(CareRequestBaseAPIView):
                 "data": CareRequestSerializer(
                     care_request, context={"request": request}).data
             }, status=status.HTTP_201_CREATED)
-
-        return Response({
-            "success": False,
-            "errors": serializer.errors
-        }, status=status.HTTP_400_BAD_REQUEST)
-
 
 class MyCareRequestsAPIView(CareRequestBaseAPIView):
     # Customer Mobile App
@@ -239,17 +258,40 @@ class UpdateCareRequestStatusAPIView(CareRequestBaseAPIView):
                 "allowed_statuses": valid_statuses
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        obj.status = new_status
+        allowed = {
+            "PENDING": {"REVIEWING", "APPROVED", "REJECTED", "CANCELLED"},
+            "REVIEWING": {"APPROVED", "REJECTED", "CANCELLED"},
+            "APPROVED": {"REJECTED", "CANCELLED"},
+            "ASSIGNED": {"CANCELLED"},
+            "IN_PROGRESS": {"CANCELLED"},
+        }
+        if new_status != obj.status and new_status not in allowed.get(obj.status, set()):
+            return Response({
+                "success": False,
+                "message": "This status change is not allowed."
+            }, status=status.HTTP_400_BAD_REQUEST)
 
-        if "admin_notes" in request.data:
-            obj.admin_notes = request.data.get("admin_notes", "")
+        with transaction.atomic():
+            obj = CareRequest.objects.select_for_update().get(pk=obj.pk)
+            obj.status = new_status
+            if "admin_notes" in request.data:
+                obj.admin_notes = request.data.get("admin_notes", "")
+            if "rejection_reason" in request.data:
+                obj.rejection_reason = request.data.get("rejection_reason", "")
+            obj.save()
 
-        if "rejection_reason" in request.data:
-            obj.rejection_reason = request.data.get(
-                "rejection_reason", ""
-            )
-
-        obj.save()
+            if new_status in ("CANCELLED", "REJECTED"):
+                from apps.assignments.models import Assignment
+                assignments = Assignment.objects.filter(
+                    care_request=obj, is_active=True,
+                    status__in=["ASSIGNED", "ACCEPTED"])
+                ids = list(assignments.values_list("caretaker_id", flat=True))
+                assignments.update(status="CANCELLED", updated_at=timezone.now())
+                if ids:
+                    from apps.notifications.signals import notify
+                    notify(ids, "Job cancelled",
+                           f"{obj.patient.patient_name}'s booking was cancelled.",
+                           "ASSIGNMENT", obj.id)
 
         return Response({
             "success": True,
@@ -387,6 +429,11 @@ class AdminAcceptCareRequestAPIView(CareRequestBaseAPIView):
                 return Response({
                     "success": False,
                     "message": f"Only new requests can be accepted (now {obj.get_status_display()})."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            if not obj.customer.is_active:
+                return Response({
+                    "success": False,
+                    "message": "This customer account is not active."
                 }, status=status.HTTP_400_BAD_REQUEST)
             obj.handled_by = request.user
             obj.handled_at = timezone.now()

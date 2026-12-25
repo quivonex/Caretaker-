@@ -78,7 +78,6 @@ class AttendanceSerializer(serializers.ModelSerializer):
         read_only_fields = [
             "id",
             "caretaker",
-            "working_hours",
             "created_at",
             "updated_at",
         ]
@@ -90,6 +89,12 @@ class AttendanceSerializer(serializers.ModelSerializer):
         if check_in and check_out and check_out <= check_in:
             raise serializers.ValidationError({
                 "check_out": "Check-out must be after check-in."
+            })
+
+        hours = attrs.get("working_hours")
+        if hours is not None and (hours < 0 or hours > 24):
+            raise serializers.ValidationError({
+                "working_hours": "Working hours must be from 0 to 24."
             })
 
         return attrs

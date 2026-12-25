@@ -10,7 +10,7 @@ from rest_framework.permissions import IsAuthenticated
 from .models import Assignment
 from .serializers import AssignmentSerializer
 from apps.care_requests.models import CareRequest
-from apps.care_requests.scheduling import job_last_day
+from apps.care_requests.scheduling import busy_caretakers, clash_label, job_last_day
 from apps.caretakers.team import in_team, is_caretaker_admin, own_assignments
 
 
@@ -96,7 +96,9 @@ class CreateAssignmentAPIView(APIView):
 
             caretakers = {
                 u.id: u for u in get_user_model().objects.filter(
-                    id__in=caretaker_ids, role="CARETAKER", is_active=True)
+                id__in=caretaker_ids, role="CARETAKER", is_active=True,
+                caretaker_profile__is_active=True,
+                caretaker_profile__verification_status="VERIFIED")
             }
             missing = [i for i in caretaker_ids if i not in caretakers]
             if missing:
@@ -237,7 +239,8 @@ class CaretakerCandidatesAPIView(APIView):
             }, status=status.HTTP_403_FORBIDDEN)
 
         profiles = team_profiles(request.user).filter(
-            is_active=True, user__is_active=True, user__role="CARETAKER",
+            is_active=True, verification_status="VERIFIED",
+            user__is_active=True, user__role="CARETAKER",
         ).select_related("user", "village", "taluka", "district")
         result = caretaker_candidates(care_request, profiles)
         result["start_error"] = request_start_error(care_request)
@@ -389,10 +392,10 @@ class DeleteAssignmentAPIView(APIView):
                 is_active=True
             )
 
-            if assignment.status == "ACCEPTED":
+            if assignment.status in ("ACCEPTED", "COMPLETED"):
                 return Response({
                     "success": False,
-                    "message": "Accepted assignment cannot be deleted."
+                    "message": "Accepted or completed assignment cannot be deleted."
                 }, status=status.HTTP_400_BAD_REQUEST)
 
             care_request = CareRequest.objects.select_for_update().filter(
@@ -406,6 +409,9 @@ class DeleteAssignmentAPIView(APIView):
                 care_request
                 and care_request.status == "ASSIGNED"
                 and assignment.status == "ASSIGNED"
+                and not Assignment.objects.filter(
+                    care_request=care_request, is_active=True,
+                    status__in=["ASSIGNED", "ACCEPTED"]).exists()
             ):
                 care_request.status = "APPROVED"
                 care_request.save(update_fields=["status", "updated_at"])
@@ -492,6 +498,18 @@ class AcceptAssignmentAPIView(APIView):
 
         with transaction.atomic():
 
+            from apps.accounts.models import User
+            assignment_stub = get_object_or_404(
+                Assignment.objects.filter(
+                    caretaker=request.user, is_active=True),
+                id=request.data.get("assignment_id"))
+
+            User.objects.select_for_update().get(id=request.user.id)
+
+            care_request = get_object_or_404(
+                CareRequest.objects.select_for_update(),
+                id=assignment_stub.care_request_id)
+
             assignment = get_object_or_404(
                 Assignment.objects.select_for_update(),
                 id=request.data.get("assignment_id"),
@@ -504,10 +522,6 @@ class AcceptAssignmentAPIView(APIView):
                     "success": False,
                     "message": "Only assigned requests can be accepted."
                 }, status=status.HTTP_400_BAD_REQUEST)
-
-            care_request = CareRequest.objects.select_for_update().filter(
-                id=assignment.care_request_id
-            ).first()
 
             already_taken = Assignment.objects.filter(
                 care_request_id=assignment.care_request_id,
@@ -522,6 +536,14 @@ class AcceptAssignmentAPIView(APIView):
                     "success": False,
                     "message": "Another caretaker has already accepted this request.",
                     "data": AssignmentSerializer(assignment, context={"request": request}).data
+                }, status=status.HTTP_409_CONFLICT)
+
+            busy = busy_caretakers(care_request, [request.user.id])
+            if busy:
+                return Response({
+                    "success": False,
+                    "message": "You are already busy at this date and time.",
+                    "clash_label": clash_label(next(iter(busy.values()))),
                 }, status=status.HTTP_409_CONFLICT)
 
             assignment.status = "ACCEPTED"
@@ -719,6 +741,19 @@ class UpdateWorkStatusAPIView(APIView):
                                f"{last_day.strftime('%d %b %Y')}. It can be "
                                "completed on the last day."},
                     status=status.HTTP_400_BAD_REQUEST)
+            if new == "COMPLETED":
+                from apps.attendance.models import Attendance
+                if not Attendance.objects.filter(
+                    assignment=assignment, status="PRESENT").exists():
+                    return Response({
+                        "success": False,
+                        "message": "A PRESENT attendance row is required before completion."
+                    }, status=status.HTTP_400_BAD_REQUEST)
+            if new == "IN_PROGRESS" and timezone.localdate() < assignment.care_request.preferred_date:
+                return Response({
+                    "success": False,
+                    "message": "The job cannot start before its preferred date."
+                }, status=status.HTTP_400_BAD_REQUEST)
             assignment.work_status = new
             assignment.work_notes = request.data.get("work_notes") or assignment.work_notes
             assignment.work_updated_at = timezone.now()

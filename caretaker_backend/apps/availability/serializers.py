@@ -77,4 +77,21 @@ class CaretakerAvailabilitySerializer(serializers.ModelSerializer):
                 "slot_date": "Choose the date of the slot."
             })
 
+        day = attrs.get("day", getattr(self.instance, "day", None))
+        request = self.context.get("request")
+        caretaker = (
+            getattr(self.instance, "caretaker", None)
+            or getattr(request, "user", None)
+        )
+        if caretaker and day and start_time and end_time:
+            overlap = CaretakerAvailability.objects.filter(
+                caretaker=caretaker, day=day,
+                start_time__lt=end_time, end_time__gt=start_time)
+            if self.instance:
+                overlap = overlap.exclude(pk=self.instance.pk)
+            if overlap.exists():
+                raise serializers.ValidationError({
+                    "start_time": "This slot overlaps another slot."
+                })
+
         return attrs

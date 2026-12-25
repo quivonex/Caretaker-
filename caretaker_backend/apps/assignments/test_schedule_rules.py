@@ -114,6 +114,9 @@ class ScheduleRuleTests(TestCase):
                 team.append(CaretakerProfile.objects.create(
                     user=u, employee_code=f"EXTRA{i}", created_by=admin))
         near, mid, busy = team[:3]
+        CaretakerProfile.objects.filter(
+            id__in=[near.id, mid.id, busy.id]
+        ).update(verification_status="VERIFIED")
         start = date.today() + timedelta(days=200)
         cr = self.new_request(start, handled_by=admin)
         cr.address.pincode = "411001"

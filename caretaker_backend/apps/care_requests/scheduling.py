@@ -29,6 +29,13 @@ def past_error(date, time=None):
     return None
 
 
+def future_error(date):
+    """Refuse a booking more than 365 days ahead."""
+    if date and date > now_local().date() + timedelta(days=365):
+        return "Booking cannot be more than 365 days ahead."
+    return None
+
+
 def request_start_time(cr):
     return cr.time_from or cr.preferred_time
 

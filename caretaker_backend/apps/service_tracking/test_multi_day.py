@@ -134,6 +134,10 @@ class MultiDayJobTests(TestCase):
         self.assertEqual(self.states(job)[2], 0)
         self.next_day(job)
         self.next_day(job)
+        Attendance.objects.create(
+            caretaker=self.caretaker, assignment=job,
+            attendance_date=job.care_request.preferred_date,
+            status="PRESENT")
         self.assertEqual(set_status("COMPLETED"), 200)
         self.assertEqual(self.states(job), ("COMPLETED", "COMPLETED", 1))
 

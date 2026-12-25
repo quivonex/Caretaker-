@@ -215,6 +215,11 @@ class CareRequestSerializer(serializers.ModelSerializer):
                     "address": "You can select only your own address."
                 })
 
+        if patient and not patient.is_active:
+            raise serializers.ValidationError({
+                "patient": "This patient is inactive."
+            })
+
         if service and not service.is_active:
             raise serializers.ValidationError({
                 "service": "Selected service is not active."
@@ -236,7 +241,7 @@ class CareRequestSerializer(serializers.ModelSerializer):
         # time still to come when the date is today.
         if self.instance is None or any(
                 k in attrs for k in ("preferred_date", "preferred_time", "time_from")):
-            from .scheduling import past_error
+            from .scheduling import future_error, past_error
             date = attrs.get("preferred_date", getattr(self.instance, "preferred_date", None))
             start = attrs.get("time_from", getattr(self.instance, "time_from", None)) \
                 or attrs.get("preferred_time", getattr(self.instance, "preferred_time", None))
@@ -244,6 +249,9 @@ class CareRequestSerializer(serializers.ModelSerializer):
             if error:
                 key = "preferred_date" if "Date" in error else "time_from"
                 raise serializers.ValidationError({key: error})
+            error = future_error(date)
+            if error:
+                raise serializers.ValidationError({"preferred_date": error})
 
         days = attrs.get("duration_days")
         if days is not None and not 1 <= days <= 365:

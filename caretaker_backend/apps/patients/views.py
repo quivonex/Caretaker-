@@ -268,6 +268,17 @@ class DeletePatientAPIView(CustomerOnlyAPIView):
                 "message": "Patient not found."
             }, status=status.HTTP_404_NOT_FOUND)
 
+        from apps.care_requests.models import CareRequest
+        if CareRequest.objects.filter(
+            patient=patient,
+            status__in=["PENDING", "REVIEWING", "APPROVED",
+                        "ASSIGNED", "IN_PROGRESS"],
+        ).exists():
+            return Response({
+                "success": False,
+                "message": "This patient has an open booking."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
         was_primary = patient.is_primary
 
         patient.is_active = False
