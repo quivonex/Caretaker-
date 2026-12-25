@@ -1,5 +1,6 @@
 import uuid
 
+from django.db import IntegrityError, transaction
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -198,51 +199,55 @@ class VerifyPaymentAPIView(APIView):
                 "message": "Status must be SUCCESS or FAILED."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        if payment_status == "SUCCESS" and not reference:
-            # UPI payments already carry the customer's UTR number.
-            reference = Payment.objects.filter(
-                id=payment_id).values_list("utr_number", flat=True).first() or None
-        if payment_status == "SUCCESS" and not reference:
+        try:
+            with transaction.atomic():
+                payment = get_object_or_404(
+                    Payment.objects.select_for_update(),
+                    id=payment_id,
+                    is_active=True,
+                )
+                if payment_status == "SUCCESS" and not reference:
+                    reference = payment.utr_number or None
+                if payment_status == "SUCCESS" and not reference:
+                    return Response({
+                        "success": False,
+                        "message": "verification_reference is required for manual success verification."
+                    }, status=status.HTTP_400_BAD_REQUEST)
+
+                # A caretaker admin confirms only money paid to them.
+                if request.user.role == "CARETAKER_ADMIN" and (
+                    (payment.paid_to_id and payment.paid_to_id != request.user.id)
+                    or not own_payments(
+                        request.user, Payment.objects.filter(id=payment.id)).exists()
+                ):
+                    return Response({
+                        "success": False,
+                        "message": "This payment was made to another admin."
+                        if payment.paid_to_id else
+                        "Only the super admin can confirm this payment."
+                    }, status=status.HTTP_403_FORBIDDEN)
+
+                if payment.status != "PENDING":
+                    return Response({
+                        "success": False,
+                        "message": "Only pending payments can be verified."
+                    }, status=status.HTTP_400_BAD_REQUEST)
+
+                payment.status = payment_status
+                payment.verification_reference = reference
+                payment.verified_by = request.user
+                payment.verified_at = timezone.now()
+                payment.save()
+
+                if payment_status == "SUCCESS" and payment.subscription:
+                    subscription = payment.subscription
+                    subscription.status = "ACTIVE"
+                    subscription.save(update_fields=["status", "updated_at"])
+        except IntegrityError:
             return Response({
                 "success": False,
-                "message": "verification_reference is required for manual success verification."
+                "message": "This payment could not be saved because it conflicts with another record."
             }, status=status.HTTP_400_BAD_REQUEST)
-
-        payment = get_object_or_404(
-            Payment,
-            id=payment_id,
-            is_active=True
-        )
-
-        # A caretaker admin confirms only money paid to them.
-        if request.user.role == "CARETAKER_ADMIN" and (
-            (payment.paid_to_id and payment.paid_to_id != request.user.id)
-            or not own_payments(
-                request.user, Payment.objects.filter(id=payment.id)).exists()
-        ):
-            return Response({
-                "success": False,
-                "message": "This payment was made to another admin."
-                if payment.paid_to_id else
-                "Only the super admin can confirm this payment."
-            }, status=status.HTTP_403_FORBIDDEN)
-
-        if payment.status != "PENDING":
-            return Response({
-                "success": False,
-                "message": "Only pending payments can be verified."
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        payment.status = payment_status
-        payment.verification_reference = reference
-        payment.verified_by = request.user
-        payment.verified_at = timezone.now()
-        payment.save()
-
-        if payment_status == "SUCCESS" and payment.subscription:
-            subscription = payment.subscription
-            subscription.status = "ACTIVE"
-            subscription.save(update_fields=["status", "updated_at"])
 
         return Response({
             "success": True,
@@ -278,28 +283,84 @@ class RefundPaymentAPIView(APIView):
                 "message": "refund_reason is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        payment = get_object_or_404(
-            own_payments(request.user, Payment.objects.all()),
-            id=payment_id,
-            is_active=True
-        )
-
-        if payment.status != "SUCCESS":
-            return Response({
-                "success": False,
-                "message": "Only successful payments can be refunded."
-            }, status=status.HTTP_400_BAD_REQUEST)
-
-        payment.status = "REFUND_PENDING"
-        payment.refund_reason = refund_reason
-        payment.save(update_fields=[
-            "status", "refund_reason", "updated_at"
-        ])
+        with transaction.atomic():
+            payment = get_object_or_404(
+                own_payments(request.user, Payment.objects.select_for_update()),
+                id=payment_id,
+                is_active=True
+            )
+            if payment.status != "SUCCESS":
+                return Response({
+                    "success": False,
+                    "message": "Only successful payments can be refunded."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            payment.status = "REFUND_PENDING"
+            payment.refund_reason = refund_reason
+            payment.save(update_fields=[
+                "status", "refund_reason", "updated_at"
+            ])
 
         return Response({
             "success": True,
             "message": "Refund request recorded. Actual refund must be processed through the payment gateway.",
             "data": PaymentSerializer(payment).data
+        }, status=status.HTTP_200_OK)
+
+
+class RefundCompleteAPIView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        if not is_admin(request.user):
+            return Response({
+                "success": False,
+                "message": "Only Admin can manage refunds."
+            }, status=status.HTTP_403_FORBIDDEN)
+
+        payment_id = request.data.get("payment_id")
+        refund_reference = request.data.get("refund_reference")
+        if not payment_id or not refund_reference:
+            return Response({
+                "success": False,
+                "message": "payment_id and refund_reference are required."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            payment = get_object_or_404(
+                own_payments(request.user, Payment.objects.select_for_update()),
+                id=payment_id,
+                is_active=True,
+            )
+            if payment.status != "REFUND_PENDING":
+                return Response({
+                    "success": False,
+                    "message": "Only refund pending payments can be completed."
+                }, status=status.HTTP_400_BAD_REQUEST)
+
+            payment.status = "REFUNDED"
+            payment.refund_reference = refund_reference
+            payment.save(update_fields=[
+                "status", "refund_reference", "updated_at"])
+
+            from apps.invoices.models import Invoice
+            Invoice.objects.select_for_update().filter(
+                payment=payment).update(status="CANCELLED", updated_at=timezone.now())
+
+            from .models import Commission
+            commission = Commission.objects.select_for_update().filter(
+                payment=payment).first()
+            commission_paid = bool(commission and commission.status == "PAID")
+            if commission and commission.status == "DUE":
+                commission.status = "WAIVED"
+                commission.save(update_fields=["status", "updated_at"])
+
+        message = "Refund completed."
+        if commission_paid:
+            message += " The commission was already paid and was not changed."
+        return Response({
+            "success": True,
+            "message": message,
+            "data": PaymentSerializer(payment).data,
         }, status=status.HTTP_200_OK)
 
 
@@ -367,14 +428,19 @@ class DeletePaymentAPIView(APIView):
                 "message": "payment_id is required."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        payment = get_object_or_404(
-            own_payments(request.user, Payment.objects.all()),
-            id=payment_id,
-            is_active=True
-        )
-
-        payment.is_active = False
-        payment.save(update_fields=["is_active", "updated_at"])
+        with transaction.atomic():
+            payment = get_object_or_404(
+                own_payments(request.user, Payment.objects.select_for_update()),
+                id=payment_id,
+                is_active=True
+            )
+            if payment.status in ("SUCCESS", "REFUND_PENDING", "REFUNDED"):
+                return Response({
+                    "success": False,
+                    "message": "This payment cannot be deleted in its current status."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            payment.is_active = False
+            payment.save(update_fields=["is_active", "updated_at"])
 
         return Response({
             "success": True,

@@ -1,4 +1,4 @@
-from django.db import models
+from django.db import IntegrityError, models, transaction
 
 # Create your models here.
 from django.db import models
@@ -91,11 +91,20 @@ class Invoice(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.invoice_number:
+            import uuid
             from django.utils import timezone
-            self.invoice_number = (
-                f"INV-{timezone.now().strftime('%Y%m%d%H%M%S')}"
-            )
-
+            for _ in range(5):
+                self.invoice_number = (
+                    f"INV-{timezone.now().strftime('%Y%m%d%H%M%S')}-"
+                    f"{uuid.uuid4().hex[:8].upper()}"
+                )
+                try:
+                    with transaction.atomic():
+                        super().save(*args, **kwargs)
+                    return
+                except IntegrityError:
+                    continue
+            raise IntegrityError("Could not create a unique invoice number.")
         super().save(*args, **kwargs)
 
     def __str__(self):

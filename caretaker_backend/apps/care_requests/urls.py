@@ -5,6 +5,7 @@ from .views import (
     AdminAcceptCareRequestAPIView,
     CustomerResponseAPIView,
     AdminRejectCareRequestAPIView,
+    ChangeCareRequestAdminAPIView,
     CreateCareRequestAPIView,
     MyCareRequestsAPIView,
     CareRequestDetailAPIView,
@@ -30,5 +31,6 @@ urlpatterns = [
     path("search/", SearchCareRequestsAPIView.as_view()),
     path("admin-accept/", AdminAcceptCareRequestAPIView.as_view()),
     path("admin-reject/", AdminRejectCareRequestAPIView.as_view()),
+    path("change-admin/", ChangeCareRequestAdminAPIView.as_view()),
     path("customer-response/", CustomerResponseAPIView.as_view()),
 ]

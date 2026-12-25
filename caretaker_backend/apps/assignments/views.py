@@ -1,6 +1,6 @@
 from django.utils import timezone
 from django.shortcuts import get_object_or_404
-from django.db import transaction
+from django.db import IntegrityError, transaction
 
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -551,7 +551,14 @@ class AcceptAssignmentAPIView(APIView):
             assignment.caretaker_remarks = request.data.get(
                 "caretaker_remarks", ""
             )
-            assignment.save()
+            try:
+                assignment.save()
+            except IntegrityError:
+                transaction.set_rollback(True)
+                return Response({
+                    "success": False,
+                    "message": "This assignment was already accepted."
+                }, status=status.HTTP_400_BAD_REQUEST)
 
             # Everyone else who got the same request now sees "Accepted".
             Assignment.objects.filter(

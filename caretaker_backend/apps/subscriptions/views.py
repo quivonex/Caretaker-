@@ -1,3 +1,5 @@
+from django.db import transaction
+from django.db.models import Q
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 
@@ -156,44 +158,45 @@ class CreateCustomerSubscriptionAPIView(APIView):
             is_active=True
         )
 
-        current = CustomerSubscription.objects.filter(
-            customer=request.user,
-            end_date__gte=timezone.localdate()
-        )
+        with transaction.atomic():
+            from apps.accounts.models import User
+            User.objects.select_for_update().get(id=request.user.id)
+            current = CustomerSubscription.objects.filter(
+                customer=request.user,
+                end_date__gte=timezone.localdate()
+            )
 
-        if current.filter(status="ACTIVE").exists():
-            return Response({
-                "success": False,
-                "message": "You already have an active subscription."
-            }, status=status.HTTP_400_BAD_REQUEST)
+            if current.filter(status="ACTIVE").exists():
+                return Response({
+                    "success": False,
+                    "message": "You already have an active subscription."
+                }, status=status.HTTP_400_BAD_REQUEST)
 
-        # "Buy now" again on the same plan: reuse the unpaid one.
-        pending_same = current.filter(status="PENDING", plan=plan).first()
-        if pending_same:
-            return Response({
-                "success": True,
-                "message": "Complete the payment to activate this plan.",
-                "data": CustomerSubscriptionSerializer(pending_same).data
-            }, status=status.HTTP_200_OK)
+            # "Buy now" again on the same plan: reuse the unpaid one.
+            pending_same = current.filter(status="PENDING", plan=plan).first()
+            if pending_same:
+                return Response({
+                    "success": True,
+                    "message": "Complete the payment to activate this plan.",
+                    "data": CustomerSubscriptionSerializer(pending_same).data
+                }, status=status.HTTP_200_OK)
 
-        # Switching to another plan before paying: drop the old unpaid one.
-        current.filter(status="PENDING").exclude(
-            payments__status="SUCCESS"
-        ).update(status="CANCELLED")
+            # Switching to another plan before paying: drop the old unpaid one.
+            current.filter(status="PENDING").exclude(
+                payments__status="SUCCESS"
+            ).update(status="CANCELLED")
 
-        start_date = timezone.localdate()
+            start_date = timezone.localdate()
 
-        subscription = CustomerSubscription.objects.create(
-            customer=request.user,
-            plan=plan,
-            start_date=start_date,
-         end_date=start_date + timedelta(
-    days=plan.duration_days
-),
-            status="PENDING",
-            auto_renew=request.data.get("auto_renew", False),
-            notes=request.data.get("notes")
-        )
+            subscription = CustomerSubscription.objects.create(
+                customer=request.user,
+                plan=plan,
+                start_date=start_date,
+                end_date=start_date + timedelta(days=plan.duration_days - 1),
+                status="PENDING",
+                auto_renew=request.data.get("auto_renew", False),
+                notes=request.data.get("notes")
+            )
 
         return Response({
             "success": True,
@@ -315,7 +318,7 @@ class CancelSubscriptionAPIView(APIView):
             id=subscription_id
         )
 
-        if subscription.status in ["CANCELLED", "EXPIRED"]:
+        if subscription.effective_status in ["CANCELLED", "EXPIRED"]:
             return Response({
                 "success": False,
                 "message": "This subscription cannot be cancelled."
@@ -364,9 +367,15 @@ class FilterSubscriptionsByStatusAPIView(APIView):
                 "valid_statuses": valid_statuses
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        queryset = CustomerSubscription.objects.filter(
-            status=subscription_status
-        ).select_related("customer", "plan")
+        queryset = CustomerSubscription.objects.all()
+        if subscription_status == "EXPIRED":
+            queryset = queryset.filter(
+                Q(status="EXPIRED")
+                | Q(status="ACTIVE", end_date__lt=timezone.localdate())
+            )
+        else:
+            queryset = queryset.filter(status=subscription_status)
+        queryset = queryset.select_related("customer", "plan")
 
         return Response({
             "success": True,

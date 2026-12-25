@@ -1,5 +1,6 @@
 from decimal import Decimal, InvalidOperation
 
+from django.db import transaction
 from django.shortcuts import get_object_or_404
 from rest_framework import status
 from rest_framework.permissions import IsAuthenticated
@@ -119,32 +120,63 @@ class UpdateEquipmentRequestStatusAPIView(APIView):
     def post(self, request):
         # The super admin handles every request; a caretaker admin handles
         # requests for the instruments they listed.
-        item = get_object_or_404(EquipmentRequest, id=request.data.get("equipment_request_id"))
-        is_owner = (request.user.role == "CARETAKER_ADMIN" and item.item_id
-                    and item.item.owner_id == request.user.id)
-        if request.user.role != "SUPER_ADMIN" and not is_owner:
-            return fail("Only the instrument's owner or Super Admin can update this request.",
-                        status.HTTP_403_FORBIDDEN)
+        with transaction.atomic():
+            item = get_object_or_404(
+                EquipmentRequest.objects.select_for_update().select_related("item"),
+                id=request.data.get("equipment_request_id"))
+            is_owner = (request.user.role == "CARETAKER_ADMIN" and item.item_id
+                        and item.item.owner_id == request.user.id)
+            if request.user.role != "SUPER_ADMIN" and not is_owner:
+                return fail("Only the instrument's owner or Super Admin can update this request.",
+                            status.HTTP_403_FORBIDDEN)
 
-        new_status = (request.data.get("status") or "").upper()
-        valid = [c[0] for c in EquipmentRequest.STATUS_CHOICES]
-        if new_status not in valid:
-            return fail("Invalid status.", errors={"valid_statuses": valid})
+            new_status = (request.data.get("status") or "").upper()
+            valid = [c[0] for c in EquipmentRequest.STATUS_CHOICES]
+            if new_status not in valid:
+                return fail("Invalid status.", errors={"valid_statuses": valid})
+            allowed = {
+                "PENDING": {"APPROVED", "REJECTED"},
+                "APPROVED": {"DELIVERED", "CANCELLED"},
+                "DELIVERED": {"RETURNED"},
+            }
+            if (item.status == "DELIVERED" and new_status == "RETURNED"
+                    and item.request_type != "RENT"):
+                return fail("Only rented instruments can be returned.")
+            if new_status not in allowed.get(item.status, set()):
+                return fail("This status change is not allowed.")
 
-        amount = request.data.get("quoted_amount")
-        if amount not in (None, ""):
-            try:
-                item.quoted_amount = Decimal(str(amount))
-            except InvalidOperation:
-                return fail("Invalid quoted_amount.")
-            if item.quoted_amount < 0:
-                return fail("quoted_amount cannot be negative.")
+            amount = request.data.get("quoted_amount")
+            if amount not in (None, ""):
+                try:
+                    item.quoted_amount = Decimal(str(amount))
+                except InvalidOperation:
+                    return fail("Invalid quoted_amount.")
+                if item.quoted_amount < 0:
+                    return fail("quoted_amount cannot be negative.")
 
-        if "admin_notes" in request.data:
-            item.admin_notes = request.data.get("admin_notes")
-        item.status = new_status
-        item.handled_by = request.user
-        item.save()
+            equipment_item = None
+            if item.item_id:
+                equipment_item = EquipmentItem.objects.select_for_update().get(
+                    pk=item.item_id)
+            if new_status == "APPROVED" and equipment_item is not None:
+                if equipment_item.stock < item.quantity:
+                    return fail("Not enough stock for this request.")
+                equipment_item.stock -= item.quantity
+                equipment_item.save(update_fields=["stock", "updated_at"])
+            elif (item.status == "APPROVED" and new_status == "CANCELLED"
+                  and equipment_item is not None):
+                equipment_item.stock += item.quantity
+                equipment_item.save(update_fields=["stock", "updated_at"])
+            elif (item.status == "DELIVERED" and new_status == "RETURNED"
+                  and item.request_type == "RENT" and equipment_item is not None):
+                equipment_item.stock += item.quantity
+                equipment_item.save(update_fields=["stock", "updated_at"])
+
+            if "admin_notes" in request.data:
+                item.admin_notes = request.data.get("admin_notes")
+            item.status = new_status
+            item.handled_by = request.user
+            item.save()
 
         notify([item.customer_id], "Instrument request updated",
                f"Your request for {item.equipment_name} is now "

@@ -143,6 +143,7 @@ class CareRequestSerializer(serializers.ModelSerializer):
             "preferred_date",
             "preferred_time",
             "duration_days",
+            "agreed_amount",
             "care_basis",
             "care_basis_label",
             "time_from",
@@ -188,6 +189,7 @@ class CareRequestSerializer(serializers.ModelSerializer):
             "handled_at",
             "created_at",
             "updated_at",
+            "agreed_amount",
         ]
 
     def validate(self, attrs):

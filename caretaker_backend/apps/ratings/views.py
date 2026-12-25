@@ -1,3 +1,4 @@
+from django.db import IntegrityError
 from django.shortcuts import get_object_or_404
 from django.db.models import Avg, Count
 from django.utils import timezone
@@ -85,13 +86,19 @@ class CreateRatingAPIView(APIView):
                 "message": "Rating must be between 1 and 5."
             }, status=status.HTTP_400_BAD_REQUEST)
 
-        rating_obj = Rating.objects.create(
-            assignment=assignment,
-            customer=request.user,
-            caretaker=assignment.caretaker,
-            rating=rating_value,
-            review=review
-        )
+        try:
+            rating_obj = Rating.objects.create(
+                assignment=assignment,
+                customer=request.user,
+                caretaker=assignment.caretaker,
+                rating=rating_value,
+                review=review
+            )
+        except IntegrityError:
+            return Response({
+                "success": False,
+                "message": "A rating already exists for this assignment."
+            }, status=status.HTTP_400_BAD_REQUEST)
 
         return Response({
             "success": True,

@@ -13,7 +13,7 @@ class PaymentTargetError(Exception):
     pass
 
 
-def care_request_amount(care_request):
+def calculate_care_request_amount(care_request):
     """Home care: service price x days. Care center: the center's daily
     rate x days (or monthly rate x months for a MONTHLY booking)."""
     days = max(int(getattr(care_request, "duration_days", 1) or 1), 1)
@@ -22,6 +22,13 @@ def care_request_amount(care_request):
         if amount is not None:
             return amount
     return (care_request.service.price * Decimal(days)).quantize(Decimal("0.01"))
+
+
+def care_request_amount(care_request):
+    """Use the amount agreed when the booking was made."""
+    if care_request.agreed_amount is not None:
+        return care_request.agreed_amount
+    return calculate_care_request_amount(care_request)
 
 
 def equipment_amount(eq):
@@ -48,7 +55,7 @@ def resolve_target(user, data):
 
     if kind == "care_request":
         cr = get_object_or_404(CareRequest, id=ids[kind], customer=user)
-        if cr.status in ["CANCELLED", "REJECTED"]:
+        if cr.status in ["PENDING", "REVIEWING", "CANCELLED", "REJECTED"]:
             raise PaymentTargetError("This care request cannot be paid.")
         return ({"care_request": cr}, care_request_amount(cr),
                 f"{cr.service.name} - {cr.patient.patient_name}")
@@ -57,10 +64,12 @@ def resolve_target(user, data):
         sub = get_object_or_404(CustomerSubscription, id=ids[kind], customer=user)
         if sub.status != "PENDING":
             raise PaymentTargetError("Only pending subscriptions can be paid.")
-        return ({"subscription": sub}, sub.plan.price,
+        return ({"subscription": sub}, sub.price if sub.price is not None else sub.plan.price,
                 f"Subscription: {sub.plan.name}")
 
     eq = get_object_or_404(EquipmentRequest, id=ids[kind], customer=user)
+    if eq.item_id and not eq.item.owner.is_active:
+        raise PaymentTargetError("This instrument's owner is not active.")
     amount = equipment_amount(eq)
     if eq.status not in ["APPROVED", "DELIVERED"] or not amount:
         raise PaymentTargetError(

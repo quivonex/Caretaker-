@@ -186,6 +186,12 @@ class CaretakerPayout(models.Model):
 
     class Meta:
         db_table = "caretaker_payouts"
+        constraints = [
+            models.CheckConstraint(
+                condition=models.Q(amount__gt=0),
+                name="caretaker_payout_amount_positive",
+            ),
+        ]
         ordering = ["-created_at"]
 
     def __str__(self):

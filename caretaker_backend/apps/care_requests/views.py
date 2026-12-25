@@ -1,6 +1,7 @@
 
 from django.db import transaction
 from django.db.models import Q
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from django.utils.dateparse import parse_date
 
@@ -479,6 +480,52 @@ class AdminRejectCareRequestAPIView(CareRequestBaseAPIView):
         return Response({
             "success": True,
             "message": "Request rejected.",
+            "data": CareRequestSerializer(obj, context={"request": request}).data,
+        })
+
+
+class ChangeCareRequestAdminAPIView(CareRequestBaseAPIView):
+    """Super admin moves an open request from an inactive admin."""
+
+    def post(self, request):
+        if request.user.role != "SUPER_ADMIN":
+            return self.denied()
+        request_id = request.data.get("request_id")
+        admin_id = request.data.get("admin_id")
+        if not request_id or not admin_id:
+            return Response({
+                "success": False,
+                "message": "request_id and admin_id are required."
+            }, status=status.HTTP_400_BAD_REQUEST)
+
+        with transaction.atomic():
+            from apps.accounts.models import User
+            obj = get_object_or_404(
+                CareRequest.objects.select_for_update().select_related("handled_by"),
+                id=request_id)
+            target = get_object_or_404(
+                User.objects.select_for_update(),
+                id=admin_id,
+                role="CARETAKER_ADMIN",
+                is_active=True,
+            )
+            if obj.status not in ("PENDING", "REVIEWING", "APPROVED",
+                                  "ASSIGNED", "IN_PROGRESS"):
+                return Response({
+                    "success": False,
+                    "message": "Only open care requests can be moved."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            if not obj.handled_by_id or obj.handled_by.is_active:
+                return Response({
+                    "success": False,
+                    "message": "This request is not handled by an inactive admin."
+                }, status=status.HTTP_400_BAD_REQUEST)
+            obj.handled_by = target
+            obj.save(update_fields=["handled_by", "updated_at"])
+
+        return Response({
+            "success": True,
+            "message": "Care request moved to the active admin.",
             "data": CareRequestSerializer(obj, context={"request": request}).data,
         })
 

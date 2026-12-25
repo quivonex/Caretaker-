@@ -12,7 +12,7 @@ CommissionSetting (super admin can change them, default 2%)."""
 import uuid
 from decimal import Decimal
 
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Sum
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -23,7 +23,7 @@ from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .models import Commission, CommissionSetting, Payment
+from .models import Commission, CommissionOrder, CommissionSetting, Payment
 
 
 def commission_source(payment):
@@ -52,11 +52,14 @@ def create_commission(sender, instance, **kwargs):
     amount = (instance.amount * percent / Decimal("100")).quantize(Decimal("0.01"))
     if amount <= 0:
         return
-    Commission.objects.create(
-        payer_id=instance.paid_to_id, source=source, payment=instance,
-        care_request_id=instance.care_request_id,
-        equipment_request_id=instance.equipment_request_id,
-        base_amount=instance.amount, percent=percent, amount=amount)
+    try:
+        Commission.objects.create(
+            payer_id=instance.paid_to_id, source=source, payment=instance,
+            care_request_id=instance.care_request_id,
+            equipment_request_id=instance.equipment_request_id,
+            base_amount=instance.amount, percent=percent, amount=amount)
+    except IntegrityError:
+        raise
 
 
 # ---------- serializers ----------
@@ -221,8 +224,12 @@ class CommissionCreateOrderAPIView(APIView):
         except Exception:
             return _fail("Could not start the payment. Please try again.",
                          status.HTTP_502_BAD_GATEWAY)
-        Commission.objects.filter(id__in=[c.id for c in rows]).update(
-            gateway_order_id=order["id"], updated_at=timezone.now())
+        with transaction.atomic():
+            CommissionOrder.objects.create(
+                order_id=order["id"], payer=request.user, amount=total,
+                commission_ids=[c.id for c in rows])
+            Commission.objects.filter(id__in=[c.id for c in rows]).update(
+                gateway_order_id=order["id"], updated_at=timezone.now())
         user = request.user
         return Response({"success": True, "message": "Razorpay order created.", "data": {
             "commission_ids": [c.id for c in rows],
@@ -239,10 +246,33 @@ class CommissionCreateOrderAPIView(APIView):
 
 def mark_commissions_paid(order_id, gateway_payment_id):
     with transaction.atomic():
+        order = CommissionOrder.objects.select_for_update().filter(
+            order_id=order_id).first()
+        if order is None:
+            return 0
+        if order.status == "PAID":
+            order.already_paid = True
+            order.save(update_fields=["already_paid", "updated_at"])
+            return 0
         rows = Commission.objects.select_for_update().filter(
-            gateway_order_id=order_id, status="DUE")
-        count = rows.update(status="PAID", gateway_payment_id=gateway_payment_id or "",
-                            paid_at=timezone.now(), updated_at=timezone.now())
+            id__in=order.commission_ids)
+        due = rows.filter(status="DUE")
+        count = due.update(status="PAID", gateway_payment_id=gateway_payment_id or "",
+                           paid_at=timezone.now(), updated_at=timezone.now())
+        order.status = "PAID"
+        order.gateway_payment_id = gateway_payment_id or ""
+        order.already_paid = (count == 0 and rows.exists())
+        order.save(update_fields=[
+            "status", "gateway_payment_id", "already_paid", "updated_at"])
+    if order.already_paid:
+        from apps.notifications.signals import notify
+        from apps.accounts.models import User
+        ids = list(User.objects.filter(
+            role="SUPER_ADMIN", is_active=True).values_list("id", flat=True))
+        if ids:
+            notify(ids, "Commission already paid",
+                   f"Commission order {order_id} was already paid.",
+                   "PAYMENT", order.id)
     return count
 
 
@@ -258,7 +288,8 @@ class CommissionVerifyAPIView(APIView):
         signature = request.data.get("razorpay_signature")
         if not (order_id and payment_id and signature):
             return _fail("razorpay_order_id, razorpay_payment_id and razorpay_signature are required.")
-        if not Commission.objects.filter(payer=request.user, gateway_order_id=order_id).exists():
+        if not CommissionOrder.objects.filter(
+                order_id=order_id, payer=request.user).exists():
             return _fail("Order not found.", status.HTTP_404_NOT_FOUND)
         try:
             valid = rzp.signature_is_valid(order_id, payment_id, signature)
@@ -267,7 +298,9 @@ class CommissionVerifyAPIView(APIView):
         if not valid:
             return _fail("Payment verification failed.")
         mark_commissions_paid(order_id, payment_id)
-        qs = Commission.objects.filter(payer=request.user, gateway_order_id=order_id)
+        order = CommissionOrder.objects.filter(
+            order_id=order_id, payer=request.user).first()
+        qs = Commission.objects.filter(id__in=order.commission_ids)
         return Response({"success": True, "message": "Commission paid.",
                          "data": CommissionSerializer(qs, many=True).data})
 

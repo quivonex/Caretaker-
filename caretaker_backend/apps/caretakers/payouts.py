@@ -1,7 +1,9 @@
 """Caretaker payouts: caretaker sees pending / paid; admin pays."""
+from datetime import timedelta
 from decimal import Decimal, InvalidOperation
 
 from django.conf import settings
+from django.db import transaction
 from django.db.models import Sum
 from django.db.models.signals import post_save
 from django.dispatch import receiver
@@ -212,31 +214,38 @@ class UpdatePayoutAPIView(APIView):
     def post(self, request):
         if request.user.role not in ADMIN_ROLES:
             return _fail("Only Admin can update payouts.", status.HTTP_403_FORBIDDEN)
-        payout = get_object_or_404(CaretakerPayout, id=request.data.get("payout_id"))
-        from .team import in_team
-        if not in_team(request.user, payout.caretaker_id):
-            return _fail("This caretaker is not in your team.", status.HTTP_403_FORBIDDEN)
-        if payout.status == "PAID":
-            return _fail("This payout is already paid.")
-        if request.data.get("amount") not in (None, ""):
-            try:
-                payout.amount = Decimal(str(request.data["amount"]))
-            except InvalidOperation:
-                return _fail("Invalid amount.")
-        new_status = str(request.data.get("status") or payout.status).upper()
-        if new_status not in ["PENDING", "PAID", "CANCELLED"]:
-            return _fail("Invalid status.")
-        if new_status == "PAID":
-            ref = (request.data.get("payment_reference") or "").strip()
-            if not ref:
-                return _fail("payment_reference (UTR / transaction id) is required.")
-            payout.payment_reference = ref
-            payout.payment_method = str(
-                request.data.get("payment_method") or "UPI").upper()[:20]
-            payout.paid_at = timezone.now()
-            payout.paid_by = request.user
-        payout.status = new_status
-        payout.save()
+        with transaction.atomic():
+            payout = get_object_or_404(
+                CaretakerPayout.objects.select_for_update(),
+                id=request.data.get("payout_id"))
+            from .team import in_team
+            if not in_team(request.user, payout.caretaker_id):
+                return _fail("This caretaker is not in your team.", status.HTTP_403_FORBIDDEN)
+            if payout.status == "PAID":
+                return _fail("This payout is already paid.")
+            if request.data.get("amount") not in (None, ""):
+                try:
+                    payout.amount = Decimal(str(request.data["amount"]))
+                except InvalidOperation:
+                    return _fail("Invalid amount.")
+                if payout.amount <= 0:
+                    return _fail("Amount must be greater than zero.")
+            new_status = str(request.data.get("status") or payout.status).upper()
+            if new_status not in ["PENDING", "PAID", "CANCELLED"]:
+                return _fail("Invalid status.")
+            if new_status == "PAID" and payout.status != "PENDING":
+                return _fail("PAID is allowed only from PENDING.")
+            if new_status == "PAID":
+                ref = (request.data.get("payment_reference") or "").strip()
+                if not ref:
+                    return _fail("payment_reference (UTR / transaction id) is required.")
+                payout.payment_reference = ref
+                payout.payment_method = str(
+                    request.data.get("payment_method") or "UPI").upper()[:20]
+                payout.paid_at = timezone.now()
+                payout.paid_by = request.user
+            payout.status = new_status
+            payout.save()
         if new_status == "PAID":
             notify_paid(payout)
         return Response({"success": True, "message": "Payout updated.",
@@ -276,6 +285,9 @@ class RequestPayoutAPIView(APIView):
         if not rows:
             return _fail("There is no pending payment to request.")
         now = timezone.now()
+        cutoff = now - timedelta(hours=24)
+        if all(p.requested_at and p.requested_at >= cutoff for p in rows):
+            return _fail("You have already requested this payment.")
         total = Decimal("0")
         for p in rows:
             p.requested_at = now

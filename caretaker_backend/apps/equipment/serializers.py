@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.utils import timezone
 
 from .models import EquipmentItem, EquipmentRequest
 
@@ -142,6 +143,9 @@ class EquipmentRequestSerializer(serializers.ModelSerializer):
         if item is not None:
             if not item.is_active:
                 raise serializers.ValidationError({"item": "This instrument is not available."})
+            if not item.owner.is_active:
+                raise serializers.ValidationError(
+                    {"item": "This instrument's owner is not active."})
             kind = attrs.get("request_type", getattr(self.instance, "request_type", "RENT"))
             if kind == "PURCHASE" and not item.can_sell:
                 raise serializers.ValidationError({"request_type": "This instrument is only for rent."})
@@ -160,4 +164,14 @@ class EquipmentRequestSerializer(serializers.ModelSerializer):
         elif not (attrs.get("equipment_name") or getattr(self.instance, "equipment_name", "")):
             raise serializers.ValidationError(
                 {"item": "Pick an instrument from the list."})
+        required_from = attrs.get(
+            "required_from", getattr(self.instance, "required_from", None))
+        if required_from and required_from < timezone.localdate():
+            raise serializers.ValidationError(
+                {"required_from": "Required date cannot be before today."})
+        duration_days = attrs.get(
+            "duration_days", getattr(self.instance, "duration_days", 1))
+        if duration_days < 1:
+            raise serializers.ValidationError(
+                {"duration_days": "Duration must be at least 1 day."})
         return attrs

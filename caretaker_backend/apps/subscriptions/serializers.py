@@ -55,6 +55,11 @@ class CustomerSubscriptionSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        data["status"] = instance.effective_status
+        return data
+
     class Meta:
         model = CustomerSubscription
 
@@ -63,6 +68,7 @@ class CustomerSubscriptionSerializer(serializers.ModelSerializer):
             "customer",
             "customer_email",
             "plan",
+            "price",
             "plan_name",
             "plan_price",
             "start_date",
@@ -82,4 +88,5 @@ class CustomerSubscriptionSerializer(serializers.ModelSerializer):
             "status",
             "created_at",
             "updated_at",
+            "price",
         ]

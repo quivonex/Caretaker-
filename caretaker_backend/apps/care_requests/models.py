@@ -53,6 +53,8 @@ class CareRequest(models.Model):
 
     # How many days the caretaker is needed (price = service price x days).
     duration_days = models.PositiveIntegerField(default=1)
+    agreed_amount = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True)
 
     CARE_BASIS_CHOICES = [
         ("DAILY", "Daily"),
@@ -120,3 +122,21 @@ class CareRequest(models.Model):
 
     def __str__(self):
         return f"Request #{self.id} - {self.customer.email}"
+
+    def save(self, *args, **kwargs):
+        relevant = (
+            "duration_days", "care_basis", "care_location",
+            "care_center_id", "service_id",
+        )
+        recalculate = self._state.adding
+        if not recalculate and self.pk:
+            old = type(self).objects.filter(pk=self.pk).values(*relevant).first()
+            recalculate = bool(old) and any(
+                getattr(self, field) != old[field] for field in relevant)
+        if recalculate:
+            from apps.payments.targets import calculate_care_request_amount
+            self.agreed_amount = calculate_care_request_amount(self)
+            update_fields = kwargs.get("update_fields")
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {"agreed_amount"}
+        super().save(*args, **kwargs)

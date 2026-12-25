@@ -5,6 +5,7 @@ from rest_framework import status
 from rest_framework.permissions import AllowAny
 
 from django.contrib.auth import authenticate
+from django.core.exceptions import ValidationError
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 
@@ -59,7 +60,13 @@ class CustomerRegistrationAPIView(APIView):
 
         if serializer.is_valid():
 
-            user = serializer.save()
+            try:
+                user = serializer.save()
+            except ValidationError:
+                return Response({
+                    "success": False,
+                    "message": "Email or phone is already registered."
+                }, status=status.HTTP_400_BAD_REQUEST)
 
             return Response(
                 {

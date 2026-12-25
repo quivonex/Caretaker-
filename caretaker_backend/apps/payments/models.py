@@ -135,6 +135,8 @@ class Payment(models.Model):
     )
     # UTR / UPI reference number the customer typed after paying.
     utr_number = models.CharField(max_length=50, blank=True, default="")
+    utr_key = models.CharField(
+        max_length=50, null=True, blank=True, unique=True)
     payment_screenshot = models.ImageField(
         upload_to="payments/screenshots/%Y/%m/", null=True, blank=True)
 
@@ -146,6 +148,16 @@ class Payment(models.Model):
     class Meta:
         db_table = "payments"
         ordering = ["-created_at"]
+
+    def save(self, *args, **kwargs):
+        self.utr_key = (
+            self.utr_number.strip().upper()
+            if self.utr_number and self.status != "FAILED" else None
+        )
+        update_fields = kwargs.get("update_fields")
+        if update_fields is not None:
+            kwargs["update_fields"] = set(update_fields) | {"utr_key"}
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return f"Payment #{self.id} - {self.customer.email}"
@@ -238,3 +250,28 @@ class Commission(models.Model):
         if self.equipment_request_id:
             return f"Instrument {self.equipment_request.request_number}"
         return f"Payment #{self.payment_id}"
+
+
+class CommissionOrder(models.Model):
+    """A Razorpay order for one commission payment attempt."""
+
+    STATUS_CHOICES = [
+        ("PENDING", "Pending"),
+        ("PAID", "Paid"),
+    ]
+
+    order_id = models.CharField(max_length=100, unique=True)
+    payer = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.PROTECT,
+        related_name="commission_orders")
+    amount = models.DecimalField(max_digits=10, decimal_places=2)
+    commission_ids = models.JSONField(default=list)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default="PENDING")
+    already_paid = models.BooleanField(default=False)
+    gateway_payment_id = models.CharField(max_length=150, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        db_table = "commission_orders"
+        ordering = ["-created_at"]

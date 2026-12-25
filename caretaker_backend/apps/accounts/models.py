@@ -1,5 +1,6 @@
 
-from django.db import models
+from django.core.exceptions import ValidationError
+from django.db import IntegrityError, models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 
 
@@ -18,7 +19,11 @@ class UserManager(BaseUserManager):
         )
 
         user.set_password(password)
-        user.save(using=self._db)
+        try:
+            user.save(using=self._db)
+        except IntegrityError as exc:
+            raise ValidationError(
+                "Email or phone is already registered.") from exc
 
         return user
 

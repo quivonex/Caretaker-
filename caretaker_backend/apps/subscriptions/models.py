@@ -62,6 +62,9 @@ class CustomerSubscription(models.Model):
         related_name="customer_subscriptions"
     )
 
+    price = models.DecimalField(
+        max_digits=10, decimal_places=2, null=True, blank=True)
+
     start_date = models.DateField(default=timezone.localdate)
     end_date = models.DateField()
 
@@ -89,11 +92,27 @@ class CustomerSubscription(models.Model):
         ordering = ["-created_at"]
 
     def save(self, *args, **kwargs):
+        old_plan_id = None
+        if not self._state.adding and self.pk:
+            old_plan_id = type(self).objects.filter(pk=self.pk).values_list(
+                "plan_id", flat=True).first()
+        recalculate_price = self._state.adding or self.plan_id != old_plan_id
+        if recalculate_price:
+            self.price = self.plan.price
+            update_fields = kwargs.get("update_fields")
+            if update_fields is not None:
+                kwargs["update_fields"] = set(update_fields) | {"price"}
         if not self.end_date and self.plan_id:
             self.end_date = self.start_date + timedelta(
-                days=self.plan.duration_days
+                days=self.plan.duration_days - 1
             )
         super().save(*args, **kwargs)
 
     def __str__(self):
         return f"{self.customer.email} - {self.plan.name}"
+
+    @property
+    def effective_status(self):
+        if self.status == "ACTIVE" and self.end_date < timezone.localdate():
+            return "EXPIRED"
+        return self.status
