@@ -248,6 +248,9 @@ class UpdateRatingAPIView(APIView):
             rating_obj.review = request.data["review"]
 
         rating_obj.save()
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "APPROVE", "RATINGS", rating_obj,
+                   "Rating approved.")
 
         return Response({
             "success": True,
@@ -315,6 +318,9 @@ class ApproveRatingAPIView(APIView):
         rating_obj.moderated_by = request.user
         rating_obj.moderated_at = timezone.now()
         rating_obj.save()
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "APPROVE", "RATINGS", rating_obj,
+                   "Rating approved.")
 
         return Response({
             "success": True,
@@ -350,6 +356,9 @@ class RejectRatingAPIView(APIView):
         rating_obj.moderated_by = request.user
         rating_obj.moderated_at = timezone.now()
         rating_obj.save()
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "REJECT", "RATINGS", rating_obj,
+                   "Rating rejected.")
 
         return Response({
             "success": True,

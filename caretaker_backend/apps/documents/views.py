@@ -237,6 +237,9 @@ class DeleteDocumentAPIView(APIView):
 
         document.is_active = False
         document.save()
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "APPROVE", "DOCUMENTS", document,
+                   "Document approved.")
 
         return Response({
             "success": True,
@@ -273,6 +276,9 @@ class ApproveDocumentAPIView(APIView):
         document.verified_by = request.user
         document.verified_at = timezone.now()
         document.save()
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "APPROVE", "DOCUMENTS", document,
+                   "Document approved.")
 
         return Response({
             "success": True,
@@ -315,6 +321,9 @@ class RejectDocumentAPIView(APIView):
         document.verified_by = request.user
         document.verified_at = timezone.now()
         document.save()
+        from apps.audit_logs.helpers import log_action
+        log_action(request, "REJECT", "DOCUMENTS", document,
+                   "Document rejected.")
 
         return Response({
             "success": True,

@@ -13,6 +13,7 @@ from apps.assignments.models import Assignment
 from apps.care_requests.models import CareRequest
 from apps.documents.models import Document
 from apps.payments.models import Payment
+from apps.caretakers.models import CaretakerProfile
 from apps.subscriptions.models import CustomerSubscription, SubscriptionPlan
 
 
@@ -118,6 +119,17 @@ class TeamAccessTests(TestCase):
         rows = self.post(self.admin1, "payments/overview").data["payments"]
         self.assertIn(self.payment1.id, {r["id"] for r in rows})
         self.assertNotIn(self.payment2.id, {r["id"] for r in rows})
+
+    def test_team_query_count_does_not_grow_with_rows(self):
+        extra = User.objects.create_user(
+            email="extra-caretaker@example.com", password="x",
+            role="CARETAKER", first_name="Extra")
+        CaretakerProfile.objects.create(
+            user=extra, employee_code="EXTRA-TEAM", created_by=self.admin1)
+        with self.assertNumQueries(6):
+            response = self.as_user(self.admin1).post(
+                "/api/caretakers/team/", {}, format="json")
+        self.assertEqual(response.status_code, 200)
 
     # ---------- assignments ----------
     def test_assignment_lists(self):

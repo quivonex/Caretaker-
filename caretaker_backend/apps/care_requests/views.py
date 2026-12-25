@@ -234,14 +234,6 @@ class CancelCareRequestAPIView(CareRequestBaseAPIView):
 
         obj.status = "CANCELLED"
         obj.save()
-        from apps.audit_logs.helpers import log_action
-        action = {
-            "APPROVED": "APPROVE",
-            "REJECTED": "REJECT",
-            "CANCELLED": "CANCEL",
-        }.get(new_status, "UPDATE")
-        log_action(request, action, "CARE_REQUESTS", obj,
-                   f"Care request changed to {new_status}.")
 
         return Response({
             "success": True,
@@ -306,6 +298,14 @@ class UpdateCareRequestStatusAPIView(CareRequestBaseAPIView):
             if "rejection_reason" in request.data:
                 obj.rejection_reason = request.data.get("rejection_reason", "")
             obj.save()
+            from apps.audit_logs.helpers import log_action
+            action = {
+                "APPROVED": "APPROVE",
+                "REJECTED": "REJECT",
+                "CANCELLED": "CANCEL",
+            }.get(new_status, "UPDATE")
+            log_action(request, action, "CARE_REQUESTS", obj,
+                       f"Care request changed to {new_status}.")
 
             if new_status in ("CANCELLED", "REJECTED"):
                 from apps.assignments.models import Assignment
@@ -461,6 +461,9 @@ class AdminAcceptCareRequestAPIView(CareRequestBaseAPIView):
             if request.data.get("admin_notes"):
                 obj.admin_notes = request.data.get("admin_notes")
             obj.save()
+            from apps.audit_logs.helpers import log_action
+            log_action(request, "APPROVE", "CARE_REQUESTS", obj,
+                       "Care request accepted.")
         return Response({
             "success": True,
             "message": "Request accepted. Now assign a caretaker from your team.",
@@ -496,6 +499,9 @@ class AdminRejectCareRequestAPIView(CareRequestBaseAPIView):
             obj.handled_by = request.user
             obj.handled_at = timezone.now()
             obj.save()
+            from apps.audit_logs.helpers import log_action
+            log_action(request, "REJECT", "CARE_REQUESTS", obj,
+                       "Care request rejected.")
         return Response({
             "success": True,
             "message": "Request rejected.",

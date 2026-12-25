@@ -1,3 +1,6 @@
+from django.db import DatabaseError
+
+
 SENSITIVE_NAMES = (
     "password", "code", "otp", "token", "aadhaar", "bank_account",
     "account_number", "ifsc", "upi",
@@ -47,6 +50,6 @@ def log_action(request, action, module, obj, description,
             endpoint=getattr(request, "path", ""),
             user_agent=meta.get("HTTP_USER_AGENT", ""),
         )
-    except Exception:
+    except DatabaseError:
         # Audit storage is deliberately best-effort.
         return None
