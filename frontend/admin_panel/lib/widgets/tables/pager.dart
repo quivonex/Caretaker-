@@ -33,8 +33,8 @@ class Pager extends StatelessWidget {
           borderRadius: BorderRadius.circular(6),
           onTap: active ? null : () => onPage(index),
           child: SizedBox(
-            width: 32,
-            height: 32,
+            width: 48,
+            height: 48,
             child: Center(
               child: Text(
                 '${index + 1}',

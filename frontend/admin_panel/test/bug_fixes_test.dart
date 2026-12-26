@@ -5,6 +5,7 @@ import 'package:caretaker_admin_panel/models/request/payment_requests.dart';
 import 'package:caretaker_admin_panel/models/request/service_requests.dart';
 import 'package:caretaker_admin_panel/models/request/subscription_requests.dart';
 import 'package:caretaker_admin_panel/services/push_service.dart';
+import 'package:caretaker_admin_panel/utils/app_colors.dart';
 import 'package:caretaker_admin_panel/utils/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -128,6 +129,26 @@ void main() {
       expect(Validators.password('Pass1234'), isNull);
       expect(Validators.password('12345678'), isNotNull); // digits only
       expect(Validators.password('Short1'), isNotNull); // < 8 chars
+    });
+  });
+
+  group('BUG-021 & BUG-117: File upload size limit', () {
+    test('max upload bytes is set to 10 MB', () {
+      expect(AppConfig.maxUploadBytes, 10 * 1024 * 1024);
+    });
+  });
+
+  group('BUG-027: Media URL query parameter handling', () {
+    test('mediaUrl preserves query token', () {
+      const pathWithToken = '/media/uploads/photo.jpg?token=abc123xyz';
+      final url = AppConfig.mediaUrl(pathWithToken);
+      expect(url, contains('?token=abc123xyz'));
+    });
+  });
+
+  group('BUG-124: Primary dark button color', () {
+    test('primaryDark color exists for button text contrast', () {
+      expect(AppColors.primaryDark, isNotNull);
     });
   });
 }

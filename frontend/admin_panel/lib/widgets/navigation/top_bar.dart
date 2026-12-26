@@ -66,8 +66,8 @@ class TopBar extends StatelessWidget {
       shape: const Border(bottom: BorderSide(color: AppColors.border)),
       child: SafeArea(
         bottom: false,
-        child: SizedBox(
-          height: 64,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 64),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12),
             child: Row(
@@ -178,6 +178,7 @@ class _AccountMenu extends StatelessWidget {
     final session = AppScope.of(context).session;
     final user = session.user;
     final name = user?.displayName ?? '';
+    final isLargeText = MediaQuery.textScalerOf(context).scale(1.0) >= 1.5;
     return PopupMenuButton<String>(
       tooltip: 'Account',
       offset: const Offset(0, 48),
@@ -245,11 +246,12 @@ class _AccountMenu extends StatelessWidget {
                             color: AppColors.text,
                             fontSize: 13,
                             fontWeight: FontWeight.w600)),
-                    Text(Fmt.label(user?.role),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                            color: AppColors.textMuted, fontSize: 11)),
+                    if (!isLargeText)
+                      Text(Fmt.label(user?.role),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                              color: AppColors.textMuted, fontSize: 11)),
                   ],
                 ),
               ),

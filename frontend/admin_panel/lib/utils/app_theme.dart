@@ -155,10 +155,10 @@ class AppTheme {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.primaryDark,
           foregroundColor: Colors.white,
           disabledBackgroundColor: AppColors.border,
-          minimumSize: buttonSize,
+          minimumSize: const Size(48, 48),
           shape: pill,
           textStyle: textTheme.labelLarge,
         ),

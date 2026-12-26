@@ -9,7 +9,7 @@ class GradientButton extends StatelessWidget {
     this.icon,
     this.busy = false,
     this.expand = false,
-    this.height = 42,
+    this.height = 48,
   });
 
   final String label;
