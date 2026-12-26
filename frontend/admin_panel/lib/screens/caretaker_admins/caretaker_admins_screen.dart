@@ -139,7 +139,13 @@ class CaretakerAdminsScreen extends StatelessWidget {
             run: (context, a) => showAppForm(
               context,
               title: 'Edit caretaker admin',
+              isEdit: true,
+              lastUpdatedAt: a.updatedAt,
               fields: _profileFields(a),
+              onReload: () async {
+                final list = await api.administrators();
+                return list.firstWhere((item) => item.id == a.id).toJson();
+              },
               onSubmit: (values, _) => api.update(
                   AdministratorUpdateRequest.fromForm(
                       <String, dynamic>{...values, 'admin_id': a.id})),

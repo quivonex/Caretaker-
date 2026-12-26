@@ -140,7 +140,13 @@ ResourceConfig<PlanModel> planConfig(BuildContext context) {
           run: (context, p) => showAppForm(
             context,
             title: 'Edit plan',
+            isEdit: true,
+            lastUpdatedAt: p.updatedAt,
             fields: _planFields(p),
+            onReload: () async {
+              final plans = await api.plans();
+              return plans.firstWhere((item) => item.id == p.id).toJson();
+            },
             onSubmit: (values, _) => api.updatePlan(PlanUpdateRequest.fromForm(
                 <String, dynamic>{...values, 'plan_id': p.id})),
           ),

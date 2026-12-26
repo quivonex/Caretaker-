@@ -65,6 +65,7 @@ class ServiceCreateRequest extends ApiRequest {
 class ServiceUpdateRequest extends ApiRequest {
   const ServiceUpdateRequest({
     required this.serviceId,
+    this.lastUpdatedAt,
     this.category,
     this.name,
     this.description,
@@ -74,6 +75,7 @@ class ServiceUpdateRequest extends ApiRequest {
   });
 
   final int serviceId;
+  final String? lastUpdatedAt;
   final int? category;
   final String? name;
   final String? description;
@@ -84,6 +86,7 @@ class ServiceUpdateRequest extends ApiRequest {
   /// Builds the request from form values keyed by backend field name.
   factory ServiceUpdateRequest.fromForm(Json v) => ServiceUpdateRequest(
         serviceId: asInt(v['service_id']),
+        lastUpdatedAt: v['last_updated_at']?.toString(),
         category: asIntOrNull(v['category']),
         name: v['name']?.toString(),
         description: v['description']?.toString(),
@@ -95,6 +98,7 @@ class ServiceUpdateRequest extends ApiRequest {
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
         'service_id': serviceId,
+        'last_updated_at': lastUpdatedAt,
         'category': category,
         'name': name,
         'description': description,

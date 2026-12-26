@@ -47,6 +47,7 @@ class PlanCreateRequest extends ApiRequest {
 class PlanUpdateRequest extends ApiRequest {
   const PlanUpdateRequest({
     required this.planId,
+    this.lastUpdatedAt,
     this.name,
     this.price,
     this.description,
@@ -57,6 +58,7 @@ class PlanUpdateRequest extends ApiRequest {
   });
 
   final int planId;
+  final String? lastUpdatedAt;
   final String? name;
   final String? price;
   final String? description;
@@ -68,6 +70,7 @@ class PlanUpdateRequest extends ApiRequest {
   /// Builds the request from form values keyed by backend field name.
   factory PlanUpdateRequest.fromForm(Json v) => PlanUpdateRequest(
         planId: asInt(v['plan_id']),
+        lastUpdatedAt: v['last_updated_at']?.toString(),
         name: v['name']?.toString(),
         price: v['price']?.toString(),
         description: v['description']?.toString(),
@@ -80,6 +83,7 @@ class PlanUpdateRequest extends ApiRequest {
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
         'plan_id': planId,
+        'last_updated_at': lastUpdatedAt,
         'name': name,
         'price': price,
         'description': description,

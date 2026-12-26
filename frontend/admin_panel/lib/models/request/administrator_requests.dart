@@ -51,6 +51,7 @@ class AdministratorCreateRequest extends ApiRequest {
 class AdministratorUpdateRequest extends ApiRequest {
   const AdministratorUpdateRequest({
     required this.adminId,
+    this.lastUpdatedAt,
     this.firstName,
     this.lastName,
     this.phone,
@@ -60,6 +61,7 @@ class AdministratorUpdateRequest extends ApiRequest {
   });
 
   final int adminId;
+  final String? lastUpdatedAt;
   final String? firstName;
   final String? lastName;
   final String? phone;
@@ -70,6 +72,7 @@ class AdministratorUpdateRequest extends ApiRequest {
   /// Builds the request from form values keyed by backend field name.
   factory AdministratorUpdateRequest.fromForm(Json v) => AdministratorUpdateRequest(
         adminId: asInt(v['admin_id']),
+        lastUpdatedAt: v['last_updated_at']?.toString(),
         firstName: v['first_name']?.toString(),
         lastName: v['last_name']?.toString(),
         phone: v['phone']?.toString(),
@@ -81,6 +84,7 @@ class AdministratorUpdateRequest extends ApiRequest {
   @override
   Json toJson() => ApiRequest.compact(<String, dynamic>{
         'admin_id': adminId,
+        'last_updated_at': lastUpdatedAt,
         'first_name': firstName,
         'last_name': lastName,
         'phone': phone,

@@ -66,7 +66,10 @@ ResourceConfig<CareServiceModel> careServiceConfig(BuildContext context) {
           run: (context, s) => showAppForm(
             context,
             title: 'Edit service',
+            isEdit: true,
+            lastUpdatedAt: s.updatedAt,
             fields: _serviceFields(lookup, s),
+            onReload: () async => (await api.detail(s.id)).toJson(),
             onSubmit: (values, _) => api.update(ServiceUpdateRequest.fromForm(
                 <String, dynamic>{...values, 'service_id': s.id})),
           ),

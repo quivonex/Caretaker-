@@ -23,6 +23,9 @@ Future<bool> showAppForm(
   required List<FormFieldSpec> fields,
   required FormSubmit onSubmit,
   String submitLabel = 'Save',
+  bool isEdit = false,
+  String? lastUpdatedAt,
+  Future<Json?> Function()? onReload,
 }) async {
   final messenger = ScaffoldMessenger.of(context);
   final wide = MediaQuery.sizeOf(context).width >= 700;
@@ -32,6 +35,9 @@ Future<bool> showAppForm(
         onSubmit: onSubmit,
         submitLabel: submitLabel,
         dialog: wide,
+        isEdit: isEdit,
+        lastUpdatedAt: lastUpdatedAt,
+        onReload: onReload,
       );
   final String? message;
   if (wide) {
@@ -69,6 +75,9 @@ class AppForm extends StatefulWidget {
     required this.onSubmit,
     required this.submitLabel,
     this.dialog = false,
+    this.isEdit = false,
+    this.lastUpdatedAt,
+    this.onReload,
   });
 
   final String title;
@@ -78,6 +87,10 @@ class AppForm extends StatefulWidget {
 
   /// Shown as a popup (true) or as a full page.
   final bool dialog;
+
+  final bool isEdit;
+  final String? lastUpdatedAt;
+  final Future<Json?> Function()? onReload;
 
   @override
   State<AppForm> createState() => _AppFormState();
@@ -97,9 +110,14 @@ class _AppFormState extends State<AppForm> {
   UploadFile? _file;
   bool _busy = false;
 
+  late Json _initialValues;
+  String? _currentLastUpdatedAt;
+  bool _isConflict = false;
+
   @override
   void initState() {
     super.initState();
+    _currentLastUpdatedAt = widget.lastUpdatedAt;
     for (final field in widget.fields) {
       final initial = field.initial;
       switch (field.type) {
@@ -118,6 +136,11 @@ class _AppFormState extends State<AppForm> {
               TextEditingController(text: _display(field.type, initial));
       }
     }
+    _initialValues = _collect();
+    for (final field in widget.fields) {
+      if (field.loadOptions != null) _loadOptions(field);
+    }
+  }
     for (final field in widget.fields) {
       if (field.loadOptions != null) _loadOptions(field);
     }
@@ -301,10 +324,76 @@ class _AppFormState extends State<AppForm> {
     return result;
   }
 
+  Json _getChangedValues() {
+    final current = _collect();
+    final changed = <String, dynamic>{};
+    for (final field in widget.fields) {
+      final name = field.name;
+      final curVal = current[name];
+      final initVal = _initialValues[name];
+      if (!_areValuesEqual(field, curVal, initVal)) {
+        if (curVal != null) {
+          changed[name] = curVal;
+        } else {
+          changed[name] = field.type == FieldType.toggle ? false : '';
+        }
+      }
+    }
+    return changed;
+  }
+
+  bool _areValuesEqual(FormFieldSpec field, Object? a, Object? b) {
+    if (a == null && b == null) return true;
+    if (a == null && (b == '' || (b is List && b.isEmpty))) return true;
+    if (b == null && (a == '' || (a is List && a.isEmpty))) return true;
+    if (a is List && b is List) {
+      if (a.length != b.length) return false;
+      for (var i = 0; i < a.length; i++) {
+        if ('${a[i]}'.trim() != '${b[i]}'.trim()) return false;
+      }
+      return true;
+    }
+    return '$a'.trim() == '$b'.trim();
+  }
+
+  Future<void> _reloadRecord() async {
+    if (widget.onReload == null) return;
+    setState(() => _busy = true);
+    try {
+      final fresh = await widget.onReload!();
+      if (fresh != null && mounted) {
+        final newLastUpdated = fresh['updated_at'] ?? fresh['updatedAt'];
+        setState(() {
+          _currentLastUpdatedAt = newLastUpdated?.toString();
+          _error = null;
+          _isConflict = false;
+          _serverErrors = {};
+          for (final field in widget.fields) {
+            final val = fresh[field.name];
+            _values[field.name] = val;
+            if (_text.containsKey(field.name)) {
+              _text[field.name]!.text = _display(field.type, val);
+            }
+          }
+          _initialValues = _collect();
+        });
+      }
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _error = error is ApiException ? error.message : 'Could not reload record.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
   Future<void> _submit() async {
     setState(() {
       _serverErrors = {};
       _error = null;
+      _isConflict = false;
     });
     if (!_formKey.currentState!.validate()) return;
     final needsFile = widget.fields.any((f) =>
@@ -313,9 +402,25 @@ class _AppFormState extends State<AppForm> {
       setState(() => _error = 'Please choose a file.');
       return;
     }
+
+    Json payload;
+    if (widget.isEdit) {
+      final changes = _getChangedValues();
+      if (changes.isEmpty) {
+        if (mounted) Navigator.pop(context, '');
+        return;
+      }
+      if (_currentLastUpdatedAt != null && _currentLastUpdatedAt!.isNotEmpty) {
+        changes['last_updated_at'] = _currentLastUpdatedAt;
+      }
+      payload = changes;
+    } else {
+      payload = _collect();
+    }
+
     setState(() => _busy = true);
     try {
-      final message = await widget.onSubmit(_collect(), _file);
+      final message = await widget.onSubmit(payload, _file);
       if (mounted) Navigator.pop(context, message);
     } on ApiException catch (error) {
       if (!mounted) return;
@@ -323,6 +428,7 @@ class _AppFormState extends State<AppForm> {
         _busy = false;
         _serverErrors = error.fieldErrors;
         _error = error.message;
+        _isConflict = error.statusCode == 409;
       });
     } catch (_) {
       if (!mounted) return;
@@ -554,7 +660,25 @@ class _AppFormState extends State<AppForm> {
           color: AppColors.dangerBg,
           borderRadius: BorderRadius.circular(8),
         ),
-        child: Text(_error!, style: const TextStyle(color: AppColors.danger)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(_error!, style: const TextStyle(color: AppColors.danger)),
+            if (_isConflict && widget.onReload != null) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.danger,
+                  side: const BorderSide(color: AppColors.danger),
+                ),
+                icon: const Icon(Icons.refresh_rounded, size: 18),
+                label: const Text('Reload latest record'),
+                onPressed: _busy ? null : _reloadRecord,
+              ),
+            ],
+          ],
+        ),
       );
 
   List<Widget> _fieldList() => [
