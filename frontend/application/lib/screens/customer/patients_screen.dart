@@ -155,7 +155,7 @@ class CustomerPatientsScreen extends StatelessWidget {
         titleOf: (p) => '${p.patientName}${p.isPrimary ? ' (primary)' : ''}',
         subtitleOf: (p) => '${genderLabel(p.gender)}'
             '${p.ageYears == null ? '' : ' - ${p.ageYears} yrs'}'
-            '${(p.doctorName ?? '').isEmpty ? '' : ' - Dr. ${p.doctorName}'}',
+            '${(p.doctorName ?? '').trim().isEmpty ? '' : ' - ${Fmt.doctorName(p.doctorName)}'}',
         fields: [
           InfoField('Ladies / gents', (p) => genderLabel(p.gender),
               column: true),

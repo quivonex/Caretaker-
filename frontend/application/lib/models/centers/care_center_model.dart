@@ -13,6 +13,7 @@ class CareCenterModel {
     this.address = '',
     this.phone = '',
     this.facilities = const [],
+    this.rawFacilities = const [],
     this.dailyRate,
     this.monthlyRate,
     this.description = '',
@@ -28,6 +29,11 @@ class CareCenterModel {
   final String address;
   final String phone;
   final List<String> facilities;
+
+  /// Keeps the raw facilities as received from backend (maps or strings),
+  /// preserving rate and unit objects when sending back.
+  final List<dynamic> rawFacilities;
+
   final String? dailyRate;
   final String? monthlyRate;
   final String description;
@@ -40,12 +46,66 @@ class CareCenterModel {
   final String adminName;
   final bool isActive;
 
-  static List<String> _facilities(dynamic v) {
-    if (v is List) return [for (final x in v) '$x'];
+  static String formatFacilityItem(dynamic x) {
+    if (x == null) return '';
+    Map<String, dynamic>? map;
+    if (x is Map) {
+      map = x.cast<String, dynamic>();
+    } else if (x is String && x.trim().startsWith('{') && x.trim().endsWith('}')) {
+      final s = x.trim();
+      try {
+        final decoded = jsonDecode(s);
+        if (decoded is Map) map = decoded.cast<String, dynamic>();
+      } catch (_) {
+        final nameM = RegExp(r'name:\s*([^,}]+)').firstMatch(s);
+        final rateM = RegExp(r'rate:\s*([^,}]+)').firstMatch(s);
+        final unitM = RegExp(r'unit:\s*([^,}]+)').firstMatch(s);
+        if (nameM != null) {
+          map = {
+            'name': nameM.group(1)?.trim(),
+            if (rateM != null) 'rate': rateM.group(1)?.trim(),
+            if (unitM != null) 'unit': unitM.group(1)?.trim(),
+          };
+        }
+      }
+    }
+
+    if (map != null) {
+      final name = map['name']?.toString().trim() ?? '';
+      final rate = map['rate']?.toString().trim();
+      final unit = map['unit']?.toString().trim();
+      if (name.isNotEmpty) {
+        if (rate != null && rate.isNotEmpty) {
+          final rateStr =
+              rate.startsWith('₹') || rate.toLowerCase().startsWith('rs')
+                  ? rate
+                  : '₹$rate';
+          if (unit != null && unit.isNotEmpty) {
+            final unitLower = unit.toLowerCase();
+            final formattedUnit = unitLower == 'day'
+                ? 'per day'
+                : unitLower == 'month'
+                    ? 'per month'
+                    : unitLower.startsWith('per')
+                        ? unitLower
+                        : 'per $unitLower';
+            return '$name - $rateStr $formattedUnit';
+          }
+          return '$name - $rateStr';
+        }
+        return name;
+      }
+    }
+
+    return '$x';
+  }
+
+  static List<dynamic> _rawFacilities(dynamic v) {
+    if (v is List) return v;
     if (v is String && v.trim().isNotEmpty) {
       try {
         final decoded = jsonDecode(v);
-        if (decoded is List) return [for (final x in decoded) '$x'];
+        if (decoded is List) return decoded;
       } catch (_) {}
       return [
         for (final x in v.split(RegExp(r'[,\n]')))
@@ -55,6 +115,11 @@ class CareCenterModel {
     return const [];
   }
 
+  static List<String> _facilities(dynamic v) {
+    final raw = _rawFacilities(v);
+    return [for (final x in raw) formatFacilityItem(x)];
+  }
+
   factory CareCenterModel.fromJson(Json j) => CareCenterModel(
         id: asIntOrNull(j['id']),
         hasCenter: asBool(j['has_center']),
@@ -62,6 +127,7 @@ class CareCenterModel {
         address: asString(j['address']),
         phone: asString(j['phone']),
         facilities: _facilities(j['facilities']),
+        rawFacilities: _rawFacilities(j['facilities']),
         dailyRate: asStringOrNull(j['daily_rate']),
         monthlyRate: asStringOrNull(j['monthly_rate']),
         description: asString(j['description']),

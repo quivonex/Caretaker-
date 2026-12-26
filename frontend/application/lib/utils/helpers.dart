@@ -61,6 +61,21 @@ class Fmt {
     return value.length >= 5 ? value.substring(0, 5) : value;
   }
 
+  /// Formats a doctor's name with "Dr. " prefix without duplicating it if
+  /// already present (e.g. "Dr. Apte", "Dr Apte", "डॉ. आपटे").
+  static String doctorName(String? name) {
+    if (name == null || name.trim().isEmpty) return '';
+    final trimmed = name.trim();
+    final lower = trimmed.toLowerCase();
+    if (lower.startsWith('dr.') ||
+        lower.startsWith('dr ') ||
+        trimmed.startsWith('डॉ.') ||
+        trimmed.startsWith('डॉ ')) {
+      return trimmed;
+    }
+    return 'Dr. $trimmed';
+  }
+
   static String? money(String? value) => value == null ? null : '₹ $value';
 
   static String yesNo(bool value) => value ? 'Yes' : 'No';

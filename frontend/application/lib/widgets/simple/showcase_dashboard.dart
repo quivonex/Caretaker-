@@ -765,14 +765,32 @@ class DonutPart {
 /// Ring with the share of the first part in the middle, and a legend.
 class DonutCard extends StatelessWidget {
   const DonutCard({super.key, required this.title, required this.parts,
-      this.path});
+      this.path, this.errorText});
   final String title;
   final List<DonutPart> parts;
   final String? path;
+  final String? errorText;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
+    if (errorText != null) {
+      return ShowCard(
+        onTap: path == null ? null : () => dashGo(context, path),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(title,
+                style: t.titleSmall?.copyWith(fontWeight: FontWeight.w700)),
+            const SizedBox(height: 14),
+            Center(
+              child: Text(errorText!,
+                  style: const TextStyle(color: AppColors.textMuted)),
+            ),
+          ],
+        ),
+      );
+    }
     final total = parts.fold<int>(0, (s, p) => s + p.count);
     final pct = total == 0 ? 0 : (parts.first.count * 100 / total).round();
     return ShowCard(
@@ -900,20 +918,21 @@ class RecentRow {
 
 /// Recent care requests: a table on wide screens, a list on phones.
 class RecentRequestsCard extends StatelessWidget {
-  const RecentRequestsCard({super.key, required this.rows, this.path});
+  const RecentRequestsCard({super.key, required this.rows, this.path, this.emptyText});
   final List<RecentRow> rows;
   final String? path;
+  final String? emptyText;
 
   @override
   Widget build(BuildContext context) {
     final t = Theme.of(context).textTheme;
     if (rows.isEmpty) {
-      return const ShowCard(
+      return ShowCard(
         child: Padding(
-          padding: EdgeInsets.all(12),
+          padding: const EdgeInsets.all(12),
           child: Center(
-            child: Text('No care requests yet',
-                style: TextStyle(color: AppColors.textMuted)),
+            child: Text(emptyText ?? 'No care requests yet',
+                style: const TextStyle(color: AppColors.textMuted)),
           ),
         ),
       );
@@ -1877,11 +1896,12 @@ class _KpiTile extends StatelessWidget {
 
 class ActionRow {
   const ActionRow(this.icon, this.color, this.label,
-      {this.count, this.path, this.onTap});
+      {this.count, this.countText, this.path, this.onTap});
   final IconData icon;
   final Color color;
   final String label;
   final int? count;
+  final String? countText;
   final String? path;
   final VoidCallback? onTap;
 }
@@ -1926,7 +1946,11 @@ class ActionListCard extends StatelessWidget {
                               color: AppColors.text,
                               fontWeight: FontWeight.w500)),
                     ),
-                    if ((rows[i].count ?? 0) > 0)
+                    if (rows[i].countText != null)
+                      Text(rows[i].countText!,
+                          style: t.labelMedium
+                              ?.copyWith(color: AppColors.textMuted))
+                    else if ((rows[i].count ?? 0) > 0)
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 9, vertical: 2),

@@ -69,13 +69,36 @@ class _CenterFormState extends State<_CenterForm> {
     super.dispose();
   }
 
-  List<String> get _allFacilities => [
-        ..._facilities,
-        ..._other.text
-            .split('\n')
-            .map((e) => e.trim())
-            .where((e) => e.isNotEmpty),
-      ];
+  List<dynamic> get _allFacilities {
+    final stringItems = [
+      ..._facilities,
+      ..._other.text
+          .split('\n')
+          .map((e) => e.trim())
+          .where((e) => e.isNotEmpty),
+    ];
+
+    final result = <dynamic>[];
+    for (final s in stringItems) {
+      dynamic matchedRaw;
+      for (final raw in widget.center.rawFacilities) {
+        final formatted = CareCenterModel.formatFacilityItem(raw);
+        if (formatted == s) {
+          matchedRaw = raw;
+          break;
+        }
+        if (raw is Map) {
+          final name = raw['name']?.toString().trim() ?? '';
+          if (name.isNotEmpty && (s == name || s.startsWith('$name - '))) {
+            matchedRaw = raw;
+            break;
+          }
+        }
+      }
+      result.add(matchedRaw ?? s);
+    }
+    return result;
+  }
 
   Future<void> _pickQr() async {
     final f = await pickUpload(context, imageOnly: true);

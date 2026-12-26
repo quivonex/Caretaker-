@@ -51,7 +51,7 @@ class Lookup {
                 p.patientName,
                 genderLabel(p.gender),
                 if (p.ageYears != null) '${p.ageYears} yrs',
-                if ((p.doctorName ?? '').isNotEmpty) 'Dr. ${p.doctorName}',
+                if ((p.doctorName ?? '').trim().isNotEmpty) Fmt.doctorName(p.doctorName),
               ].join(' - ')),
       ];
 

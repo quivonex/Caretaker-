@@ -7,11 +7,13 @@ import '../api/upload_file.dart';
 
 /// A GPS fix that passed the mock-location check.
 class LiveFix {
-  const LiveFix(this.latitude, this.longitude, this.accuracy);
+  const LiveFix(this.latitude, this.longitude, this.accuracy,
+      {this.isMocked = false});
 
   final double latitude;
   final double longitude;
   final double accuracy;
+  final bool isMocked;
 
   /// Fields for the attendance API with a check_in / check_out [prefix].
   Map<String, dynamic> fields(String prefix) => <String, dynamic>{
@@ -20,8 +22,8 @@ class LiveFix {
         '${prefix}_accuracy': accuracy.toStringAsFixed(1),
         '${prefix}_location':
             '${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}',
-        // Sent so the server can refuse it too; never true here.
-        'is_mocked': 'false',
+        // Sent so the server can verify mock-location status.
+        'is_mocked': isMocked ? 'true' : 'false',
       };
 }
 
@@ -68,7 +70,8 @@ class LiveCapture {
           'Fake (mock) location detected. Turn off mock location apps '
           'and try again.');
     }
-    return LiveFix(position.latitude, position.longitude, position.accuracy);
+    return LiveFix(position.latitude, position.longitude, position.accuracy,
+        isMocked: position.isMocked);
   }
 
   /// Opens the camera (front camera, no gallery) for a live photo.

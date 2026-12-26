@@ -174,7 +174,7 @@ class _RequestCard extends StatelessWidget {
             'Patient: ${r.patientName}',
             if (r.patientGender != null) genderLabel(r.patientGender),
             if (r.patientAge != null) '${r.patientAge} yrs',
-            if ((r.doctorName ?? '').isNotEmpty) 'Dr. ${r.doctorName}',
+            if ((r.doctorName ?? '').trim().isNotEmpty) Fmt.doctorName(r.doctorName),
           ].join(' - ')),
           if (r.careBasis != null || r.careLocation != null)
             InfoLine(Icons.event_repeat_outlined, [

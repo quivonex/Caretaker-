@@ -20,12 +20,12 @@ import '../shared/context_ext.dart';
 class _Data {
   const _Data(this.requests, this.instruments, this.plans, this.payments,
       this.complaints, this.patients);
-  final List<CareRequestModel> requests;
-  final List<EquipmentRequestModel> instruments;
-  final List<SubscriptionModel> plans;
-  final List<PaymentModel> payments;
-  final List<ComplaintModel> complaints;
-  final List<PatientModel> patients;
+  final List<CareRequestModel>? requests;
+  final List<EquipmentRequestModel>? instruments;
+  final List<SubscriptionModel>? plans;
+  final List<PaymentModel>? payments;
+  final List<ComplaintModel>? complaints;
+  final List<PatientModel>? patients;
 }
 
 /// Customer home in the showcase style: greeting with "Get Care Now",
@@ -47,29 +47,39 @@ class CustomerDashboardScreen extends StatelessWidget {
       };
 
   static Future<_Data> _load(AppServices s) async {
-    Future<T> safe<T>(Future<T> f, T fallback) async {
+    Object? firstError;
+    int failCount = 0;
+
+    Future<T?> fetch<T>(Future<T> f) async {
       try {
         return await f;
-      } catch (_) {
-        return fallback;
+      } catch (e) {
+        firstError ??= e;
+        failCount++;
+        return null;
       }
     }
 
     final r = await Future.wait<dynamic>([
-      safe(s.careRequests.mine(), const <CareRequestModel>[]),
-      safe(s.equipment.mine(), const <EquipmentRequestModel>[]),
-      safe(s.subscriptions.mine(), const <SubscriptionModel>[]),
-      safe(s.payments.mine(), const <PaymentModel>[]),
-      safe(s.complaints.mine(), const <ComplaintModel>[]),
-      safe(s.patients.patients(), const <PatientModel>[]),
+      fetch(s.careRequests.mine()),
+      fetch(s.equipment.mine()),
+      fetch(s.subscriptions.mine()),
+      fetch(s.payments.mine()),
+      fetch(s.complaints.mine()),
+      fetch(s.patients.patients()),
     ]);
+
+    if (failCount == 6) {
+      throw firstError ?? Exception('Failed to load dashboard data');
+    }
+
     return _Data(
-      r[0] as List<CareRequestModel>,
-      r[1] as List<EquipmentRequestModel>,
-      r[2] as List<SubscriptionModel>,
-      r[3] as List<PaymentModel>,
-      r[4] as List<ComplaintModel>,
-      r[5] as List<PatientModel>,
+      r[0] as List<CareRequestModel>?,
+      r[1] as List<EquipmentRequestModel>?,
+      r[2] as List<SubscriptionModel>?,
+      r[3] as List<PaymentModel>?,
+      r[4] as List<ComplaintModel>?,
+      r[5] as List<PatientModel>?,
     );
   }
 
@@ -83,18 +93,21 @@ class CustomerDashboardScreen extends StatelessWidget {
       load: () => _load(services),
       builder: (context, d, reload) {
         final t = Theme.of(context).textTheme;
-        final open = d.requests.where((r) => !_closed.contains(r.status)).toList()
+        final requests = d.requests ?? const [];
+        final open = requests.where((r) => !_closed.contains(r.status)).toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-        final latest = [...d.requests]
+        final latest = [...requests]
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
         final tracked = open.isNotEmpty
             ? open.first
             : latest.where((r) => r.status == 'COMPLETED').firstOrNull;
-        final paid = d.payments.where((p) => p.status == 'SUCCESS').toList()
+        final payments = d.payments ?? const [];
+        final paid = payments.where((p) => p.status == 'SUCCESS').toList()
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
-        final pending = d.payments.where((p) => p.status == 'PENDING');
+        final pending = payments.where((p) => p.status == 'PENDING');
+        final plans = d.plans ?? const [];
         final activePlan =
-            d.plans.where((p) => p.status == 'ACTIVE').firstOrNull;
+            plans.where((p) => p.status == 'ACTIVE').firstOrNull;
         final lastPaid =
             paid.isEmpty ? 0.0 : double.tryParse(paid.first.amount) ?? 0;
 
@@ -121,7 +134,10 @@ class CustomerDashboardScreen extends StatelessWidget {
                 children: [
                   Text('Your Care Progress',
                       style: t.titleLarge?.copyWith(color: AppColors.text)),
-                  if (tracked == null) ...[
+                  if (d.requests == null) ...[
+                    const SizedBox(height: 6),
+                    Text('Could not load care progress', style: t.bodyMedium),
+                  ] else if (tracked == null) ...[
                     const SizedBox(height: 6),
                     Text('No request yet. Tap "Get Care Now" to book care.',
                         style: t.bodyMedium),
@@ -154,9 +170,11 @@ class CustomerDashboardScreen extends StatelessWidget {
                                 t.titleLarge?.copyWith(color: AppColors.text)),
                         const SizedBox(height: 2),
                         Text(
-                            activePlan == null
-                                ? 'No active plan - see monthly plans'
-                                : '${activePlan.planName} - till ${Fmt.date(activePlan.endDate) ?? '-'}',
+                            d.plans == null
+                                ? 'Could not load active plan'
+                                : activePlan == null
+                                    ? 'No active plan - see monthly plans'
+                                    : '${activePlan.planName} - till ${Fmt.date(activePlan.endDate) ?? '-'}',
                             style: t.bodyMedium
                                 ?.copyWith(color: AppColors.text)),
                       ],
@@ -182,7 +200,15 @@ class CustomerDashboardScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            if (pending.isNotEmpty)
+            if (d.payments == null)
+              MoneyTile(
+                Icons.error_outline_rounded,
+                AppColors.warning,
+                'Could not load',
+                'Payment details unavailable',
+                onTap: () => switchTab(context, '/payments'),
+              )
+            else if (pending.isNotEmpty)
               AmountDueCard(
                 amount: rupees(_sum(pending)),
                 caption: pending.length == 1
@@ -213,7 +239,14 @@ class CustomerDashboardScreen extends StatelessWidget {
               QuickItem(Icons.star_outline_rounded, 'Rate Care',
                   Accents.amber, path: '/ratings'),
             ]),
-            if (latest.isNotEmpty) ...[
+            if (d.requests == null) ...[
+              const ShowTitle('My Requests', path: '/care-requests'),
+              const RecentRequestsCard(
+                path: '/care-requests',
+                emptyText: 'Could not load care requests',
+                rows: [],
+              ),
+            ] else if (latest.isNotEmpty) ...[
               const ShowTitle('My Requests', path: '/care-requests'),
               RecentRequestsCard(
                 path: '/care-requests',

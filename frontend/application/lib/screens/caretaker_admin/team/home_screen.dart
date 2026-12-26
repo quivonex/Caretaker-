@@ -19,12 +19,12 @@ import '../../shared/context_ext.dart';
 class _Data {
   const _Data(this.requests, this.team, this.money, this.payouts,
       this.complaints, this.instruments);
-  final List<CareRequestModel> requests;
-  final List<TeamMember> team;
+  final List<CareRequestModel>? requests;
+  final List<TeamMember>? team;
   final PaymentsOverview? money;
   final PayoutSummary? payouts;
-  final List<ComplaintModel> complaints;
-  final List<EquipmentRequestModel> instruments;
+  final List<ComplaintModel>? complaints;
+  final List<EquipmentRequestModel>? instruments;
 }
 
 /// Caretaker admin home in the showcase style: KPI cards with trends, the
@@ -34,29 +34,39 @@ class TeamHomeScreen extends StatelessWidget {
   const TeamHomeScreen({super.key});
 
   static Future<_Data> _load(AppServices s) async {
-    Future<T> safe<T>(Future<T> f, T fallback) async {
+    Object? firstError;
+    int failCount = 0;
+
+    Future<T?> fetch<T>(Future<T> f) async {
       try {
         return await f;
-      } catch (_) {
-        return fallback;
+      } catch (e) {
+        firstError ??= e;
+        failCount++;
+        return null;
       }
     }
 
     final r = await Future.wait<dynamic>([
-      safe(s.careRequests.all(), const <CareRequestModel>[]),
-      safe(s.team.team(), const <TeamMember>[]),
-      safe<PaymentsOverview?>(s.team.paymentsOverview(), null),
-      safe<PayoutSummary?>(s.payouts.all(), null),
-      safe(s.complaints.all(), const <ComplaintModel>[]),
-      safe(s.equipment.all(), const <EquipmentRequestModel>[]),
+      fetch(s.careRequests.all()),
+      fetch(s.team.team()),
+      fetch(s.team.paymentsOverview()),
+      fetch(s.payouts.all()),
+      fetch(s.complaints.all()),
+      fetch(s.equipment.all()),
     ]);
+
+    if (failCount == 6) {
+      throw firstError ?? Exception('Failed to load dashboard data');
+    }
+
     return _Data(
-      r[0] as List<CareRequestModel>,
-      r[1] as List<TeamMember>,
+      r[0] as List<CareRequestModel>?,
+      r[1] as List<TeamMember>?,
       r[2] as PaymentsOverview?,
       r[3] as PayoutSummary?,
-      r[4] as List<ComplaintModel>,
-      r[5] as List<EquipmentRequestModel>,
+      r[4] as List<ComplaintModel>?,
+      r[5] as List<EquipmentRequestModel>?,
     );
   }
 
@@ -78,7 +88,11 @@ class TeamHomeScreen extends StatelessWidget {
     return AsyncView<_Data>(
       load: () => _load(services),
       builder: (context, d, reload) {
-        final team = d.team;
+        final team = d.team ?? const [];
+        final requests = d.requests ?? const [];
+        final complaints = d.complaints ?? const [];
+        final instruments = d.instruments ?? const [];
+
         final onDuty = team
             .where((m) => m.currentWork != null || (m.checkedInToday && m.activeJobs > 0))
             .length;
@@ -88,12 +102,12 @@ class TeamHomeScreen extends StatelessWidget {
             .length;
         final off = team.length - onDuty - available;
 
-        final dates = d.requests.map((r) => r.createdAt).toList();
+        final dates = requests.map((r) => r.createdAt).toList();
         const working = {'ASSIGNED', 'IN_PROGRESS'};
-        final assigned = d.requests.where((r) => working.contains(r.status));
+        final assigned = requests.where((r) => working.contains(r.status));
         final toPay = _n(d.payouts?.pendingAmount);
 
-        final latest = [...d.requests]
+        final latest = [...requests]
           ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
         final activity = <ActivityItem>[
@@ -122,33 +136,33 @@ class TeamHomeScreen extends StatelessWidget {
                 trArgs('from {0}', [p.caretakerName ?? p.caretakerEmail]),
                 p.requestedAt!,
               ),
-          for (final c in d.complaints.take(6))
+          for (final c in complaints.take(6))
             ActivityItem(Icons.report_problem_outlined, AppColors.danger,
                 'Complaint raised', c.subject, c.createdAt),
-          for (final e in d.instruments.take(6))
+          for (final e in instruments.take(6))
             ActivityItem(Icons.medical_services_outlined, AppColors.primary,
                 'Instrument request', e.equipmentName, e.createdAt),
         ]..sort((a, b) => b.when.compareTo(a.when));
 
-        final fresh = d.requests
+        final fresh = requests
             .where((x) =>
                 !x.acceptedByOther &&
                 !x.acceptedByMe &&
                 (x.status == 'PENDING' || x.status == 'REVIEWING'))
             .length;
-        final toAssign = d.requests
+        final toAssign = requests
             .where((x) =>
                 x.acceptedByMe &&
                 x.caretakers.isEmpty &&
                 !const {'COMPLETED', 'CANCELLED', 'REJECTED'}
                     .contains(x.status))
             .length;
-        final openComplaints = d.complaints
+        final openComplaints = complaints
             .where((c) =>
                 !const {'RESOLVED', 'CLOSED', 'REJECTED'}.contains(c.status))
             .length;
         final newInstruments =
-            d.instruments.where((e) => e.status == 'PENDING').length;
+            instruments.where((e) => e.status == 'PENDING').length;
 
         return ShowPage(
           onRefresh: reload,
@@ -156,20 +170,20 @@ class TeamHomeScreen extends StatelessWidget {
           children: [
             const SizedBox(height: 14),
             SimpleKpiGrid([
-              SimpleKpi('New Requests', '$fresh',
+              SimpleKpi('New Requests', d.requests == null ? 'Could not load' : '$fresh',
                   path: '/care-requests',
                   icon: Icons.assignment_late_outlined,
                   color: Accents.blue),
-              SimpleKpi('Active Jobs', '${assigned.length}',
+              SimpleKpi('Active Jobs', d.requests == null ? 'Could not load' : '${assigned.length}',
                   path: '/assignments',
                   icon: Icons.work_history_outlined,
                   color: Accents.teal),
               SimpleKpi('Team Present',
-                  '${team.where((m) => m.checkedInToday).length}',
+                  d.team == null ? 'Could not load' : '${team.where((m) => m.checkedInToday).length}',
                   path: '/attendance',
                   icon: Icons.how_to_reg_outlined,
                   color: Accents.green),
-              SimpleKpi('Pending Pay', rupees(toPay),
+              SimpleKpi('Pending Pay', d.payouts == null ? 'Could not load' : rupees(toPay),
                   path: '/payments',
                   icon: Icons.account_balance_wallet_outlined,
                   color: Accents.orange),
@@ -180,16 +194,24 @@ class TeamHomeScreen extends StatelessWidget {
               rows: [
                 ActionRow(Icons.person_add_alt_1_rounded, AppColors.danger,
                     'Assign caretaker',
-                    count: toAssign, path: '/care-requests'),
+                    count: d.requests == null ? null : toAssign,
+                    countText: d.requests == null ? 'Could not load' : null,
+                    path: '/care-requests'),
                 ActionRow(Icons.warning_rounded, AppColors.danger,
                     'Open complaints',
-                    count: openComplaints, path: '/complaints'),
+                    count: d.complaints == null ? null : openComplaints,
+                    countText: d.complaints == null ? 'Could not load' : null,
+                    path: '/complaints'),
                 ActionRow(Icons.schedule_rounded, AppColors.warning,
                     'Pending payouts',
-                    count: d.payouts?.requestedCount ?? 0, path: '/payments'),
+                    count: d.payouts == null ? null : (d.payouts?.requestedCount ?? 0),
+                    countText: d.payouts == null ? 'Could not load' : null,
+                    path: '/payments'),
                 ActionRow(Icons.medical_services_rounded, AppColors.info,
                     'Instrument requests',
-                    count: newInstruments, path: '/equipment'),
+                    count: d.instruments == null ? null : newInstruments,
+                    countText: d.instruments == null ? 'Could not load' : null,
+                    path: '/equipment'),
               ],
             ),
             const SizedBox(height: 16),
@@ -199,6 +221,7 @@ class TeamHomeScreen extends StatelessWidget {
             DonutCard(
               title: 'Caretakers today',
               path: '/attendance',
+              errorText: d.team == null ? 'Could not load team availability' : null,
               parts: [
                 DonutPart('Available', available, AppColors.primary),
                 DonutPart('On Duty', onDuty, const Color(0xFF8DD5CD)),
@@ -208,6 +231,7 @@ class TeamHomeScreen extends StatelessWidget {
             const ShowTitle('Recent Care Requests', path: '/care-requests'),
             RecentRequestsCard(
               path: '/care-requests',
+              emptyText: d.requests == null ? 'Could not load care requests' : null,
               rows: [
                 for (final r in latest.take(5))
                   RecentRow(

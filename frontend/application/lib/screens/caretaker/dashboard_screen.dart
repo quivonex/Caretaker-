@@ -18,10 +18,10 @@ import 'start_service_screen.dart';
 
 class _Data {
   const _Data(this.jobs, this.attendance, this.pay, this.ratings);
-  final List<AssignmentModel> jobs;
-  final List<AttendanceModel> attendance;
-  final PayoutSummary pay;
-  final List<RatingModel> ratings;
+  final List<AssignmentModel>? jobs;
+  final List<AttendanceModel>? attendance;
+  final PayoutSummary? pay;
+  final List<RatingModel>? ratings;
 }
 
 /// Caretaker home in the showcase style: header with today's numbers,
@@ -31,32 +31,35 @@ class CaretakerDashboardScreen extends StatelessWidget {
   const CaretakerDashboardScreen({super.key});
 
   static Future<_Data> _load(AppServices s) async {
-    Future<T> safe<T>(Future<T> f, T fallback) async {
+    Object? firstError;
+    int failCount = 0;
+
+    Future<T?> fetch<T>(Future<T> f) async {
       try {
         return await f;
-      } catch (_) {
-        return fallback;
+      } catch (e) {
+        firstError ??= e;
+        failCount++;
+        return null;
       }
     }
 
     final r = await Future.wait<dynamic>([
-      safe(s.assignments.mine(), const <AssignmentModel>[]),
-      safe(s.attendance.mine(), const <AttendanceModel>[]),
-      safe(
-          s.payouts.mine(),
-          const PayoutSummary(
-              pendingAmount: '0.00',
-              paidAmount: '0.00',
-              pendingCount: 0,
-              paidCount: 0,
-              items: [])),
-      safe(s.ratings.receivedByMe(), const <RatingModel>[]),
+      fetch(s.assignments.mine()),
+      fetch(s.attendance.mine()),
+      fetch(s.payouts.mine()),
+      fetch(s.ratings.receivedByMe()),
     ]);
+
+    if (failCount == 4) {
+      throw firstError ?? Exception('Failed to load dashboard data');
+    }
+
     return _Data(
-      r[0] as List<AssignmentModel>,
-      r[1] as List<AttendanceModel>,
-      r[2] as PayoutSummary,
-      r[3] as List<RatingModel>,
+      r[0] as List<AssignmentModel>?,
+      r[1] as List<AttendanceModel>?,
+      r[2] as PayoutSummary?,
+      r[3] as List<RatingModel>?,
     );
   }
 
@@ -77,17 +80,21 @@ class CaretakerDashboardScreen extends StatelessWidget {
     return AsyncView<_Data>(
       load: () => _load(services),
       builder: (context, d, reload) {
-        final newJobs = d.jobs.where((j) => j.status == 'ASSIGNED').toList();
-        final accepted = d.jobs.where((j) => j.status == 'ACCEPTED').toList();
-        final completed = d.jobs.where((j) => j.status == 'COMPLETED').length;
-        final avg = d.ratings.isEmpty
+        final jobs = d.jobs ?? const [];
+        final ratings = d.ratings ?? const [];
+        final attendance = d.attendance ?? const [];
+
+        final newJobs = jobs.where((j) => j.status == 'ASSIGNED').toList();
+        final accepted = jobs.where((j) => j.status == 'ACCEPTED').toList();
+        final completed = jobs.where((j) => j.status == 'COMPLETED').length;
+        final avg = ratings.isEmpty
             ? 0.0
-            : d.ratings.map((r) => r.rating).reduce((a, b) => a + b) /
-                d.ratings.length;
+            : ratings.map((r) => r.rating).reduce((a, b) => a + b) /
+                ratings.length;
 
         final now = DateTime.now();
         final today = Fmt.apiDate(now);
-        final todayRecord = d.attendance
+        final todayRecord = attendance
             .where((a) => a.attendanceDate.startsWith(today))
             .firstOrNull;
         final checkedIn = (todayRecord?.checkIn ?? '').isNotEmpty;
@@ -116,16 +123,16 @@ class CaretakerDashboardScreen extends StatelessWidget {
             subtitle: '',
             stats: [
               HeroStat(Icons.assignment_outlined, 'Today',
-                  '${schedule.length}',
+                  d.jobs == null ? 'Could not load' : '${schedule.length}',
                   path: '/assignments'),
               HeroStat(Icons.check_circle_rounded, 'Completed',
-                  '$completed',
+                  d.jobs == null ? 'Could not load' : '$completed',
                   color: AppColors.success, path: '/assignments'),
               HeroStat(Icons.star_rounded, 'Rating',
-                  d.ratings.isEmpty ? '-' : avg.toStringAsFixed(1),
+                  d.ratings == null ? 'Could not load' : (ratings.isEmpty ? '-' : avg.toStringAsFixed(1)),
                   color: AppColors.orangeAccent, path: '/ratings'),
               HeroStat(Icons.currency_rupee_rounded, 'Earnings',
-                  rupees(n(d.pay.paidAmount)),
+                  d.pay == null ? 'Could not load' : rupees(n(d.pay!.paidAmount)),
                   color: AppColors.orangeAccent, path: '/payouts'),
             ],
           ),
@@ -133,11 +140,13 @@ class CaretakerDashboardScreen extends StatelessWidget {
             const SizedBox(height: 14),
             ShiftCard(
               title: "Today's Shift",
-              line: checkedOut
-                  ? 'Done for today (${_clock(todayRecord?.checkIn)} - ${_clock(todayRecord?.checkOut)})'
-                  : checkedIn
-                      ? 'Checked in at ${_clock(todayRecord?.checkIn)}'
-                      : 'Uses GPS and live selfie',
+              line: d.attendance == null
+                  ? 'Could not load attendance'
+                  : checkedOut
+                      ? 'Done for today (${_clock(todayRecord?.checkIn)} - ${_clock(todayRecord?.checkOut)})'
+                      : checkedIn
+                          ? 'Checked in at ${_clock(todayRecord?.checkIn)}'
+                          : 'Uses GPS and live selfie',
               done: checkedOut,
               button: checkedOut ? null : (checkedIn ? 'Check Out' : 'Check In'),
               onPressed: () => switchTab(context, '/attendance'),
@@ -165,7 +174,9 @@ class CaretakerDashboardScreen extends StatelessWidget {
               ),
             ],
             const SizedBox(height: 12),
-            if (schedule.isEmpty)
+            if (d.jobs == null)
+              const ScheduleCard([], empty: 'Could not load jobs')
+            else if (schedule.isEmpty)
               const ScheduleCard([], empty: 'No accepted jobs right now')
             else ...[
               NextVisitCard(
@@ -214,10 +225,10 @@ class CaretakerDashboardScreen extends StatelessWidget {
             const SizedBox(height: 12),
             MiniStatRow([
               HeroStat(Icons.account_balance_wallet_outlined, 'To receive',
-                  rupees(n(d.pay.pendingAmount)),
+                  d.pay == null ? 'Could not load' : rupees(n(d.pay!.pendingAmount)),
                   color: AppColors.success, path: '/payouts'),
               HeroStat(Icons.star_rounded, 'Your Rating',
-                  d.ratings.isEmpty ? '-' : avg.toStringAsFixed(1),
+                  d.ratings == null ? 'Could not load' : (ratings.isEmpty ? '-' : avg.toStringAsFixed(1)),
                   color: AppColors.orangeAccent, path: '/ratings'),
             ]),
             const ShowTitle('Quick Actions', link: null),
