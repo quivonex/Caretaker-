@@ -1,10 +1,12 @@
 import 'dart:async';
 
+import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../config/app_config.dart';
+import '../firebase_options.dart';
 import 'app_services.dart';
 
 /// Runs when a push arrives while the app is closed (Android / iOS).
@@ -28,14 +30,59 @@ class PushService {
   static String? _token;
   static bool _listening = false;
 
+  static Future<bool>? _initFuture;
+  static bool _firebaseReady = false;
+
   static String get _platform {
     if (kIsWeb) return 'WEB';
     return defaultTargetPlatform == TargetPlatform.iOS ? 'IOS' : 'ANDROID';
   }
 
+  /// Starts Firebase in the background with a 10s timeout so that network issues
+  /// or blocked domain (e.g. gstatic) do not freeze the UI.
+  static Future<bool> initFirebase({Duration timeout = const Duration(seconds: 10)}) {
+    _initFuture ??= _doInitFirebase(timeout);
+    return _initFuture!;
+  }
+
+  static Future<bool> _doInitFirebase(Duration timeout) async {
+    try {
+      await Firebase.initializeApp(
+        options: DefaultFirebaseOptions.currentPlatform,
+      ).timeout(timeout);
+      if (!kIsWeb) {
+        FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
+      }
+      _firebaseReady = true;
+      if (_services != null) {
+        await register(_services!);
+      }
+    } catch (error) {
+      _firebaseReady = false;
+      debugPrint('Firebase not started: $error');
+    }
+    return _firebaseReady;
+  }
+
+  @visibleForTesting
+  static void resetForTesting() {
+    _initFuture = null;
+    _firebaseReady = false;
+    _services = null;
+    _token = null;
+    _listening = false;
+  }
+
   /// Call after the user is signed in.
   static Future<void> register(AppServices services) async {
     _services = services;
+    if (_initFuture != null) {
+      final ready = await _initFuture!;
+      if (!ready) return;
+    } else {
+      return;
+    }
+
     try {
       final messaging = FirebaseMessaging.instance;
       final permission = await messaging.requestPermission();
@@ -103,3 +150,4 @@ class PushService {
     navigator?.currentState?.pushNamed('/notifications');
   }
 }
+

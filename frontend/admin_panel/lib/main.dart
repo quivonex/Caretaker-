@@ -1,23 +1,13 @@
-import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/foundation.dart';
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'app.dart';
-import 'firebase_options.dart';
 import 'services/push_service.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  try {
-    await Firebase.initializeApp(
-      options: DefaultFirebaseOptions.currentPlatform,
-    );
-    if (!kIsWeb) {
-      FirebaseMessaging.onBackgroundMessage(firebaseBackgroundHandler);
-    }
-  } catch (error) {
-    debugPrint('Firebase not started: $error');
-  }
   runApp(const SuperAdminApp());
+  unawaited(PushService.initFirebase());
 }
+
