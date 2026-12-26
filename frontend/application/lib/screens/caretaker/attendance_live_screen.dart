@@ -49,7 +49,7 @@ class CaretakerAttendanceScreen extends StatelessWidget {
     );
   }
 
-  bool _acting = false;
+  static bool _acting = false;
 
   Future<void> _checkIn(BuildContext context, AssignmentModel job) async {
     if (_acting) return;

@@ -2449,31 +2449,32 @@ class _AppFormState extends State<AppForm> {
                           child: SwitchListTile(
                             contentPadding: const EdgeInsets.symmetric(horizontal: 4),
                             secondary: DecoratedBox(
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              color: available ? AppColors.successBg : AppColors.dangerBg,
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.all(7),
-                              child: Icon(
-                                available ? Icons.event_available_rounded : Icons.event_busy_rounded,
-                                color: available ? AppColors.success : AppColors.danger,
-                                size: 21,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(10),
+                                color: available ? AppColors.successBg : AppColors.dangerBg,
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(7),
+                                child: Icon(
+                                  available ? Icons.event_available_rounded : Icons.event_busy_rounded,
+                                  color: available ? AppColors.success : AppColors.danger,
+                                  size: 21,
+                                ),
                               ),
                             ),
+                            title: Text(
+                              available ? 'Available' : 'Unavailable',
+                              style: theme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
+                            ),
+                            subtitle: Text(
+                              available
+                                  ? 'Accept work during this time slot.'
+                                  : 'Unavailable for work during this time slot.',
+                              style: theme.bodySmall,
+                            ),
+                            value: available,
+                            onChanged: _busy ? null : (value) => _select('is_available', value),
                           ),
-                          title: Text(
-                            available ? 'Available' : 'Unavailable',
-                            style: theme.titleSmall?.copyWith(fontWeight: FontWeight.w800),
-                          ),
-                          subtitle: Text(
-                            available
-                                ? 'Accept work during this time slot.'
-                                : 'Unavailable for work during this time slot.',
-                            style: theme.bodySmall,
-                          ),
-                          value: available,
-                          onChanged: _busy ? null : (value) => _select('is_available', value),
                         ),
                       ),
                       const SizedBox(height: 9),

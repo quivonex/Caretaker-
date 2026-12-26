@@ -222,7 +222,6 @@ class JobCard extends StatelessWidget {
       _responding.remove(job.id);
     }
   }
-  }
 
   static const workSteps = <(String, String)>[
     ('ON_THE_WAY', 'On the way'),

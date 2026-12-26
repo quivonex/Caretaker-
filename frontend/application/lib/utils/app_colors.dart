@@ -11,7 +11,7 @@ class AppColors {
   // Brand ---------------------------------------------------------------
 
   /// Teal: buttons, links, selected states, hero banner.
-  static const Color primary = Color(0xFF0B9586);
+  static const Color primary = Color(0xFF0D726A);
   static const Color primaryDark = Color(0xFF0D726A);
   static const Color primaryLight = Color(0xFF2BAE9F);
 

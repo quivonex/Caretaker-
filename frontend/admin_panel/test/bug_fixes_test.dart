@@ -4,6 +4,7 @@ import 'package:caretaker_admin_panel/models/request/payment_requests.dart';
 import 'package:caretaker_admin_panel/models/request/service_requests.dart';
 import 'package:caretaker_admin_panel/models/request/subscription_requests.dart';
 import 'package:caretaker_admin_panel/services/push_service.dart';
+import 'package:caretaker_admin_panel/utils/validators.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -95,6 +96,37 @@ void main() {
         'last_updated_at': '2025-01-01T10:00:00Z',
         'phone': '9876543210',
       });
+    });
+  });
+
+  group('BUG-078: Validation improvements', () {
+    test('phone validator checks 10 digits starting with 6-9', () {
+      expect(Validators.phone('9876543210'), isNull);
+      expect(Validators.phone('6123456789'), isNull);
+      expect(Validators.phone('5876543210'), isNotNull);
+      expect(Validators.phone('987654321'), isNotNull);
+      expect(Validators.phone('98765432100'), isNotNull);
+    });
+
+    test('pincode validator checks 6 digits starting with 1-9', () {
+      expect(Validators.pincode('411001'), isNull);
+      expect(Validators.pincode('110001'), isNull);
+      expect(Validators.pincode('011001'), isNotNull);
+      expect(Validators.pincode('41100'), isNotNull);
+    });
+
+    test('decimal validator rejects Infinity and NaN', () {
+      expect(Validators.decimal('100.50'), isNull);
+      expect(Validators.decimal('0'), isNull);
+      expect(Validators.decimal('Infinity'), isNotNull);
+      expect(Validators.decimal('NaN'), isNotNull);
+      expect(Validators.decimal('-50'), isNotNull);
+    });
+
+    test('password validator enforces 8+ characters and not digits only', () {
+      expect(Validators.password('Pass1234'), isNull);
+      expect(Validators.password('12345678'), isNotNull); // digits only
+      expect(Validators.password('Short1'), isNotNull); // < 8 chars
     });
   });
 }

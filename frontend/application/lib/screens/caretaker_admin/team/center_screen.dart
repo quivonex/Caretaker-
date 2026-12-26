@@ -298,7 +298,11 @@ class _CenterFormState extends State<_CenterForm> {
                 name: _name.text,
                 address: _address.text,
                 phone: _phone.text,
-                facilities: _allFacilities,
+                facilities: [
+                  for (final x in _allFacilities)
+                    CareCenterModel.formatFacilityItem(x)
+                ],
+                rawFacilities: _allFacilities,
                 dailyRate: _daily.text.trim().isEmpty ? null : _daily.text.trim(),
                 monthlyRate:
                     _monthly.text.trim().isEmpty ? null : _monthly.text.trim(),
