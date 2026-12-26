@@ -20,6 +20,7 @@ class AccountsUrls {
   static const String resetPassword = '/accounts/reset-password/';
   static const String changePassword = '/accounts/change-password/';
   static const String tokenRefresh = '/accounts/token/refresh/';
+  static const String logout = '/accounts/logout/';
   static const String checkEmail = '/accounts/check-email/';
   static const String checkPhone = '/accounts/check-phone/';
 }

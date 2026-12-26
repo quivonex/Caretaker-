@@ -82,7 +82,7 @@ class SessionController extends ChangeNotifier {
 
   Future<void> logout() async {
     await PushService.unregister(services);
-    await services.auth.clear();
+    await services.auth.logout();
     notice = null;
     _set(null);
   }

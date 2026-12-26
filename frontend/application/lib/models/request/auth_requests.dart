@@ -141,17 +141,22 @@ class ResetPasswordRequest extends ApiRequest {
     required this.email,
     required this.newPassword,
     required this.confirmPassword,
+    required this.resetToken,
   });
 
   final String email;
   final String newPassword;
   final String confirmPassword;
 
+  /// Proof from the backend that this device entered the OTP.
+  final String resetToken;
+
   /// Builds the request from form values keyed by backend field name.
   factory ResetPasswordRequest.fromForm(Json v) => ResetPasswordRequest(
         email: asString(v['email']),
         newPassword: asString(v['new_password']),
         confirmPassword: asString(v['confirm_password']),
+        resetToken: asString(v['reset_token']),
       );
 
   @override
@@ -159,6 +164,7 @@ class ResetPasswordRequest extends ApiRequest {
         'email': email,
         'new_password': newPassword,
         'confirm_password': confirmPassword,
+        'reset_token': resetToken,
       });
 }
 
