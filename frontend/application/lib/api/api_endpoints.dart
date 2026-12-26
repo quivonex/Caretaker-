@@ -342,6 +342,8 @@ class Endpoints {
       ApiEndpoint(HttpMethod.post, PaymentsUrls.verify);
   static const ApiEndpoint paymentsRefund =
       ApiEndpoint(HttpMethod.post, PaymentsUrls.refund);
+  static const ApiEndpoint paymentsRefundComplete =
+      ApiEndpoint(HttpMethod.post, PaymentsUrls.refundComplete);
   static const ApiEndpoint paymentsUpdate =
       ApiEndpoint(HttpMethod.post, PaymentsUrls.update);
   static const ApiEndpoint paymentsDelete =

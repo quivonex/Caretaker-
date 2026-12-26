@@ -226,6 +226,26 @@ ResourceConfig<PaymentModel> paymentConfig(BuildContext context) {
               ),
             ),
             ItemAction(
+              label: 'Mark refund done',
+              icon: Icons.check_circle_outline,
+              visible: (p) => p.status == 'REFUND_PENDING',
+              run: (context, p) => showAppForm(
+                context,
+                title: 'Mark refund done',
+                submitLabel: 'Submit refund',
+                fields: const [
+                  FormFieldSpec('refund_reference',
+                      'Refund reference (UTR / Transaction ID)',
+                      required: true),
+                ],
+                onSubmit: (values, _) => api.markRefundDone(
+                  paymentId: p.id,
+                  refundReference:
+                      '${values['refund_reference'] ?? ''}'.trim(),
+                ),
+              ),
+            ),
+            ItemAction(
               label: 'Edit notes',
               icon: Icons.edit_note,
               run: (context, p) => showAppForm(

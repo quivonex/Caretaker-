@@ -62,7 +62,18 @@ Future<UploadFile?> pickUpload(BuildContext context,
                 uniformTypeIdentifiers: <String>['public.image'],
               ),
             ])
-          : await openFile();
+          : await openFile(acceptedTypeGroups: const <XTypeGroup>[
+              XTypeGroup(
+                label: 'Documents & Images',
+                extensions: <String>['pdf', 'jpg', 'jpeg', 'png', 'webp'],
+                mimeTypes: <String>[
+                  'application/pdf',
+                  'image/jpeg',
+                  'image/png',
+                  'image/webp'
+                ],
+              ),
+            ]);
     } else {
       final image = await ImagePicker().pickImage(
         source: source == _Source.camera
@@ -75,10 +86,30 @@ Future<UploadFile?> pickUpload(BuildContext context,
       picked = image;
     }
     if (picked == null) return null;
+
+    final ext = picked.name.split('.').last.toLowerCase();
+    final allowedImage = const {'jpg', 'jpeg', 'png', 'webp'};
+    final allowedDoc = const {'pdf', 'jpg', 'jpeg', 'png', 'webp'};
+
+    if (imageOnly && !allowedImage.contains(ext)) {
+      if (context.mounted) {
+        showMessage(context, 'Only JPG, PNG and WEBP images are allowed.',
+            error: true);
+      }
+      return null;
+    }
+    if (!imageOnly && !allowedDoc.contains(ext)) {
+      if (context.mounted) {
+        showMessage(context, 'Only PDF, JPG, PNG and WEBP files are allowed.',
+            error: true);
+      }
+      return null;
+    }
+
     final bytes = await picked.readAsBytes();
     if (bytes.length > AppConfig.maxUploadBytes) {
       if (context.mounted) {
-        showMessage(context, 'The file must be smaller than 2.5 MB.',
+        showMessage(context, 'The file must be smaller than 10 MB.',
             error: true);
       }
       return null;

@@ -16,8 +16,8 @@ class AppConfig {
   static const Duration connectTimeout = Duration(seconds: 20);
   static const Duration receiveTimeout = Duration(seconds: 40);
 
-  /// The backend fails with HTTP 500 for files above 2.5 MB.
-  static const int maxUploadBytes = 2500000;
+  /// The backend supports files up to 10 MB.
+  static const int maxUploadBytes = 10 * 1024 * 1024;
 
   /// Turns a relative `/media/...` path into a full URL. A full URL that
   /// points to the server's own local address (localhost, 127.0.0.1 or
