@@ -24,7 +24,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _email = TextEditingController();
   final _password = TextEditingController();
   final _confirm = TextEditingController();
-  bool _verified = false;
+
+  /// Given by the backend after the OTP was entered.
+  String? _resetToken;
+
+  bool get _verified => _resetToken != null;
 
   @override
   void dispose() {
@@ -41,14 +45,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final sent = await runAction(context,
         () => auth.sendOtp(SendOtpRequest(email: email, purpose: _purpose)));
     if (!sent || !mounted) return;
-    final verified = await Navigator.push<bool>(
+    final resetToken = await Navigator.push<String>(
       context,
-      MaterialPageRoute<bool>(
+      MaterialPageRoute<String>(
         builder: (_) =>
             OtpVerificationScreen(email: email, purpose: _purpose),
       ),
     );
-    if (verified == true && mounted) setState(() => _verified = true);
+    if (resetToken != null && mounted) setState(() => _resetToken = resetToken);
   }
 
   Future<void> _reset() async {
@@ -60,6 +64,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               email: _email.text.trim(),
               newPassword: _password.text,
               confirmPassword: _confirm.text,
+              resetToken: _resetToken ?? '',
             )));
     if (ok && mounted) Navigator.pop(context);
   }

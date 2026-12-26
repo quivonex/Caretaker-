@@ -7,7 +7,8 @@ import '../../widgets/dialogs/dialogs.dart';
 import '../../widgets/text_fields/app_text_field.dart';
 import 'auth_layout.dart';
 
-/// Verifies an OTP. Pops with true on success.
+/// Verifies an OTP. On success pops with the reset token of the backend
+/// (an empty text when [purpose] is not `PASSWORD_RESET`).
 class OtpVerificationScreen extends StatefulWidget {
   const OtpVerificationScreen(
       {super.key, required this.email, required this.purpose});
@@ -36,13 +37,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
       return;
     }
     final auth = AppScope.of(context).services.auth;
-    final ok = await runAction(
-        context,
-        () => auth.verifyOtp(VerifyOtpRequest(
-            email: widget.email,
-            otp: _otp.text.trim(),
-            purpose: widget.purpose)));
-    if (ok && mounted) Navigator.pop(context, true);
+    var resetToken = '';
+    final ok = await runAction(context, () async {
+      final result = await auth.verifyOtp(VerifyOtpRequest(
+          email: widget.email,
+          otp: _otp.text.trim(),
+          purpose: widget.purpose));
+      resetToken = result.resetToken;
+      return result.message;
+    });
+    if (ok && mounted) Navigator.pop(context, resetToken);
   }
 
   @override

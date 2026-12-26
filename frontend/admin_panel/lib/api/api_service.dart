@@ -135,9 +135,21 @@ class ApiService {
       );
       return true;
     }
-    if (status == 400 || status == 401) return false;
+    if (status == 400 || status == 401) return _refreshedElsewhere(refresh);
     // A temporary server problem must not log the user out.
     throw ApiException.fromResponse(status, body);
+  }
+
+  /// A refresh token works once. Two browser tabs share one login, so another
+  /// tab may have used [refresh] a moment ago and be saving the new tokens.
+  Future<bool> _refreshedElsewhere(String refresh) async {
+    for (var i = 0; i < 5; i++) {
+      final latest = await tokenStore.readRefresh();
+      if (latest == null) return false;
+      if (latest != refresh) return true;
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    }
+    return false;
   }
 
   ApiException _network(DioException error) {

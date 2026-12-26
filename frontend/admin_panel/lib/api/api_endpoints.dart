@@ -32,6 +32,8 @@ class Endpoints {
       ApiEndpoint(HttpMethod.post, AccountsUrls.changePassword);
   static const ApiEndpoint accountsTokenRefresh =
       ApiEndpoint(HttpMethod.post, AccountsUrls.tokenRefresh, requiresAuth: false);
+  static const ApiEndpoint accountsLogout =
+      ApiEndpoint(HttpMethod.post, AccountsUrls.logout, requiresAuth: false);
   static const ApiEndpoint accountsCheckEmail =
       ApiEndpoint(HttpMethod.post, AccountsUrls.checkEmail, requiresAuth: false);
   static const ApiEndpoint accountsCheckPhone =

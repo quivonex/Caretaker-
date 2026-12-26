@@ -74,7 +74,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
         if (sent && mounted) {
           await Navigator.push(
             context,
-            MaterialPageRoute<bool>(
+            MaterialPageRoute<String>(
               builder: (_) => OtpVerificationScreen(
                   email: email, purpose: 'EMAIL_VERIFICATION'),
             ),
