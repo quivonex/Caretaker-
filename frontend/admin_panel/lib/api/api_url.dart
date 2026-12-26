@@ -223,6 +223,7 @@ class PaymentsUrls {
   static const String detail = '/payments/detail/';
   static const String verify = '/payments/verify/';
   static const String refund = '/payments/refund/';
+  static const String refundComplete = '/payments/refund-complete/';
   static const String update = '/payments/update/';
   static const String delete = '/payments/delete/';
   static const String filterStatus = '/payments/filter-status/';

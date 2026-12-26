@@ -80,6 +80,29 @@ class PaymentRefundRequest extends ApiRequest {
       });
 }
 
+class PaymentRefundCompleteRequest extends ApiRequest {
+  const PaymentRefundCompleteRequest({
+    required this.paymentId,
+    required this.refundReference,
+  });
+
+  final int paymentId;
+  final String refundReference;
+
+  /// Builds the request from form values keyed by backend field name.
+  factory PaymentRefundCompleteRequest.fromForm(Json v) =>
+      PaymentRefundCompleteRequest(
+        paymentId: asInt(v['payment_id']),
+        refundReference: asString(v['refund_reference']),
+      );
+
+  @override
+  Json toJson() => ApiRequest.compact(<String, dynamic>{
+        'payment_id': paymentId,
+        'refund_reference': refundReference,
+      });
+}
+
 class PaymentUpdateRequest extends ApiRequest {
   const PaymentUpdateRequest({
     required this.paymentId,

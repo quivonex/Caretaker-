@@ -21,6 +21,9 @@ class PaymentService extends BaseService {
   Future<String> refund(PaymentRefundRequest request) =>
       send(Endpoints.paymentsRefund, request.toJson());
 
+  Future<String> refundComplete(PaymentRefundCompleteRequest request) =>
+      send(Endpoints.paymentsRefundComplete, request.toJson());
+
   Future<String> updateNotes(PaymentUpdateRequest request) =>
       send(Endpoints.paymentsUpdate, request.toJson());
 
