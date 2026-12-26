@@ -1,0 +1,466 @@
+diff --git a/frontend/application/lib/api/api_endpoints.dart b/frontend/application/lib/api/api_endpoints.dart
+index 7beeb3d..b2b3f20 100644
+--- a/frontend/application/lib/api/api_endpoints.dart
++++ b/frontend/application/lib/api/api_endpoints.dart
+@@ -32,6 +32,8 @@ class Endpoints {
+       ApiEndpoint(HttpMethod.post, AccountsUrls.changePassword);
+   static const ApiEndpoint accountsTokenRefresh =
+       ApiEndpoint(HttpMethod.post, AccountsUrls.tokenRefresh, requiresAuth: false);
++  static const ApiEndpoint accountsLogout =
++      ApiEndpoint(HttpMethod.post, AccountsUrls.logout, requiresAuth: false);
+   static const ApiEndpoint accountsCheckEmail =
+       ApiEndpoint(HttpMethod.post, AccountsUrls.checkEmail, requiresAuth: false);
+   static const ApiEndpoint accountsCheckPhone =
+diff --git a/frontend/application/lib/api/api_service.dart b/frontend/application/lib/api/api_service.dart
+index 8f4eaf2..c03f40f 100644
+--- a/frontend/application/lib/api/api_service.dart
++++ b/frontend/application/lib/api/api_service.dart
+@@ -135,11 +135,23 @@ class ApiService {
+       );
+       return true;
+     }
+-    if (status == 400 || status == 401) return false;
++    if (status == 400 || status == 401) return _refreshedElsewhere(refresh);
+     // A temporary server problem must not log the user out.
+     throw ApiException.fromResponse(status, body);
+   }
+ 
++  /// A refresh token works once. Two browser tabs share one login, so another
++  /// tab may have used [refresh] a moment ago and be saving the new tokens.
++  Future<bool> _refreshedElsewhere(String refresh) async {
++    for (var i = 0; i < 5; i++) {
++      final latest = await tokenStore.readRefresh();
++      if (latest == null) return false;
++      if (latest != refresh) return true;
++      await Future<void>.delayed(const Duration(milliseconds: 200));
++    }
++    return false;
++  }
++
+   ApiException _network(DioException error) {
+     switch (error.type) {
+       case DioExceptionType.connectionTimeout:
+diff --git a/frontend/application/lib/api/api_url.dart b/frontend/application/lib/api/api_url.dart
+index c250f35..f53c1c5 100644
+--- a/frontend/application/lib/api/api_url.dart
++++ b/frontend/application/lib/api/api_url.dart
+@@ -20,6 +20,7 @@ class AccountsUrls {
+   static const String resetPassword = '/accounts/reset-password/';
+   static const String changePassword = '/accounts/change-password/';
+   static const String tokenRefresh = '/accounts/token/refresh/';
++  static const String logout = '/accounts/logout/';
+   static const String checkEmail = '/accounts/check-email/';
+   static const String checkPhone = '/accounts/check-phone/';
+ }
+diff --git a/frontend/application/lib/l10n/strings_server.dart b/frontend/application/lib/l10n/strings_server.dart
+index 7f1cc77..e4c6ad0 100644
+--- a/frontend/application/lib/l10n/strings_server.dart
++++ b/frontend/application/lib/l10n/strings_server.dart
+@@ -26,6 +26,16 @@ const Map<String, (String, String)> serverStrings = {
+   'Email, OTP and purpose are required.': ('ईमेल आणि OTP आवश्यक आहेत.', 'ईमेल और OTP ज़रूरी हैं।'),
+   'Invalid or expired OTP. Send a new OTP to the caretaker\'s email.': ('OTP चुकीचा आहे किंवा त्याची मुदत संपली आहे. केअरटेकरच्या ईमेलवर नवीन OTP पाठवा.', 'OTP गलत है या उसका समय खत्म हो गया है। केयरटेकर के ईमेल पर नया OTP भेजें।'),
+   'OTP verification expired. Please request a new OTP.': ('OTP तपासणीची मुदत संपली आहे. नवीन OTP मागवा.', 'OTP जाँच का समय खत्म हो गया है। नया OTP मँगाएँ।'),
++  'Too many wrong attempts. Please request a new OTP.': ('खूप वेळा चुकीचा OTP टाकला. कृपया नवीन OTP मागवा.', 'कई बार गलत OTP डाला गया। कृपया नया OTP मँगाएँ।'),
++  'Request was throttled. Expected available in {n} second{s}.': ('खूप वेळा प्रयत्न झाला. {n} सेकंदांनी पुन्हा प्रयत्न करा.', 'बहुत बार कोशिश हुई। {n} सेकंड बाद फिर कोशिश करें।'),
++  'Your session has ended. Please sign in again.': ('तुमचे सत्र संपले आहे. कृपया पुन्हा लॉगिन करा.', 'आपका सत्र खत्म हो गया है। कृपया फिर से लॉगिन करें।'),
++  'Only the super admin can confirm this payment.': ('हे पेमेंट फक्त सुपर ॲडमिन निश्चित करू शकतात.', 'इस भुगतान की पुष्टि केवल सुपर एडमिन कर सकते हैं।'),
++  'This request was not accepted by you.': ('ही विनंती तुम्ही स्वीकारलेली नाही.', 'यह अनुरोध आपने स्वीकार नहीं किया है।'),
++  'Please complete the service of {d} first.': ('आधी {d} ची सेवा पूर्ण करा.', 'पहले {d} की सेवा पूरी करें।'),
++  'Service tracking already exists for today.': ('आजची सेवा आधीच नोंदवली आहे.', 'आज की सेवा पहले से दर्ज है।'),
++  'Service for today completed. Attendance checked-out. The job continues until {d}.': ('आजची सेवा पूर्ण झाली. चेक-आउट झाले. काम {d} पर्यंत सुरू राहील.', 'आज की सेवा पूरी हुई। चेक-आउट हो गया। काम {d} तक जारी रहेगा।'),
++  'This job runs until {d}. It can be completed on the last day.': ('हे काम {d} पर्यंत आहे. ते शेवटच्या दिवशी पूर्ण करता येईल.', 'यह काम {d} तक है। इसे आखिरी दिन पूरा किया जा सकता है।'),
++  'This job already has service tracking for this date.': ('या तारखेची सेवा आधीच नोंदवली आहे.', 'इस तारीख की सेवा पहले से दर्ज है।'),
+   'Please verify your password reset OTP first.': ('आधी पासवर्डसाठीचा OTP तपासा.', 'पहले पासवर्ड वाला OTP जाँचें।'),
+   'New password and confirm password do not match.': ('दोन्ही पासवर्ड सारखे नाहीत.', 'दोनों पासवर्ड एक जैसे नहीं हैं।'),
+   'New password must be different from old password.': ('नवीन पासवर्ड जुन्यापेक्षा वेगळा हवा.', 'नया पासवर्ड पुराने से अलग होना चाहिए।'),
+diff --git a/frontend/application/lib/models/request/auth_requests.dart b/frontend/application/lib/models/request/auth_requests.dart
+index b19404d..1e2d2b4 100644
+--- a/frontend/application/lib/models/request/auth_requests.dart
++++ b/frontend/application/lib/models/request/auth_requests.dart
+@@ -141,17 +141,22 @@ class ResetPasswordRequest extends ApiRequest {
+     required this.email,
+     required this.newPassword,
+     required this.confirmPassword,
++    required this.resetToken,
+   });
+ 
+   final String email;
+   final String newPassword;
+   final String confirmPassword;
+ 
++  /// Proof from the backend that this device entered the OTP.
++  final String resetToken;
++
+   /// Builds the request from form values keyed by backend field name.
+   factory ResetPasswordRequest.fromForm(Json v) => ResetPasswordRequest(
+         email: asString(v['email']),
+         newPassword: asString(v['new_password']),
+         confirmPassword: asString(v['confirm_password']),
++        resetToken: asString(v['reset_token']),
+       );
+ 
+   @override
+@@ -159,6 +164,7 @@ class ResetPasswordRequest extends ApiRequest {
+         'email': email,
+         'new_password': newPassword,
+         'confirm_password': confirmPassword,
++        'reset_token': resetToken,
+       });
+ }
+ 
+diff --git a/frontend/application/lib/providers/session_provider.dart b/frontend/application/lib/providers/session_provider.dart
+index ecf7bc0..4343fc9 100644
+--- a/frontend/application/lib/providers/session_provider.dart
++++ b/frontend/application/lib/providers/session_provider.dart
+@@ -82,7 +82,7 @@ class SessionController extends ChangeNotifier {
+ 
+   Future<void> logout() async {
+     await PushService.unregister(services);
+-    await services.auth.clear();
++    await services.auth.logout();
+     notice = null;
+     _set(null);
+   }
+diff --git a/frontend/application/lib/screens/auth/forgot_password_screen.dart b/frontend/application/lib/screens/auth/forgot_password_screen.dart
+index b4152c7..917d812 100644
+--- a/frontend/application/lib/screens/auth/forgot_password_screen.dart
++++ b/frontend/application/lib/screens/auth/forgot_password_screen.dart
+@@ -24,7 +24,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+   final _email = TextEditingController();
+   final _password = TextEditingController();
+   final _confirm = TextEditingController();
+-  bool _verified = false;
++
++  /// Given by the backend after the OTP was entered.
++  String? _resetToken;
++
++  bool get _verified => _resetToken != null;
+ 
+   @override
+   void dispose() {
+@@ -41,14 +45,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+     final sent = await runAction(context,
+         () => auth.sendOtp(SendOtpRequest(email: email, purpose: _purpose)));
+     if (!sent || !mounted) return;
+-    final verified = await Navigator.push<bool>(
++    final resetToken = await Navigator.push<String>(
+       context,
+-      MaterialPageRoute<bool>(
++      MaterialPageRoute<String>(
+         builder: (_) =>
+             OtpVerificationScreen(email: email, purpose: _purpose),
+       ),
+     );
+-    if (verified == true && mounted) setState(() => _verified = true);
++    if (resetToken != null && mounted) setState(() => _resetToken = resetToken);
+   }
+ 
+   Future<void> _reset() async {
+@@ -60,6 +64,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+               email: _email.text.trim(),
+               newPassword: _password.text,
+               confirmPassword: _confirm.text,
++              resetToken: _resetToken ?? '',
+             )));
+     if (ok && mounted) Navigator.pop(context);
+   }
+diff --git a/frontend/application/lib/screens/auth/otp_verification_screen.dart b/frontend/application/lib/screens/auth/otp_verification_screen.dart
+index 862a862..a6915f7 100644
+--- a/frontend/application/lib/screens/auth/otp_verification_screen.dart
++++ b/frontend/application/lib/screens/auth/otp_verification_screen.dart
+@@ -8,7 +8,8 @@ import '../../widgets/dialogs/dialogs.dart';
+ import '../../widgets/text_fields/app_text_field.dart';
+ import 'auth_layout.dart';
+ 
+-/// Verifies an OTP. Pops with true on success.
++/// Verifies an OTP. On success pops with the reset token of the backend
++/// (an empty text when [purpose] is not `PASSWORD_RESET`).
+ class OtpVerificationScreen extends StatefulWidget {
+   const OtpVerificationScreen(
+       {super.key, required this.email, required this.purpose});
+@@ -37,13 +38,16 @@ class _OtpVerificationScreenState extends State<OtpVerificationScreen> {
+       return;
+     }
+     final auth = AppScope.of(context).services.auth;
+-    final ok = await runAction(
+-        context,
+-        () => auth.verifyOtp(VerifyOtpRequest(
+-            email: widget.email,
+-            otp: _otp.text.trim(),
+-            purpose: widget.purpose)));
+-    if (ok && mounted) Navigator.pop(context, true);
++    var resetToken = '';
++    final ok = await runAction(context, () async {
++      final result = await auth.verifyOtp(VerifyOtpRequest(
++          email: widget.email,
++          otp: _otp.text.trim(),
++          purpose: widget.purpose));
++      resetToken = result.resetToken;
++      return result.message;
++    });
++    if (ok && mounted) Navigator.pop(context, resetToken);
+   }
+ 
+   @override
+diff --git a/frontend/application/lib/screens/auth/register_screen.dart b/frontend/application/lib/screens/auth/register_screen.dart
+index 3c13cdb..99a9232 100644
+--- a/frontend/application/lib/screens/auth/register_screen.dart
++++ b/frontend/application/lib/screens/auth/register_screen.dart
+@@ -75,7 +75,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
+         if (sent && mounted) {
+           await Navigator.push(
+             context,
+-            MaterialPageRoute<bool>(
++            MaterialPageRoute<String>(
+               builder: (_) => OtpVerificationScreen(
+                   email: email, purpose: 'EMAIL_VERIFICATION'),
+             ),
+diff --git a/frontend/application/lib/services/auth_service.dart b/frontend/application/lib/services/auth_service.dart
+index 2457032..9f0806a 100644
+--- a/frontend/application/lib/services/auth_service.dart
++++ b/frontend/application/lib/services/auth_service.dart
+@@ -1,10 +1,12 @@
+ import '../api/api_endpoints.dart';
++import '../api/api_exception.dart';
+ import '../api/api_service.dart';
+ import '../models/request/auth_requests.dart';
+ import '../models/response/auth_responses.dart';
+ import '../models/user_model.dart';
+ import '../storage/token_storage.dart';
+ import '../storage/user_storage.dart';
++import '../utils/json.dart';
+ import 'base_service.dart';
+ 
+ class AuthService extends BaseService {
+@@ -43,7 +45,22 @@ class AuthService extends BaseService {
+     return user;
+   }
+ 
+-  /// The backend has no logout endpoint: the tokens are removed locally.
++  /// Ends the session on the server too. Without a connection the user is
++  /// still signed out on this device.
++  Future<void> logout() async {
++    final refresh = await tokens.readRefresh();
++    if (refresh != null) {
++      try {
++        await send(
++            Endpoints.accountsLogout, <String, dynamic>{'refresh': refresh});
++      } on ApiException {
++        // The tokens are removed locally below.
++      }
++    }
++    await clear();
++  }
++
++  /// Removes the session from this device.
+   Future<void> clear() async {
+     await tokens.clear();
+     await users.clear();
+@@ -55,14 +72,34 @@ class AuthService extends BaseService {
+   Future<String> updateProfile(UpdateProfileRequest request) =>
+       send(Endpoints.accountsUpdateProfile, request.toJson());
+ 
+-  Future<String> changePassword(ChangePasswordRequest request) =>
+-      send(Endpoints.accountsChangePassword, request.toJson());
++  /// Changing the password signs out every device; the backend sends new
++  /// tokens so that this one stays signed in.
++  Future<String> changePassword(ChangePasswordRequest request) async {
++    final response = await api.call(Endpoints.accountsChangePassword,
++        data: request.toJson());
++    final fresh = asJson(response.data['tokens']);
++    final access = asString(fresh['access']);
++    final refresh = asString(fresh['refresh']);
++    if (access.isNotEmpty && refresh.isNotEmpty) {
++      await tokens.save(access: access, refresh: refresh);
++    }
++    return response.message ?? 'Done';
++  }
+ 
+   Future<String> sendOtp(SendOtpRequest request) =>
+       send(Endpoints.accountsSendOtp, request.toJson());
+ 
+-  Future<String> verifyOtp(VerifyOtpRequest request) =>
+-      send(Endpoints.accountsVerifyOtp, request.toJson());
++  /// Returns the backend message and, for a password reset, the token that
++  /// [resetPassword] needs (empty otherwise).
++  Future<({String message, String resetToken})> verifyOtp(
++      VerifyOtpRequest request) async {
++    final response =
++        await api.call(Endpoints.accountsVerifyOtp, data: request.toJson());
++    return (
++      message: response.message ?? 'Done',
++      resetToken: asString(response.data['reset_token']),
++    );
++  }
+ 
+   Future<String> resetPassword(ResetPasswordRequest request) =>
+       send(Endpoints.accountsResetPassword, request.toJson());
+diff --git a/frontend/application/test/account_security_test.dart b/frontend/application/test/account_security_test.dart
+new file mode 100644
+index 0000000..8a185bc
+--- /dev/null
++++ b/frontend/application/test/account_security_test.dart
+@@ -0,0 +1,163 @@
++// Password reset, password change and logout against a fake server.
++import 'dart:convert';
++import 'dart:typed_data';
++
++import 'package:caretaker_mobile/api/api_endpoints.dart';
++import 'package:caretaker_mobile/api/api_exception.dart';
++import 'package:caretaker_mobile/api/api_service.dart';
++import 'package:caretaker_mobile/models/request/auth_requests.dart';
++import 'package:caretaker_mobile/services/auth_service.dart';
++import 'package:caretaker_mobile/storage/local_storage.dart';
++import 'package:caretaker_mobile/storage/token_storage.dart';
++import 'package:caretaker_mobile/storage/user_storage.dart';
++import 'package:dio/dio.dart';
++import 'package:flutter_secure_storage/flutter_secure_storage.dart';
++import 'package:flutter_test/flutter_test.dart';
++
++class FakeServer implements HttpClientAdapter {
++  FakeServer(this.answer);
++
++  final (int, Map<String, dynamic>) Function(RequestOptions) answer;
++  final List<RequestOptions> calls = [];
++
++  @override
++  Future<ResponseBody> fetch(RequestOptions options,
++      Stream<Uint8List>? requestStream, Future<void>? cancelFuture) async {
++    calls.add(options);
++    final (status, body) = answer(options);
++    return ResponseBody.fromString(jsonEncode(body), status, headers: {
++      'content-type': ['application/json'],
++    });
++  }
++
++  @override
++  void close({bool force = false}) {}
++}
++
++void main() {
++  TestWidgetsFlutterBinding.ensureInitialized();
++
++  (AuthService, TokenStorage, FakeServer) signedIn(
++      (int, Map<String, dynamic>) Function(RequestOptions) answer) {
++    FlutterSecureStorage.setMockInitialValues(
++        {'caretaker.access': 'old-access', 'caretaker.refresh': 'old-refresh'});
++    final server = FakeServer(answer);
++    final dio =
++        Dio(BaseOptions(baseUrl: 'http://test', validateStatus: (_) => true))
++          ..httpClientAdapter = server;
++    final local = LocalStorage();
++    final tokens = TokenStorage(local);
++    final api = ApiService(tokenStore: tokens, dio: dio);
++    return (AuthService(api, tokens, UserStorage(local)), tokens, server);
++  }
++
++  test('the reset token of verify-otp is sent with the new password', () async {
++    final (auth, _, server) = signedIn((request) => (
++          200,
++          request.path.endsWith('/verify-otp/')
++              ? {'success': true, 'message': 'OK', 'data': {'reset_token': 'proof'}}
++              : {'success': true, 'message': 'Saved'}
++        ));
++    final verified = await auth.verifyOtp(const VerifyOtpRequest(
++        email: 'a@b.com', otp: '123456', purpose: 'PASSWORD_RESET'));
++    expect(verified.resetToken, 'proof');
++    await auth.resetPassword(ResetPasswordRequest(
++        email: 'a@b.com',
++        newPassword: 'New-pass-1',
++        confirmPassword: 'New-pass-1',
++        resetToken: verified.resetToken));
++    expect(server.calls.last.path, endsWith('/reset-password/'));
++    expect((server.calls.last.data as Map)['reset_token'], 'proof');
++  });
++
++  test('email verification has no reset token', () async {
++    final (auth, _, _) = signedIn((_) => (
++          200,
++          {'success': true, 'message': 'Email verified.', 'data': {'email': 'a@b.com'}}
++        ));
++    final verified = await auth.verifyOtp(const VerifyOtpRequest(
++        email: 'a@b.com', otp: '123456', purpose: 'EMAIL_VERIFICATION'));
++    expect(verified.message, 'Email verified.');
++    expect(verified.resetToken, isEmpty);
++  });
++
++  test('this device stays signed in after a password change', () async {
++    final (auth, tokens, _) = signedIn((_) => (
++          200,
++          {
++            'success': true,
++            'message': 'Changed',
++            'data': {
++              'tokens': {'access': 'new-access', 'refresh': 'new-refresh'}
++            }
++          }
++        ));
++    await auth.changePassword(const ChangePasswordRequest(
++        oldPassword: 'a', newPassword: 'b', confirmPassword: 'b'));
++    expect(await tokens.readAccess(), 'new-access');
++    expect(await tokens.readRefresh(), 'new-refresh');
++  });
++
++  test('logout ends the session on the server and on the device', () async {
++    final (auth, tokens, server) =
++        signedIn((_) => (200, {'success': true, 'message': 'Bye'}));
++    await auth.logout();
++    expect(server.calls.single.path, endsWith('/accounts/logout/'));
++    expect((server.calls.single.data as Map)['refresh'], 'old-refresh');
++    expect(await tokens.readAccess(), isNull);
++    expect(await tokens.readRefresh(), isNull);
++  });
++
++  test('logout works on the device when the server has an error', () async {
++    final (auth, tokens, _) =
++        signedIn((_) => (500, {'success': false, 'message': 'Down'}));
++    await auth.logout();
++    expect(await tokens.readRefresh(), isNull);
++  });
++
++  group('expired login', () {
++    late TokenStorage tokens;
++
++    ApiService api((int, Map<String, dynamic>) Function(RequestOptions) answer) {
++      final (_, store, server) = signedIn(answer);
++      tokens = store;
++      return ApiService(
++          tokenStore: store,
++          dio: Dio(
++              BaseOptions(baseUrl: 'http://test', validateStatus: (_) => true))
++            ..httpClientAdapter = server);
++    }
++
++    const expired = (401, {'detail': 'expired'});
++
++    test('another tab renewed it at the same moment: stays signed in',
++        () async {
++      final service = api((request) {
++        if (request.path.endsWith('/refresh/')) {
++          // The other tab was first, and saves its tokens a moment later.
++          Future<void>.delayed(const Duration(milliseconds: 300),
++              () => tokens.save(access: 'tab-access', refresh: 'tab-refresh'));
++          return expired;
++        }
++        return request.headers['Authorization'] == 'Bearer tab-access'
++            ? (200, {'success': true})
++            : expired;
++      });
++      var signedOut = false;
++      service.onSessionExpired = () => signedOut = true;
++      await service.call(Endpoints.accountsProfile);
++      expect(signedOut, isFalse);
++      expect(await tokens.readRefresh(), 'tab-refresh');
++    });
++
++    test('nobody renewed it: signed out', () async {
++      final service = api((_) => expired);
++      var signedOut = false;
++      service.onSessionExpired = () => signedOut = true;
++      await expectLater(service.call(Endpoints.accountsProfile),
++          throwsA(isA<ApiException>()));
++      expect(signedOut, isTrue);
++      expect(await tokens.readRefresh(), isNull);
++    });
++  });
++}
