@@ -33,19 +33,36 @@ class Validators {
           : 'Aadhaar number is 12 digits';
 
   static String? phone(String v) =>
-      RegExp(r'^\d{10,15}$').hasMatch(v) ? null : 'Enter 10 to 15 digits';
+      RegExp(r'^[6-9]\d{9}$').hasMatch(v)
+          ? null
+          : 'Phone must be 10 digits starting with 6-9';
 
   static String? pincode(String v) =>
-      RegExp(r'^\d{6}$').hasMatch(v) ? null : 'Pincode must be 6 digits';
+      RegExp(r'^[1-9]\d{5}$').hasMatch(v)
+          ? null
+          : 'Pincode must be 6 digits starting with 1-9';
 
+  /// Non-empty password check for sign-in.
   static String? password(String v) =>
-      v.length >= 8 ? null : 'Use at least 8 characters';
+      v.isNotEmpty ? null : 'Enter your password';
+
+  /// New password for registration, reset or change password.
+  /// Must be at least 8 characters and not all digits.
+  static String? newPassword(String v) {
+    if (v.length < 8) return 'Use at least 8 characters';
+    if (RegExp(r'^\d+$').hasMatch(v)) {
+      return 'Password cannot be only digits';
+    }
+    return null;
+  }
 
   static String? integer(String v) =>
       int.tryParse(v) != null ? null : 'Enter a whole number';
 
-  static String? decimal(String v) =>
-      double.tryParse(v) != null && double.parse(v) >= 0 ? null : 'Enter a valid amount';
+  static String? decimal(String v) {
+    final d = double.tryParse(v);
+    return d != null && d.isFinite && d >= 0 ? null : 'Enter a valid amount';
+  }
 
   static String? ifsc(String v) => RegExp(r'^[A-Z]{4}0[A-Z0-9]{6}$').hasMatch(v)
       ? null

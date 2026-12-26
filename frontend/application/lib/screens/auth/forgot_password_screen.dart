@@ -96,7 +96,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                   controller: _password,
                   label: 'New password',
                   password: true,
-                  validator: (v) => Validators.password(v ?? ''),
+                  validator: (v) => Validators.newPassword(v ?? ''),
                 ),
                 const SizedBox(height: 12),
                 AppTextField(

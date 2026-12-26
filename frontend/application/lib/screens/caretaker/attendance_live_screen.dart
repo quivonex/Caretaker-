@@ -49,7 +49,11 @@ class CaretakerAttendanceScreen extends StatelessWidget {
     );
   }
 
+  bool _acting = false;
+
   Future<void> _checkIn(BuildContext context, AssignmentModel job) async {
+    if (_acting) return;
+    _acting = true;
     final api = context.services.attendance;
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -76,10 +80,14 @@ class CaretakerAttendanceScreen extends StatelessWidget {
     } catch (_) {
       showSnack(messenger, 'Could not mark attendance. Please try again.',
           error: true);
+    } finally {
+      _acting = false;
     }
   }
 
   Future<void> _checkOut(BuildContext context, AttendanceModel record) async {
+    if (_acting) return;
+    _acting = true;
     final api = context.services.attendance;
     final messenger = ScaffoldMessenger.of(context);
     try {
@@ -95,6 +103,8 @@ class CaretakerAttendanceScreen extends StatelessWidget {
       );
     } on ApiException catch (e) {
       showSnack(messenger, e.message, error: true);
+    } finally {
+      _acting = false;
     }
   }
 

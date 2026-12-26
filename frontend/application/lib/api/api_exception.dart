@@ -74,6 +74,8 @@ class ApiException implements Exception {
         return 'The requested record was not found.';
       case 405:
         return 'This action is not allowed by the server.';
+      case 409:
+        return 'A similar request or booking already exists.';
       case 500:
         return 'The server could not complete this request (error 500).';
       default:

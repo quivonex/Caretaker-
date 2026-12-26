@@ -32,7 +32,7 @@ class AppShell extends StatelessWidget {
     return Stack(
       children: [
         Positioned.fill(child: shell),
-        Positioned(right: 12, bottom: bottom + 92, child: const AssistantFab()),
+        Positioned(right: 12, bottom: bottom + 148, child: const AssistantFab()),
       ],
     );
   }

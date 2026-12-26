@@ -44,37 +44,45 @@ List<FormFieldSpec> _planFields(PlanModel? p) {
   ];
 }
 
+bool _buyingPlan = false;
+
 /// Customer taps "Buy now" on a plan: a pending subscription is created
 /// (or reused) and Razorpay Checkout opens (UPI QR / app, card, net
 /// banking). The plan becomes ACTIVE once Razorpay confirms the payment,
 /// and the payment shows up in the admin panel with its invoice.
 Future<bool> buyPlan(BuildContext context, PlanModel plan) async {
-  final ok = await showDialog<bool>(
-    context: context,
-    builder: (dialog) => AlertDialog(
-      title: Text(trArgs('Buy {0}?', [plan.name])),
-      content: Text('${Fmt.money(plan.price) ?? ''} for '
-          '${plan.durationDays ?? '-'} days. You will pay securely with Razorpay.'),
-      actions: [
-        TextButton(
-            onPressed: () => Navigator.pop(dialog, false),
-            child: const Text('Cancel')),
-        FilledButton(
-            onPressed: () => Navigator.pop(dialog, true),
-            child: const Text('Pay now')),
-      ],
-    ),
-  );
-  if (ok != true || !context.mounted) return false;
+  if (_buyingPlan) return false;
+  _buyingPlan = true;
+  try {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialog) => AlertDialog(
+        title: Text(trArgs('Buy {0}?', [plan.name])),
+        content: Text('${Fmt.money(plan.price) ?? ''} for '
+            '${plan.durationDays ?? '-'} days. You will pay securely with Razorpay.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialog, false),
+              child: const Text('Cancel')),
+          FilledButton(
+              onPressed: () => Navigator.pop(dialog, true),
+              child: const Text('Pay now')),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return false;
 
-  final api = context.services.subscriptions;
-  int? subscriptionId;
-  final created = await runAction(context, () async {
-    subscriptionId = (await api.buy(plan.id)).id;
-    return 'Opening payment...';
-  });
-  if (!created || subscriptionId == null || !context.mounted) return false;
-  return payOnline(context, subscriptionId: subscriptionId);
+    final api = context.services.subscriptions;
+    int? subscriptionId;
+    final created = await runAction(context, () async {
+      subscriptionId = (await api.buy(plan.id)).id;
+      return 'Opening payment...';
+    });
+    if (!created || subscriptionId == null || !context.mounted) return false;
+    return await payOnline(context, subscriptionId: subscriptionId);
+  } finally {
+    _buyingPlan = false;
+  }
 }
 
 ResourceConfig<PlanModel> planConfig(BuildContext context) {

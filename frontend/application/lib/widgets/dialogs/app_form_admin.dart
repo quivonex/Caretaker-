@@ -535,12 +535,15 @@ class _AppFormState extends State<AppForm> {
   Widget _build(FormFieldSpec field) {
     switch (field.type) {
       case FieldType.toggle:
-        return SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(field.label),
-          subtitle: field.helper == null ? null : Text(field.helper!),
-          value: _values[field.name] == true,
-          onChanged: (v) => setState(() => _values[field.name] = v),
+        return Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(field.label),
+            subtitle: field.helper == null ? null : Text(field.helper!),
+            value: _values[field.name] == true,
+            onChanged: (v) => setState(() => _values[field.name] = v),
+          ),
         );
       case FieldType.file:
       case FieldType.image:

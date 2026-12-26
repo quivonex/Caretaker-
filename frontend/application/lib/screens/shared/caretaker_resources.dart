@@ -181,7 +181,7 @@ ResourceConfig<CaretakerModel> caretakerConfig(BuildContext context) {
           const FormFieldSpec('email', 'Email', type: FieldType.email, required: true),
           const FormFieldSpec('phone', 'Mobile number'),
           const FormFieldSpec('password', 'Password',
-              type: FieldType.password, required: true, validator: Validators.password),
+              type: FieldType.password, required: true, validator: Validators.newPassword),
           const FormFieldSpec('employee_code', 'Employee code', required: true),
           ...caretakerProfileFields(lookup, null),
         ],

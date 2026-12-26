@@ -187,32 +187,41 @@ class JobCard extends StatelessWidget {
   Future<void> _respond(BuildContext context, bool accept) =>
       respond(context, job, accept, reload);
 
+  static final Set<int> _responding = <int>{};
+
   /// Accept (with a confirm) or reject (with a reason) a new job.
   static Future<void> respond(BuildContext context, AssignmentModel job,
       bool accept, Future<void> Function() reload) async {
-    final api = context.services.assignments;
-    final ok = accept
-        ? await confirmAndRun(context,
-            title: 'Accept request?',
-            message:
-                'You will visit ${job.patientName ?? 'the patient'} from ${Fmt.date(job.preferredDate) ?? '-'}.',
-            action: () => api.accept(
-                AssignmentResponseRequest(assignmentId: job.id)))
-        : await showAppForm(
-            context,
-            title: 'Reject request',
-            submitLabel: 'Reject',
-            fields: const [
-              FormFieldSpec('caretaker_remarks', 'Reason',
-                  type: FieldType.multiline, required: true),
-            ],
-            onSubmit: (values, _) => api.reject(AssignmentResponseRequest(
-                assignmentId: job.id,
-                caretakerRemarks: values['caretaker_remarks']?.toString())),
-          );
-    // Reload also when accepting failed: someone else may have taken it.
-    if (context.mounted) await reload();
-    if (!ok) return;
+    if (_responding.contains(job.id)) return;
+    _responding.add(job.id);
+    try {
+      final api = context.services.assignments;
+      final ok = accept
+          ? await confirmAndRun(context,
+              title: 'Accept request?',
+              message:
+                  'You will visit ${job.patientName ?? 'the patient'} from ${Fmt.date(job.preferredDate) ?? '-'}.',
+              action: () => api.accept(
+                  AssignmentResponseRequest(assignmentId: job.id)))
+          : await showAppForm(
+              context,
+              title: 'Reject request',
+              submitLabel: 'Reject',
+              fields: const [
+                FormFieldSpec('caretaker_remarks', 'Reason',
+                    type: FieldType.multiline, required: true),
+              ],
+              onSubmit: (values, _) => api.reject(AssignmentResponseRequest(
+                  assignmentId: job.id,
+                  caretakerRemarks: values['caretaker_remarks']?.toString())),
+            );
+      // Reload also when accepting failed: someone else may have taken it.
+      if (context.mounted) await reload();
+      if (!ok) return;
+    } finally {
+      _responding.remove(job.id);
+    }
+  }
   }
 
   static const workSteps = <(String, String)>[

@@ -969,12 +969,15 @@ class _AppFormState extends State<AppForm> {
   Widget _build(FormFieldSpec field) {
     switch (field.type) {
       case FieldType.toggle:
-        return SwitchListTile(
-          contentPadding: EdgeInsets.zero,
-          title: Text(field.label),
-          subtitle: field.helper == null ? null : Text(field.helper!),
-          value: _values[field.name] == true,
-          onChanged: (v) => setState(() => _values[field.name] = v),
+        return Material(
+          type: MaterialType.transparency,
+          child: SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(field.label),
+            subtitle: field.helper == null ? null : Text(field.helper!),
+            value: _values[field.name] == true,
+            onChanged: (v) => setState(() => _values[field.name] = v),
+          ),
         );
       case FieldType.file:
       case FieldType.image:
@@ -2441,9 +2444,11 @@ class _AppFormState extends State<AppForm> {
                       PremiumCard(
                         radius: 16,
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-                        child: SwitchListTile(
-                          contentPadding: const EdgeInsets.symmetric(horizontal: 4),
-                          secondary: DecoratedBox(
+                        child: Material(
+                          type: MaterialType.transparency,
+                          child: SwitchListTile(
+                            contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                            secondary: DecoratedBox(
                             decoration: BoxDecoration(
                               borderRadius: BorderRadius.circular(10),
                               color: available ? AppColors.successBg : AppColors.dangerBg,

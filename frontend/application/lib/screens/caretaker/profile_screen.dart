@@ -108,7 +108,7 @@ class _CaretakerProfileScreenState extends State<CaretakerProfileScreen> {
           'New password',
           type: FieldType.password,
           required: true,
-          validator: Validators.password,
+          validator: Validators.newPassword,
         ),
         FormFieldSpec(
           'confirm_password',

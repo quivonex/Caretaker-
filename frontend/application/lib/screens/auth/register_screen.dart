@@ -179,7 +179,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       showLabel: false,
                       password: true,
                       errorText: _errors['password'],
-                      validator: (v) => Validators.password(v ?? ''),
+                      validator: (v) => Validators.newPassword(v ?? ''),
                     ),
                     gap,
                     AppTextField(
