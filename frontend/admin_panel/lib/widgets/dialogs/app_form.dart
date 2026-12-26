@@ -141,10 +141,6 @@ class _AppFormState extends State<AppForm> {
       if (field.loadOptions != null) _loadOptions(field);
     }
   }
-    for (final field in widget.fields) {
-      if (field.loadOptions != null) _loadOptions(field);
-    }
-  }
 
   @override
   void dispose() {

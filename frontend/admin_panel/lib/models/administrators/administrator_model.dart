@@ -47,6 +47,22 @@ class AdministratorModel extends BaseModel {
         createdAt: asString(j['created_at']),
         updatedAt: asString(j['updated_at']),
       );
+
+  Json toJson() => <String, dynamic>{
+        'id': id,
+        'user': user,
+        'email': email,
+        'phone': phone,
+        'first_name': firstName,
+        'last_name': lastName,
+        'role': role,
+        'employee_code': employeeCode,
+        'designation': designation,
+        'joining_date': joiningDate,
+        'is_active': isActive,
+        'created_at': createdAt,
+        'updated_at': updatedAt,
+      };
 }
 
 class RegionModel extends BaseModel {

@@ -67,4 +67,18 @@ class CareServiceModel extends BaseModel {
         createdAt: asString(j['created_at']),
         updatedAt: asString(j['updated_at']),
       );
+
+  Json toJson() => <String, dynamic>{
+        'id': id,
+        'category': category,
+        'category_name': categoryName,
+        'name': name,
+        'description': description,
+        'price': price,
+        'duration_minutes': durationMinutes,
+        'requirements': requirements,
+        'is_active': isActive,
+        'created_at': createdAt,
+        'updated_at': updatedAt,
+      };
 }

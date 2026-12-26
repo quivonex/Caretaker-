@@ -38,6 +38,19 @@ class PlanModel extends BaseModel {
         createdAt: asString(j['created_at']),
         updatedAt: asString(j['updated_at']),
       );
+
+  Json toJson() => <String, dynamic>{
+        'id': id,
+        'name': name,
+        'description': description,
+        'duration_type': durationType,
+        'duration_days': durationDays,
+        'price': price,
+        'features': features,
+        'is_active': isActive,
+        'created_at': createdAt,
+        'updated_at': updatedAt,
+      };
 }
 
 class SubscriptionModel extends BaseModel {
